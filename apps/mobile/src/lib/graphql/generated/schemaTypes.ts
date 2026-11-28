@@ -1387,28 +1387,32 @@ export enum ExamType {
   PLACEMENT = 'PLACEMENT'
 }
 
+/**
+ * A catalogue card fills every field. A card a learner wrote may carry only
+ * the term (lemma) and its Vietnamese meaning, so the rest can be null.
+ */
 export type Flashcard = {
   __typename?: 'Flashcard';
   audioUkUrl?: Maybe<Scalars['String']['output']>;
   /** Pre-signed and short-lived - the backend resolves the object key. */
   audioUsUrl?: Maybe<Scalars['String']['output']>;
   cefrLevel?: Maybe<Scalars['String']['output']>;
-  definitionEn: Scalars['String']['output'];
+  definitionEn?: Maybe<Scalars['String']['output']>;
   definitionVi: Scalars['String']['output'];
   /** Null for a card the learner has never answered. */
   dueAt?: Maybe<Scalars['DateTime']['output']>;
-  exampleSentence: Scalars['String']['output'];
+  exampleSentence?: Maybe<Scalars['String']['output']>;
   exampleTranslationVi?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   ipaUk?: Maybe<Scalars['String']['output']>;
-  ipaUs: Scalars['String']['output'];
+  ipaUs?: Maybe<Scalars['String']['output']>;
   lapseCount: Scalars['Int']['output'];
   lemma: Scalars['String']['output'];
   mnemonicTipVi?: Maybe<Scalars['String']['output']>;
   orderNo: Scalars['Int']['output'];
-  partOfSpeech: Scalars['String']['output'];
+  partOfSpeech?: Maybe<Scalars['String']['output']>;
   /** Which sense the card teaches - "bank (river)" is not "bank (money)". */
-  senseLabel: Scalars['String']['output'];
+  senseLabel?: Maybe<Scalars['String']['output']>;
   status: FlashcardReviewStatus;
 };
 
@@ -1435,6 +1439,13 @@ export type FlashcardDifficultCard = {
   lastReviewed?: Maybe<Scalars['DateTime']['output']>;
   lemma: Scalars['String']['output'];
   setName: Scalars['String']['output'];
+};
+
+export type FlashcardPerson = {
+  __typename?: 'FlashcardPerson';
+  avatarUrl?: Maybe<Scalars['String']['output']>;
+  displayName: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
 };
 
 export type FlashcardReview = {
@@ -1466,6 +1477,8 @@ export type FlashcardSessionSummary = {
 
 export type FlashcardSet = {
   __typename?: 'FlashcardSet';
+  /** True only on the viewer's own set - the one they may edit and delete. */
+  canEdit: Scalars['Boolean']['output'];
   cardCount: Scalars['Int']['output'];
   description: Scalars['String']['output'];
   /**
@@ -1474,14 +1487,18 @@ export type FlashcardSet = {
    */
   dueCount: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
+  kind: FlashcardSetKind;
   /** Null until the learner has answered a card in this set. */
   lastStudiedAt?: Maybe<Scalars['DateTime']['output']>;
   masteredCount: Scalars['Int']['output'];
   name: Scalars['String']['output'];
+  /** Who made a learner's own set. Null on a catalogue set. */
+  owner?: Maybe<FlashcardPerson>;
   slug: Scalars['String']['output'];
   /** Null on a set that deliberately mixes levels. */
   targetLevel?: Maybe<Scalars['String']['output']>;
   topic: Scalars['String']['output'];
+  visibility: FlashcardSetVisibility;
 };
 
 export type FlashcardSetDetail = {
@@ -1494,6 +1511,12 @@ export type FlashcardSetDetail = {
   totalPages: Scalars['Int']['output'];
 };
 
+/** CATALOGUE is reviewed staff content; PERSONAL is a set a learner made. */
+export enum FlashcardSetKind {
+  CATALOGUE = 'CATALOGUE',
+  PERSONAL = 'PERSONAL'
+}
+
 export type FlashcardSetPage = {
   __typename?: 'FlashcardSetPage';
   items: Array<FlashcardSet>;
@@ -1502,6 +1525,27 @@ export type FlashcardSetPage = {
   totalItems: Scalars['Int']['output'];
   totalPages: Scalars['Int']['output'];
 };
+
+/**
+ * Which shelf to browse: the catalogue, the learner's own sets, or what other
+ * learners made public or shared with them.
+ */
+export enum FlashcardSetScope {
+  CATALOGUE = 'CATALOGUE',
+  COMMUNITY = 'COMMUNITY',
+  MINE = 'MINE'
+}
+
+/**
+ * Who besides its owner may see a learner's own set. A catalogue set is
+ * always PUBLIC. SELECTED_FRIENDS means a list the owner chose, each of whom
+ * must still be their friend.
+ */
+export enum FlashcardSetVisibility {
+  PRIVATE = 'PRIVATE',
+  PUBLIC = 'PUBLIC',
+  SELECTED_FRIENDS = 'SELECTED_FRIENDS'
+}
 
 export type FlashcardStats = {
   __typename?: 'FlashcardStats';
@@ -1975,6 +2019,7 @@ export type Mutation = {
   _empty?: Maybe<Scalars['Boolean']['output']>;
   abandonRoadmap: Scalars['Boolean']['output'];
   acceptFriendRequest: FriendRequestOutcome;
+  addMyFlashcard: PersonalFlashcard;
   /**
    * Staff and Admin. Answers with the content as it is afterwards. Refused for
    * content the moderator wrote (BLOG_MODERATION_OWN_CONTENT).
@@ -2029,6 +2074,7 @@ export type Mutation = {
   createAssessmentTask: AssessmentTask;
   createBlogComment: BlogComment;
   createBlogPost: BlogPost;
+  createMyFlashcardSet: PersonalFlashcardSet;
   /**
    * A plan for the learner's current goal. The same goal returns the same plan;
    * a changed score, level or date adjusts it; a different goal replaces it.
@@ -2040,6 +2086,9 @@ export type Mutation = {
   createTutorResource: TutorResource;
   deleteBlogComment: Scalars['Boolean']['output'];
   deleteBlogPost: Scalars['Boolean']['output'];
+  deleteMyFlashcard: Scalars['Boolean']['output'];
+  /** Deletes the set with its cards and everyone's progress on them. */
+  deleteMyFlashcardSet: Scalars['Boolean']['output'];
   editAssessmentTask: AssessmentTask;
   gradeAssessment: AssessmentAttempt;
   /**
@@ -2272,6 +2321,8 @@ export type Mutation = {
    * is refused with extensions.backendCode BLOG_POST_STALE.
    */
   updateBlogPost: BlogPost;
+  updateMyFlashcard: PersonalFlashcard;
+  updateMyFlashcardSet: PersonalFlashcardSet;
   updateProfile: Me;
   updateTutorPolicy: TutorPolicy;
   updateTutorResource: TutorResource;
@@ -2282,6 +2333,12 @@ export type Mutation = {
 
 export type MutationAcceptFriendRequestArgs = {
   requestId: Scalars['ID']['input'];
+};
+
+
+export type MutationAddMyFlashcardArgs = {
+  input: PersonalFlashcardInput;
+  setId: Scalars['ID']['input'];
 };
 
 
@@ -2396,6 +2453,11 @@ export type MutationCreateBlogPostArgs = {
 };
 
 
+export type MutationCreateMyFlashcardSetArgs = {
+  input: SavePersonalFlashcardSetInput;
+};
+
+
 export type MutationCreateTutorResourceArgs = {
   input: TutorResourceInput;
 };
@@ -2407,6 +2469,17 @@ export type MutationDeleteBlogCommentArgs = {
 
 
 export type MutationDeleteBlogPostArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteMyFlashcardArgs = {
+  cardId: Scalars['ID']['input'];
+  setId: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteMyFlashcardSetArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -2854,6 +2927,19 @@ export type MutationUpdateBlogPostArgs = {
 };
 
 
+export type MutationUpdateMyFlashcardArgs = {
+  cardId: Scalars['ID']['input'];
+  input: PersonalFlashcardInput;
+  setId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpdateMyFlashcardSetArgs = {
+  id: Scalars['ID']['input'];
+  input: SavePersonalFlashcardSetInput;
+};
+
+
 export type MutationUpdateProfileArgs = {
   input: UpdateProfileInput;
 };
@@ -2933,6 +3019,50 @@ export enum OverviewContentKind {
   SPEAKING_PROMPT = 'SPEAKING_PROMPT',
   WRITING_ASSESSMENT = 'WRITING_ASSESSMENT'
 }
+
+/** A card in the owner's editor: what they wrote, without study progress. */
+export type PersonalFlashcard = {
+  __typename?: 'PersonalFlashcard';
+  definitionEn?: Maybe<Scalars['String']['output']>;
+  definitionVi: Scalars['String']['output'];
+  exampleSentence?: Maybe<Scalars['String']['output']>;
+  exampleTranslationVi?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  ipaUs?: Maybe<Scalars['String']['output']>;
+  lemma: Scalars['String']['output'];
+  mnemonicTipVi?: Maybe<Scalars['String']['output']>;
+  orderNo: Scalars['Int']['output'];
+  partOfSpeech?: Maybe<Scalars['String']['output']>;
+};
+
+export type PersonalFlashcardInput = {
+  definitionEn?: InputMaybe<Scalars['String']['input']>;
+  definitionVi: Scalars['String']['input'];
+  exampleSentence?: InputMaybe<Scalars['String']['input']>;
+  exampleTranslationVi?: InputMaybe<Scalars['String']['input']>;
+  ipaUs?: InputMaybe<Scalars['String']['input']>;
+  lemma: Scalars['String']['input'];
+  mnemonicTipVi?: InputMaybe<Scalars['String']['input']>;
+  partOfSpeech?: InputMaybe<Scalars['String']['input']>;
+};
+
+/**
+ * A learner's own set as its owner edits it. Send version back with the next
+ * save; a stale one is refused rather than overwriting a newer save.
+ */
+export type PersonalFlashcardSet = {
+  __typename?: 'PersonalFlashcardSet';
+  cards: Array<PersonalFlashcard>;
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  /** Friends a SELECTED_FRIENDS set is shown to - only those still friends. */
+  sharedWith: Array<FlashcardPerson>;
+  targetLevel?: Maybe<Scalars['String']['output']>;
+  topic: Scalars['String']['output'];
+  version: Scalars['Int']['output'];
+  visibility: FlashcardSetVisibility;
+};
 
 /**
  * What anyone may see of an account on its wall. Deliberately nothing about
@@ -3112,6 +3242,11 @@ export type Query = {
    */
   levelCheckWeights: LevelCheckWeights;
   me: Me;
+  /**
+   * One of the caller's own sets, for the editor. Not found for anyone
+   * else's, even one the caller can study.
+   */
+  myFlashcardSet: PersonalFlashcardSet;
   myFullTestSittings: Array<FullTestSitting>;
   myTourStatus: UserTourStatus;
   outgoingFriendRequests: FriendRequestPage;
@@ -3416,6 +3551,7 @@ export type QueryFlashcardSetSummaryArgs = {
 
 export type QueryFlashcardSetsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
+  scope?: InputMaybe<FlashcardSetScope>;
   size?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
@@ -3463,6 +3599,11 @@ export type QueryIncomingFriendRequestsArgs = {
 
 
 export type QueryLevelCheckArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryMyFlashcardSetArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -3974,6 +4115,23 @@ export type SaveFullTestInput = {
   version?: InputMaybe<Scalars['Int']['input']>;
   writingTask1Id: Scalars['ID']['input'];
   writingTask2Id: Scalars['ID']['input'];
+};
+
+export type SavePersonalFlashcardSetInput = {
+  /**
+   * Read on create only. After that, cards are edited one at a time so that
+   * progress on untouched cards is kept.
+   */
+  cards?: InputMaybe<Array<PersonalFlashcardInput>>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** Required, and non-empty, for SELECTED_FRIENDS; empty otherwise. */
+  friendIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  name: Scalars['String']['input'];
+  targetLevel?: InputMaybe<Scalars['String']['input']>;
+  topic: Scalars['String']['input'];
+  /** Required when editing: the version the editor loaded. */
+  version?: InputMaybe<Scalars['Int']['input']>;
+  visibility: FlashcardSetVisibility;
 };
 
 /**

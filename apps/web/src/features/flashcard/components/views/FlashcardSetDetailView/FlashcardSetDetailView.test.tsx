@@ -3,6 +3,10 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { theme } from "@/lib/mantine/theme";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
+import {
+  FlashcardSetKind,
+  FlashcardSetVisibility,
+} from "@/lib/graphql/generated";
 import type { FlashcardSet } from "../../../types";
 import { FlashcardSetList } from "../../blocks/FlashcardSetList";
 import { FlashcardSetDetailView } from "./index";
@@ -23,6 +27,10 @@ const set: FlashcardSet = {
   dueCount: 0,
   masteredCount: 0,
   lastStudiedAt: null,
+  kind: FlashcardSetKind.CATALOGUE,
+  visibility: FlashcardSetVisibility.PUBLIC,
+  canEdit: false,
+  owner: null,
 };
 
 function renderSet(overrides: Partial<FlashcardSet>, withList = false) {

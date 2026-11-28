@@ -74,6 +74,7 @@ export function FlashcardFilters({
               { value: "due", label: t.flashcard.sortDue },
               { value: "progress", label: t.flashcard.sortProgress },
               { value: "cards", label: t.flashcard.sortCards },
+              { value: "recent", label: isVi ? "Mới tạo" : "Newest" },
             ]}
             style={{ width: 190 }}
           />
