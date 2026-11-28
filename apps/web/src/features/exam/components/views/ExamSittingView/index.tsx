@@ -53,9 +53,13 @@ import { useExamTimer } from "../../../hooks/useExamTimer";
 import {
   EXAM_LOCAL_STORAGE_PREFIX,
   PART_SHEET_ANCHOR_ID,
-  questionAnchorId,
 } from "../../../constants/examSitting";
-import { partIndexOf, partsOf, type ExamPartEntry } from "../../../examParts";
+import {
+  partIndexOf,
+  partsOf,
+  questionScrollAnchorId,
+  type ExamPartEntry,
+} from "../../../examParts";
 
 import { fullTestSittingPath } from "../../../constants/fullTestLink";
 import { fullTestPath } from "@/shared/constants/fullTestNavigation";
@@ -1030,13 +1034,17 @@ export function ExamSittingView({
               currentIndex={currentIndex}
               answers={answers}
               flaggedQuestionIds={flaggedIds}
-              onSelectQuestion={(index) =>
+              onSelectQuestion={(index) => {
+                const item = flatQuestions[index];
+                const questionSet =
+                  paper.sections[item.sectionIndex].parts[item.partIndex]
+                    .questionSets[item.questionSetIndex];
                 navigate(
                   index,
                   "jump",
-                  questionAnchorId(flatQuestions[index].questionId),
-                )
-              }
+                  questionScrollAnchorId(questionSet, item.questionId),
+                );
+              }}
             />
           </Grid.Col>
         </Grid>

@@ -1,4 +1,6 @@
 import type { FlatQuestionItem } from "./components/blocks/QuestionPalette";
+import { questionAnchorId, questionSetAnchorId } from "./constants/examSitting";
+import type { ExamPaperQuestionSet } from "./types";
 
 /** One part of the paper, as the part tabs and the palette list it. */
 export type ExamPartEntry = {
@@ -71,4 +73,29 @@ export function partLabel(
     part.sectionType.charAt(0).toUpperCase() +
     part.sectionType.slice(1).toLowerCase();
   return `${section} · ${part.title}`;
+}
+
+/**
+ * Whether a question set brings material of its own - a passage, a picture, a
+ * recording, or the words that introduce it - shown once above its questions.
+ */
+export function hasSetMaterial(set: ExamPaperQuestionSet): boolean {
+  return Boolean(
+    set.content || set.audioUrl || set.imageUrl || set.instruction || set.title,
+  );
+}
+
+/**
+ * Where to scroll to bring a question into view. The first question of a set
+ * with material is read with it - the picture or the recording comes before it
+ * - so the set's block is brought to the top, not the question below it; any
+ * other question is brought up itself.
+ */
+export function questionScrollAnchorId(
+  set: ExamPaperQuestionSet,
+  questionId: string,
+): string {
+  return hasSetMaterial(set) && set.questions[0]?.id === questionId
+    ? questionSetAnchorId(set.id)
+    : questionAnchorId(questionId);
 }
