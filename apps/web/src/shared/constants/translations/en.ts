@@ -586,7 +586,6 @@ export const en: AppTranslations = {
     aiAnalysisLabel: "AI Analysis",
     searchPlaceholder: "Search by test title or series…",
     clearSearchAria: "Clear search keyword",
-    sortByLabel: "Sort by:",
     sortNewest: "Newest",
     sortLevelAsc: "Difficulty: Easy → Hard",
     sortLevelDesc: "Difficulty: Hard → Easy",

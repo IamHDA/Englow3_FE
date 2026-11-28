@@ -6,7 +6,7 @@ import type {
   ExamLibraryQuery,
   ExamOutlineQuery,
 } from "@/lib/graphql/generated/documents";
-import type { SortKey } from "./constants/examLibrary";
+import type { FullTestSortKey, SortKey } from "./constants/examLibrary";
 
 /**
  * Đề thi như người học nhìn thấy trong lúc làm bài. Lấy từ `attemptPaper` chứ
@@ -56,5 +56,7 @@ export type ExamFiltersState = {
   targetLevel: TargetLevel | "ALL";
   attemptStatus: string;
   sortBy: SortKey;
+  /** The order of an IELTS tab's full tests, kept apart from the papers' `sortBy`. */
+  fullTestSortBy: FullTestSortKey;
   page: number;
 };

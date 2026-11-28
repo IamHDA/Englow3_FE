@@ -660,7 +660,6 @@ export interface ExamTranslations {
   aiAnalysisLabel: string;
   searchPlaceholder: string;
   clearSearchAria: string;
-  sortByLabel: string;
   sortNewest: string;
   sortLevelAsc: string;
   sortLevelDesc: string;

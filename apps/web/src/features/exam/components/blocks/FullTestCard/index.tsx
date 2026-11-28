@@ -2,6 +2,7 @@ import { Award, CalendarClock, Layers } from "lucide-react";
 
 import { LibraryCard } from "@/shared/components/LibraryCard";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { bestBand } from "../../../fullTestOrder";
 import type { IeltsFullTestCatalogueQuery } from "@/lib/graphql/generated/documents";
 
 type FullTest = IeltsFullTestCatalogueQuery["fullTests"][number];
@@ -24,10 +25,7 @@ export function FullTestCard({ test, sittings }: FullTestCardProps) {
   const latest = sittings[0];
   const open = latest?.status === "IN_PROGRESS";
   const awaiting = latest?.status === "AWAITING_GRADES";
-  const bands = sittings
-    .map((sitting) => sitting.overallBand)
-    .filter((band): band is number => band != null);
-  const best = bands.length > 0 ? Math.max(...bands) : null;
+  const best = bestBand(sittings);
 
   const meta = [
     {
