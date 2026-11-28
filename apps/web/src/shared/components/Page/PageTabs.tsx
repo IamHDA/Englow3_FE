@@ -20,6 +20,12 @@ type PageTabsProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   tabs: PageTab<T>[];
+  /**
+   * Stretch across the row (the default, for a page's views on their own
+   * line). Off, the control is as wide as its tabs and sits beside others,
+   * as the exam type does in the library's filter bar.
+   */
+  fullWidth?: boolean;
 };
 
 /**
@@ -32,10 +38,11 @@ export function PageTabs<T extends string>({
   value,
   onChange,
   tabs,
+  fullWidth = true,
 }: PageTabsProps<T>) {
   return (
     <SegmentedControl
-      fullWidth
+      fullWidth={fullWidth}
       radius="md"
       classNames={{ root: classes.root, control: classes.control }}
       value={value}
