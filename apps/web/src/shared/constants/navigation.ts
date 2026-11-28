@@ -34,12 +34,6 @@ export function getStudyLinks(t?: AppTranslations["nav"]): StudyLink[] {
   const nav = t || vi.nav;
   return [
     {
-      label: nav.pronunciation,
-      description: nav.pronunciationDesc,
-      href: "/study/pronunciation",
-      icon: Mic,
-    },
-    {
       label: nav.flashcards,
       description: nav.flashcardsDesc,
       href: "/study/flashcards",

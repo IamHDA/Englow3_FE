@@ -22,3 +22,8 @@ export function questionAnchorId(questionId: string): string {
 
 /** The top of the part sheet, scrolled to when another part is opened. */
 export const PART_SHEET_ANCHOR_ID = "exam-part-sheet";
+
+/** The block of a question set - its material and its questions - for scrolling to it. */
+export function questionSetAnchorId(questionSetId: string): string {
+  return `exam-question-set-${questionSetId}`;
+}

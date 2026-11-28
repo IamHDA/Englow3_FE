@@ -63,15 +63,6 @@ export const LEARNER_TOUR: readonly TourStep[] = [
       "Open Dictation, choose a lesson, listen and type what you hear. Review the transcript and mistakes after submitting.",
   },
   {
-    target: "learner-pronunciation",
-    titleVi: "Luyện phát âm",
-    titleEn: "Practise pronunciation",
-    bodyVi:
-      "Mở Phát âm để chọn bài luyện và ghi âm. Phân tích phát âm xuất hiện khi dịch vụ chấm giọng nói được bật.",
-    bodyEn:
-      "Open Pronunciation to choose a lesson and record yourself. Analysis is available when speech assessment is enabled.",
-  },
-  {
     target: "learner-ai-tutor",
     titleVi: "Hỏi gia sư AI",
     titleEn: "Ask the AI tutor",

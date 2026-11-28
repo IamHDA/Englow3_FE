@@ -116,14 +116,6 @@ const SHORTCUTS: Shortcut[] = [
     tone: "teal",
   },
   {
-    href: "/study/pronunciation",
-    tourTarget: "learner-pronunciation",
-    icon: Mic,
-    vi: "Phát âm",
-    en: "Pronunciation",
-    tone: "orange",
-  },
-  {
     href: "/exams",
     tourTarget: "learner-exams",
     icon: ClipboardCheck,

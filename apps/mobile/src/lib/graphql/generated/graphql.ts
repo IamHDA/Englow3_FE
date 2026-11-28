@@ -8,6 +8,57 @@ import { DocumentNode } from 'graphql';
 import * as ApolloReactCommon from '@apollo/client/react';
 import * as ApolloReactHooks from '@apollo/client/react';
 const defaultOptions = {} as const;
+export type SpeakingPromptFieldsFragment = { id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null };
+
+export type SpeakingAttemptFieldsFragment = { id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> };
+
+export type SpeakingPromptsQueryVariables = Exact<{
+  category?: string | null | undefined;
+  title?: string | null | undefined;
+  page?: number | null | undefined;
+  size?: number | null | undefined;
+}>;
+
+
+export type SpeakingPromptsQuery = { speakingPrompts: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null }> } };
+
+export type SpeakingPromptQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type SpeakingPromptQuery = { speakingPrompt: { id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null } };
+
+export type SpeakingAttemptQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type SpeakingAttemptQuery = { speakingAttempt: { id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> } };
+
+export type SpeakingAttemptsQueryVariables = Exact<{
+  promptId: string | number;
+}>;
+
+
+export type SpeakingAttemptsQuery = { speakingAttempts: Array<{ id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> }> };
+
+export type StartSpeakingAttemptMutationVariables = Exact<{
+  promptId: string | number;
+  contentType: string;
+  contentLength: number;
+}>;
+
+
+export type StartSpeakingAttemptMutation = { startSpeakingAttempt: { attemptId: string, uploadUrl: string, contentType: string, expiresInSeconds: number } };
+
+export type SubmitSpeakingAttemptMutationVariables = Exact<{
+  attemptId: string | number;
+}>;
+
+
+export type SubmitSpeakingAttemptMutation = { submitSpeakingAttempt: { id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> } };
+
 export type AvatarPresetsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1478,57 +1529,6 @@ export type CompleteOnboardingMutationVariables = Exact<{ [key: string]: never; 
 
 export type CompleteOnboardingMutation = { completeOnboarding: { step: Types.OnboardingStep, learningPurposeIds: Array<number>, certificateLearner: boolean, targetCertificateType: string | null, currentLevel: Types.CefrLevel | null, targetScore: number | null, targetDate: string | null, targetLevel: Types.CefrLevel | null, dailyStudyMinutes: number | null, targetSkills: Array<Types.LearningSkill>, placementAttemptId: string | null } };
 
-export type SpeakingPromptFieldsFragment = { id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null };
-
-export type SpeakingAttemptFieldsFragment = { id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> };
-
-export type SpeakingPromptsQueryVariables = Exact<{
-  category?: string | null | undefined;
-  title?: string | null | undefined;
-  page?: number | null | undefined;
-  size?: number | null | undefined;
-}>;
-
-
-export type SpeakingPromptsQuery = { speakingPrompts: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null }> } };
-
-export type SpeakingPromptQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type SpeakingPromptQuery = { speakingPrompt: { id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null } };
-
-export type SpeakingAttemptQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type SpeakingAttemptQuery = { speakingAttempt: { id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> } };
-
-export type SpeakingAttemptsQueryVariables = Exact<{
-  promptId: string | number;
-}>;
-
-
-export type SpeakingAttemptsQuery = { speakingAttempts: Array<{ id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> }> };
-
-export type StartSpeakingAttemptMutationVariables = Exact<{
-  promptId: string | number;
-  contentType: string;
-  contentLength: number;
-}>;
-
-
-export type StartSpeakingAttemptMutation = { startSpeakingAttempt: { attemptId: string, uploadUrl: string, contentType: string, expiresInSeconds: number } };
-
-export type SubmitSpeakingAttemptMutationVariables = Exact<{
-  attemptId: string | number;
-}>;
-
-
-export type SubmitSpeakingAttemptMutation = { submitSpeakingAttempt: { id: string, speakingPromptId: string, promptTitle: string, referenceText: string, status: Types.SpeakingAttemptStatus, audioUrl: string, recognizedText: string | null, accuracyPercent: number | null, fluencyPercent: number | null, completenessPercent: number | null, prosodyPercent: number | null, pronunciationPercent: number | null, errorCode: string | null, createdAt: string, assessedAt: string | null, words: Array<{ orderNo: number, word: string, accuracyPercent: number | null, errorType: string | null, offsetMs: number | null, durationMs: number | null, phonemes: Array<{ phoneme: string, accuracy: number | null }> }> } };
-
 export type DailyPathQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1670,6 +1670,8 @@ export type CurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CurrentUserQuery = { me: { id: string, email: string, fullName: string, displayName: string, gender: Types.Gender | null, birthDate: string | null, avatarUrl: string | null, bannerUrl: string | null, onboardingStep: Types.OnboardingStep, role: Types.Role, onboardingState: { certificateLearner: boolean, currentLevel: Types.CefrLevel | null, targetCertificateType: string | null, targetScore: number | null, targetDate: string | null, targetLevel: Types.CefrLevel | null, dailyStudyMinutes: number | null, targetSkills: Array<Types.LearningSkill>, placementAttemptId: string | null } | null } };
 
+export const SpeakingPromptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
+export const SpeakingAttemptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
 export const LevelCheckWeightChangeFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LevelCheckWeightChangeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LevelCheckWeightChange"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"purposeCode"}},{"kind":"Field","name":{"kind":"Name","value":"vocabulary"}},{"kind":"Field","name":{"kind":"Name","value":"listening"}},{"kind":"Field","name":{"kind":"Name","value":"speaking"}},{"kind":"Field","name":{"kind":"Name","value":"priority"}},{"kind":"Field","name":{"kind":"Name","value":"effectiveFrom"}},{"kind":"Field","name":{"kind":"Name","value":"changedBy"}}]}}]} as unknown as DocumentNode;
 export const LevelCheckWeightsFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LevelCheckWeightsFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LevelCheckWeights"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"purposes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"purposeCode"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"inForce"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"LevelCheckWeightChangeFields"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"history"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"LevelCheckWeightChangeFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LevelCheckWeightChangeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LevelCheckWeightChange"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"purposeCode"}},{"kind":"Field","name":{"kind":"Name","value":"vocabulary"}},{"kind":"Field","name":{"kind":"Name","value":"listening"}},{"kind":"Field","name":{"kind":"Name","value":"speaking"}},{"kind":"Field","name":{"kind":"Name","value":"priority"}},{"kind":"Field","name":{"kind":"Name","value":"effectiveFrom"}},{"kind":"Field","name":{"kind":"Name","value":"changedBy"}}]}}]} as unknown as DocumentNode;
 export const TutorMessageFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TutorMessageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TutorMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"role"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"model"}},{"kind":"Field","name":{"kind":"Name","value":"reported"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"answeredAt"}},{"kind":"Field","name":{"kind":"Name","value":"revision"}},{"kind":"Field","name":{"kind":"Name","value":"restartCount"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"correction"}},{"kind":"Field","name":{"kind":"Name","value":"reportStatus"}},{"kind":"Field","name":{"kind":"Name","value":"sources"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"label"}},{"kind":"Field","name":{"kind":"Name","value":"resourceId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"versionNumber"}},{"kind":"Field","name":{"kind":"Name","value":"excerpt"}}]}}]}}]} as unknown as DocumentNode;
@@ -1707,8 +1709,6 @@ export const AdminFullTestFieldsFragmentDoc = {"kind":"Document","definitions":[
 export const FullTestSittingFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
 export const GenerationRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"taskIds"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
 export const OnboardingStateFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"OnboardingStateFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"OnboardingState"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"learningPurposeIds"}},{"kind":"Field","name":{"kind":"Name","value":"certificateLearner"}},{"kind":"Field","name":{"kind":"Name","value":"targetCertificateType"}},{"kind":"Field","name":{"kind":"Name","value":"currentLevel"}},{"kind":"Field","name":{"kind":"Name","value":"targetScore"}},{"kind":"Field","name":{"kind":"Name","value":"targetDate"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"dailyStudyMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"targetSkills"}},{"kind":"Field","name":{"kind":"Name","value":"placementAttemptId"}}]}}]} as unknown as DocumentNode;
-export const SpeakingPromptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
-export const SpeakingAttemptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
 export const QuizFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Quiz"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"timeLimitSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"passingScorePercent"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}},{"kind":"Field","name":{"kind":"Name","value":"attemptCount"}}]}}]} as unknown as DocumentNode;
 export const QuizAttemptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"quizId"}},{"kind":"Field","name":{"kind":"Name","value":"quizTitle"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"score"}},{"kind":"Field","name":{"kind":"Name","value":"maxScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"passed"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}}]}}]} as unknown as DocumentNode;
 export const QuizReviewFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizReviewFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizQuestionReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"questionType"}},{"kind":"Field","name":{"kind":"Name","value":"prompt"}},{"kind":"Field","name":{"kind":"Name","value":"userAnswerText"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerText"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"pointsEarned"}},{"kind":"Field","name":{"kind":"Name","value":"pointsPossible"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}}]}}]} as unknown as DocumentNode;
@@ -1716,6 +1716,213 @@ export const RoadmapFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind
 export const LevelCheckFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LevelCheckFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LevelCheck"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"purpose"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"milestoneId"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"speakingTaskId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"speakingAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"speakingSkipped"}},{"kind":"Field","name":{"kind":"Name","value":"speakingFailed"}},{"kind":"Field","name":{"kind":"Name","value":"vocabLevel"}},{"kind":"Field","name":{"kind":"Name","value":"listeningLevel"}},{"kind":"Field","name":{"kind":"Name","value":"speakingLevel"}},{"kind":"Field","name":{"kind":"Name","value":"resultLevel"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalLevel"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
 export const TranslationSetFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TranslationSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TranslationSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"itemCount"}},{"kind":"Field","name":{"kind":"Name","value":"gradedCount"}}]}}]} as unknown as DocumentNode;
 export const TranslationAttemptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TranslationAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TranslationAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"setId"}},{"kind":"Field","name":{"kind":"Name","value":"itemId"}},{"kind":"Field","name":{"kind":"Name","value":"sourceVi"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"score"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"referenceEn"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradedAt"}},{"kind":"Field","name":{"kind":"Name","value":"feedback"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"verdict"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"improved"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"meaning"}},{"kind":"Field","name":{"kind":"Name","value":"grammar"}},{"kind":"Field","name":{"kind":"Name","value":"vocabulary"}},{"kind":"Field","name":{"kind":"Name","value":"naturalness"}}]}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"original"}},{"kind":"Field","name":{"kind":"Name","value":"correction"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}}]}}]}}]}}]} as unknown as DocumentNode;
+export const SpeakingPromptsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingPrompts"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"category"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingPrompts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"category"},"value":{"kind":"Variable","name":{"kind":"Name","value":"category"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingPromptFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useSpeakingPromptsQuery__
+ *
+ * To run a query within a React component, call `useSpeakingPromptsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSpeakingPromptsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSpeakingPromptsQuery({
+ *   variables: {
+ *      category: // value for 'category'
+ *      title: // value for 'title'
+ *      page: // value for 'page'
+ *      size: // value for 'size'
+ *   },
+ * });
+ */
+export function useSpeakingPromptsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>(SpeakingPromptsDocument, options);
+      }
+export function useSpeakingPromptsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>(SpeakingPromptsDocument, options);
+        }
+export function useSpeakingPromptsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useSpeakingPromptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptsQuery | undefined, SpeakingPromptsQueryVariables>;
+export function useSpeakingPromptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>(SpeakingPromptsDocument, options as any);
+        }
+export type SpeakingPromptsQueryHookResult = ReturnType<typeof useSpeakingPromptsQuery>;
+export type SpeakingPromptsLazyQueryHookResult = ReturnType<typeof useSpeakingPromptsLazyQuery>;
+export type SpeakingPromptsSuspenseQueryHookResult = ReturnType<typeof useSpeakingPromptsSuspenseQuery>;
+export type SpeakingPromptsQueryResult = ApolloReactCommon.QueryResult<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>;
+export const SpeakingPromptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingPrompt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingPrompt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingPromptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useSpeakingPromptQuery__
+ *
+ * To run a query within a React component, call `useSpeakingPromptQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSpeakingPromptQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSpeakingPromptQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useSpeakingPromptQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables> & ({ variables: SpeakingPromptQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SpeakingPromptQuery, SpeakingPromptQueryVariables>(SpeakingPromptDocument, options);
+      }
+export function useSpeakingPromptLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SpeakingPromptQuery, SpeakingPromptQueryVariables>(SpeakingPromptDocument, options);
+        }
+export function useSpeakingPromptSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptQuery, SpeakingPromptQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useSpeakingPromptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptQuery | undefined, SpeakingPromptQueryVariables>;
+export function useSpeakingPromptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<SpeakingPromptQuery, SpeakingPromptQueryVariables>(SpeakingPromptDocument, options as any);
+        }
+export type SpeakingPromptQueryHookResult = ReturnType<typeof useSpeakingPromptQuery>;
+export type SpeakingPromptLazyQueryHookResult = ReturnType<typeof useSpeakingPromptLazyQuery>;
+export type SpeakingPromptSuspenseQueryHookResult = ReturnType<typeof useSpeakingPromptSuspenseQuery>;
+export type SpeakingPromptQueryResult = ApolloReactCommon.QueryResult<SpeakingPromptQuery, SpeakingPromptQueryVariables>;
+export const SpeakingAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useSpeakingAttemptQuery__
+ *
+ * To run a query within a React component, call `useSpeakingAttemptQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSpeakingAttemptQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSpeakingAttemptQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useSpeakingAttemptQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables> & ({ variables: SpeakingAttemptQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>(SpeakingAttemptDocument, options);
+      }
+export function useSpeakingAttemptLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>(SpeakingAttemptDocument, options);
+        }
+export function useSpeakingAttemptSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useSpeakingAttemptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptQuery | undefined, SpeakingAttemptQueryVariables>;
+export function useSpeakingAttemptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>(SpeakingAttemptDocument, options as any);
+        }
+export type SpeakingAttemptQueryHookResult = ReturnType<typeof useSpeakingAttemptQuery>;
+export type SpeakingAttemptLazyQueryHookResult = ReturnType<typeof useSpeakingAttemptLazyQuery>;
+export type SpeakingAttemptSuspenseQueryHookResult = ReturnType<typeof useSpeakingAttemptSuspenseQuery>;
+export type SpeakingAttemptQueryResult = ApolloReactCommon.QueryResult<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>;
+export const SpeakingAttemptsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingAttempts"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingAttempts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"promptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useSpeakingAttemptsQuery__
+ *
+ * To run a query within a React component, call `useSpeakingAttemptsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSpeakingAttemptsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSpeakingAttemptsQuery({
+ *   variables: {
+ *      promptId: // value for 'promptId'
+ *   },
+ * });
+ */
+export function useSpeakingAttemptsQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables> & ({ variables: SpeakingAttemptsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>(SpeakingAttemptsDocument, options);
+      }
+export function useSpeakingAttemptsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>(SpeakingAttemptsDocument, options);
+        }
+export function useSpeakingAttemptsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useSpeakingAttemptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptsQuery | undefined, SpeakingAttemptsQueryVariables>;
+export function useSpeakingAttemptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>(SpeakingAttemptsDocument, options as any);
+        }
+export type SpeakingAttemptsQueryHookResult = ReturnType<typeof useSpeakingAttemptsQuery>;
+export type SpeakingAttemptsLazyQueryHookResult = ReturnType<typeof useSpeakingAttemptsLazyQuery>;
+export type SpeakingAttemptsSuspenseQueryHookResult = ReturnType<typeof useSpeakingAttemptsSuspenseQuery>;
+export type SpeakingAttemptsQueryResult = ApolloReactCommon.QueryResult<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>;
+export const StartSpeakingAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartSpeakingAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startSpeakingAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"promptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentType"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentLength"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"uploadUrl"}},{"kind":"Field","name":{"kind":"Name","value":"contentType"}},{"kind":"Field","name":{"kind":"Name","value":"expiresInSeconds"}}]}}]}}]} as unknown as DocumentNode;
+export type StartSpeakingAttemptMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>) => Promise<any>;
+
+/**
+ * __useStartSpeakingAttemptMutation__
+ *
+ * To run a mutation, you first call `useStartSpeakingAttemptMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useStartSpeakingAttemptMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [startSpeakingAttemptMutation, { data, loading, error }] = useStartSpeakingAttemptMutation({
+ *   variables: {
+ *      promptId: // value for 'promptId'
+ *      contentType: // value for 'contentType'
+ *      contentLength: // value for 'contentLength'
+ *   },
+ * });
+ */
+export function useStartSpeakingAttemptMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>(StartSpeakingAttemptDocument, options);
+      }
+export type StartSpeakingAttemptMutationHookResult = ReturnType<typeof useStartSpeakingAttemptMutation>;
+export type StartSpeakingAttemptMutationResult = ApolloReactCommon.MutationResult<StartSpeakingAttemptMutation>;
+export type StartSpeakingAttemptMutationOptions = ApolloReactCommon.MutationHookOptions<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>;
+export const SubmitSpeakingAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SubmitSpeakingAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"attemptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitSpeakingAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"attemptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"attemptId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
+export type SubmitSpeakingAttemptMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>) => Promise<any>;
+
+/**
+ * __useSubmitSpeakingAttemptMutation__
+ *
+ * To run a mutation, you first call `useSubmitSpeakingAttemptMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useSubmitSpeakingAttemptMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [submitSpeakingAttemptMutation, { data, loading, error }] = useSubmitSpeakingAttemptMutation({
+ *   variables: {
+ *      attemptId: // value for 'attemptId'
+ *   },
+ * });
+ */
+export function useSubmitSpeakingAttemptMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>(SubmitSpeakingAttemptDocument, options);
+      }
+export type SubmitSpeakingAttemptMutationHookResult = ReturnType<typeof useSubmitSpeakingAttemptMutation>;
+export type SubmitSpeakingAttemptMutationResult = ApolloReactCommon.MutationResult<SubmitSpeakingAttemptMutation>;
+export type SubmitSpeakingAttemptMutationOptions = ApolloReactCommon.MutationHookOptions<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>;
 export const AvatarPresetsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"AvatarPresets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"avatarPresets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -7615,213 +7822,6 @@ export function useCompleteOnboardingMutation(baseOptions?: ApolloReactHooks.Mut
 export type CompleteOnboardingMutationHookResult = ReturnType<typeof useCompleteOnboardingMutation>;
 export type CompleteOnboardingMutationResult = ApolloReactCommon.MutationResult<CompleteOnboardingMutation>;
 export type CompleteOnboardingMutationOptions = ApolloReactCommon.MutationHookOptions<CompleteOnboardingMutation, CompleteOnboardingMutationVariables>;
-export const SpeakingPromptsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingPrompts"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"category"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingPrompts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"category"},"value":{"kind":"Variable","name":{"kind":"Name","value":"category"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingPromptFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useSpeakingPromptsQuery__
- *
- * To run a query within a React component, call `useSpeakingPromptsQuery` and pass it any options that fit your needs.
- * When your component renders, `useSpeakingPromptsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useSpeakingPromptsQuery({
- *   variables: {
- *      category: // value for 'category'
- *      title: // value for 'title'
- *      page: // value for 'page'
- *      size: // value for 'size'
- *   },
- * });
- */
-export function useSpeakingPromptsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>(SpeakingPromptsDocument, options);
-      }
-export function useSpeakingPromptsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>(SpeakingPromptsDocument, options);
-        }
-export function useSpeakingPromptsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useSpeakingPromptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptsQuery | undefined, SpeakingPromptsQueryVariables>;
-export function useSpeakingPromptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>(SpeakingPromptsDocument, options as any);
-        }
-export type SpeakingPromptsQueryHookResult = ReturnType<typeof useSpeakingPromptsQuery>;
-export type SpeakingPromptsLazyQueryHookResult = ReturnType<typeof useSpeakingPromptsLazyQuery>;
-export type SpeakingPromptsSuspenseQueryHookResult = ReturnType<typeof useSpeakingPromptsSuspenseQuery>;
-export type SpeakingPromptsQueryResult = ApolloReactCommon.QueryResult<SpeakingPromptsQuery, SpeakingPromptsQueryVariables>;
-export const SpeakingPromptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingPrompt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingPrompt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingPromptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useSpeakingPromptQuery__
- *
- * To run a query within a React component, call `useSpeakingPromptQuery` and pass it any options that fit your needs.
- * When your component renders, `useSpeakingPromptQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useSpeakingPromptQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useSpeakingPromptQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables> & ({ variables: SpeakingPromptQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<SpeakingPromptQuery, SpeakingPromptQueryVariables>(SpeakingPromptDocument, options);
-      }
-export function useSpeakingPromptLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<SpeakingPromptQuery, SpeakingPromptQueryVariables>(SpeakingPromptDocument, options);
-        }
-export function useSpeakingPromptSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptQuery, SpeakingPromptQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useSpeakingPromptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingPromptQuery | undefined, SpeakingPromptQueryVariables>;
-export function useSpeakingPromptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingPromptQuery, SpeakingPromptQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<SpeakingPromptQuery, SpeakingPromptQueryVariables>(SpeakingPromptDocument, options as any);
-        }
-export type SpeakingPromptQueryHookResult = ReturnType<typeof useSpeakingPromptQuery>;
-export type SpeakingPromptLazyQueryHookResult = ReturnType<typeof useSpeakingPromptLazyQuery>;
-export type SpeakingPromptSuspenseQueryHookResult = ReturnType<typeof useSpeakingPromptSuspenseQuery>;
-export type SpeakingPromptQueryResult = ApolloReactCommon.QueryResult<SpeakingPromptQuery, SpeakingPromptQueryVariables>;
-export const SpeakingAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useSpeakingAttemptQuery__
- *
- * To run a query within a React component, call `useSpeakingAttemptQuery` and pass it any options that fit your needs.
- * When your component renders, `useSpeakingAttemptQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useSpeakingAttemptQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useSpeakingAttemptQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables> & ({ variables: SpeakingAttemptQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>(SpeakingAttemptDocument, options);
-      }
-export function useSpeakingAttemptLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>(SpeakingAttemptDocument, options);
-        }
-export function useSpeakingAttemptSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useSpeakingAttemptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptQuery | undefined, SpeakingAttemptQueryVariables>;
-export function useSpeakingAttemptSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>(SpeakingAttemptDocument, options as any);
-        }
-export type SpeakingAttemptQueryHookResult = ReturnType<typeof useSpeakingAttemptQuery>;
-export type SpeakingAttemptLazyQueryHookResult = ReturnType<typeof useSpeakingAttemptLazyQuery>;
-export type SpeakingAttemptSuspenseQueryHookResult = ReturnType<typeof useSpeakingAttemptSuspenseQuery>;
-export type SpeakingAttemptQueryResult = ApolloReactCommon.QueryResult<SpeakingAttemptQuery, SpeakingAttemptQueryVariables>;
-export const SpeakingAttemptsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingAttempts"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingAttempts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"promptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useSpeakingAttemptsQuery__
- *
- * To run a query within a React component, call `useSpeakingAttemptsQuery` and pass it any options that fit your needs.
- * When your component renders, `useSpeakingAttemptsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useSpeakingAttemptsQuery({
- *   variables: {
- *      promptId: // value for 'promptId'
- *   },
- * });
- */
-export function useSpeakingAttemptsQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables> & ({ variables: SpeakingAttemptsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>(SpeakingAttemptsDocument, options);
-      }
-export function useSpeakingAttemptsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>(SpeakingAttemptsDocument, options);
-        }
-export function useSpeakingAttemptsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useSpeakingAttemptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<SpeakingAttemptsQuery | undefined, SpeakingAttemptsQueryVariables>;
-export function useSpeakingAttemptsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>(SpeakingAttemptsDocument, options as any);
-        }
-export type SpeakingAttemptsQueryHookResult = ReturnType<typeof useSpeakingAttemptsQuery>;
-export type SpeakingAttemptsLazyQueryHookResult = ReturnType<typeof useSpeakingAttemptsLazyQuery>;
-export type SpeakingAttemptsSuspenseQueryHookResult = ReturnType<typeof useSpeakingAttemptsSuspenseQuery>;
-export type SpeakingAttemptsQueryResult = ApolloReactCommon.QueryResult<SpeakingAttemptsQuery, SpeakingAttemptsQueryVariables>;
-export const StartSpeakingAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartSpeakingAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startSpeakingAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"promptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"promptId"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentType"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentLength"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"uploadUrl"}},{"kind":"Field","name":{"kind":"Name","value":"contentType"}},{"kind":"Field","name":{"kind":"Name","value":"expiresInSeconds"}}]}}]}}]} as unknown as DocumentNode;
-export type StartSpeakingAttemptMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>) => Promise<any>;
-
-/**
- * __useStartSpeakingAttemptMutation__
- *
- * To run a mutation, you first call `useStartSpeakingAttemptMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartSpeakingAttemptMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startSpeakingAttemptMutation, { data, loading, error }] = useStartSpeakingAttemptMutation({
- *   variables: {
- *      promptId: // value for 'promptId'
- *      contentType: // value for 'contentType'
- *      contentLength: // value for 'contentLength'
- *   },
- * });
- */
-export function useStartSpeakingAttemptMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>(StartSpeakingAttemptDocument, options);
-      }
-export type StartSpeakingAttemptMutationHookResult = ReturnType<typeof useStartSpeakingAttemptMutation>;
-export type StartSpeakingAttemptMutationResult = ApolloReactCommon.MutationResult<StartSpeakingAttemptMutation>;
-export type StartSpeakingAttemptMutationOptions = ApolloReactCommon.MutationHookOptions<StartSpeakingAttemptMutation, StartSpeakingAttemptMutationVariables>;
-export const SubmitSpeakingAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SubmitSpeakingAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"attemptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitSpeakingAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"attemptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"attemptId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPromptId"}},{"kind":"Field","name":{"kind":"Name","value":"promptTitle"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recognizedText"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"fluencyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"completenessPercent"}},{"kind":"Field","name":{"kind":"Name","value":"prosodyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"pronunciationPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"assessedAt"}},{"kind":"Field","name":{"kind":"Name","value":"words"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"errorType"}},{"kind":"Field","name":{"kind":"Name","value":"offsetMs"}},{"kind":"Field","name":{"kind":"Name","value":"durationMs"}},{"kind":"Field","name":{"kind":"Name","value":"phonemes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phoneme"}},{"kind":"Field","name":{"kind":"Name","value":"accuracy"}}]}}]}}]}}]} as unknown as DocumentNode;
-export type SubmitSpeakingAttemptMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>) => Promise<any>;
-
-/**
- * __useSubmitSpeakingAttemptMutation__
- *
- * To run a mutation, you first call `useSubmitSpeakingAttemptMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSubmitSpeakingAttemptMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [submitSpeakingAttemptMutation, { data, loading, error }] = useSubmitSpeakingAttemptMutation({
- *   variables: {
- *      attemptId: // value for 'attemptId'
- *   },
- * });
- */
-export function useSubmitSpeakingAttemptMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>(SubmitSpeakingAttemptDocument, options);
-      }
-export type SubmitSpeakingAttemptMutationHookResult = ReturnType<typeof useSubmitSpeakingAttemptMutation>;
-export type SubmitSpeakingAttemptMutationResult = ApolloReactCommon.MutationResult<SubmitSpeakingAttemptMutation>;
-export type SubmitSpeakingAttemptMutationOptions = ApolloReactCommon.MutationHookOptions<SubmitSpeakingAttemptMutation, SubmitSpeakingAttemptMutationVariables>;
 export const DailyPathDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DailyPath"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dailyPath"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"streakDays"}},{"kind":"Field","name":{"kind":"Name","value":"totalXp"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"xpIntoLevel"}},{"kind":"Field","name":{"kind":"Name","value":"levelCostXp"}},{"kind":"Field","name":{"kind":"Name","value":"tasks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"targetId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"order"}},{"kind":"Field","name":{"kind":"Name","value":"unitsRemaining"}},{"kind":"Field","name":{"kind":"Name","value":"unitsDoneToday"}},{"kind":"Field","name":{"kind":"Name","value":"completionPercent"}},{"kind":"Field","name":{"kind":"Name","value":"xpReward"}}]}},{"kind":"Field","name":{"kind":"Name","value":"quests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"progress"}},{"kind":"Field","name":{"kind":"Name","value":"target"}},{"kind":"Field","name":{"kind":"Name","value":"completed"}}]}},{"kind":"Field","name":{"kind":"Name","value":"roadmapStageTitle"}}]}}]}}]} as unknown as DocumentNode;
 
 /**

@@ -47,8 +47,8 @@ export function AssessmentLibrary({ skill }: { skill: AssessmentSkill }) {
             <Text c="dimmed">
               {skill === "SPEAKING"
                 ? t(
-                    "Trả lời đề bằng lời của bạn. Phát âm — đọc theo mẫu có thư viện riêng.",
-                    "Respond in your own words. Read-aloud pronunciation has its own library.",
+                    "Trả lời đề bằng lời của bạn.",
+                    "Respond in your own words.",
                   )
                 : t(
                     "Viết theo đề, nhận phản hồi và chọn bước luyện tiếp.",
@@ -124,18 +124,6 @@ export function AssessmentLibrary({ skill }: { skill: AssessmentSkill }) {
                   >
                     {t("Luyện kỹ năng khác", "Try another skill")}
                   </Button>
-                  {skill === "SPEAKING" && (
-                    <Button
-                      component={Link}
-                      href="/study/pronunciation"
-                      variant="default"
-                    >
-                      {t(
-                        "Phát âm — đọc theo mẫu",
-                        "Pronunciation — read aloud",
-                      )}
-                    </Button>
-                  )}
                 </Group>
               </Stack>
             </Card>

@@ -127,10 +127,10 @@ describe("UserTourProvider", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("shows ten anchored learner steps and persists a skip", async () => {
+  it("shows nine anchored learner steps and persists a skip", async () => {
     renderTour();
 
-    expect(screen.getByText("Bước 1 / 10")).toBeTruthy();
+    expect(screen.getByText("Bước 1 / 9")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Bỏ qua" }));
 
     await waitFor(() => expect(state.complete).toHaveBeenCalledOnce());
