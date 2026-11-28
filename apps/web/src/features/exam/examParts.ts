@@ -1,6 +1,7 @@
 import type { FlatQuestionItem } from "./components/blocks/QuestionPalette";
 import { questionAnchorId, questionSetAnchorId } from "./constants/examSitting";
-import type { ExamPaperQuestionSet } from "./types";
+import { isExamAnswerPresent, type ExamAnswers } from "./examAnswers";
+import type { ExamPaper, ExamPaperQuestionSet } from "./types";
 
 /** One part of the paper, as the part tabs and the palette list it. */
 export type ExamPartEntry = {
@@ -62,8 +63,8 @@ export function partIndexOf(
  * "Part 1"s of a listening and reading paper are told apart.
  */
 export function partLabel(
-  part: ExamPartEntry,
-  parts: readonly ExamPartEntry[],
+  part: Pick<ExamPartEntry, "sectionIndex" | "sectionType" | "title">,
+  parts: readonly Pick<ExamPartEntry, "sectionIndex">[],
 ): string {
   const multiSection = parts.some(
     (other) => other.sectionIndex !== part.sectionIndex,
@@ -98,4 +99,48 @@ export function questionScrollAnchorId(
   return hasSetMaterial(set) && set.questions[0]?.id === questionId
     ? questionSetAnchorId(set.id)
     : questionAnchorId(questionId);
+}
+
+/** How far a learner got through one part of the paper. */
+export type PartProgress = {
+  id: string;
+  /** "Listening · Part 1" on a paper of more sections, else the part's title. */
+  label: string;
+  answered: number;
+  total: number;
+};
+
+/**
+ * Each part of the paper with how many of its questions have an answer, in
+ * paper order. A question counts once, as it does on the palette and in the
+ * submit dialog - "21–22", choose two, is one question. A part with no
+ * question is left out.
+ */
+export function progressByPart(
+  paper: ExamPaper,
+  answers: ExamAnswers,
+): PartProgress[] {
+  const entries = paper.sections.flatMap((section, sectionIndex) =>
+    section.parts.map((part) => {
+      const questions = part.questionSets.flatMap((set) => set.questions);
+      return {
+        id: part.id,
+        sectionIndex,
+        sectionType: section.sectionType,
+        title: part.title,
+        answered: questions.filter((question) =>
+          isExamAnswerPresent(answers[question.id]),
+        ).length,
+        total: questions.length,
+      };
+    }),
+  );
+  return entries
+    .filter((entry) => entry.total > 0)
+    .map((entry) => ({
+      id: entry.id,
+      label: partLabel(entry, entries),
+      answered: entry.answered,
+      total: entry.total,
+    }));
 }

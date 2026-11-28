@@ -5,9 +5,10 @@ import {
   partIndexOf,
   partLabel,
   partsOf,
+  progressByPart,
   questionScrollAnchorId,
 } from "./examParts";
-import type { ExamPaperQuestionSet } from "./types";
+import type { ExamPaper, ExamPaperQuestionSet } from "./types";
 
 let next = 0;
 function question(
@@ -105,5 +106,45 @@ describe("questionScrollAnchorId", () => {
 
   it("brings up the question itself when the set has no material", () => {
     expect(questionScrollAnchorId(set({}), "q1")).toBe("exam-question-q1");
+  });
+});
+
+describe("progressByPart", () => {
+  const paper = {
+    sections: [
+      {
+        sectionType: "LISTENING",
+        parts: [
+          {
+            id: "p1",
+            title: "Part 1",
+            questionSets: [
+              { questions: [{ id: "q1" }, { id: "q2" }] },
+              { questions: [{ id: "q3" }] },
+            ],
+          },
+          { id: "empty", title: "Part 2", questionSets: [] },
+        ],
+      },
+      {
+        sectionType: "READING",
+        parts: [
+          {
+            id: "p5",
+            title: "Part 5",
+            questionSets: [{ questions: [{ id: "q4" }] }],
+          },
+        ],
+      },
+    ],
+  } as unknown as ExamPaper;
+
+  it("counts the answered questions of each part, naming the section on a paper of two", () => {
+    expect(
+      progressByPart(paper, { q1: "a", q3: { text: "Mitchell" }, q4: [] }),
+    ).toEqual([
+      { id: "p1", label: "Listening · Part 1", answered: 2, total: 3 },
+      { id: "p5", label: "Reading · Part 5", answered: 0, total: 1 },
+    ]);
   });
 });

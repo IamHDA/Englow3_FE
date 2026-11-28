@@ -39,7 +39,12 @@ import classes from "./ExamOverview.module.css";
 import {
   useActiveExamAttemptQuery,
   useAttemptPaperQuery,
+  useExamDraftQuery,
 } from "@/lib/graphql/generated/hooks";
+import { fromDraftAnswers } from "../../../examAnswers";
+import { progressByPart } from "../../../examParts";
+import { ResumeProgress } from "./ResumeProgress";
+import { ResumeProgressSkeleton } from "./ResumeProgress/ResumeProgressSkeleton";
 import { ExamAttemptMode, OpenAttemptChoice } from "@/lib/graphql/generated";
 import { ieltsLibraryPath } from "@/shared/constants/fullTestNavigation";
 
@@ -110,6 +115,21 @@ export function ExamOverview({
     skip: !resumeOpened || !active,
     fetchPolicy: "network-only",
   });
+  // What was saved so far: the sitting saves its draft as the learner answers.
+  const draft = useExamDraftQuery({
+    variables: { attemptId: active?.id ?? "" },
+    skip: !resumeOpened || !active,
+    fetchPolicy: "network-only",
+  });
+  const progressLoading = preview.loading || draft.loading;
+  const progressError = preview.error ?? draft.error;
+  const progress =
+    preview.data && draft.data
+      ? progressByPart(
+          preview.data.attemptPaper,
+          fromDraftAnswers(draft.data.examDraft.answers),
+        )
+      : null;
 
   const durationMinutes = Math.round(exam.durationSeconds / 60);
 
@@ -508,61 +528,44 @@ export function ExamOverview({
           <Text fw={700}>{exam.title}</Text>
           {active ? (
             <>
-              <Text>
+              <Text size="sm" c="ink.6">
                 {active.timeLimitSeconds == null
                   ? tr("Không giới hạn thời gian", "Untimed")
-                  : tr("Thời lượng: ", "Time limit: ") +
-                    Math.round(active.timeLimitSeconds / 60) +
-                    tr(" phút", " minutes")}
-              </Text>
-              {active.timeLimitSeconds != null && (
-                <Text>
-                  {tr("Còn lại khi mở: ", "Remaining when opened: ") +
+                  : tr("Còn lại ", "") +
                     Math.max(
                       0,
                       Math.ceil(
                         (Date.parse(active.expiresAt) - previewAt) / 60000,
                       ),
                     ) +
-                    tr(" phút", " minutes")}
-                </Text>
-              )}
-              {preview.loading ? (
-                <Text role="status">
-                  {tr("Đang tải cấu hình…", "Loading configuration…")}
-                </Text>
-              ) : preview.error ? (
+                    tr(
+                      ` / ${Math.round(active.timeLimitSeconds / 60)} phút`,
+                      ` of ${Math.round(active.timeLimitSeconds / 60)} minutes left`,
+                    )}
+              </Text>
+              {progressLoading ? (
+                <ResumeProgressSkeleton />
+              ) : progressError ? (
                 <Stack>
                   <Text c="red">
                     {tr(
-                      "Không tải được cấu hình.",
-                      "Could not load configuration.",
+                      "Không tải được tiến độ bài làm.",
+                      "Could not load your progress.",
                     )}
                   </Text>
                   <Button
                     onClick={() =>
-                      void preview.refetch().catch(() => undefined)
+                      void Promise.all([
+                        preview.refetch(),
+                        draft.refetch(),
+                      ]).catch(() => undefined)
                     }
                   >
                     {tr("Thử lại", "Retry")}
                   </Button>
                 </Stack>
               ) : (
-                preview.data?.attemptPaper.sections.map((section) => (
-                  <Stack key={section.id} gap="xs">
-                    {section.parts.map((part) => (
-                      <Stack key={part.id} gap={2}>
-                        <Text fw={600}>{part.title}</Text>
-                        {part.questionSets.map((set) => (
-                          <Text key={set.id} size="sm">
-                            {set.title || tr("Nhóm câu hỏi", "Question set")} ·{" "}
-                            {set.questions.length} {tr("câu", "questions")}
-                          </Text>
-                        ))}
-                      </Stack>
-                    ))}
-                  </Stack>
-                ))
+                progress && <ResumeProgress parts={progress} />
               )}
               <Group justify="flex-end">
                 <Button
@@ -572,7 +575,7 @@ export function ExamOverview({
                   {tr("Hủy", "Cancel")}
                 </Button>
                 <Button
-                  disabled={!preview.data || !!preview.error || preview.loading}
+                  disabled={!progress || !!progressError || progressLoading}
                   loading={starting}
                   onClick={() => {
                     onStart(
