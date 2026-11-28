@@ -7,7 +7,6 @@ import {
   Group,
   Menu,
   Paper,
-  Tabs,
   Text,
   TextInput,
   UnstyledButton,
@@ -24,6 +23,7 @@ import {
 } from "../../../constants/examLibrary";
 import type { ExamFiltersState } from "../../../types";
 import type { TargetLevel } from "@/lib/graphql/generated/schemaTypes";
+import { PageTabs } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 type ExamFiltersProps = {
@@ -113,24 +113,20 @@ export function ExamFilters({
           />
         </Box>
 
-        {/* One row that scrolls sideways on a phone, instead of five tabs
-            wrapping onto three lines and pushing the exams off the screen. */}
-        <Tabs
-          value={filters.tabId}
-          onChange={(val) => onFilterChange({ tabId: val || "all", page: 0 })}
-          styles={{
-            root: { maxWidth: "100%", overflowX: "auto" },
-            list: { flexWrap: "nowrap", whiteSpace: "nowrap" },
-          }}
-        >
-          <Tabs.List>
-            {examTypeTabs.map((tab) => (
-              <Tabs.Tab key={tab.id} value={tab.id}>
-                {tab.name}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
-        </Tabs>
+        {/* The exam type is one control, like the page tabs elsewhere. It
+            scrolls sideways on a phone instead of five labels wrapping onto
+            three lines and pushing the exams off the screen. */}
+        <Box maw="100%" style={{ overflowX: "auto" }}>
+          <PageTabs
+            fullWidth={false}
+            value={filters.tabId}
+            onChange={(tabId) => onFilterChange({ tabId, page: 0 })}
+            tabs={examTypeTabs.map((tab) => ({
+              value: tab.id,
+              label: tab.name,
+            }))}
+          />
+        </Box>
 
         {paperFilters && (
           <Group gap="xs">
