@@ -664,9 +664,6 @@ export interface ExamTranslations {
   sortLevelAsc: string;
   sortLevelDesc: string;
   sortScoreDesc: string;
-  skillAll: string;
-  diffAll: string;
-  statusAll: string;
   clearFilters: string;
   clearAllFilters: string;
   tabAll: string;
