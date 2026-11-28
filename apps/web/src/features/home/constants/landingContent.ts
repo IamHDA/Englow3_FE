@@ -78,7 +78,7 @@ const vi = {
     {
       title: "Tự tay luyện tập",
       description:
-        "Ôn flashcard, nghe chép chính tả, luyện phát âm hoặc thực hành Writing và Speaking. Cần giải thích thêm? Hỏi gia sư AI.",
+        "Ôn flashcard, nghe chép chính tả hoặc thực hành Writing và Speaking. Cần giải thích thêm? Hỏi gia sư AI.",
       outcome: "Biến kiến thức thành kỹ năng qua thực hành.",
     },
     {
@@ -125,7 +125,7 @@ const vi = {
     {
       title: "Xây nền tảng",
       description:
-        "Tích lũy từ vựng bằng flashcard, luyện nghe qua chính tả và rèn cách phát âm.",
+        "Tích lũy từ vựng bằng flashcard và luyện nghe qua chính tả.",
     },
     {
       title: "Thực hành và sửa bài",
@@ -274,7 +274,7 @@ const en: typeof vi = {
     {
       title: "Put it into practice",
       description:
-        "Review flashcards, try dictation, practise pronunciation or work on Writing and Speaking. Need an explanation? Ask the AI tutor.",
+        "Review flashcards, try dictation or work on Writing and Speaking. Need an explanation? Ask the AI tutor.",
       outcome: "Turn knowledge into skills through practice.",
     },
     {
@@ -321,7 +321,7 @@ const en: typeof vi = {
     {
       title: "Build your foundation",
       description:
-        "Grow vocabulary with flashcards, train your listening with dictation and practise pronunciation.",
+        "Grow vocabulary with flashcards and train your listening with dictation.",
     },
     {
       title: "Practise and review",

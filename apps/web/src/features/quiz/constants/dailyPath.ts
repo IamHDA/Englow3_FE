@@ -34,7 +34,9 @@ export const TASK_KIND_HREFS: Record<
   [DailyTaskKind.QUIZ]: (id) => `/study/quiz/${id}`,
   [DailyTaskKind.WRITING]: (id) => `/study/writing/${id}`,
   [DailyTaskKind.SPEAKING]: (id) => `/study/speaking/${id}`,
-  [DailyTaskKind.PRONUNCIATION]: (id) => `/study/pronunciation/${id}`,
+  // The pronunciation drill is gone from the web app; a task the backend still
+  // schedules for it opens the speaking library rather than a missing page.
+  [DailyTaskKind.PRONUNCIATION]: () => "/study/speaking",
   // The milestone's target is the milestone itself; the roadmap page says
   // which paper to sit or starts the level check.
   [DailyTaskKind.MILESTONE]: () => "/study/roadmap",
