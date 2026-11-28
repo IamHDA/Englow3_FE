@@ -574,7 +574,10 @@ export function ExamOverview({
                 >
                   {tr("Hủy", "Cancel")}
                 </Button>
+                {/* The one action of the dialog that moves the learner on: orange,
+                    as the design system has it. */}
                 <Button
+                  color="orange"
                   disabled={!progress || !!progressError || progressLoading}
                   loading={starting}
                   onClick={() => {
