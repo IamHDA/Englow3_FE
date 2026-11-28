@@ -19,6 +19,7 @@ import {
   IconArrowLeft,
   IconBook,
   IconClock,
+  IconPencil,
   IconPlayerPlay,
   IconVolume,
 } from "@tabler/icons-react";
@@ -35,6 +36,7 @@ import { Page } from "@/shared/components/Page";
 import { masteredPercent as computeMasteredPercent } from "../../../setProgress";
 import { learnerSetDescription } from "../../../setDescription";
 import { abbreviatePartOfSpeech } from "../../../partOfSpeech";
+import { setOwnershipLabel } from "../../../setOwnership";
 
 interface FlashcardSetDetailViewProps {
   setId: string;
@@ -70,6 +72,7 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
 
   const set = data.flashcardSet.set;
   const description = learnerSetDescription(set.description);
+  const ownership = setOwnershipLabel(set, isVi);
   const cards = data.flashcardSet.cards;
   const masteredPercent = computeMasteredPercent(set);
   const lastStudiedLabel = set.lastStudiedAt
@@ -99,17 +102,32 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
             {t.flashcard.backToDecksButton}
           </Button>
 
-          <Button
-            component={Link}
-            href={`/study/flashcards/${set.id}/study`}
-            size="md"
-            variant="filled"
-            color="indigo"
-            radius="md"
-            leftSection={<IconPlayerPlay size={18} />}
-          >
-            {t.flashcard.studyDeckNowButton}
-          </Button>
+          <Group gap="xs">
+            {set.canEdit && (
+              <Button
+                component={Link}
+                href={`/study/flashcards/${set.id}/edit`}
+                size="md"
+                variant="default"
+                radius="md"
+                leftSection={<IconPencil size={18} />}
+              >
+                {isVi ? "Sửa bộ thẻ" : "Edit set"}
+              </Button>
+            )}
+            <Button
+              component={Link}
+              href={`/study/flashcards/${set.id}/study`}
+              disabled={set.cardCount === 0}
+              size="md"
+              variant="filled"
+              color="indigo"
+              radius="md"
+              leftSection={<IconPlayerPlay size={18} />}
+            >
+              {t.flashcard.studyDeckNowButton}
+            </Button>
+          </Group>
         </Group>
 
         {/* Set Info Header Card */}
@@ -146,6 +164,11 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
                 <Title order={2} fw={700} c="dark.9">
                   {set.name}
                 </Title>
+                {ownership && (
+                  <Text fz="sm" c="dimmed">
+                    {ownership}
+                  </Text>
+                )}
               </Stack>
             </Group>
 
@@ -239,28 +262,30 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
                         </Text>
                       </Table.Td>
                       <Table.Td miw={64}>
-                        <Tooltip
-                          label={card.partOfSpeech}
-                          events={{ hover: true, focus: true, touch: true }}
-                        >
-                          <Badge
-                            tabIndex={0}
-                            variant="outline"
-                            color="gray"
-                            size="sm"
-                            // Mantine cắt chữ của Badge bằng dấu ba chấm; "ADJ" trong
-                            // một cột hẹp thành "A..". Cột đã đủ rộng, nên để chữ hiện đủ.
-                            styles={{
-                              root: { overflow: "visible" },
-                              label: {
-                                overflow: "visible",
-                                textOverflow: "clip",
-                              },
-                            }}
+                        {card.partOfSpeech && (
+                          <Tooltip
+                            label={card.partOfSpeech}
+                            events={{ hover: true, focus: true, touch: true }}
                           >
-                            {abbreviatePartOfSpeech(card.partOfSpeech)}
-                          </Badge>
-                        </Tooltip>
+                            <Badge
+                              tabIndex={0}
+                              variant="outline"
+                              color="gray"
+                              size="sm"
+                              // Mantine cắt chữ của Badge bằng dấu ba chấm; "ADJ" trong
+                              // một cột hẹp thành "A..". Cột đã đủ rộng, nên để chữ hiện đủ.
+                              styles={{
+                                root: { overflow: "visible" },
+                                label: {
+                                  overflow: "visible",
+                                  textOverflow: "clip",
+                                },
+                              }}
+                            >
+                              {abbreviatePartOfSpeech(card.partOfSpeech)}
+                            </Badge>
+                          </Tooltip>
+                        )}
                       </Table.Td>
                       <Table.Td>
                         <Text fz="sm">{card.definitionVi}</Text>

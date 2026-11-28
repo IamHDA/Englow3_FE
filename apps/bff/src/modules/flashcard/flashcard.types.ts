@@ -29,3 +29,15 @@ export type RateFlashcardRequest =
 // GET /api/flashcards/stats
 export type FlashcardStatsResponse =
   paths["/api/flashcards/stats"]["get"]["responses"][200]["content"]["application/json"];
+
+// POST /api/flashcards/my-sets - a learner's own set as its owner edits it
+export type PersonalSetResponse =
+  paths["/api/flashcards/my-sets"]["post"]["responses"][200]["content"]["application/json"];
+export type SavePersonalSetRequest =
+  paths["/api/flashcards/my-sets"]["post"]["requestBody"]["content"]["application/json"];
+
+// POST /api/flashcards/my-sets/{id}/cards
+export type PersonalCardResponse =
+  paths["/api/flashcards/my-sets/{id}/cards"]["post"]["responses"][200]["content"]["application/json"];
+export type PersonalCardRequest =
+  paths["/api/flashcards/my-sets/{id}/cards"]["post"]["requestBody"]["content"]["application/json"];

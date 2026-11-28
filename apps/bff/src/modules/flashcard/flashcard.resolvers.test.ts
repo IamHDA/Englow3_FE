@@ -14,7 +14,7 @@ describe("Query.flashcardSets", () => {
     expect(() =>
       flashcardResolvers.Query.flashcardSets(
         {},
-        { page: 0, size: 20, sortBy: "due" },
+        { scope: "CATALOGUE", page: 0, size: 20, sortBy: "due" },
         ctx,
       ),
     ).toThrow("Missing or invalid access token");
@@ -29,11 +29,12 @@ describe("Query.flashcardSets", () => {
 
     await flashcardResolvers.Query.flashcardSets(
       {},
-      { page: 0, size: 5000, sortBy: "due" },
+      { scope: "CATALOGUE", page: 0, size: 5000, sortBy: "due" },
       ctx,
     );
 
     expect(searchFlashcardSets).toHaveBeenCalledWith({
+      scope: "CATALOGUE",
       page: 0,
       size: 100,
       sortBy: "due",
@@ -49,6 +50,7 @@ describe("Query.flashcardSets", () => {
     await flashcardResolvers.Query.flashcardSets(
       {},
       {
+        scope: "CATALOGUE",
         topic: "TOEIC",
         title: "unit 1",
         page: 2,
@@ -59,6 +61,7 @@ describe("Query.flashcardSets", () => {
     );
 
     expect(searchFlashcardSets).toHaveBeenCalledWith({
+      scope: "CATALOGUE",
       topic: "TOEIC",
       title: "unit 1",
       page: 2,
@@ -143,5 +146,113 @@ describe("Mutation.rateFlashcard", () => {
       timeSpentSeconds: 4,
     });
     expect(result).toEqual({ flashcardId: "card-1", status: "LEARNING" });
+  });
+});
+
+describe("learner-authored sets", () => {
+  it("drops null optional fields and sends an empty friend list by default", async () => {
+    const createMySet = vi.fn().mockResolvedValue({ id: "s1" });
+    const ctx = makeContext({ apis: { flashcardApi: { createMySet } } });
+
+    await flashcardResolvers.Mutation.createMyFlashcardSet(
+      {},
+      {
+        input: {
+          name: "Travel",
+          description: null,
+          topic: "travel",
+          targetLevel: null,
+          visibility: "PRIVATE",
+          friendIds: null,
+          cards: [{ lemma: "ticket", definitionVi: "vé", partOfSpeech: null }],
+          version: null,
+        },
+      },
+      ctx,
+    );
+
+    expect(createMySet).toHaveBeenCalledWith({
+      name: "Travel",
+      description: undefined,
+      topic: "travel",
+      targetLevel: undefined,
+      visibility: "PRIVATE",
+      friendIds: [],
+      cards: [
+        {
+          lemma: "ticket",
+          definitionVi: "vé",
+          partOfSpeech: undefined,
+          ipaUs: undefined,
+          definitionEn: undefined,
+          exampleSentence: undefined,
+          exampleTranslationVi: undefined,
+          mnemonicTipVi: undefined,
+        },
+      ],
+      version: undefined,
+    });
+  });
+
+  it("forwards the chosen friends and the version on an edit", async () => {
+    const updateMySet = vi.fn().mockResolvedValue({ id: "s1" });
+    const ctx = makeContext({ apis: { flashcardApi: { updateMySet } } });
+
+    await flashcardResolvers.Mutation.updateMyFlashcardSet(
+      {},
+      {
+        id: "s1",
+        input: {
+          name: "Travel",
+          topic: "travel",
+          visibility: "SELECTED_FRIENDS",
+          friendIds: ["u2", "u3"],
+          version: 4,
+        },
+      },
+      ctx,
+    );
+
+    expect(updateMySet).toHaveBeenCalledWith(
+      "s1",
+      expect.objectContaining({
+        visibility: "SELECTED_FRIENDS",
+        friendIds: ["u2", "u3"],
+        version: 4,
+      }),
+    );
+  });
+
+  it("answers true once the backend has deleted a set or a card", async () => {
+    const deleteMySet = vi.fn().mockResolvedValue(undefined);
+    const deleteMyCard = vi.fn().mockResolvedValue(undefined);
+    const ctx = makeContext({
+      apis: { flashcardApi: { deleteMySet, deleteMyCard } },
+    });
+
+    await expect(
+      flashcardResolvers.Mutation.deleteMyFlashcardSet({}, { id: "s1" }, ctx),
+    ).resolves.toBe(true);
+    await expect(
+      flashcardResolvers.Mutation.deleteMyFlashcard(
+        {},
+        { setId: "s1", cardId: "c1" },
+        ctx,
+      ),
+    ).resolves.toBe(true);
+    expect(deleteMyCard).toHaveBeenCalledWith("s1", "c1");
+  });
+
+  it("refuses an editor call without a token", () => {
+    const getMySet = vi.fn();
+    const ctx = makeContext({
+      token: null,
+      apis: { flashcardApi: { getMySet } },
+    });
+
+    expect(() =>
+      flashcardResolvers.Query.myFlashcardSet({}, { id: "s1" }, ctx),
+    ).toThrow("Missing or invalid access token");
+    expect(getMySet).not.toHaveBeenCalled();
   });
 });

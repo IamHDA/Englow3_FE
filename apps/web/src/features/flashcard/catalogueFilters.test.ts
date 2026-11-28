@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { FlashcardSetScope } from "@/lib/graphql/generated";
 import { flashcardFiltersFromUrl } from "./catalogueFilters";
 
 it("restores server-side filter and sort conditions from a shared URL", () => {
@@ -8,7 +9,13 @@ it("restores server-side filter and sort conditions from a shared URL", () => {
         new URLSearchParams("topic=TOEIC&q=travel&sort=progress&page=3"),
       ),
     ),
-  ).toEqual({ topic: "TOEIC", q: "travel", sort: "progress", page: 3 });
+  ).toEqual({
+    scope: FlashcardSetScope.CATALOGUE,
+    topic: "TOEIC",
+    q: "travel",
+    sort: "progress",
+    page: 3,
+  });
 });
 
 it("normalizes defaults and invalid query values", () => {
@@ -19,7 +26,13 @@ it("normalizes defaults and invalid query values", () => {
       sort: "unknown",
       page: "-8",
     }),
-  ).toEqual({ topic: "ALL", q: "", sort: "due", page: 1 });
+  ).toEqual({
+    scope: FlashcardSetScope.CATALOGUE,
+    topic: "ALL",
+    q: "",
+    sort: "due",
+    page: 1,
+  });
 });
 
 it("accepts repeated URL parameters without throwing during server rendering", () => {
@@ -29,5 +42,23 @@ it("accepts repeated URL parameters without throwing during server rendering", (
       topic: ["TOEIC", "IELTS"],
       page: [],
     }),
-  ).toEqual({ topic: "TOEIC", q: "travel", sort: "due", page: 1 });
+  ).toEqual({
+    scope: FlashcardSetScope.CATALOGUE,
+    topic: "TOEIC",
+    q: "travel",
+    sort: "due",
+    page: 1,
+  });
+});
+
+it("opens the learner's own shelf or the community shelf from the URL", () => {
+  expect(
+    flashcardFiltersFromUrl({ scope: "MINE", sort: "recent" }),
+  ).toMatchObject({ scope: FlashcardSetScope.MINE, sort: "recent" });
+  expect(flashcardFiltersFromUrl({ scope: "COMMUNITY" }).scope).toBe(
+    FlashcardSetScope.COMMUNITY,
+  );
+  expect(flashcardFiltersFromUrl({ scope: "everyone" }).scope).toBe(
+    FlashcardSetScope.CATALOGUE,
+  );
 });
