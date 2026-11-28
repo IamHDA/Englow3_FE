@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { FlatQuestionItem } from "./components/blocks/QuestionPalette";
-import { partIndexOf, partLabel, partsOf } from "./examParts";
+import {
+  partIndexOf,
+  partLabel,
+  partsOf,
+  progressByPart,
+  questionScrollAnchorId,
+} from "./examParts";
+import type { ExamPaper, ExamPaperQuestionSet } from "./types";
 
 let next = 0;
 function question(
@@ -73,5 +80,71 @@ describe("partsOf", () => {
 
     const oneSection = partsOf([question(0, 0, "1"), question(0, 1, "2")]);
     expect(partLabel(oneSection[1], oneSection)).toBe("Part 2");
+  });
+});
+
+describe("questionScrollAnchorId", () => {
+  function set(material: Partial<ExamPaperQuestionSet>) {
+    return {
+      id: "s1",
+      questions: [{ id: "q1" }, { id: "q2" }],
+      ...material,
+    } as unknown as ExamPaperQuestionSet;
+  }
+
+  it("brings up the whole set for its first question, so its picture is seen with it", () => {
+    expect(
+      questionScrollAnchorId(set({ imageUrl: "https://x.test/a.png" }), "q1"),
+    ).toBe("exam-question-set-s1");
+  });
+
+  it("brings up the question itself further into the set", () => {
+    expect(
+      questionScrollAnchorId(set({ imageUrl: "https://x.test/a.png" }), "q2"),
+    ).toBe("exam-question-q2");
+  });
+
+  it("brings up the question itself when the set has no material", () => {
+    expect(questionScrollAnchorId(set({}), "q1")).toBe("exam-question-q1");
+  });
+});
+
+describe("progressByPart", () => {
+  const paper = {
+    sections: [
+      {
+        sectionType: "LISTENING",
+        parts: [
+          {
+            id: "p1",
+            title: "Part 1",
+            questionSets: [
+              { questions: [{ id: "q1" }, { id: "q2" }] },
+              { questions: [{ id: "q3" }] },
+            ],
+          },
+          { id: "empty", title: "Part 2", questionSets: [] },
+        ],
+      },
+      {
+        sectionType: "READING",
+        parts: [
+          {
+            id: "p5",
+            title: "Part 5",
+            questionSets: [{ questions: [{ id: "q4" }] }],
+          },
+        ],
+      },
+    ],
+  } as unknown as ExamPaper;
+
+  it("counts the answered questions of each part, naming the section on a paper of two", () => {
+    expect(
+      progressByPart(paper, { q1: "a", q3: { text: "Mitchell" }, q4: [] }),
+    ).toEqual([
+      { id: "p1", label: "Listening · Part 1", answered: 2, total: 3 },
+      { id: "p5", label: "Reading · Part 5", answered: 0, total: 1 },
+    ]);
   });
 });

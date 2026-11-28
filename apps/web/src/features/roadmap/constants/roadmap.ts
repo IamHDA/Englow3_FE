@@ -19,7 +19,9 @@ export function contentHref(
     case RoadmapContentKind.QUIZ:
       return `/study/quiz/${contentId}`;
     case RoadmapContentKind.SPEAKING_PROMPT:
-      return `/study/pronunciation/${contentId}`;
+      // The pronunciation drill is gone from the web app; the speaking library
+      // is the nearest place to practise.
+      return "/study/speaking";
     case RoadmapContentKind.ASSESSMENT_TASK:
       return skill === "WRITING"
         ? `/study/writing/${contentId}`

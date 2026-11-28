@@ -9,10 +9,15 @@ import {
   OpenAttemptChoice,
 } from "@/lib/graphql/generated";
 
-const mocks = vi.hoisted(() => ({ active: vi.fn(), paper: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  active: vi.fn(),
+  paper: vi.fn(),
+  draft: vi.fn(),
+}));
 vi.mock("@/lib/graphql/generated/hooks", () => ({
   useActiveExamAttemptQuery: (options: unknown) => mocks.active(options),
   useAttemptPaperQuery: (options: unknown) => mocks.paper(options),
+  useExamDraftQuery: (options: unknown) => mocks.draft(options),
 }));
 const exam: ExamOverviewProps["exam"] = {
   id: "exam",
@@ -58,7 +63,7 @@ beforeEach(() => {
                   {
                     id: "qs1",
                     title: "Saved question set",
-                    questions: [{ id: "q1" }],
+                    questions: [{ id: "q1" }, { id: "q2" }],
                   },
                 ],
               },
@@ -69,9 +74,17 @@ beforeEach(() => {
     },
     loading: false,
   });
+  mocks.draft.mockReturnValue({
+    data: {
+      examDraft: {
+        answers: [{ questionId: "q1", selectedOptionIds: ["o1"] }],
+      },
+    },
+    loading: false,
+  });
 });
 
-it("previews the saved time, parts and question sets without starting an attempt", async () => {
+it("shows how far the saved practice got, part by part, without starting an attempt", async () => {
   const onStart = vi.fn();
   render(
     <MantineProvider>
@@ -102,9 +115,11 @@ it("previews the saved time, parts and question sets without starting an attempt
   );
   fireEvent.click(screen.getByRole("button", { name: "Làm tiếp bài dở" }));
   const dialog = await screen.findByRole("dialog");
-  expect(within(dialog).getByText("Thời lượng: 30 phút")).toBeInTheDocument();
-  expect(within(dialog).getByText("Saved Part 1")).toBeInTheDocument();
-  expect(within(dialog).getByText(/Saved question set/)).toBeInTheDocument();
+  expect(within(dialog).getByText(/Đã làm 1\/2 câu/)).toBeInTheDocument();
+  expect(
+    within(dialog).getByRole("progressbar", { name: "Saved Part 1" }),
+  ).toHaveAttribute("aria-valuenow", "50");
+  expect(within(dialog).queryByText(/Saved question set/)).toBeNull();
   expect(onStart).not.toHaveBeenCalled();
   fireEvent.click(within(dialog).getByRole("button", { name: "Tiếp tục" }));
   expect(onStart).toHaveBeenCalledWith(

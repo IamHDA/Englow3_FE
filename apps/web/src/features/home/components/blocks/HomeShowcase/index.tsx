@@ -1,7 +1,7 @@
 "use client";
 
 import { SimpleGrid, Text, ThemeIcon, Title } from "@mantine/core";
-import { Bot, Check, Mic, Route, type LucideIcon } from "lucide-react";
+import { Bot, Check, Route, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -18,9 +18,9 @@ type HomeShowcaseProps = {
 };
 
 /*
- * `t.home.features` in order: pronunciation, flashcards, dictation, exams,
- * tutor, daily path. The three with the most to show get a row each with a
- * picture of the screen; the other three share a line of cards below.
+ * `t.home.features` in order: flashcards, dictation, exams, tutor, daily
+ * path. The three with the most to show get a row each with a picture of the
+ * screen; the other two share a line of cards below.
  */
 const SHOWCASED: {
   index: number;
@@ -28,7 +28,7 @@ const SHOWCASED: {
   points: [string, string][];
 }[] = [
   {
-    index: 1,
+    index: 0,
     mock: <DeckListMock />,
     points: [
       ["Từ vựng theo 5 cấp độ CEFR", "Vocabulary across 5 CEFR levels"],
@@ -39,7 +39,7 @@ const SHOWCASED: {
     ],
   },
   {
-    index: 2,
+    index: 1,
     mock: <DictationMock />,
     points: [
       ["Thấy ngay từ nào nghe sai", "See at once which words you missed"],
@@ -47,7 +47,7 @@ const SHOWCASED: {
     ],
   },
   {
-    index: 3,
+    index: 2,
     mock: <ExamResultMock />,
     points: [
       [
@@ -63,9 +63,8 @@ const SHOWCASED: {
 ];
 
 const COMPACT: { index: number; icon: LucideIcon; tone: string }[] = [
-  { index: 0, icon: Mic, tone: "orange" },
-  { index: 4, icon: Bot, tone: "cyan" },
-  { index: 5, icon: Route, tone: "teal" },
+  { index: 3, icon: Bot, tone: "cyan" },
+  { index: 4, icon: Route, tone: "teal" },
 ];
 
 export function HomeShowcase({ id }: HomeShowcaseProps) {
@@ -109,7 +108,7 @@ export function HomeShowcase({ id }: HomeShowcaseProps) {
         ))}
       </div>
 
-      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md" mt={48}>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mt={48}>
         {COMPACT.map(({ index, icon: Icon, tone }) => (
           <div key={index} className={classes.compact}>
             <ThemeIcon size={44} radius="md" variant="light" color={tone}>

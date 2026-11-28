@@ -8,6 +8,7 @@ import {
   Divider,
   Group,
   Image,
+  Paper,
   Stack,
   Text,
 } from "@mantine/core";
@@ -20,7 +21,11 @@ import {
   typedAnswerText,
   type ExamAnswers,
 } from "../../../examAnswers";
-import { PART_SHEET_ANCHOR_ID } from "../../../constants/examSitting";
+import {
+  PART_SHEET_ANCHOR_ID,
+  questionSetAnchorId,
+} from "../../../constants/examSitting";
+import { hasSetMaterial } from "../../../examParts";
 import { QuestionCard } from "../QuestionCard";
 import { GapText } from "../../parts/GapText";
 import { StimulusAudio } from "./StimulusAudio";
@@ -61,7 +66,8 @@ export interface PartSheetProps {
 /**
  * A whole part on one page, as the computer-based test shows it: the part's
  * instructions and what it is about (a passage, a recording, a picture), then
- * each question set with its own material followed by its questions.
+ * each question set - a set with material of its own is one block, the
+ * material on top and its questions under it.
  *
  * The clips on the page play in order: once one ends, the next one starts.
  * The first starts by itself only when the learner went on to this part, so
@@ -160,94 +166,111 @@ export function PartSheet({
           </Card>
         )}
 
-        {part.questionSets.map((questionSet) => (
-          <Stack key={questionSet.id} gap="md">
-            {(questionSet.content ||
-              questionSet.audioUrl ||
-              questionSet.imageUrl ||
-              questionSet.instruction ||
-              questionSet.title) && (
-              <Card p="md" radius="md" className={classes.stimulusCard}>
-                {/* Which questions this material is for - "Câu 32–34" - so a
-                    recording shared by a set is never read as one question's. A set of
-                    one question already says so on the question itself. */}
-                {questionSet.questions.length > 1 && (
-                  <Text size="xs" fw={700} c="ink.6" mb={4}>
-                    {t.exam.questionsRange.replace(
-                      "{range}",
-                      questionNumberLabel({
-                        numberFrom: questionSet.questions[0].numberFrom,
-                        numberTo: questionSet.questions.at(-1)!.numberTo,
-                      }),
-                    )}
-                  </Text>
-                )}
-                {questionSet.title && (
-                  <Text fw={700} size="sm" c="navy.9" mb={4}>
-                    {questionSet.title}
-                  </Text>
-                )}
-                {questionSet.instruction && (
-                  <Text
-                    size="xs"
-                    c="ink.5"
-                    mb="xs"
-                    style={{ fontStyle: "italic" }}
-                  >
-                    {questionSet.instruction}
-                  </Text>
-                )}
-                {questionSet.content && (
-                  <GapText
-                    content={questionSet.content}
-                    questions={questionSet.questions ?? []}
-                    typedAnswers={Object.fromEntries(
-                      questionSet.questions.map((question) => [
-                        question.id,
-                        typedAnswerText(answers[question.id]),
-                      ]),
-                    )}
-                    currentQuestionId={currentQuestionId ?? ""}
-                  />
-                )}
-                {questionSet.imageUrl && (
-                  <Image
-                    src={questionSet.imageUrl}
-                    alt={isVi ? "Ảnh trong nhóm câu" : "Question stimulus"}
-                    fit="contain"
-                    mah={360}
-                  />
-                )}
-                {/* URL đã được backend ký sẵn và tự hết hạn, phát thẳng được. */}
-                {questionSet.audioUrl && (
-                  <Box mt="xs" p="xs" className={classes.audioWidget}>
-                    <Group gap="xs" mb={6}>
-                      <Volume2 size={18} color="var(--mantine-color-navy-9)" />
-                      <Text size="xs" fw={600} c="navy.9">
-                        {t.exam.audioStimulus}
-                      </Text>
-                    </Group>
-                    {audioFor(`set-${questionSet.id}`, questionSet.audioUrl)}
-                  </Box>
-                )}
-              </Card>
-            )}
-
-            {questionSet.questions.map((question) => (
-              <QuestionCard
-                key={question.id}
-                questionSet={questionSet}
-                question={question}
-                answer={answers[question.id]}
-                isFlagged={flaggedIds.has(question.id)}
-                isCurrent={question.id === currentQuestionId}
-                onSelectOption={onSelectOption}
-                onChangeText={onChangeText}
-                onToggleFlag={onToggleFlag}
-              />
-            ))}
-          </Stack>
-        ))}
+        {part.questionSets.map((questionSet) => {
+          const questions = questionSet.questions.map((question) => (
+            <QuestionCard
+              key={question.id}
+              questionSet={questionSet}
+              question={question}
+              answer={answers[question.id]}
+              isFlagged={flaggedIds.has(question.id)}
+              isCurrent={question.id === currentQuestionId}
+              onSelectOption={onSelectOption}
+              onChangeText={onChangeText}
+              onToggleFlag={onToggleFlag}
+            />
+          ));
+          if (!hasSetMaterial(questionSet)) {
+            return (
+              <Stack key={questionSet.id} gap="md">
+                {questions}
+              </Stack>
+            );
+          }
+          // The material and the questions it is for, in one block: a picture
+          // is never read as belonging to the question printed above it.
+          return (
+            <Paper
+              key={questionSet.id}
+              id={questionSetAnchorId(questionSet.id)}
+              p={{ base: "sm", md: "md" }}
+              radius="md"
+              className={classes.setBlock}
+            >
+              <Stack gap="md">
+                <Box>
+                  {/* Which questions this material is for - "Câu 32–34" - so a
+                      recording shared by a set is never read as one question's. A set
+                      of one question already says so on the question itself. */}
+                  {questionSet.questions.length > 1 && (
+                    <Text size="xs" fw={700} c="ink.6" mb={4}>
+                      {t.exam.questionsRange.replace(
+                        "{range}",
+                        questionNumberLabel({
+                          numberFrom: questionSet.questions[0].numberFrom,
+                          numberTo: questionSet.questions.at(-1)!.numberTo,
+                        }),
+                      )}
+                    </Text>
+                  )}
+                  {questionSet.title && (
+                    <Text fw={700} size="sm" c="navy.9" mb={4}>
+                      {questionSet.title}
+                    </Text>
+                  )}
+                  {questionSet.instruction && (
+                    <Text
+                      size="xs"
+                      c="ink.5"
+                      mb="xs"
+                      style={{ fontStyle: "italic" }}
+                    >
+                      {questionSet.instruction}
+                    </Text>
+                  )}
+                  {questionSet.content && (
+                    <GapText
+                      content={questionSet.content}
+                      questions={questionSet.questions ?? []}
+                      typedAnswers={Object.fromEntries(
+                        questionSet.questions.map((question) => [
+                          question.id,
+                          typedAnswerText(answers[question.id]),
+                        ]),
+                      )}
+                      currentQuestionId={currentQuestionId ?? ""}
+                    />
+                  )}
+                  {questionSet.imageUrl && (
+                    <Image
+                      src={questionSet.imageUrl}
+                      alt={isVi ? "Ảnh trong nhóm câu" : "Question stimulus"}
+                      fit="contain"
+                      mah={360}
+                      radius="sm"
+                    />
+                  )}
+                  {/* URL đã được backend ký sẵn và tự hết hạn, phát thẳng được. */}
+                  {questionSet.audioUrl && (
+                    <Box mt="xs" p="xs" className={classes.audioWidget}>
+                      <Group gap="xs" mb={6}>
+                        <Volume2
+                          size={18}
+                          color="var(--mantine-color-navy-9)"
+                        />
+                        <Text size="xs" fw={600} c="navy.9">
+                          {t.exam.audioStimulus}
+                        </Text>
+                      </Group>
+                      {audioFor(`set-${questionSet.id}`, questionSet.audioUrl)}
+                    </Box>
+                  )}
+                </Box>
+                {questions}
+              </Stack>
+            </Paper>
+          );
+        })}
 
         <Divider color="gray.2" />
 

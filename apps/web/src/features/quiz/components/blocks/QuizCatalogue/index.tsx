@@ -87,7 +87,7 @@ export function QuizCatalogue({ quizzes }: QuizCatalogueProps) {
               quiz.bestScorePercent != null
                 ? {
                     value: quiz.bestScorePercent,
-                    label: t.pronunciation.bestScoreLabel,
+                    label: t.quiz.bestScoreLabel,
                   }
                 : undefined
             }
