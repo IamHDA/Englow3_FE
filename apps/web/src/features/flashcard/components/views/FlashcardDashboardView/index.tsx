@@ -35,8 +35,32 @@ import { FlashcardSetList } from "../../blocks/FlashcardSetList";
 import { FlashcardStatsSkeleton } from "../../blocks/FlashcardStatsSkeleton";
 import { FlashcardStatsOverview } from "../../blocks/FlashcardStatsOverview";
 import { Page } from "@/shared/components/Page";
+import { FlashcardSetScope } from "@/lib/graphql/generated";
+import type { AppTranslations } from "@/shared/constants/translations";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 const PAGE_SIZE = 20;
+
+/** Why a shelf with no filter applied is empty. */
+function emptyShelfMessage(
+  scope: FlashcardSetScope,
+  isVi: boolean,
+  t: AppTranslations,
+): string {
+  switch (scope) {
+    case FlashcardSetScope.CATALOGUE:
+      return t.flashcard.noSetsPublished;
+    case FlashcardSetScope.MINE:
+      return isVi
+        ? "Bạn chưa tạo bộ thẻ nào. Bấm “Tạo bộ thẻ” để bắt đầu."
+        : "You have not made a set yet. Use “Create a set” to start.";
+    case FlashcardSetScope.COMMUNITY:
+      return isVi
+        ? "Chưa có bộ thẻ công khai hay bộ thẻ nào bạn bè chia sẻ với bạn."
+        : "No public sets yet, and none shared with you by friends.";
+  }
+}
 
 interface FlashcardDashboardViewProps {
   initialTab?: "decks" | "stats";
@@ -67,7 +91,11 @@ export function FlashcardDashboardView({
     setFilters(next);
     const url = new URL(window.location.href);
     for (const [key, value] of Object.entries(next)) {
-      if ((key === "topic" && value === "ALL") || value === "")
+      if (
+        (key === "topic" && value === "ALL") ||
+        (key === "scope" && value === FlashcardSetScope.CATALOGUE) ||
+        value === ""
+      )
         url.searchParams.delete(key);
       else url.searchParams.set(key, String(value));
     }
@@ -106,6 +134,7 @@ export function FlashcardDashboardView({
   const { data, previousData, loading, error, refetch } = useFlashcardSetsQuery(
     {
       variables: {
+        scope: filters.scope,
         size: PAGE_SIZE,
         page: filters.page - 1,
         topic: selectedTopic === "ALL" ? null : selectedTopic,
@@ -142,6 +171,43 @@ export function FlashcardDashboardView({
               </Alert>
             )}
 
+            <Group justify="space-between" align="center" wrap="wrap">
+              <SegmentedControl
+                value={filters.scope}
+                onChange={(scope) =>
+                  // A topic chosen on one shelf rarely exists on another.
+                  changeFilters({
+                    scope: scope as FlashcardSetScope,
+                    topic: "ALL",
+                  })
+                }
+                aria-label={isVi ? "Kệ bộ thẻ" : "Set shelf"}
+                data={[
+                  {
+                    value: FlashcardSetScope.CATALOGUE,
+                    label: isVi ? "Thư viện" : "Library",
+                  },
+                  {
+                    value: FlashcardSetScope.MINE,
+                    label: isVi ? "Của tôi" : "Mine",
+                  },
+                  {
+                    value: FlashcardSetScope.COMMUNITY,
+                    label: isVi ? "Được chia sẻ" : "Shared",
+                  },
+                ]}
+                radius="md"
+              />
+              <Button
+                component={Link}
+                href="/study/flashcards/new"
+                leftSection={<Plus size={16} />}
+                radius="md"
+              >
+                {isVi ? "Tạo bộ thẻ" : "Create a set"}
+              </Button>
+            </Group>
+
             <FlashcardHeroCard
               dueCount={totalDueCount}
               streakDays={stats?.dailyStreakDays ?? null}
@@ -150,7 +216,13 @@ export function FlashcardDashboardView({
             />
 
             <FlashcardFilters
-              topics={catalogueInfo?.topics ?? []}
+              // Topics are the library's vocabulary; a learner's own set names
+              // its topic freely, so the chips only make sense on the library.
+              topics={
+                filters.scope === FlashcardSetScope.CATALOGUE
+                  ? (catalogueInfo?.topics ?? [])
+                  : []
+              }
               searchQuery={searchQuery}
               onSearchChange={(q) => changeFilters({ q })}
               selectedTopic={selectedTopic}
@@ -171,9 +243,9 @@ export function FlashcardDashboardView({
               // Trước đây chỗ này để trắng, trông như trang tải hỏng.
               <Paper withBorder radius="md" p="xl">
                 <Text ta="center" c="dimmed" fz="sm">
-                  {selectedTopic === "ALL" && !searchQuery
-                    ? t.flashcard.noSetsPublished
-                    : t.flashcard.noSetsMatchFilters}
+                  {selectedTopic !== "ALL" || searchQuery
+                    ? t.flashcard.noSetsMatchFilters
+                    : emptyShelfMessage(filters.scope, isVi, t)}
                 </Text>
               </Paper>
             ) : viewMode === "grid" ? (

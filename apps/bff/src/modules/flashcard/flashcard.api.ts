@@ -7,10 +7,15 @@ import type {
   FlashcardSetDetailResponse,
   FlashcardSetPageResponse,
   FlashcardStatsResponse,
+  PersonalCardRequest,
+  PersonalCardResponse,
+  PersonalSetResponse,
   RateFlashcardRequest,
+  SavePersonalSetRequest,
 } from "./flashcard.types.js";
 
 const FLASHCARD_BASE_PATH = "/api/flashcards";
+const MY_SETS_PATH = FLASHCARD_BASE_PATH + "/my-sets";
 
 export class FlashcardApi {
   constructor(private readonly client: BackendClient) {}
@@ -31,6 +36,7 @@ export class FlashcardApi {
     params: QueryFlashcardSetsArgs,
   ): Promise<FlashcardSetPageResponse> {
     const query = toQueryString({
+      scope: params.scope ?? "CATALOGUE",
       topic: params.topic,
       title: params.title,
       sortBy: params.sortBy ?? "due",
@@ -75,6 +81,52 @@ export class FlashcardApi {
   getFlashcardStats(periodDays: number): Promise<FlashcardStatsResponse> {
     return this.client.get(
       `${FLASHCARD_BASE_PATH}/stats?periodDays=${periodDays}`,
+    );
+  }
+
+  getMySet(id: string): Promise<PersonalSetResponse> {
+    return this.client.get(`${MY_SETS_PATH}/${encodeURIComponent(id)}`);
+  }
+
+  createMySet(body: SavePersonalSetRequest): Promise<PersonalSetResponse> {
+    return this.client.post(MY_SETS_PATH, body);
+  }
+
+  updateMySet(
+    id: string,
+    body: SavePersonalSetRequest,
+  ): Promise<PersonalSetResponse> {
+    return this.client.put(`${MY_SETS_PATH}/${encodeURIComponent(id)}`, body);
+  }
+
+  deleteMySet(id: string): Promise<void> {
+    return this.client.delete(`${MY_SETS_PATH}/${encodeURIComponent(id)}`);
+  }
+
+  addMyCard(
+    setId: string,
+    body: PersonalCardRequest,
+  ): Promise<PersonalCardResponse> {
+    return this.client.post(
+      `${MY_SETS_PATH}/${encodeURIComponent(setId)}/cards`,
+      body,
+    );
+  }
+
+  updateMyCard(
+    setId: string,
+    cardId: string,
+    body: PersonalCardRequest,
+  ): Promise<PersonalCardResponse> {
+    return this.client.put(
+      `${MY_SETS_PATH}/${encodeURIComponent(setId)}/cards/${encodeURIComponent(cardId)}`,
+      body,
+    );
+  }
+
+  deleteMyCard(setId: string, cardId: string): Promise<void> {
+    return this.client.delete(
+      `${MY_SETS_PATH}/${encodeURIComponent(setId)}/cards/${encodeURIComponent(cardId)}`,
     );
   }
 }

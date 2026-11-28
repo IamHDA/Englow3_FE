@@ -1085,11 +1085,17 @@ export type ExamOutlineQueryVariables = Exact<{
 
 export type ExamOutlineQuery = { examOutline: { examId: string, sections: Array<{ id: string, sectionType: string, orderNo: number, parts: Array<{ id: string, orderNo: number, title: string, questionCount: number }> }> } };
 
-export type FlashcardSetFieldsFragment = { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null };
+export type IeltsFullTestCatalogueQueryVariables = Exact<{ [key: string]: never; }>;
 
-export type FlashcardFieldsFragment = { id: string, orderNo: number, lemma: string, partOfSpeech: string, senseLabel: string, ipaUs: string, ipaUk: string | null, audioUsUrl: string | null, audioUkUrl: string | null, definitionEn: string, definitionVi: string, exampleSentence: string, exampleTranslationVi: string | null, mnemonicTipVi: string | null, cefrLevel: string | null, status: Types.FlashcardReviewStatus, dueAt: string | null, lapseCount: number };
+
+export type IeltsFullTestCatalogueQuery = { fullTests: Array<{ id: string, title: string, description: string, certificateVariant: Types.CertificateVariant }>, myFullTestSittings: Array<{ id: string, fullTestId: string, status: Types.FullTestSittingStatus, overallBand: number | null, provisionalBand: number | null }> };
+
+export type FlashcardSetFieldsFragment = { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null, kind: Types.FlashcardSetKind, visibility: Types.FlashcardSetVisibility, canEdit: boolean, owner: { id: string, displayName: string, avatarUrl: string | null } | null };
+
+export type FlashcardFieldsFragment = { id: string, orderNo: number, lemma: string, partOfSpeech: string | null, senseLabel: string | null, ipaUs: string | null, ipaUk: string | null, audioUsUrl: string | null, audioUkUrl: string | null, definitionEn: string | null, definitionVi: string, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null, cefrLevel: string | null, status: Types.FlashcardReviewStatus, dueAt: string | null, lapseCount: number };
 
 export type FlashcardSetsQueryVariables = Exact<{
+  scope?: Types.FlashcardSetScope | null | undefined;
   topic?: string | null | undefined;
   title?: string | null | undefined;
   sortBy?: string | null | undefined;
@@ -1098,14 +1104,14 @@ export type FlashcardSetsQueryVariables = Exact<{
 }>;
 
 
-export type FlashcardSetsQuery = { flashcardCatalogueInfo: { topics: Array<string>, totalDueCount: number }, flashcardSets: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null }> } };
+export type FlashcardSetsQuery = { flashcardCatalogueInfo: { topics: Array<string>, totalDueCount: number }, flashcardSets: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null, kind: Types.FlashcardSetKind, visibility: Types.FlashcardSetVisibility, canEdit: boolean, owner: { id: string, displayName: string, avatarUrl: string | null } | null }> } };
 
 export type FlashcardSetSummaryQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type FlashcardSetSummaryQuery = { flashcardSetSummary: { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null } };
+export type FlashcardSetSummaryQuery = { flashcardSetSummary: { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null, kind: Types.FlashcardSetKind, visibility: Types.FlashcardSetVisibility, canEdit: boolean, owner: { id: string, displayName: string, avatarUrl: string | null } | null } };
 
 export type FlashcardSetDetailQueryVariables = Exact<{
   id: string | number;
@@ -1114,7 +1120,7 @@ export type FlashcardSetDetailQueryVariables = Exact<{
 }>;
 
 
-export type FlashcardSetDetailQuery = { flashcardSet: { page: number, size: number, totalItems: number, totalPages: number, set: { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null }, cards: Array<{ id: string, orderNo: number, lemma: string, partOfSpeech: string, senseLabel: string, ipaUs: string, ipaUk: string | null, audioUsUrl: string | null, audioUkUrl: string | null, definitionEn: string, definitionVi: string, exampleSentence: string, exampleTranslationVi: string | null, mnemonicTipVi: string | null, cefrLevel: string | null, status: Types.FlashcardReviewStatus, dueAt: string | null, lapseCount: number }> } };
+export type FlashcardSetDetailQuery = { flashcardSet: { page: number, size: number, totalItems: number, totalPages: number, set: { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null, kind: Types.FlashcardSetKind, visibility: Types.FlashcardSetVisibility, canEdit: boolean, owner: { id: string, displayName: string, avatarUrl: string | null } | null }, cards: Array<{ id: string, orderNo: number, lemma: string, partOfSpeech: string | null, senseLabel: string | null, ipaUs: string | null, ipaUk: string | null, audioUsUrl: string | null, audioUkUrl: string | null, definitionEn: string | null, definitionVi: string, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null, cefrLevel: string | null, status: Types.FlashcardReviewStatus, dueAt: string | null, lapseCount: number }> } };
 
 export type FlashcardStudyQueueQueryVariables = Exact<{
   setId: string | number;
@@ -1122,7 +1128,7 @@ export type FlashcardStudyQueueQueryVariables = Exact<{
 }>;
 
 
-export type FlashcardStudyQueueQuery = { flashcardStudyQueue: Array<{ id: string, orderNo: number, lemma: string, partOfSpeech: string, senseLabel: string, ipaUs: string, ipaUk: string | null, audioUsUrl: string | null, audioUkUrl: string | null, definitionEn: string, definitionVi: string, exampleSentence: string, exampleTranslationVi: string | null, mnemonicTipVi: string | null, cefrLevel: string | null, status: Types.FlashcardReviewStatus, dueAt: string | null, lapseCount: number }> };
+export type FlashcardStudyQueueQuery = { flashcardStudyQueue: Array<{ id: string, orderNo: number, lemma: string, partOfSpeech: string | null, senseLabel: string | null, ipaUs: string | null, ipaUk: string | null, audioUsUrl: string | null, audioUkUrl: string | null, definitionEn: string | null, definitionVi: string, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null, cefrLevel: string | null, status: Types.FlashcardReviewStatus, dueAt: string | null, lapseCount: number }> };
 
 export type RateFlashcardMutationVariables = Exact<{
   flashcardId: string | number;
@@ -1139,6 +1145,69 @@ export type FlashcardStatsQueryVariables = Exact<{
 
 
 export type FlashcardStatsQuery = { flashcardStats: { periodDays: number, cardsStudied: number, retentionPercent: number, studySeconds: number, streakDays: number, activity: Array<{ day: string, cardCount: number }>, difficultCards: Array<{ flashcardId: string, lemma: string, setName: string, lapseCount: number, lastReviewed: string | null }>, history: Array<{ day: string, setId: string, setName: string, cardCount: number, recallPercent: number, studySeconds: number }> } };
+
+export type PersonalFlashcardFieldsFragment = { id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null };
+
+export type PersonalFlashcardSetFieldsFragment = { id: string, name: string, description: string, topic: string, targetLevel: string | null, visibility: Types.FlashcardSetVisibility, version: number, sharedWith: Array<{ id: string, displayName: string, avatarUrl: string | null }>, cards: Array<{ id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null }> };
+
+export type MyFlashcardSetQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type MyFlashcardSetQuery = { myFlashcardSet: { id: string, name: string, description: string, topic: string, targetLevel: string | null, visibility: Types.FlashcardSetVisibility, version: number, sharedWith: Array<{ id: string, displayName: string, avatarUrl: string | null }>, cards: Array<{ id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null }> } };
+
+export type CreateMyFlashcardSetMutationVariables = Exact<{
+  input: Types.SavePersonalFlashcardSetInput;
+}>;
+
+
+export type CreateMyFlashcardSetMutation = { createMyFlashcardSet: { id: string, name: string, description: string, topic: string, targetLevel: string | null, visibility: Types.FlashcardSetVisibility, version: number, sharedWith: Array<{ id: string, displayName: string, avatarUrl: string | null }>, cards: Array<{ id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null }> } };
+
+export type UpdateMyFlashcardSetMutationVariables = Exact<{
+  id: string | number;
+  input: Types.SavePersonalFlashcardSetInput;
+}>;
+
+
+export type UpdateMyFlashcardSetMutation = { updateMyFlashcardSet: { id: string, name: string, description: string, topic: string, targetLevel: string | null, visibility: Types.FlashcardSetVisibility, version: number, sharedWith: Array<{ id: string, displayName: string, avatarUrl: string | null }>, cards: Array<{ id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null }> } };
+
+export type DeleteMyFlashcardSetMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteMyFlashcardSetMutation = { deleteMyFlashcardSet: boolean };
+
+export type AddMyFlashcardMutationVariables = Exact<{
+  setId: string | number;
+  input: Types.PersonalFlashcardInput;
+}>;
+
+
+export type AddMyFlashcardMutation = { addMyFlashcard: { id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null } };
+
+export type UpdateMyFlashcardMutationVariables = Exact<{
+  setId: string | number;
+  cardId: string | number;
+  input: Types.PersonalFlashcardInput;
+}>;
+
+
+export type UpdateMyFlashcardMutation = { updateMyFlashcard: { id: string, orderNo: number, lemma: string, definitionVi: string, partOfSpeech: string | null, ipaUs: string | null, definitionEn: string | null, exampleSentence: string | null, exampleTranslationVi: string | null, mnemonicTipVi: string | null } };
+
+export type DeleteMyFlashcardMutationVariables = Exact<{
+  setId: string | number;
+  cardId: string | number;
+}>;
+
+
+export type DeleteMyFlashcardMutation = { deleteMyFlashcard: boolean };
+
+export type FlashcardTopicsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type FlashcardTopicsQuery = { flashcardCatalogueInfo: { topics: Array<string> } };
 
 export type BlockedUsersQueryVariables = Exact<{
   page?: number | null | undefined;
@@ -1306,7 +1375,7 @@ export type FullTestLibraryQueryVariables = Exact<{
 }>;
 
 
-export type FullTestLibraryQuery = { fullTests: Array<{ id: string, title: string, description: string, certificateVariant: Types.CertificateVariant }>, myFullTestSittings: Array<{ id: string, fullTestId: string, title: string, status: Types.FullTestSittingStatus, startedAt: string, deadlineAt: string, gradesDueAt: string, completedAt: string | null, examId: string, examAttemptId: string | null, listeningBand: number | null, readingBand: number | null, writingBand: number | null, speakingBand: number | null, provisionalBand: number | null, overallBand: number | null, bandRevision: number, revisedAt: string | null, parts: Array<{ slot: Types.FullTestSlot, taskId: string, attemptId: string | null, grading: Types.FullTestPartGrading | null }> }> };
+export type FullTestLibraryQuery = { fullTests: Array<{ id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string }>, myFullTestSittings: Array<{ id: string, fullTestId: string, title: string, status: Types.FullTestSittingStatus, startedAt: string, deadlineAt: string, gradesDueAt: string, completedAt: string | null, examId: string, examAttemptId: string | null, listeningBand: number | null, readingBand: number | null, writingBand: number | null, speakingBand: number | null, provisionalBand: number | null, overallBand: number | null, bandRevision: number, revisedAt: string | null, parts: Array<{ slot: Types.FullTestSlot, taskId: string, attemptId: string | null, grading: Types.FullTestPartGrading | null }> }> };
 
 export type StartFullTestAssessmentMutationVariables = Exact<{
   sittingId: string | number;
@@ -1627,8 +1696,10 @@ export const AdminExamShellFieldsFragmentDoc = {"kind":"Document","definitions":
 export const ExamAttemptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ExamAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ExamAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"scoredAt"}},{"kind":"Field","name":{"kind":"Name","value":"rawScore"}},{"kind":"Field","name":{"kind":"Name","value":"maxRawScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"convertedScore"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}},{"kind":"Field","name":{"kind":"Name","value":"examTitle"}},{"kind":"Field","name":{"kind":"Name","value":"mode"}},{"kind":"Field","name":{"kind":"Name","value":"timeLimitSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"sectionType"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]} as unknown as DocumentNode;
 export const AttemptReviewFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AttemptReviewFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AttemptQuestionReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"selectedOptionIds"}},{"kind":"Field","name":{"kind":"Name","value":"correctOptionIds"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"awardedRawScore"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}},{"kind":"Field","name":{"kind":"Name","value":"options"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"optionId"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}}]}},{"kind":"Field","name":{"kind":"Name","value":"textAnswer"}},{"kind":"Field","name":{"kind":"Name","value":"acceptedAnswers"}},{"kind":"Field","name":{"kind":"Name","value":"numberFrom"}},{"kind":"Field","name":{"kind":"Name","value":"numberTo"}}]}}]} as unknown as DocumentNode;
 export const AttemptSectionScoreFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AttemptSectionScoreFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AttemptSectionScore"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sectionType"}},{"kind":"Field","name":{"kind":"Name","value":"rawScore"}},{"kind":"Field","name":{"kind":"Name","value":"maxRawScore"}},{"kind":"Field","name":{"kind":"Name","value":"band"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}}]}}]} as unknown as DocumentNode;
-export const FlashcardSetFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}}]}}]} as unknown as DocumentNode;
+export const FlashcardSetFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"owner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}}]}}]} as unknown as DocumentNode;
 export const FlashcardFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Flashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"senseLabel"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUk"}},{"kind":"Field","name":{"kind":"Name","value":"audioUsUrl"}},{"kind":"Field","name":{"kind":"Name","value":"audioUkUrl"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}},{"kind":"Field","name":{"kind":"Name","value":"cefrLevel"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"lapseCount"}}]}}]} as unknown as DocumentNode;
+export const PersonalFlashcardFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}}]} as unknown as DocumentNode;
+export const PersonalFlashcardSetFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"sharedWith"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}}]} as unknown as DocumentNode;
 export const FriendRequestOutcomeFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestOutcomeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequestOutcome"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}},{"kind":"Field","name":{"kind":"Name","value":"acceptedAt"}}]}}]} as unknown as DocumentNode;
 export const FriendRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}}]}}]} as unknown as DocumentNode;
 export const RelationshipFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RelationshipFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Relationship"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestId"}}]}}]} as unknown as DocumentNode;
@@ -5915,7 +5986,43 @@ export type ExamOutlineQueryHookResult = ReturnType<typeof useExamOutlineQuery>;
 export type ExamOutlineLazyQueryHookResult = ReturnType<typeof useExamOutlineLazyQuery>;
 export type ExamOutlineSuspenseQueryHookResult = ReturnType<typeof useExamOutlineSuspenseQuery>;
 export type ExamOutlineQueryResult = ApolloReactCommon.QueryResult<ExamOutlineQuery, ExamOutlineQueryVariables>;
-export const FlashcardSetsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSets"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"topic"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sortBy"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardCatalogueInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"topics"}},{"kind":"Field","name":{"kind":"Name","value":"totalDueCount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"flashcardSets"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"topic"},"value":{"kind":"Variable","name":{"kind":"Name","value":"topic"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"sortBy"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sortBy"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}}]}}]} as unknown as DocumentNode;
+export const IeltsFullTestCatalogueDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"IeltsFullTestCatalogue"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myFullTestSittings"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"IntValue","value":"0"}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"50"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useIeltsFullTestCatalogueQuery__
+ *
+ * To run a query within a React component, call `useIeltsFullTestCatalogueQuery` and pass it any options that fit your needs.
+ * When your component renders, `useIeltsFullTestCatalogueQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useIeltsFullTestCatalogueQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useIeltsFullTestCatalogueQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>(IeltsFullTestCatalogueDocument, options);
+      }
+export function useIeltsFullTestCatalogueLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>(IeltsFullTestCatalogueDocument, options);
+        }
+export function useIeltsFullTestCatalogueSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useIeltsFullTestCatalogueSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<IeltsFullTestCatalogueQuery | undefined, IeltsFullTestCatalogueQueryVariables>;
+export function useIeltsFullTestCatalogueSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>(IeltsFullTestCatalogueDocument, options as any);
+        }
+export type IeltsFullTestCatalogueQueryHookResult = ReturnType<typeof useIeltsFullTestCatalogueQuery>;
+export type IeltsFullTestCatalogueLazyQueryHookResult = ReturnType<typeof useIeltsFullTestCatalogueLazyQuery>;
+export type IeltsFullTestCatalogueSuspenseQueryHookResult = ReturnType<typeof useIeltsFullTestCatalogueSuspenseQuery>;
+export type IeltsFullTestCatalogueQueryResult = ApolloReactCommon.QueryResult<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>;
+export const FlashcardSetsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSets"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"scope"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSetScope"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"topic"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sortBy"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardCatalogueInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"topics"}},{"kind":"Field","name":{"kind":"Name","value":"totalDueCount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"flashcardSets"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"scope"},"value":{"kind":"Variable","name":{"kind":"Name","value":"scope"}}},{"kind":"Argument","name":{"kind":"Name","value":"topic"},"value":{"kind":"Variable","name":{"kind":"Name","value":"topic"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"sortBy"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sortBy"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"owner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}}]}}]} as unknown as DocumentNode;
 
 /**
  * __useFlashcardSetsQuery__
@@ -5929,6 +6036,7 @@ export const FlashcardSetsDocument = {"kind":"Document","definitions":[{"kind":"
  * @example
  * const { data, loading, error } = useFlashcardSetsQuery({
  *   variables: {
+ *      scope: // value for 'scope'
  *      topic: // value for 'topic'
  *      title: // value for 'title'
  *      sortBy: // value for 'sortBy'
@@ -5956,7 +6064,7 @@ export type FlashcardSetsQueryHookResult = ReturnType<typeof useFlashcardSetsQue
 export type FlashcardSetsLazyQueryHookResult = ReturnType<typeof useFlashcardSetsLazyQuery>;
 export type FlashcardSetsSuspenseQueryHookResult = ReturnType<typeof useFlashcardSetsSuspenseQuery>;
 export type FlashcardSetsQueryResult = ApolloReactCommon.QueryResult<FlashcardSetsQuery, FlashcardSetsQueryVariables>;
-export const FlashcardSetSummaryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSetSummary"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardSetSummary"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}}]}}]} as unknown as DocumentNode;
+export const FlashcardSetSummaryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSetSummary"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardSetSummary"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"owner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}}]}}]} as unknown as DocumentNode;
 
 /**
  * __useFlashcardSetSummaryQuery__
@@ -5993,7 +6101,7 @@ export type FlashcardSetSummaryQueryHookResult = ReturnType<typeof useFlashcardS
 export type FlashcardSetSummaryLazyQueryHookResult = ReturnType<typeof useFlashcardSetSummaryLazyQuery>;
 export type FlashcardSetSummarySuspenseQueryHookResult = ReturnType<typeof useFlashcardSetSummarySuspenseQuery>;
 export type FlashcardSetSummaryQueryResult = ApolloReactCommon.QueryResult<FlashcardSetSummaryQuery, FlashcardSetSummaryQueryVariables>;
-export const FlashcardSetDetailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSetDetail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"set"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Flashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"senseLabel"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUk"}},{"kind":"Field","name":{"kind":"Name","value":"audioUsUrl"}},{"kind":"Field","name":{"kind":"Name","value":"audioUkUrl"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}},{"kind":"Field","name":{"kind":"Name","value":"cefrLevel"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"lapseCount"}}]}}]} as unknown as DocumentNode;
+export const FlashcardSetDetailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSetDetail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"set"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"owner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Flashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"senseLabel"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUk"}},{"kind":"Field","name":{"kind":"Name","value":"audioUsUrl"}},{"kind":"Field","name":{"kind":"Name","value":"audioUkUrl"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}},{"kind":"Field","name":{"kind":"Name","value":"cefrLevel"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"lapseCount"}}]}}]} as unknown as DocumentNode;
 
 /**
  * __useFlashcardSetDetailQuery__
@@ -6136,6 +6244,246 @@ export type FlashcardStatsQueryHookResult = ReturnType<typeof useFlashcardStatsQ
 export type FlashcardStatsLazyQueryHookResult = ReturnType<typeof useFlashcardStatsLazyQuery>;
 export type FlashcardStatsSuspenseQueryHookResult = ReturnType<typeof useFlashcardStatsSuspenseQuery>;
 export type FlashcardStatsQueryResult = ApolloReactCommon.QueryResult<FlashcardStatsQuery, FlashcardStatsQueryVariables>;
+export const MyFlashcardSetDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"MyFlashcardSet"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"myFlashcardSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardSetFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"sharedWith"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardFields"}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useMyFlashcardSetQuery__
+ *
+ * To run a query within a React component, call `useMyFlashcardSetQuery` and pass it any options that fit your needs.
+ * When your component renders, `useMyFlashcardSetQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useMyFlashcardSetQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useMyFlashcardSetQuery(baseOptions: ApolloReactHooks.QueryHookOptions<MyFlashcardSetQuery, MyFlashcardSetQueryVariables> & ({ variables: MyFlashcardSetQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>(MyFlashcardSetDocument, options);
+      }
+export function useMyFlashcardSetLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>(MyFlashcardSetDocument, options);
+        }
+export function useMyFlashcardSetSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useMyFlashcardSetSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<MyFlashcardSetQuery | undefined, MyFlashcardSetQueryVariables>;
+export function useMyFlashcardSetSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>(MyFlashcardSetDocument, options as any);
+        }
+export type MyFlashcardSetQueryHookResult = ReturnType<typeof useMyFlashcardSetQuery>;
+export type MyFlashcardSetLazyQueryHookResult = ReturnType<typeof useMyFlashcardSetLazyQuery>;
+export type MyFlashcardSetSuspenseQueryHookResult = ReturnType<typeof useMyFlashcardSetSuspenseQuery>;
+export type MyFlashcardSetQueryResult = ApolloReactCommon.QueryResult<MyFlashcardSetQuery, MyFlashcardSetQueryVariables>;
+export const CreateMyFlashcardSetDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateMyFlashcardSet"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SavePersonalFlashcardSetInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createMyFlashcardSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardSetFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"sharedWith"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardFields"}}]}}]}}]} as unknown as DocumentNode;
+export type CreateMyFlashcardSetMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<CreateMyFlashcardSetMutation, CreateMyFlashcardSetMutationVariables>) => Promise<any>;
+
+/**
+ * __useCreateMyFlashcardSetMutation__
+ *
+ * To run a mutation, you first call `useCreateMyFlashcardSetMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateMyFlashcardSetMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createMyFlashcardSetMutation, { data, loading, error }] = useCreateMyFlashcardSetMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateMyFlashcardSetMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CreateMyFlashcardSetMutation, CreateMyFlashcardSetMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CreateMyFlashcardSetMutation, CreateMyFlashcardSetMutationVariables>(CreateMyFlashcardSetDocument, options);
+      }
+export type CreateMyFlashcardSetMutationHookResult = ReturnType<typeof useCreateMyFlashcardSetMutation>;
+export type CreateMyFlashcardSetMutationResult = ApolloReactCommon.MutationResult<CreateMyFlashcardSetMutation>;
+export type CreateMyFlashcardSetMutationOptions = ApolloReactCommon.MutationHookOptions<CreateMyFlashcardSetMutation, CreateMyFlashcardSetMutationVariables>;
+export const UpdateMyFlashcardSetDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateMyFlashcardSet"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SavePersonalFlashcardSetInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateMyFlashcardSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardSetFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"sharedWith"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardFields"}}]}}]}}]} as unknown as DocumentNode;
+export type UpdateMyFlashcardSetMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<UpdateMyFlashcardSetMutation, UpdateMyFlashcardSetMutationVariables>) => Promise<any>;
+
+/**
+ * __useUpdateMyFlashcardSetMutation__
+ *
+ * To run a mutation, you first call `useUpdateMyFlashcardSetMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateMyFlashcardSetMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateMyFlashcardSetMutation, { data, loading, error }] = useUpdateMyFlashcardSetMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateMyFlashcardSetMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UpdateMyFlashcardSetMutation, UpdateMyFlashcardSetMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<UpdateMyFlashcardSetMutation, UpdateMyFlashcardSetMutationVariables>(UpdateMyFlashcardSetDocument, options);
+      }
+export type UpdateMyFlashcardSetMutationHookResult = ReturnType<typeof useUpdateMyFlashcardSetMutation>;
+export type UpdateMyFlashcardSetMutationResult = ApolloReactCommon.MutationResult<UpdateMyFlashcardSetMutation>;
+export type UpdateMyFlashcardSetMutationOptions = ApolloReactCommon.MutationHookOptions<UpdateMyFlashcardSetMutation, UpdateMyFlashcardSetMutationVariables>;
+export const DeleteMyFlashcardSetDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteMyFlashcardSet"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteMyFlashcardSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}]}}]} as unknown as DocumentNode;
+export type DeleteMyFlashcardSetMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<DeleteMyFlashcardSetMutation, DeleteMyFlashcardSetMutationVariables>) => Promise<any>;
+
+/**
+ * __useDeleteMyFlashcardSetMutation__
+ *
+ * To run a mutation, you first call `useDeleteMyFlashcardSetMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteMyFlashcardSetMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteMyFlashcardSetMutation, { data, loading, error }] = useDeleteMyFlashcardSetMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteMyFlashcardSetMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<DeleteMyFlashcardSetMutation, DeleteMyFlashcardSetMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<DeleteMyFlashcardSetMutation, DeleteMyFlashcardSetMutationVariables>(DeleteMyFlashcardSetDocument, options);
+      }
+export type DeleteMyFlashcardSetMutationHookResult = ReturnType<typeof useDeleteMyFlashcardSetMutation>;
+export type DeleteMyFlashcardSetMutationResult = ApolloReactCommon.MutationResult<DeleteMyFlashcardSetMutation>;
+export type DeleteMyFlashcardSetMutationOptions = ApolloReactCommon.MutationHookOptions<DeleteMyFlashcardSetMutation, DeleteMyFlashcardSetMutationVariables>;
+export const AddMyFlashcardDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"AddMyFlashcard"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"setId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcardInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"addMyFlashcard"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"setId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"setId"}}},{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}}]} as unknown as DocumentNode;
+export type AddMyFlashcardMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<AddMyFlashcardMutation, AddMyFlashcardMutationVariables>) => Promise<any>;
+
+/**
+ * __useAddMyFlashcardMutation__
+ *
+ * To run a mutation, you first call `useAddMyFlashcardMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAddMyFlashcardMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [addMyFlashcardMutation, { data, loading, error }] = useAddMyFlashcardMutation({
+ *   variables: {
+ *      setId: // value for 'setId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAddMyFlashcardMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AddMyFlashcardMutation, AddMyFlashcardMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<AddMyFlashcardMutation, AddMyFlashcardMutationVariables>(AddMyFlashcardDocument, options);
+      }
+export type AddMyFlashcardMutationHookResult = ReturnType<typeof useAddMyFlashcardMutation>;
+export type AddMyFlashcardMutationResult = ApolloReactCommon.MutationResult<AddMyFlashcardMutation>;
+export type AddMyFlashcardMutationOptions = ApolloReactCommon.MutationHookOptions<AddMyFlashcardMutation, AddMyFlashcardMutationVariables>;
+export const UpdateMyFlashcardDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateMyFlashcard"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"setId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"cardId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcardInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateMyFlashcard"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"setId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"setId"}}},{"kind":"Argument","name":{"kind":"Name","value":"cardId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"cardId"}}},{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonalFlashcardFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonalFlashcardFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PersonalFlashcard"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"definitionVi"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"ipaUs"}},{"kind":"Field","name":{"kind":"Name","value":"definitionEn"}},{"kind":"Field","name":{"kind":"Name","value":"exampleSentence"}},{"kind":"Field","name":{"kind":"Name","value":"exampleTranslationVi"}},{"kind":"Field","name":{"kind":"Name","value":"mnemonicTipVi"}}]}}]} as unknown as DocumentNode;
+export type UpdateMyFlashcardMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<UpdateMyFlashcardMutation, UpdateMyFlashcardMutationVariables>) => Promise<any>;
+
+/**
+ * __useUpdateMyFlashcardMutation__
+ *
+ * To run a mutation, you first call `useUpdateMyFlashcardMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateMyFlashcardMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateMyFlashcardMutation, { data, loading, error }] = useUpdateMyFlashcardMutation({
+ *   variables: {
+ *      setId: // value for 'setId'
+ *      cardId: // value for 'cardId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateMyFlashcardMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UpdateMyFlashcardMutation, UpdateMyFlashcardMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<UpdateMyFlashcardMutation, UpdateMyFlashcardMutationVariables>(UpdateMyFlashcardDocument, options);
+      }
+export type UpdateMyFlashcardMutationHookResult = ReturnType<typeof useUpdateMyFlashcardMutation>;
+export type UpdateMyFlashcardMutationResult = ApolloReactCommon.MutationResult<UpdateMyFlashcardMutation>;
+export type UpdateMyFlashcardMutationOptions = ApolloReactCommon.MutationHookOptions<UpdateMyFlashcardMutation, UpdateMyFlashcardMutationVariables>;
+export const DeleteMyFlashcardDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteMyFlashcard"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"setId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"cardId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteMyFlashcard"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"setId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"setId"}}},{"kind":"Argument","name":{"kind":"Name","value":"cardId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"cardId"}}}]}]}}]} as unknown as DocumentNode;
+export type DeleteMyFlashcardMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<DeleteMyFlashcardMutation, DeleteMyFlashcardMutationVariables>) => Promise<any>;
+
+/**
+ * __useDeleteMyFlashcardMutation__
+ *
+ * To run a mutation, you first call `useDeleteMyFlashcardMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteMyFlashcardMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteMyFlashcardMutation, { data, loading, error }] = useDeleteMyFlashcardMutation({
+ *   variables: {
+ *      setId: // value for 'setId'
+ *      cardId: // value for 'cardId'
+ *   },
+ * });
+ */
+export function useDeleteMyFlashcardMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<DeleteMyFlashcardMutation, DeleteMyFlashcardMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<DeleteMyFlashcardMutation, DeleteMyFlashcardMutationVariables>(DeleteMyFlashcardDocument, options);
+      }
+export type DeleteMyFlashcardMutationHookResult = ReturnType<typeof useDeleteMyFlashcardMutation>;
+export type DeleteMyFlashcardMutationResult = ApolloReactCommon.MutationResult<DeleteMyFlashcardMutation>;
+export type DeleteMyFlashcardMutationOptions = ApolloReactCommon.MutationHookOptions<DeleteMyFlashcardMutation, DeleteMyFlashcardMutationVariables>;
+export const FlashcardTopicsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardTopics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardCatalogueInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"topics"}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useFlashcardTopicsQuery__
+ *
+ * To run a query within a React component, call `useFlashcardTopicsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useFlashcardTopicsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useFlashcardTopicsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useFlashcardTopicsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>(FlashcardTopicsDocument, options);
+      }
+export function useFlashcardTopicsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>(FlashcardTopicsDocument, options);
+        }
+export function useFlashcardTopicsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useFlashcardTopicsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FlashcardTopicsQuery | undefined, FlashcardTopicsQueryVariables>;
+export function useFlashcardTopicsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>(FlashcardTopicsDocument, options as any);
+        }
+export type FlashcardTopicsQueryHookResult = ReturnType<typeof useFlashcardTopicsQuery>;
+export type FlashcardTopicsLazyQueryHookResult = ReturnType<typeof useFlashcardTopicsLazyQuery>;
+export type FlashcardTopicsSuspenseQueryHookResult = ReturnType<typeof useFlashcardTopicsSuspenseQuery>;
+export type FlashcardTopicsQueryResult = ApolloReactCommon.QueryResult<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>;
 export const BlockedUsersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"BlockedUsers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"blockedUsers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"blockedAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -6810,7 +7158,7 @@ export function useArchiveFullTestMutation(baseOptions?: ApolloReactHooks.Mutati
 export type ArchiveFullTestMutationHookResult = ReturnType<typeof useArchiveFullTestMutation>;
 export type ArchiveFullTestMutationResult = ApolloReactCommon.MutationResult<ArchiveFullTestMutation>;
 export type ArchiveFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<ArchiveFullTestMutation, ArchiveFullTestMutationVariables>;
-export const FullTestLibraryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FullTestLibrary"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}},"defaultValue":{"kind":"IntValue","value":"0"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myFullTestSittings"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FullTestSittingFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
+export const FullTestLibraryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FullTestLibrary"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}},"defaultValue":{"kind":"IntValue","value":"0"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myFullTestSittings"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FullTestSittingFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
 
 /**
  * __useFullTestLibraryQuery__

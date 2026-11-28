@@ -1360,28 +1360,32 @@ export type ExamType =
   | 'MOCK'
   | 'PLACEMENT';
 
+/**
+ * A catalogue card fills every field. A card a learner wrote may carry only
+ * the term (lemma) and its Vietnamese meaning, so the rest can be null.
+ */
 export type Flashcard = {
   __typename?: 'Flashcard';
   audioUkUrl?: Maybe<Scalars['String']['output']>;
   /** Pre-signed and short-lived - the backend resolves the object key. */
   audioUsUrl?: Maybe<Scalars['String']['output']>;
   cefrLevel?: Maybe<Scalars['String']['output']>;
-  definitionEn: Scalars['String']['output'];
+  definitionEn?: Maybe<Scalars['String']['output']>;
   definitionVi: Scalars['String']['output'];
   /** Null for a card the learner has never answered. */
   dueAt?: Maybe<Scalars['DateTime']['output']>;
-  exampleSentence: Scalars['String']['output'];
+  exampleSentence?: Maybe<Scalars['String']['output']>;
   exampleTranslationVi?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   ipaUk?: Maybe<Scalars['String']['output']>;
-  ipaUs: Scalars['String']['output'];
+  ipaUs?: Maybe<Scalars['String']['output']>;
   lapseCount: Scalars['Int']['output'];
   lemma: Scalars['String']['output'];
   mnemonicTipVi?: Maybe<Scalars['String']['output']>;
   orderNo: Scalars['Int']['output'];
-  partOfSpeech: Scalars['String']['output'];
+  partOfSpeech?: Maybe<Scalars['String']['output']>;
   /** Which sense the card teaches - "bank (river)" is not "bank (money)". */
-  senseLabel: Scalars['String']['output'];
+  senseLabel?: Maybe<Scalars['String']['output']>;
   status: FlashcardReviewStatus;
 };
 
@@ -1408,6 +1412,13 @@ export type FlashcardDifficultCard = {
   lastReviewed?: Maybe<Scalars['DateTime']['output']>;
   lemma: Scalars['String']['output'];
   setName: Scalars['String']['output'];
+};
+
+export type FlashcardPerson = {
+  __typename?: 'FlashcardPerson';
+  avatarUrl?: Maybe<Scalars['String']['output']>;
+  displayName: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
 };
 
 export type FlashcardReview = {
@@ -1438,6 +1449,8 @@ export type FlashcardSessionSummary = {
 
 export type FlashcardSet = {
   __typename?: 'FlashcardSet';
+  /** True only on the viewer's own set - the one they may edit and delete. */
+  canEdit: Scalars['Boolean']['output'];
   cardCount: Scalars['Int']['output'];
   description: Scalars['String']['output'];
   /**
@@ -1446,14 +1459,18 @@ export type FlashcardSet = {
    */
   dueCount: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
+  kind: FlashcardSetKind;
   /** Null until the learner has answered a card in this set. */
   lastStudiedAt?: Maybe<Scalars['DateTime']['output']>;
   masteredCount: Scalars['Int']['output'];
   name: Scalars['String']['output'];
+  /** Who made a learner's own set. Null on a catalogue set. */
+  owner?: Maybe<FlashcardPerson>;
   slug: Scalars['String']['output'];
   /** Null on a set that deliberately mixes levels. */
   targetLevel?: Maybe<Scalars['String']['output']>;
   topic: Scalars['String']['output'];
+  visibility: FlashcardSetVisibility;
 };
 
 export type FlashcardSetDetail = {
@@ -1466,6 +1483,11 @@ export type FlashcardSetDetail = {
   totalPages: Scalars['Int']['output'];
 };
 
+/** CATALOGUE is reviewed staff content; PERSONAL is a set a learner made. */
+export type FlashcardSetKind =
+  | 'CATALOGUE'
+  | 'PERSONAL';
+
 export type FlashcardSetPage = {
   __typename?: 'FlashcardSetPage';
   items: Array<FlashcardSet>;
@@ -1474,6 +1496,25 @@ export type FlashcardSetPage = {
   totalItems: Scalars['Int']['output'];
   totalPages: Scalars['Int']['output'];
 };
+
+/**
+ * Which shelf to browse: the catalogue, the learner's own sets, or what other
+ * learners made public or shared with them.
+ */
+export type FlashcardSetScope =
+  | 'CATALOGUE'
+  | 'COMMUNITY'
+  | 'MINE';
+
+/**
+ * Who besides its owner may see a learner's own set. A catalogue set is
+ * always PUBLIC. SELECTED_FRIENDS means a list the owner chose, each of whom
+ * must still be their friend.
+ */
+export type FlashcardSetVisibility =
+  | 'PRIVATE'
+  | 'PUBLIC'
+  | 'SELECTED_FRIENDS';
 
 export type FlashcardStats = {
   __typename?: 'FlashcardStats';
@@ -1934,6 +1975,7 @@ export type Mutation = {
   _empty?: Maybe<Scalars['Boolean']['output']>;
   abandonRoadmap: Scalars['Boolean']['output'];
   acceptFriendRequest: FriendRequestOutcome;
+  addMyFlashcard: PersonalFlashcard;
   /**
    * Staff and Admin. Answers with the content as it is afterwards. Refused for
    * content the moderator wrote (BLOG_MODERATION_OWN_CONTENT).
@@ -1988,6 +2030,7 @@ export type Mutation = {
   createAssessmentTask: AssessmentTask;
   createBlogComment: BlogComment;
   createBlogPost: BlogPost;
+  createMyFlashcardSet: PersonalFlashcardSet;
   /**
    * A plan for the learner's current goal. The same goal returns the same plan;
    * a changed score, level or date adjusts it; a different goal replaces it.
@@ -1999,6 +2042,9 @@ export type Mutation = {
   createTutorResource: TutorResource;
   deleteBlogComment: Scalars['Boolean']['output'];
   deleteBlogPost: Scalars['Boolean']['output'];
+  deleteMyFlashcard: Scalars['Boolean']['output'];
+  /** Deletes the set with its cards and everyone's progress on them. */
+  deleteMyFlashcardSet: Scalars['Boolean']['output'];
   editAssessmentTask: AssessmentTask;
   gradeAssessment: AssessmentAttempt;
   /**
@@ -2231,6 +2277,8 @@ export type Mutation = {
    * is refused with extensions.backendCode BLOG_POST_STALE.
    */
   updateBlogPost: BlogPost;
+  updateMyFlashcard: PersonalFlashcard;
+  updateMyFlashcardSet: PersonalFlashcardSet;
   updateProfile: Me;
   updateTutorPolicy: TutorPolicy;
   updateTutorResource: TutorResource;
@@ -2241,6 +2289,12 @@ export type Mutation = {
 
 export type MutationAcceptFriendRequestArgs = {
   requestId: Scalars['ID']['input'];
+};
+
+
+export type MutationAddMyFlashcardArgs = {
+  input: PersonalFlashcardInput;
+  setId: Scalars['ID']['input'];
 };
 
 
@@ -2355,6 +2409,11 @@ export type MutationCreateBlogPostArgs = {
 };
 
 
+export type MutationCreateMyFlashcardSetArgs = {
+  input: SavePersonalFlashcardSetInput;
+};
+
+
 export type MutationCreateTutorResourceArgs = {
   input: TutorResourceInput;
 };
@@ -2366,6 +2425,17 @@ export type MutationDeleteBlogCommentArgs = {
 
 
 export type MutationDeleteBlogPostArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteMyFlashcardArgs = {
+  cardId: Scalars['ID']['input'];
+  setId: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteMyFlashcardSetArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -2813,6 +2883,19 @@ export type MutationUpdateBlogPostArgs = {
 };
 
 
+export type MutationUpdateMyFlashcardArgs = {
+  cardId: Scalars['ID']['input'];
+  input: PersonalFlashcardInput;
+  setId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpdateMyFlashcardSetArgs = {
+  id: Scalars['ID']['input'];
+  input: SavePersonalFlashcardSetInput;
+};
+
+
 export type MutationUpdateProfileArgs = {
   input: UpdateProfileInput;
 };
@@ -2889,6 +2972,50 @@ export type OverviewContentKind =
   | 'SPEAKING_ASSESSMENT'
   | 'SPEAKING_PROMPT'
   | 'WRITING_ASSESSMENT';
+
+/** A card in the owner's editor: what they wrote, without study progress. */
+export type PersonalFlashcard = {
+  __typename?: 'PersonalFlashcard';
+  definitionEn?: Maybe<Scalars['String']['output']>;
+  definitionVi: Scalars['String']['output'];
+  exampleSentence?: Maybe<Scalars['String']['output']>;
+  exampleTranslationVi?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  ipaUs?: Maybe<Scalars['String']['output']>;
+  lemma: Scalars['String']['output'];
+  mnemonicTipVi?: Maybe<Scalars['String']['output']>;
+  orderNo: Scalars['Int']['output'];
+  partOfSpeech?: Maybe<Scalars['String']['output']>;
+};
+
+export type PersonalFlashcardInput = {
+  definitionEn?: InputMaybe<Scalars['String']['input']>;
+  definitionVi: Scalars['String']['input'];
+  exampleSentence?: InputMaybe<Scalars['String']['input']>;
+  exampleTranslationVi?: InputMaybe<Scalars['String']['input']>;
+  ipaUs?: InputMaybe<Scalars['String']['input']>;
+  lemma: Scalars['String']['input'];
+  mnemonicTipVi?: InputMaybe<Scalars['String']['input']>;
+  partOfSpeech?: InputMaybe<Scalars['String']['input']>;
+};
+
+/**
+ * A learner's own set as its owner edits it. Send version back with the next
+ * save; a stale one is refused rather than overwriting a newer save.
+ */
+export type PersonalFlashcardSet = {
+  __typename?: 'PersonalFlashcardSet';
+  cards: Array<PersonalFlashcard>;
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  /** Friends a SELECTED_FRIENDS set is shown to - only those still friends. */
+  sharedWith: Array<FlashcardPerson>;
+  targetLevel?: Maybe<Scalars['String']['output']>;
+  topic: Scalars['String']['output'];
+  version: Scalars['Int']['output'];
+  visibility: FlashcardSetVisibility;
+};
 
 /**
  * What anyone may see of an account on its wall. Deliberately nothing about
@@ -3068,6 +3195,11 @@ export type Query = {
    */
   levelCheckWeights: LevelCheckWeights;
   me: Me;
+  /**
+   * One of the caller's own sets, for the editor. Not found for anyone
+   * else's, even one the caller can study.
+   */
+  myFlashcardSet: PersonalFlashcardSet;
   myFullTestSittings: Array<FullTestSitting>;
   myTourStatus: UserTourStatus;
   outgoingFriendRequests: FriendRequestPage;
@@ -3372,6 +3504,7 @@ export type QueryFlashcardSetSummaryArgs = {
 
 export type QueryFlashcardSetsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
+  scope?: InputMaybe<FlashcardSetScope>;
   size?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
@@ -3419,6 +3552,11 @@ export type QueryIncomingFriendRequestsArgs = {
 
 
 export type QueryLevelCheckArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryMyFlashcardSetArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -3920,6 +4058,23 @@ export type SaveFullTestInput = {
   version?: InputMaybe<Scalars['Int']['input']>;
   writingTask1Id: Scalars['ID']['input'];
   writingTask2Id: Scalars['ID']['input'];
+};
+
+export type SavePersonalFlashcardSetInput = {
+  /**
+   * Read on create only. After that, cards are edited one at a time so that
+   * progress on untouched cards is kept.
+   */
+  cards?: InputMaybe<Array<PersonalFlashcardInput>>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** Required, and non-empty, for SELECTED_FRIENDS; empty otherwise. */
+  friendIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  name: Scalars['String']['input'];
+  targetLevel?: InputMaybe<Scalars['String']['input']>;
+  topic: Scalars['String']['input'];
+  /** Required when editing: the version the editor loaded. */
+  version?: InputMaybe<Scalars['Int']['input']>;
+  visibility: FlashcardSetVisibility;
 };
 
 /**
@@ -4689,12 +4844,16 @@ export type ResolversTypes = ResolversObject<{
   FlashcardCatalogueInfo: ResolverTypeWrapper<FlashcardCatalogueInfo>;
   FlashcardDailyActivity: ResolverTypeWrapper<FlashcardDailyActivity>;
   FlashcardDifficultCard: ResolverTypeWrapper<FlashcardDifficultCard>;
+  FlashcardPerson: ResolverTypeWrapper<FlashcardPerson>;
   FlashcardReview: ResolverTypeWrapper<FlashcardReview>;
   FlashcardReviewStatus: FlashcardReviewStatus;
   FlashcardSessionSummary: ResolverTypeWrapper<FlashcardSessionSummary>;
   FlashcardSet: ResolverTypeWrapper<FlashcardSet>;
   FlashcardSetDetail: ResolverTypeWrapper<FlashcardSetDetail>;
+  FlashcardSetKind: FlashcardSetKind;
   FlashcardSetPage: ResolverTypeWrapper<FlashcardSetPage>;
+  FlashcardSetScope: FlashcardSetScope;
+  FlashcardSetVisibility: FlashcardSetVisibility;
   FlashcardStats: ResolverTypeWrapper<FlashcardStats>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Friend: ResolverTypeWrapper<Friend>;
@@ -4743,6 +4902,9 @@ export type ResolversTypes = ResolversObject<{
   OpenAttemptChoice: OpenAttemptChoice;
   OverviewContentCounts: ResolverTypeWrapper<OverviewContentCounts>;
   OverviewContentKind: OverviewContentKind;
+  PersonalFlashcard: ResolverTypeWrapper<PersonalFlashcard>;
+  PersonalFlashcardInput: PersonalFlashcardInput;
+  PersonalFlashcardSet: ResolverTypeWrapper<PersonalFlashcardSet>;
   PublicProfile: ResolverTypeWrapper<PublicProfile>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   QuestionOption: ResolverTypeWrapper<QuestionOption>;
@@ -4773,6 +4935,7 @@ export type ResolversTypes = ResolversObject<{
   Role: Role;
   SaveBlogPostInput: SaveBlogPostInput;
   SaveFullTestInput: SaveFullTestInput;
+  SavePersonalFlashcardSetInput: SavePersonalFlashcardSetInput;
   SpeakingAttempt: ResolverTypeWrapper<SpeakingAttempt>;
   SpeakingAttemptStatus: SpeakingAttemptStatus;
   SpeakingPhonemeScore: ResolverTypeWrapper<SpeakingPhonemeScore>;
@@ -4921,6 +5084,7 @@ export type ResolversParentTypes = ResolversObject<{
   FlashcardCatalogueInfo: FlashcardCatalogueInfo;
   FlashcardDailyActivity: FlashcardDailyActivity;
   FlashcardDifficultCard: FlashcardDifficultCard;
+  FlashcardPerson: FlashcardPerson;
   FlashcardReview: FlashcardReview;
   FlashcardSessionSummary: FlashcardSessionSummary;
   FlashcardSet: FlashcardSet;
@@ -4958,6 +5122,9 @@ export type ResolversParentTypes = ResolversObject<{
   Mutation: Record<PropertyKey, never>;
   OnboardingState: OnboardingState;
   OverviewContentCounts: OverviewContentCounts;
+  PersonalFlashcard: PersonalFlashcard;
+  PersonalFlashcardInput: PersonalFlashcardInput;
+  PersonalFlashcardSet: PersonalFlashcardSet;
   PublicProfile: PublicProfile;
   Query: Record<PropertyKey, never>;
   QuestionOption: QuestionOption;
@@ -4978,6 +5145,7 @@ export type ResolversParentTypes = ResolversObject<{
   RoadmapStage: RoadmapStage;
   SaveBlogPostInput: SaveBlogPostInput;
   SaveFullTestInput: SaveFullTestInput;
+  SavePersonalFlashcardSetInput: SavePersonalFlashcardSetInput;
   SpeakingAttempt: SpeakingAttempt;
   SpeakingPhonemeScore: SpeakingPhonemeScore;
   SpeakingPrompt: SpeakingPrompt;
@@ -5818,20 +5986,20 @@ export type FlashcardResolvers<ContextType = GraphQLContext, ParentType extends 
   audioUkUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   audioUsUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   cefrLevel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  definitionEn?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  definitionEn?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   definitionVi?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   dueAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  exampleSentence?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  exampleSentence?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   exampleTranslationVi?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   ipaUk?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  ipaUs?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  ipaUs?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   lapseCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   lemma?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   mnemonicTipVi?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  partOfSpeech?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  senseLabel?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  partOfSpeech?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  senseLabel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['FlashcardReviewStatus'], ParentType, ContextType>;
 }>;
 
@@ -5853,6 +6021,12 @@ export type FlashcardDifficultCardResolvers<ContextType = GraphQLContext, Parent
   setName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
+export type FlashcardPersonResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FlashcardPerson'] = ResolversParentTypes['FlashcardPerson']> = ResolversObject<{
+  avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+}>;
+
 export type FlashcardReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FlashcardReview'] = ResolversParentTypes['FlashcardReview']> = ResolversObject<{
   dueAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   flashcardId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -5872,16 +6046,20 @@ export type FlashcardSessionSummaryResolvers<ContextType = GraphQLContext, Paren
 }>;
 
 export type FlashcardSetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FlashcardSet'] = ResolversParentTypes['FlashcardSet']> = ResolversObject<{
+  canEdit?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   cardCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   dueCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  kind?: Resolver<ResolversTypes['FlashcardSetKind'], ParentType, ContextType>;
   lastStudiedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   masteredCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  owner?: Resolver<Maybe<ResolversTypes['FlashcardPerson']>, ParentType, ContextType>;
   slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   targetLevel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   topic?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  visibility?: Resolver<ResolversTypes['FlashcardSetVisibility'], ParentType, ContextType>;
 }>;
 
 export type FlashcardSetDetailResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FlashcardSetDetail'] = ResolversParentTypes['FlashcardSetDetail']> = ResolversObject<{
@@ -6160,6 +6338,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   _empty?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   abandonRoadmap?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   acceptFriendRequest?: Resolver<ResolversTypes['FriendRequestOutcome'], ParentType, ContextType, RequireFields<MutationAcceptFriendRequestArgs, 'requestId'>>;
+  addMyFlashcard?: Resolver<ResolversTypes['PersonalFlashcard'], ParentType, ContextType, RequireFields<MutationAddMyFlashcardArgs, 'input' | 'setId'>>;
   adminModerateBlog?: Resolver<ResolversTypes['BlogModerationTarget'], ParentType, ContextType, RequireFields<MutationAdminModerateBlogArgs, 'action' | 'id' | 'reason' | 'type'>>;
   approveContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationApproveContentArgs, 'id' | 'kind'>>;
   approveExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationApproveExamArgs, 'id'>>;
@@ -6182,10 +6361,13 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   createAssessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<MutationCreateAssessmentTaskArgs, 'input'>>;
   createBlogComment?: Resolver<ResolversTypes['BlogComment'], ParentType, ContextType, RequireFields<MutationCreateBlogCommentArgs, 'body' | 'postId'>>;
   createBlogPost?: Resolver<ResolversTypes['BlogPost'], ParentType, ContextType, RequireFields<MutationCreateBlogPostArgs, 'input'>>;
+  createMyFlashcardSet?: Resolver<ResolversTypes['PersonalFlashcardSet'], ParentType, ContextType, RequireFields<MutationCreateMyFlashcardSetArgs, 'input'>>;
   createRoadmap?: Resolver<ResolversTypes['Roadmap'], ParentType, ContextType>;
   createTutorResource?: Resolver<ResolversTypes['TutorResource'], ParentType, ContextType, RequireFields<MutationCreateTutorResourceArgs, 'input'>>;
   deleteBlogComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteBlogCommentArgs, 'id'>>;
   deleteBlogPost?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteBlogPostArgs, 'id'>>;
+  deleteMyFlashcard?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMyFlashcardArgs, 'cardId' | 'setId'>>;
+  deleteMyFlashcardSet?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMyFlashcardSetArgs, 'id'>>;
   editAssessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<MutationEditAssessmentTaskArgs, 'id' | 'input' | 'version'>>;
   gradeAssessment?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<MutationGradeAssessmentArgs, 'id' | 'note' | 'report' | 'version'>>;
   heartbeatExamAttempt?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationHeartbeatExamAttemptArgs, 'attemptId'>>;
@@ -6259,6 +6441,8 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   unsaveBlogPost?: Resolver<ResolversTypes['BlogSaveState'], ParentType, ContextType, RequireFields<MutationUnsaveBlogPostArgs, 'id'>>;
   updateBlogComment?: Resolver<ResolversTypes['BlogComment'], ParentType, ContextType, RequireFields<MutationUpdateBlogCommentArgs, 'body' | 'id'>>;
   updateBlogPost?: Resolver<ResolversTypes['BlogPost'], ParentType, ContextType, RequireFields<MutationUpdateBlogPostArgs, 'id' | 'input' | 'version'>>;
+  updateMyFlashcard?: Resolver<ResolversTypes['PersonalFlashcard'], ParentType, ContextType, RequireFields<MutationUpdateMyFlashcardArgs, 'cardId' | 'input' | 'setId'>>;
+  updateMyFlashcardSet?: Resolver<ResolversTypes['PersonalFlashcardSet'], ParentType, ContextType, RequireFields<MutationUpdateMyFlashcardSetArgs, 'id' | 'input'>>;
   updateProfile?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
   updateTutorPolicy?: Resolver<ResolversTypes['TutorPolicy'], ParentType, ContextType, RequireFields<MutationUpdateTutorPolicyArgs, 'input'>>;
   updateTutorResource?: Resolver<ResolversTypes['TutorResource'], ParentType, ContextType, RequireFields<MutationUpdateTutorResourceArgs, 'id' | 'input'>>;
@@ -6284,6 +6468,31 @@ export type OverviewContentCountsResolvers<ContextType = GraphQLContext, ParentT
   kind?: Resolver<ResolversTypes['OverviewContentKind'], ParentType, ContextType>;
   pendingReview?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   published?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
+export type PersonalFlashcardResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PersonalFlashcard'] = ResolversParentTypes['PersonalFlashcard']> = ResolversObject<{
+  definitionEn?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  definitionVi?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  exampleSentence?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  exampleTranslationVi?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  ipaUs?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  lemma?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  mnemonicTipVi?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  partOfSpeech?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type PersonalFlashcardSetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PersonalFlashcardSet'] = ResolversParentTypes['PersonalFlashcardSet']> = ResolversObject<{
+  cards?: Resolver<Array<ResolversTypes['PersonalFlashcard']>, ParentType, ContextType>;
+  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  sharedWith?: Resolver<Array<ResolversTypes['FlashcardPerson']>, ParentType, ContextType>;
+  targetLevel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  topic?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  visibility?: Resolver<ResolversTypes['FlashcardSetVisibility'], ParentType, ContextType>;
 }>;
 
 export type PublicProfileResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PublicProfile'] = ResolversParentTypes['PublicProfile']> = ResolversObject<{
@@ -6345,7 +6554,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   flashcardCatalogueInfo?: Resolver<ResolversTypes['FlashcardCatalogueInfo'], ParentType, ContextType>;
   flashcardSet?: Resolver<ResolversTypes['FlashcardSetDetail'], ParentType, ContextType, RequireFields<QueryFlashcardSetArgs, 'id' | 'page' | 'size'>>;
   flashcardSetSummary?: Resolver<ResolversTypes['FlashcardSet'], ParentType, ContextType, RequireFields<QueryFlashcardSetSummaryArgs, 'id'>>;
-  flashcardSets?: Resolver<ResolversTypes['FlashcardSetPage'], ParentType, ContextType, RequireFields<QueryFlashcardSetsArgs, 'page' | 'size' | 'sortBy'>>;
+  flashcardSets?: Resolver<ResolversTypes['FlashcardSetPage'], ParentType, ContextType, RequireFields<QueryFlashcardSetsArgs, 'page' | 'scope' | 'size' | 'sortBy'>>;
   flashcardStats?: Resolver<ResolversTypes['FlashcardStats'], ParentType, ContextType, RequireFields<QueryFlashcardStatsArgs, 'periodDays'>>;
   flashcardStudyQueue?: Resolver<Array<ResolversTypes['Flashcard']>, ParentType, ContextType, RequireFields<QueryFlashcardStudyQueueArgs, 'limit' | 'setId'>>;
   friends?: Resolver<ResolversTypes['FriendPage'], ParentType, ContextType, Partial<QueryFriendsArgs>>;
@@ -6362,6 +6571,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   levelCheck?: Resolver<ResolversTypes['LevelCheck'], ParentType, ContextType, RequireFields<QueryLevelCheckArgs, 'id'>>;
   levelCheckWeights?: Resolver<ResolversTypes['LevelCheckWeights'], ParentType, ContextType>;
   me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
+  myFlashcardSet?: Resolver<ResolversTypes['PersonalFlashcardSet'], ParentType, ContextType, RequireFields<QueryMyFlashcardSetArgs, 'id'>>;
   myFullTestSittings?: Resolver<Array<ResolversTypes['FullTestSitting']>, ParentType, ContextType, Partial<QueryMyFullTestSittingsArgs>>;
   myTourStatus?: Resolver<ResolversTypes['UserTourStatus'], ParentType, ContextType>;
   outgoingFriendRequests?: Resolver<ResolversTypes['FriendRequestPage'], ParentType, ContextType, Partial<QueryOutgoingFriendRequestsArgs>>;
@@ -7011,6 +7221,7 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   FlashcardCatalogueInfo?: FlashcardCatalogueInfoResolvers<ContextType>;
   FlashcardDailyActivity?: FlashcardDailyActivityResolvers<ContextType>;
   FlashcardDifficultCard?: FlashcardDifficultCardResolvers<ContextType>;
+  FlashcardPerson?: FlashcardPersonResolvers<ContextType>;
   FlashcardReview?: FlashcardReviewResolvers<ContextType>;
   FlashcardSessionSummary?: FlashcardSessionSummaryResolvers<ContextType>;
   FlashcardSet?: FlashcardSetResolvers<ContextType>;
@@ -7043,6 +7254,8 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   Mutation?: MutationResolvers<ContextType>;
   OnboardingState?: OnboardingStateResolvers<ContextType>;
   OverviewContentCounts?: OverviewContentCountsResolvers<ContextType>;
+  PersonalFlashcard?: PersonalFlashcardResolvers<ContextType>;
+  PersonalFlashcardSet?: PersonalFlashcardSetResolvers<ContextType>;
   PublicProfile?: PublicProfileResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   QuestionOption?: QuestionOptionResolvers<ContextType>;

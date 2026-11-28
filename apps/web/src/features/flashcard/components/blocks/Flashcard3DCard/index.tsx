@@ -69,10 +69,14 @@ export function Flashcard3DCard({
         >
           {/* Top Info Bar */}
           <Group justify="space-between" align="center">
-            <Badge variant="light" color="indigo" size="md">
-              {card.partOfSpeech.toUpperCase()}
-            </Badge>
-            <Group gap="xs">
+            {/* A learner's own card may have no part of speech; then there is
+                no badge, and the audio controls keep their place on the right. */}
+            {card.partOfSpeech && (
+              <Badge variant="light" color="indigo" size="md">
+                {card.partOfSpeech.toUpperCase()}
+              </Badge>
+            )}
+            <Group gap="xs" ml="auto">
               {card.lapseCount > 1 && (
                 <Badge variant="dot" color="red" size="sm">
                   {t.flashcard.needsReviewBadge.replace(
@@ -108,9 +112,11 @@ export function Flashcard3DCard({
               {card.lemma}
             </Text>
             <Group gap="xs" align="center">
-              <Text fz="lg" c="dimmed" fs="italic" ta="center">
-                {card.ipaUs}
-              </Text>
+              {card.ipaUs && (
+                <Text fz="lg" c="dimmed" fs="italic" ta="center">
+                  {card.ipaUs}
+                </Text>
+              )}
               <ActionIcon
                 variant="light"
                 color="indigo"
@@ -152,15 +158,19 @@ export function Flashcard3DCard({
           {/* Top Bar */}
           <Group justify="space-between" align="center">
             <Group gap="xs">
-              <Badge variant="filled" color="indigo" size="md">
-                {card.partOfSpeech}
-              </Badge>
+              {card.partOfSpeech && (
+                <Badge variant="filled" color="indigo" size="md">
+                  {card.partOfSpeech}
+                </Badge>
+              )}
               <Text fz="sm" fw={700} c="indigo">
                 {card.lemma}
               </Text>
-              <Text fz="xs" c="dimmed" fs="italic">
-                {card.ipaUs}
-              </Text>
+              {card.ipaUs && (
+                <Text fz="xs" c="dimmed" fs="italic">
+                  {card.ipaUs}
+                </Text>
+              )}
             </Group>
             <ActionIcon
               variant="subtle"
@@ -195,36 +205,40 @@ export function Flashcard3DCard({
               </Text>
             </Box>
 
-            {/* English Definition */}
-            <Box>
-              <Text fz="xs" c="dimmed" fw={600}>
-                {t.flashcard.englishDefinitionLabel}
-              </Text>
-              <Text fz="sm" fw={500} c="dark.7">
-                {card.definitionEn}
-              </Text>
-            </Box>
-
-            {/* Example sentence */}
-            <Group align="flex-start" gap="xs" wrap="nowrap">
-              <ThemeIcon
-                variant="light"
-                color="teal"
-                size="sm"
-                radius="xl"
-                mt={2}
-              >
-                <IconQuote size={12} />
-              </ThemeIcon>
-              <Box style={{ flex: 1 }}>
+            {/* English Definition - optional on a learner's own card */}
+            {card.definitionEn && (
+              <Box>
                 <Text fz="xs" c="dimmed" fw={600}>
-                  {t.flashcard.contextExampleLabel}
+                  {t.flashcard.englishDefinitionLabel}
                 </Text>
-                <Text fz="sm" c="dark.8" fs="italic">
-                  &ldquo;{card.exampleSentence}&rdquo;
+                <Text fz="sm" fw={500} c="dark.7">
+                  {card.definitionEn}
                 </Text>
               </Box>
-            </Group>
+            )}
+
+            {/* Example sentence - optional on a learner's own card */}
+            {card.exampleSentence && (
+              <Group align="flex-start" gap="xs" wrap="nowrap">
+                <ThemeIcon
+                  variant="light"
+                  color="teal"
+                  size="sm"
+                  radius="xl"
+                  mt={2}
+                >
+                  <IconQuote size={12} />
+                </ThemeIcon>
+                <Box style={{ flex: 1 }}>
+                  <Text fz="xs" c="dimmed" fw={600}>
+                    {t.flashcard.contextExampleLabel}
+                  </Text>
+                  <Text fz="sm" c="dark.8" fs="italic">
+                    &ldquo;{card.exampleSentence}&rdquo;
+                  </Text>
+                </Box>
+              </Group>
+            )}
 
             {/* Mnemonic / Memory Note if available */}
             {card.mnemonicTipVi && (
