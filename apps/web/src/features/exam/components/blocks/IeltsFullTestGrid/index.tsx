@@ -7,12 +7,16 @@ import type { CertificateVariant } from "@/lib/graphql/generated/schemaTypes";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { ExamLibrarySkeleton } from "../ExamLibrarySkeleton";
 import { FullTestCard } from "../FullTestCard";
+import type { FullTestSortKey } from "../../../constants/examLibrary";
+import { sortFullTests } from "../../../fullTestOrder";
 
 type IeltsFullTestGridProps = {
   /** Academic or General; unset lists both, as the "all" tab does. */
   variant?: CertificateVariant;
   /** The library's search box, matched against the title. */
   searchQuery: string;
+  /** The order to list them in; the server's (newest first) when left out. */
+  sortBy?: FullTestSortKey;
   /**
    * Set on the "all" tab, where the full tests sit above the papers under a
    * heading of their own, and an empty list says nothing at all.
@@ -28,6 +32,7 @@ type IeltsFullTestGridProps = {
 export function IeltsFullTestGrid({
   variant,
   searchQuery,
+  sortBy = "NEWEST",
   heading,
 }: IeltsFullTestGridProps) {
   const { t, isVi } = useLanguage();
@@ -60,12 +65,16 @@ export function IeltsFullTestGrid({
   }
 
   const query = searchQuery.trim().toLowerCase();
-  const tests = (data?.fullTests ?? []).filter(
-    (test) =>
-      (!variant || test.certificateVariant === variant) &&
-      (!query || test.title.toLowerCase().includes(query)),
-  );
   const sittings = data?.myFullTestSittings ?? [];
+  const tests = sortFullTests(
+    (data?.fullTests ?? []).filter(
+      (test) =>
+        (!variant || test.certificateVariant === variant) &&
+        (!query || test.title.toLowerCase().includes(query)),
+    ),
+    sittings,
+    sortBy,
+  );
 
   if (tests.length === 0) {
     if (heading) return null;

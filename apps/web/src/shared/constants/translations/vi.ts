@@ -579,7 +579,6 @@ export const vi: AppTranslations = {
     aiAnalysisLabel: "Phân tích điểm",
     searchPlaceholder: "Tìm theo tên đề hoặc bộ đề…",
     clearSearchAria: "Xoá từ khoá tìm kiếm",
-    sortByLabel: "Sắp xếp:",
     sortNewest: "Mới nhất",
     sortLevelAsc: "Độ khó: Dễ → Khó",
     sortLevelDesc: "Độ khó: Khó → Dễ",

@@ -49,6 +49,7 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
     targetLevel: "ALL",
     attemptStatus: "ALL",
     sortBy: "NEWEST",
+    fullTestSortBy: "NEWEST",
     page: 0,
   });
 
@@ -67,9 +68,7 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
   // An IELTS full test holds both, so its tabs need no such pointer.
   const productiveFocus =
     !fullTestTab &&
-    (filters.tabId === "toeic_sw" ||
-      filters.skill === "WRITING" ||
-      filters.skill === "SPEAKING");
+    (filters.skill === "WRITING" || filters.skill === "SPEAKING");
 
   const queryVariables = useMemo(() => {
     return {
@@ -114,6 +113,7 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
       targetLevel: "ALL",
       attemptStatus: "ALL",
       sortBy: "NEWEST",
+      fullTestSortBy: "NEWEST",
       page: 0,
     });
   };
@@ -160,6 +160,7 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
           <IeltsFullTestGrid
             variant={activeTab?.certificateVariant}
             searchQuery={filters.searchQuery}
+            sortBy={filters.fullTestSortBy}
           />
         ) : loading && !data ? (
           <ExamLibrarySkeleton />

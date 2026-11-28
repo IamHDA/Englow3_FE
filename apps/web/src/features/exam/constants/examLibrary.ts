@@ -25,12 +25,6 @@ export const EXAM_TYPE_TABS: ExamTypeTab[] = [
     certificateVariant: "LR" as CertificateVariant,
   },
   {
-    id: "toeic_sw",
-    name: "TOEIC S&W",
-    certificateType: "TOEIC" as CertificateType,
-    certificateVariant: "SW" as CertificateVariant,
-  },
-  {
     id: "ielts_academic",
     name: "IELTS Academic",
     certificateType: "IELTS" as CertificateType,
@@ -90,6 +84,12 @@ export const STATUS_OPTIONS: FilterOption<string>[] = [
 
 export type SortKey = "NEWEST" | "LEVEL_ASC" | "LEVEL_DESC" | "SCORE_DESC";
 
+/**
+ * How an IELTS tab orders its full tests. They carry no level and are not
+ * paged by the server, so they have their own keys, applied in the browser.
+ */
+export type FullTestSortKey = "NEWEST" | "TITLE_ASC" | "BAND_DESC";
+
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "NEWEST", label: "Mới nhất" },
   { value: "LEVEL_ASC", label: "Độ khó: Dễ → Khó" },
@@ -105,12 +105,6 @@ export function getExamTypeTabs(allExamsLabel?: string): ExamTypeTab[] {
       name: "TOEIC L&R",
       certificateType: "TOEIC" as CertificateType,
       certificateVariant: "LR" as CertificateVariant,
-    },
-    {
-      id: "toeic_sw",
-      name: "TOEIC S&W",
-      certificateType: "TOEIC" as CertificateType,
-      certificateVariant: "SW" as CertificateVariant,
     },
     {
       id: "ielts_academic",
@@ -199,5 +193,22 @@ export function getSortOptions(
     { value: "LEVEL_ASC", label: levelAscLabel || "Độ khó: Dễ → Khó" },
     { value: "LEVEL_DESC", label: levelDescLabel || "Độ khó: Khó → Dễ" },
     { value: "SCORE_DESC", label: scoreDescLabel || "Điểm cao nhất" },
+  ];
+}
+
+export function getFullTestSortOptions(
+  isVi: boolean,
+  newestLabel?: string,
+): { value: FullTestSortKey; label: string }[] {
+  return [
+    { value: "NEWEST", label: newestLabel || (isVi ? "Mới nhất" : "Newest") },
+    {
+      value: "TITLE_ASC",
+      label: isVi ? "Tên: A → Z" : "Title: A → Z",
+    },
+    {
+      value: "BAND_DESC",
+      label: isVi ? "Band cao nhất" : "Highest band",
+    },
   ];
 }
