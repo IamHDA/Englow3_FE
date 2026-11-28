@@ -149,7 +149,7 @@ export function StaffHomeView() {
                 {isVi ? "Soạn nội dung học" : "Author learning content"}
               </Text>
               <Text size="sm" c="dimmed">
-                Flashcard · Quiz · Dictation · Pronunciation
+                Flashcard · Quiz · Dictation
               </Text>
               <Button component={Link} href="/admin/content" variant="default">
                 {isVi ? "Quản lý nội dung" : "Manage content"}

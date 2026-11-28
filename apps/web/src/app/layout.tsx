@@ -49,7 +49,7 @@ const body = Source_Sans_3({
 
 const title = "Englow3 — Chinh phục tiếng Anh cùng Trí tuệ AI";
 const description =
-  "Chấm điểm phát âm AI theo thời gian thực, lộ trình học hàng ngày thích ứng, thẻ ghi nhớ 3D, thử thách chính tả và các bài thi thử IELTS/TOEIC đầy đủ.";
+  "Chấm Writing và Speaking bằng AI, lộ trình học hàng ngày thích ứng, thẻ ghi nhớ 3D, thử thách chính tả và các bài thi thử IELTS/TOEIC đầy đủ.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

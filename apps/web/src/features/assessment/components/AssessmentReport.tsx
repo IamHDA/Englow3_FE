@@ -99,10 +99,7 @@ export function AssessmentReport({
   const current =
     report.criteria.find((c) => c.key === (picked ?? focusKey)) ??
     report.criteria[0];
-  const practiceHref =
-    attempt.skill === "SPEAKING" && focusKey === "PRONUNCIATION"
-      ? "/study/pronunciation"
-      : `/study/${attempt.skill === "WRITING" ? "writing" : "speaking"}`;
+  const practiceHref = `/study/${attempt.skill === "WRITING" ? "writing" : "speaking"}`;
 
   const sampleAnswer = attempt.task.sampleAnswer;
   const hasAnswer = Boolean(

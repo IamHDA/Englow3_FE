@@ -28,7 +28,7 @@ const copy = {
   vi: {
     title: "Bảng giá",
     subtitle:
-      "Mọi bài thi thử, thẻ ghi nhớ, chép chính tả và luyện phát âm đều có ở cả hai gói. Gói Pro nâng số lượt AI mỗi ngày cho Writing, Speaking và gia sư.",
+      "Mọi bài thi thử, thẻ ghi nhớ, và chép chính tả đều có ở cả hai gói. Gói Pro nâng số lượt AI mỗi ngày cho Writing, Speaking và gia sư.",
     monthly: "Theo tháng",
     yearly: "Theo năm",
     free: "Miễn phí",
@@ -37,8 +37,8 @@ const copy = {
     perYear: "/năm",
     zero: "0đ",
     aiPerDay: (n: number) => `${n} lượt AI mỗi ngày`,
-    aiUse: "Dùng cho chấm Writing, Speaking, phát âm và gia sư AI",
-    everything: "Toàn bộ bài thi thử, flashcard, chép chính tả, luyện phát âm",
+    aiUse: "Dùng cho chấm Writing, Speaking và gia sư AI",
+    everything: "Toàn bộ bài thi thử, flashcard, chép chính tả",
     resets: "Hạn mức làm mới mỗi ngày",
     keepData: "Hết hạn Pro, dữ liệu học tập của bạn vẫn được giữ",
     startFree: "Bắt đầu miễn phí",
@@ -55,7 +55,7 @@ const copy = {
   en: {
     title: "Pricing",
     subtitle:
-      "Every mock test, flashcard, dictation and pronunciation drill is in both plans. Pro raises the daily AI requests for Writing, Speaking and the tutor.",
+      "Every mock test, flashcard, and dictation is in both plans. Pro raises the daily AI requests for Writing, Speaking and the tutor.",
     monthly: "Monthly",
     yearly: "Yearly",
     free: "Free",
@@ -64,9 +64,8 @@ const copy = {
     perYear: "/year",
     zero: "0 VND",
     aiPerDay: (n: number) => `${n} AI requests per day`,
-    aiUse:
-      "Used for Writing and Speaking marking, pronunciation and the AI tutor",
-    everything: "All mock tests, flashcards, dictation and pronunciation",
+    aiUse: "Used for Writing and Speaking marking and the AI tutor",
+    everything: "All mock tests, flashcards, and dictation",
     resets: "Allowance resets every day",
     keepData: "Your learning data is kept when Pro ends",
     startFree: "Start free",
