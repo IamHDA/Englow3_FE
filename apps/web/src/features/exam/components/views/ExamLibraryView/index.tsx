@@ -138,7 +138,6 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
         <ExamFilters
           filters={filters}
           onFilterChange={handleFilterChange}
-          onResetFilters={handleResetFilters}
           totalItems={totalItems}
           paperFilters={!fullTestTab}
         />
