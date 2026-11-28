@@ -11,9 +11,12 @@
   border-left: 4px solid var(--mantine-color-navy-9);
 }
 
-.stimulusCard {
+/* A question set with material of its own: the material on top, its questions
+   under it, all on one tinted ground. Scrolled to below the sticky exam header. */
+.setBlock {
   background-color: var(--mantine-color-ink-0);
   border: 1px solid var(--mantine-color-ink-2);
+  scroll-margin-top: 96px;
 }
 
 .audioWidget {
