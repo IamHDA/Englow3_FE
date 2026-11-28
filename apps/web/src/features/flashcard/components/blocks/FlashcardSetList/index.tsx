@@ -16,6 +16,7 @@ import React from "react";
 import { FlashcardSet } from "../../../types";
 import { formatLastStudied, masteredPercent } from "../../../setProgress";
 import { learnerSetDescription } from "../../../setDescription";
+import { setOwnershipLabel } from "../../../setOwnership";
 
 interface FlashcardSetListProps {
   sets: FlashcardSet[];
@@ -46,7 +47,8 @@ export function FlashcardSetList({ sets }: FlashcardSetListProps) {
                   {set.name}
                 </Text>
                 <Text fz="xs" c="dimmed" lineClamp={1}>
-                  {learnerSetDescription(set.description)}
+                  {setOwnershipLabel(set, isVi) ??
+                    learnerSetDescription(set.description)}
                 </Text>
               </Table.Td>
               <Table.Td>

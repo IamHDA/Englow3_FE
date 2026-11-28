@@ -18,6 +18,41 @@ export const flashcardTypeDefs = /* GraphQL */ `
     EASY
   }
 
+  """
+  CATALOGUE is reviewed staff content; PERSONAL is a set a learner made.
+  """
+  enum FlashcardSetKind {
+    CATALOGUE
+    PERSONAL
+  }
+
+  """
+  Who besides its owner may see a learner's own set. A catalogue set is
+  always PUBLIC. SELECTED_FRIENDS means a list the owner chose, each of whom
+  must still be their friend.
+  """
+  enum FlashcardSetVisibility {
+    PRIVATE
+    PUBLIC
+    SELECTED_FRIENDS
+  }
+
+  """
+  Which shelf to browse: the catalogue, the learner's own sets, or what other
+  learners made public or shared with them.
+  """
+  enum FlashcardSetScope {
+    CATALOGUE
+    MINE
+    COMMUNITY
+  }
+
+  type FlashcardPerson {
+    id: ID!
+    displayName: String!
+    avatarUrl: String
+  }
+
   type FlashcardSet {
     id: ID!
     slug: String!
@@ -39,6 +74,16 @@ export const flashcardTypeDefs = /* GraphQL */ `
     Null until the learner has answered a card in this set.
     """
     lastStudiedAt: DateTime
+    kind: FlashcardSetKind!
+    visibility: FlashcardSetVisibility!
+    """
+    Who made a learner's own set. Null on a catalogue set.
+    """
+    owner: FlashcardPerson
+    """
+    True only on the viewer's own set - the one they may edit and delete.
+    """
+    canEdit: Boolean!
   }
 
   type FlashcardSetPage {
@@ -49,25 +94,29 @@ export const flashcardTypeDefs = /* GraphQL */ `
     totalPages: Int!
   }
 
+  """
+  A catalogue card fills every field. A card a learner wrote may carry only
+  the term (lemma) and its Vietnamese meaning, so the rest can be null.
+  """
   type Flashcard {
     id: ID!
     orderNo: Int!
     lemma: String!
-    partOfSpeech: String!
+    partOfSpeech: String
     """
     Which sense the card teaches - "bank (river)" is not "bank (money)".
     """
-    senseLabel: String!
-    ipaUs: String!
+    senseLabel: String
+    ipaUs: String
     ipaUk: String
     """
     Pre-signed and short-lived - the backend resolves the object key.
     """
     audioUsUrl: String
     audioUkUrl: String
-    definitionEn: String!
+    definitionEn: String
     definitionVi: String!
-    exampleSentence: String!
+    exampleSentence: String
     exampleTranslationVi: String
     mnemonicTipVi: String
     cefrLevel: String
@@ -77,6 +126,73 @@ export const flashcardTypeDefs = /* GraphQL */ `
     """
     dueAt: DateTime
     lapseCount: Int!
+  }
+
+  """
+  A card in the owner's editor: what they wrote, without study progress.
+  """
+  type PersonalFlashcard {
+    id: ID!
+    orderNo: Int!
+    lemma: String!
+    definitionVi: String!
+    partOfSpeech: String
+    ipaUs: String
+    definitionEn: String
+    exampleSentence: String
+    exampleTranslationVi: String
+    mnemonicTipVi: String
+  }
+
+  """
+  A learner's own set as its owner edits it. Send version back with the next
+  save; a stale one is refused rather than overwriting a newer save.
+  """
+  type PersonalFlashcardSet {
+    id: ID!
+    name: String!
+    description: String!
+    topic: String!
+    targetLevel: String
+    visibility: FlashcardSetVisibility!
+    version: Int!
+    """
+    Friends a SELECTED_FRIENDS set is shown to - only those still friends.
+    """
+    sharedWith: [FlashcardPerson!]!
+    cards: [PersonalFlashcard!]!
+  }
+
+  input PersonalFlashcardInput {
+    lemma: String!
+    definitionVi: String!
+    partOfSpeech: String
+    ipaUs: String
+    definitionEn: String
+    exampleSentence: String
+    exampleTranslationVi: String
+    mnemonicTipVi: String
+  }
+
+  input SavePersonalFlashcardSetInput {
+    name: String!
+    description: String
+    topic: String!
+    targetLevel: String
+    visibility: FlashcardSetVisibility!
+    """
+    Required, and non-empty, for SELECTED_FRIENDS; empty otherwise.
+    """
+    friendIds: [ID!]
+    """
+    Read on create only. After that, cards are edited one at a time so that
+    progress on untouched cards is kept.
+    """
+    cards: [PersonalFlashcardInput!]
+    """
+    Required when editing: the version the editor loaded.
+    """
+    version: Int
   }
 
   type FlashcardSetDetail {
@@ -144,6 +260,7 @@ export const flashcardTypeDefs = /* GraphQL */ `
 
   extend type Query {
     flashcardSets(
+      scope: FlashcardSetScope = CATALOGUE
       topic: String
       title: String
       sortBy: String = "due"
@@ -167,6 +284,12 @@ export const flashcardTypeDefs = /* GraphQL */ `
     draw one page is the problem a BFF exists to avoid.
     """
     flashcardStats(periodDays: Int = 7): FlashcardStats!
+
+    """
+    One of the caller's own sets, for the editor. Not found for anyone
+    else's, even one the caller can study.
+    """
+    myFlashcardSet(id: ID!): PersonalFlashcardSet!
   }
 
   extend type Mutation {
@@ -179,5 +302,27 @@ export const flashcardTypeDefs = /* GraphQL */ `
       rating: ReviewRating!
       timeSpentSeconds: Int!
     ): FlashcardReview!
+
+    createMyFlashcardSet(
+      input: SavePersonalFlashcardSetInput!
+    ): PersonalFlashcardSet!
+    updateMyFlashcardSet(
+      id: ID!
+      input: SavePersonalFlashcardSetInput!
+    ): PersonalFlashcardSet!
+    """
+    Deletes the set with its cards and everyone's progress on them.
+    """
+    deleteMyFlashcardSet(id: ID!): Boolean!
+    addMyFlashcard(
+      setId: ID!
+      input: PersonalFlashcardInput!
+    ): PersonalFlashcard!
+    updateMyFlashcard(
+      setId: ID!
+      cardId: ID!
+      input: PersonalFlashcardInput!
+    ): PersonalFlashcard!
+    deleteMyFlashcard(setId: ID!, cardId: ID!): Boolean!
   }
 `;

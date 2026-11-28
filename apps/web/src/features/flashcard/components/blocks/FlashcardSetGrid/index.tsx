@@ -1,23 +1,25 @@
 "use client";
 
 import { SimpleGrid } from "@mantine/core";
-import { IconBook, IconClock } from "@tabler/icons-react";
+import { IconBook, IconClock, IconUser } from "@tabler/icons-react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { FlashcardSet } from "../../../types";
 import { LibraryCard } from "@/shared/components/LibraryCard";
 import { formatLastStudied, masteredPercent } from "../../../setProgress";
+import { setOwnershipLabel } from "../../../setOwnership";
 
 interface FlashcardSetGridProps {
   sets: FlashcardSet[];
 }
 
 export function FlashcardSetGrid({ sets }: FlashcardSetGridProps) {
-  const { t } = useLanguage();
+  const { t, isVi } = useLanguage();
 
   return (
     <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
       {sets.map((set) => {
         const mastered = masteredPercent(set);
+        const ownership = setOwnershipLabel(set, isVi);
         return (
           <LibraryCard
             key={set.id}
@@ -44,6 +46,9 @@ export function FlashcardSetGrid({ sets }: FlashcardSetGridProps) {
                 icon: <IconClock size={15} />,
                 label: formatLastStudied(set.lastStudiedAt, t),
               },
+              ...(ownership
+                ? [{ icon: <IconUser size={15} />, label: ownership }]
+                : []),
             ]}
             progress={{
               value: mastered,

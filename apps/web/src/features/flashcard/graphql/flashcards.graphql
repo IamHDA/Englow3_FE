@@ -9,6 +9,14 @@ fragment FlashcardSetFields on FlashcardSet {
   dueCount
   masteredCount
   lastStudiedAt
+  kind
+  visibility
+  canEdit
+  owner {
+    id
+    displayName
+    avatarUrl
+  }
 }
 
 fragment FlashcardFields on Flashcard {
@@ -33,6 +41,7 @@ fragment FlashcardFields on Flashcard {
 }
 
 query FlashcardSets(
+  $scope: FlashcardSetScope
   $topic: String
   $title: String
   $sortBy: String
@@ -44,6 +53,7 @@ query FlashcardSets(
     totalDueCount
   }
   flashcardSets(
+    scope: $scope
     topic: $topic
     title: $title
     sortBy: $sortBy
