@@ -50,6 +50,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("structured authoring REST boundary", () => {
+  it("does not forward the retired content-only exam edit", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch");
+    const result = await call(
+      "EXAM/10000000-0000-0000-0000-000000000001/content",
+      { token: "Bearer test", method: "PUT" },
+    );
+    expect(result.status).toBe(404);
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it("forwards flashcard audio as multipart to its own module", async () => {
     const fetch = vi
       .spyOn(globalThis, "fetch")

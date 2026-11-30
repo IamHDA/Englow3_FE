@@ -102,16 +102,6 @@ export function authoringRoute() {
       req.body,
     );
   });
-  router.put("/admin/authoring/EXAM/:id/content", (req, res) => {
-    if (!uuid.test(req.params.id)) return void res.sendStatus(404);
-    return forward(
-      req,
-      res,
-      "PUT",
-      `${paths.EXAM}/${req.params.id}/content`,
-      req.body,
-    );
-  });
   const parserError: ErrorRequestHandler = (error, _req, res, next) => {
     if (error?.type === "entity.too.large")
       return void res.status(413).json({

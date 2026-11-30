@@ -221,26 +221,6 @@ export type TutorConversationSummaryFieldsFragment = {
   examQuestionId: string | null;
 };
 
-export type TutorConversationsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type TutorConversationsQuery = {
-  tutorConversations: Array<{
-    id: string;
-    title: string;
-    topic: string | null;
-    messageCount: number;
-    lastMessageAt: string;
-    createdAt: string;
-    archivedAt: string | null;
-    useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
-    assessmentAttemptId: string | null;
-    examAttemptId: string | null;
-    examQuestionId: string | null;
-  }>;
-};
-
 export type TutorConversationQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -7295,105 +7275,6 @@ export type SetLevelCheckWeightMutationOptions =
     SetLevelCheckWeightMutation,
     SetLevelCheckWeightMutationVariables
   >;
-export const TutorConversationsDocument = gql`
-  query TutorConversations {
-    tutorConversations {
-      ...TutorConversationSummaryFields
-    }
-  }
-  ${TutorConversationSummaryFieldsFragmentDoc}
-`;
-
-/**
- * __useTutorConversationsQuery__
- *
- * To run a query within a React component, call `useTutorConversationsQuery` and pass it any options that fit your needs.
- * When your component renders, `useTutorConversationsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useTutorConversationsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useTutorConversationsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    TutorConversationsQuery,
-    TutorConversationsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    TutorConversationsQuery,
-    TutorConversationsQueryVariables
-  >(TutorConversationsDocument, options);
-}
-export function useTutorConversationsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    TutorConversationsQuery,
-    TutorConversationsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    TutorConversationsQuery,
-    TutorConversationsQueryVariables
-  >(TutorConversationsDocument, options);
-}
-export function useTutorConversationsSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    TutorConversationsQuery,
-    TutorConversationsQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  TutorConversationsQuery,
-  TutorConversationsQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useTutorConversationsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        TutorConversationsQuery,
-        TutorConversationsQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  TutorConversationsQuery | undefined,
-  TutorConversationsQueryVariables
->;
-export function useTutorConversationsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        TutorConversationsQuery,
-        TutorConversationsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    TutorConversationsQuery,
-    TutorConversationsQueryVariables
-  >(TutorConversationsDocument, options as any);
-}
-export type TutorConversationsQueryHookResult = ReturnType<
-  typeof useTutorConversationsQuery
->;
-export type TutorConversationsLazyQueryHookResult = ReturnType<
-  typeof useTutorConversationsLazyQuery
->;
-export type TutorConversationsSuspenseQueryHookResult = ReturnType<
-  typeof useTutorConversationsSuspenseQuery
->;
-export type TutorConversationsQueryResult = ApolloReactCommon.QueryResult<
-  TutorConversationsQuery,
-  TutorConversationsQueryVariables
->;
 export const TutorConversationDocument = gql`
   query TutorConversation($id: ID!) {
     tutorConversation(id: $id) {

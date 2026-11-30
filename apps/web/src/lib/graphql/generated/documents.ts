@@ -218,26 +218,6 @@ export type TutorConversationSummaryFieldsFragment = {
   examQuestionId: string | null;
 };
 
-export type TutorConversationsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type TutorConversationsQuery = {
-  tutorConversations: Array<{
-    id: string;
-    title: string;
-    topic: string | null;
-    messageCount: number;
-    lastMessageAt: string;
-    createdAt: string;
-    archivedAt: string | null;
-    useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
-    assessmentAttemptId: string | null;
-    examAttemptId: string | null;
-    examQuestionId: string | null;
-  }>;
-};
-
 export type TutorConversationQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -8601,72 +8581,6 @@ export const SetLevelCheckWeightDocument = {
 } as unknown as DocumentNode<
   SetLevelCheckWeightMutation,
   SetLevelCheckWeightMutationVariables
->;
-export const TutorConversationsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "TutorConversations" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "tutorConversations" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: {
-                    kind: "Name",
-                    value: "TutorConversationSummaryFields",
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "TutorConversationSummaryFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "TutorConversationSummary" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "topic" } },
-          { kind: "Field", name: { kind: "Name", value: "messageCount" } },
-          { kind: "Field", name: { kind: "Name", value: "lastMessageAt" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "archivedAt" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "useLearningContext" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  TutorConversationsQuery,
-  TutorConversationsQueryVariables
 >;
 export const TutorConversationDocument = {
   kind: "Document",

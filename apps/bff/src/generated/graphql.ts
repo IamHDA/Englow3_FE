@@ -1155,6 +1155,7 @@ export type ExamAttemptPage = {
 };
 
 export type ExamAttemptStatus =
+  | 'AWAITING_GRADES'
   | 'EXPIRED'
   | 'IN_PROGRESS'
   | 'SCORED';
@@ -3240,7 +3241,6 @@ export type Query = {
   translationSet: TranslationSetDetail;
   translationSets: TranslationSetPage;
   tutorConversation: TutorConversation;
-  tutorConversations: Array<TutorConversationSummary>;
   tutorHistory: TutorHistoryPage;
   tutorMemory: TutorMemory;
   tutorMessages: TutorMessagePage;
@@ -6592,7 +6592,6 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   translationSet?: Resolver<ResolversTypes['TranslationSetDetail'], ParentType, ContextType, RequireFields<QueryTranslationSetArgs, 'id'>>;
   translationSets?: Resolver<ResolversTypes['TranslationSetPage'], ParentType, ContextType, RequireFields<QueryTranslationSetsArgs, 'page' | 'size'>>;
   tutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<QueryTutorConversationArgs, 'id'>>;
-  tutorConversations?: Resolver<Array<ResolversTypes['TutorConversationSummary']>, ParentType, ContextType>;
   tutorHistory?: Resolver<ResolversTypes['TutorHistoryPage'], ParentType, ContextType, RequireFields<QueryTutorHistoryArgs, 'archived' | 'page' | 'search' | 'size'>>;
   tutorMemory?: Resolver<ResolversTypes['TutorMemory'], ParentType, ContextType, RequireFields<QueryTutorMemoryArgs, 'conversationId'>>;
   tutorMessages?: Resolver<ResolversTypes['TutorMessagePage'], ParentType, ContextType, RequireFields<QueryTutorMessagesArgs, 'id' | 'page' | 'size'>>;

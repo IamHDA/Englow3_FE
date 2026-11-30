@@ -500,38 +500,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/exams/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["detail_1"];
-        put: operations["update_6"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/exams/{id}/content": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["replaceContent"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/exams/{id}/authoring": {
         parameters: {
             query?: never;
@@ -1540,22 +1508,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/speaking/prompts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["search"];
-        put?: never;
-        post: operations["create_5"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/speaking/prompts/{id}/submit-for-review": {
         parameters: {
             query?: never;
@@ -1668,22 +1620,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/quizzes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["search_1"];
-        put?: never;
-        post: operations["create_6"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/quizzes/{id}/submit-for-review": {
         parameters: {
             query?: never;
@@ -1726,22 +1662,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["reject_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/quizzes/{id}/questions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["addQuestions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1853,7 +1773,7 @@ export interface paths {
         };
         get: operations["list_3"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1918,22 +1838,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["approve_3"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/flashcards/sets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["search_2"];
-        put?: never;
-        post: operations["createSet"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2020,22 +1924,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/flashcards/sets/{id}/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["addCards"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/flashcards/sets/{id}/archive": {
         parameters: {
             query?: never;
@@ -2110,22 +1998,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["validateImport"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/exams": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["search_3"];
-        put?: never;
-        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2292,22 +2164,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/dictation/lessons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["search_4"];
-        put?: never;
-        post: operations["create_9"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/dictation/lessons/{id}/submit-for-review": {
         parameters: {
             query?: never;
@@ -2318,22 +2174,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["submitForReview_6"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/dictation/lessons/{id}/sentences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["addSentences"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2493,7 +2333,7 @@ export interface paths {
         };
         get: operations["tasks"];
         put?: never;
-        post: operations["create_10"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2788,22 +2628,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/tutor/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["conversations_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/tutor/conversations/{id}": {
         parameters: {
             query?: never;
@@ -3051,7 +2875,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_5"];
+        get: operations["search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3211,7 +3035,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_6"];
+        get: operations["search_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3403,7 +3227,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_7"];
+        get: operations["search_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3787,7 +3611,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_8"];
+        get: operations["search_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3883,7 +3707,39 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_9"];
+        get: operations["search_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/speaking/prompts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3899,7 +3755,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_10"];
+        get: operations["search_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3931,7 +3787,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail_2"];
+        get: operations["detail_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3948,6 +3804,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["allowance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/flashcards/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_8"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_9"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dictation/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4909,7 +4813,7 @@ export interface components {
                 [key: string]: string;
             };
         };
-        "com.englow3.exam.dto.request.UpdateExamRequest": {
+        "com.englow3.exam.dto.request.CreateExamRequest": {
             title: string;
             description: string;
             /** @enum {string} */
@@ -4925,38 +4829,11 @@ export interface components {
             maxRawScore: number;
             passScore?: number;
         };
-        "com.englow3.exam.dto.response.ExamResponse": {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            description: string;
-            /** @enum {string} */
-            examType: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
-            /** @enum {string|null} */
-            certificateType: "IELTS" | "TOEIC" | null;
-            /** @enum {string|null} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
-            /** @enum {string|null} */
-            targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
-            /** Format: int32 */
-            durationSeconds: number;
-            maxRawScore: number;
-            passScore: number | null;
-            /** @enum {string} */
-            status: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-            /** Format: int32 */
-            versionNumber: number;
-            /** Format: uuid */
-            createdByUserId: string;
-            /** Format: date-time */
-            publishedAt: string | null;
-            /** Format: date-time */
-            submittedForReviewAt: string | null;
-            /** Format: uuid */
-            reviewedByUserId: string | null;
-            /** Format: date-time */
-            reviewedAt: string | null;
-            reviewNote: string | null;
+        "com.englow3.exam.dto.request.SaveAuthoringRequest": {
+            /** Format: int64 */
+            version?: number;
+            metadata: components["schemas"]["com.englow3.exam.dto.request.CreateExamRequest"];
+            content: components["schemas"]["com.englow3.exam.dto.request.UpdateExamContentRequest"];
         };
         "com.englow3.exam.dto.request.UpdateExamContentRequest": {
             sections: components["schemas"]["com.englow3.exam.dto.request.UpdateExamContentRequest.SectionRequest"][];
@@ -4987,7 +4864,7 @@ export interface components {
         };
         "com.englow3.exam.dto.request.UpdateExamContentRequest.QuestionRequest": {
             /** @enum {string} */
-            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING";
+            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING" | "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE";
             content: string;
             /** @enum {string} */
             difficultyLevel: "EASY" | "MEDIUM" | "HARD";
@@ -5005,6 +4882,15 @@ export interface components {
             acceptedAnswers?: components["schemas"]["com.englow3.exam.dto.request.UpdateExamContentRequest.AcceptedAnswerRequest"][];
             /** @description On a MATCHING question, the label of the set's list entry that answers it */
             matchingLabels?: string[];
+            /** @description WRITTEN_RESPONSE and SPOKEN_RESPONSE only: what the grader is told about the prompt */
+            rubricNotes?: string;
+            /** @description WRITTEN_RESPONSE and SPOKEN_RESPONSE only */
+            sampleAnswer?: string;
+            /**
+             * Format: int32
+             * @description WRITTEN_RESPONSE only, 1 to 1000; omit for no minimum
+             */
+            minimumWords?: number;
         };
         "com.englow3.exam.dto.request.UpdateExamContentRequest.QuestionSetRequest": {
             title?: string;
@@ -5037,144 +4923,6 @@ export interface components {
             content?: string;
             /** Format: int32 */
             orderNo?: number;
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse": {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            description: string;
-            /** @enum {string} */
-            examType: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
-            /** @enum {string|null} */
-            certificateType: "IELTS" | "TOEIC" | null;
-            /** @enum {string|null} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
-            /** @enum {string|null} */
-            targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
-            /** Format: int32 */
-            durationSeconds: number;
-            maxRawScore: number;
-            passScore: number | null;
-            /** @enum {string} */
-            status: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-            /** Format: int32 */
-            versionNumber: number;
-            /** Format: uuid */
-            createdByUserId: string;
-            /** Format: date-time */
-            publishedAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            sections: components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse.ExamSectionResponse"][];
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse.AcceptedAnswerResponse": {
-            /** Format: uuid */
-            id: string;
-            text: string;
-            caseSensitive: boolean;
-            /** Format: int32 */
-            orderNo: number;
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse.ExamSectionResponse": {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            sectionType: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
-            /** Format: int32 */
-            orderNo: number;
-            maxRawScore: number;
-            scoredByCriteria: boolean;
-            /** Format: int32 */
-            timeLimitSeconds: number | null;
-            parts: components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse.SectionPartResponse"][];
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse.QuestionResponse": {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING";
-            content: string;
-            /** @enum {string} */
-            difficultyLevel: "EASY" | "MEDIUM" | "HARD";
-            /** @enum {string} */
-            skillType: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
-            questionCategory: string | null;
-            /** Format: int32 */
-            orderNo: number;
-            maxRawScore: number;
-            explanation: string | null;
-            /** Format: uuid */
-            sourceQuestionId: string | null;
-            options: components["schemas"]["com.englow3.exam.dto.response.QuestionOptionResponse"][];
-            acceptedAnswers: components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse.AcceptedAnswerResponse"][];
-            /** @description On a MATCHING question, the label of the set's list entry that answers it */
-            matchingLabels: string[];
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse.QuestionSetResponse": {
-            /** Format: uuid */
-            id: string;
-            title: string | null;
-            instruction: string | null;
-            /** Format: int32 */
-            orderNo: number;
-            content: string | null;
-            audioUrl: string | null;
-            imageUrl: string | null;
-            /** Format: uuid */
-            sourceQuestionSetId: string | null;
-            questions: components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse.QuestionResponse"][];
-            setOptions: components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse.SetOptionResponse"][];
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse.SectionPartResponse": {
-            /** Format: uuid */
-            id: string;
-            /** Format: int32 */
-            orderNo: number;
-            title: string;
-            instruction: string | null;
-            content: string | null;
-            audioUrl: string | null;
-            imageUrl: string | null;
-            questionSets: components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse.QuestionSetResponse"][];
-        };
-        "com.englow3.exam.dto.response.ExamDetailResponse.SetOptionResponse": {
-            /** Format: uuid */
-            id: string;
-            label: string;
-            content: string | null;
-            /** Format: int32 */
-            orderNo: number;
-        };
-        "com.englow3.exam.dto.response.QuestionOptionResponse": {
-            /** Format: uuid */
-            id: string;
-            content: string;
-            /** Format: int32 */
-            orderNo: number;
-            correct: boolean;
-            explanation: string | null;
-        };
-        "com.englow3.exam.dto.request.CreateExamRequest": {
-            title: string;
-            description: string;
-            /** @enum {string} */
-            examType: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
-            /** @enum {string} */
-            certificateType?: "IELTS" | "TOEIC";
-            /** @enum {string} */
-            certificateVariant?: "LR" | "SW" | "ACADEMIC" | "GENERAL";
-            /** @enum {string} */
-            targetLevel?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** Format: int32 */
-            durationSeconds?: number;
-            maxRawScore: number;
-            passScore?: number;
-        };
-        "com.englow3.exam.dto.request.SaveAuthoringRequest": {
-            /** Format: int64 */
-            version?: number;
-            metadata: components["schemas"]["com.englow3.exam.dto.request.CreateExamRequest"];
-            content: components["schemas"]["com.englow3.exam.dto.request.UpdateExamContentRequest"];
         };
         "com.englow3.exam.dto.command.CreateExamCommand": {
             title: string;
@@ -5222,7 +4970,7 @@ export interface components {
         };
         "com.englow3.exam.dto.command.UpdateExamContentCommand.QuestionCommand": {
             /** @enum {string} */
-            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING";
+            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING" | "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE";
             content: string;
             /** @enum {string} */
             difficultyLevel: "EASY" | "MEDIUM" | "HARD";
@@ -5238,6 +4986,10 @@ export interface components {
             options: components["schemas"]["com.englow3.exam.dto.command.UpdateExamContentCommand.OptionCommand"][];
             acceptedAnswers: components["schemas"]["com.englow3.exam.dto.command.UpdateExamContentCommand.AcceptedAnswerCommand"][];
             matchingLabels: string[];
+            rubricNotes: string;
+            sampleAnswer: string;
+            /** Format: int32 */
+            minimumWords: number;
         };
         "com.englow3.exam.dto.command.UpdateExamContentCommand.QuestionSetCommand": {
             title: string;
@@ -5806,7 +5558,7 @@ export interface components {
             /** Format: uuid */
             examId: string;
             /** @enum {string} */
-            status: "IN_PROGRESS" | "SCORED" | "EXPIRED";
+            status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED";
             /** Format: date-time */
             startedAt: string;
             /** Format: date-time */
@@ -6153,24 +5905,6 @@ export interface components {
         "com.englow3.speaking.dto.request.RejectSpeakingPromptRequest": {
             note: string;
         };
-        "com.englow3.quiz.dto.response.QuizSummaryResponse": {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            title: string;
-            description: string;
-            category: string;
-            targetLevel: string | null;
-            /** Format: int32 */
-            timeLimitSeconds: number;
-            /** Format: int32 */
-            passingScorePercent: number;
-            /** Format: int64 */
-            questionCount: number;
-            bestScorePercent: number | null;
-            /** Format: int32 */
-            attemptCount: number;
-        };
         "com.englow3.quiz.dto.response.ContentReviewResponse": {
             /** Format: uuid */
             id: string;
@@ -6241,35 +5975,6 @@ export interface components {
         "com.englow3.exam.dto.request.RejectExamRequest": {
             note: string;
         };
-        "com.englow3.flashcard.dto.response.FlashcardSetResponse": {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            name: string;
-            description: string;
-            topic: string;
-            targetLevel: string | null;
-            /** Format: int64 */
-            cardCount: number;
-            /** Format: int64 */
-            dueCount: number;
-            /** Format: int64 */
-            masteredCount: number;
-            /** Format: date-time */
-            lastStudiedAt: string | null;
-            /** @enum {string} */
-            kind: "CATALOGUE" | "PERSONAL";
-            /** @enum {string} */
-            visibility: "PRIVATE" | "PUBLIC" | "SELECTED_FRIENDS";
-            owner: components["schemas"]["com.englow3.flashcard.dto.response.FlashcardSetResponse.OwnerResponse"] | null;
-            canEdit: boolean;
-        };
-        "com.englow3.flashcard.dto.response.FlashcardSetResponse.OwnerResponse": {
-            /** Format: uuid */
-            id: string;
-            displayName: string;
-            avatarUrl: string | null;
-        };
         "com.englow3.flashcard.dto.response.ContentReviewResponse": {
             /** Format: uuid */
             id: string;
@@ -6311,6 +6016,39 @@ export interface components {
             objectKey: string;
             url: string;
         };
+        "com.englow3.exam.dto.response.ExamResponse": {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            description: string;
+            /** @enum {string} */
+            examType: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
+            /** @enum {string|null} */
+            certificateType: "IELTS" | "TOEIC" | null;
+            /** @enum {string|null} */
+            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
+            /** @enum {string|null} */
+            targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
+            /** Format: int32 */
+            durationSeconds: number;
+            maxRawScore: number;
+            passScore: number | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+            /** Format: int32 */
+            versionNumber: number;
+            /** Format: uuid */
+            createdByUserId: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** Format: date-time */
+            submittedForReviewAt: string | null;
+            /** Format: uuid */
+            reviewedByUserId: string | null;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            reviewNote: string | null;
+        };
         "com.englow3.exam.dto.response.ExamMediaResponse": {
             objectKey: string;
         };
@@ -6347,24 +6085,6 @@ export interface components {
             objectKey: string;
             url: string;
         };
-        "com.englow3.dictation.dto.response.DictationLessonResponse": {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            title: string;
-            topic: string;
-            targetLevel: string | null;
-            /** Format: int64 */
-            sentenceCount: number;
-            /** Format: int64 */
-            completedSentenceCount: number;
-            /** Format: int32 */
-            totalDurationSeconds: number;
-            /** Format: date-time */
-            lastPractisedAt: string | null;
-            /** Format: date-time */
-            publishedAt: string | null;
-        };
         "com.englow3.dictation.dto.response.ContentReviewResponse": {
             /** Format: uuid */
             id: string;
@@ -6384,19 +6104,6 @@ export interface components {
             /** Format: date-time */
             reviewedAt: string | null;
             reviewNote: string | null;
-        };
-        "com.englow3.dictation.dto.request.AddDictationSentencesRequest": {
-            sentences: components["schemas"]["com.englow3.dictation.dto.request.AddDictationSentencesRequest.SentenceRequest"][];
-        };
-        "com.englow3.dictation.dto.request.AddDictationSentencesRequest.SentenceRequest": {
-            text: string;
-            translationVi?: string;
-            audioObjectKey: string;
-            /** Format: int32 */
-            audioDurationSeconds?: number;
-            hintFirstLetters?: string;
-            hintRevealWord?: string;
-            hintPartialTranscript?: string;
         };
         "com.englow3.dictation.dto.request.RejectContentRequest": {
             note: string;
@@ -6658,6 +6365,24 @@ export interface components {
             tips: string;
             bestScorePercent: number | null;
         };
+        "com.englow3.quiz.dto.response.QuizSummaryResponse": {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            description: string;
+            category: string;
+            targetLevel: string | null;
+            /** Format: int32 */
+            timeLimitSeconds: number;
+            /** Format: int32 */
+            passingScorePercent: number;
+            /** Format: int64 */
+            questionCount: number;
+            bestScorePercent: number | null;
+            /** Format: int32 */
+            attemptCount: number;
+        };
         "com.englow3.shared.page.PageResponseCom.englow3.quiz.dto.response.QuizSummaryResponse": {
             items: components["schemas"]["com.englow3.quiz.dto.response.QuizSummaryResponse"][];
             /** Format: int32 */
@@ -6860,6 +6585,35 @@ export interface components {
             /** Format: int64 */
             studySeconds: number;
         };
+        "com.englow3.flashcard.dto.response.FlashcardSetResponse": {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+            description: string;
+            topic: string;
+            targetLevel: string | null;
+            /** Format: int64 */
+            cardCount: number;
+            /** Format: int64 */
+            dueCount: number;
+            /** Format: int64 */
+            masteredCount: number;
+            /** Format: date-time */
+            lastStudiedAt: string | null;
+            /** @enum {string} */
+            kind: "CATALOGUE" | "PERSONAL";
+            /** @enum {string} */
+            visibility: "PRIVATE" | "PUBLIC" | "SELECTED_FRIENDS";
+            owner: components["schemas"]["com.englow3.flashcard.dto.response.FlashcardSetResponse.OwnerResponse"] | null;
+            canEdit: boolean;
+        };
+        "com.englow3.flashcard.dto.response.FlashcardSetResponse.OwnerResponse": {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
         "com.englow3.shared.page.PageResponseCom.englow3.flashcard.dto.response.FlashcardSetResponse": {
             items: components["schemas"]["com.englow3.flashcard.dto.response.FlashcardSetResponse"][];
             /** Format: int32 */
@@ -7029,7 +6783,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING";
+            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING" | "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE";
             content: string;
             /** @enum {string} */
             difficultyLevel: "EASY" | "MEDIUM" | "HARD";
@@ -7169,6 +6923,24 @@ export interface components {
             /** Format: int64 */
             attemptCount: number;
             lastResponse: string | null;
+        };
+        "com.englow3.dictation.dto.response.DictationLessonResponse": {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            topic: string;
+            targetLevel: string | null;
+            /** Format: int64 */
+            sentenceCount: number;
+            /** Format: int64 */
+            completedSentenceCount: number;
+            /** Format: int32 */
+            totalDurationSeconds: number;
+            /** Format: date-time */
+            lastPractisedAt: string | null;
+            /** Format: date-time */
+            publishedAt: string | null;
         };
         "com.englow3.shared.page.PageResponseCom.englow3.dictation.dto.response.DictationLessonResponse": {
             items: components["schemas"]["com.englow3.dictation.dto.response.DictationLessonResponse"][];
@@ -7490,7 +7262,7 @@ export interface components {
             /** Format: uuid */
             questionSetId: string;
             /** @enum {string} */
-            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING";
+            questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TEXT_ENTRY" | "MATCHING" | "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE";
             content: string;
             /** @enum {string} */
             difficultyLevel: "EASY" | "MEDIUM" | "HARD";
@@ -7506,6 +7278,10 @@ export interface components {
             matchingLabels: string[];
             /** @description MATCHING: the set's whole list, which a copy needs for its labels; empty otherwise */
             setOptions: components["schemas"]["com.englow3.exam.dto.response.QuestionBankItemResponse.SetOptionResponse"][];
+            rubricNotes: string | null;
+            sampleAnswer: string | null;
+            /** Format: int32 */
+            minimumWords: number | null;
         };
         /** @description TEXT_ENTRY: every accepted spelling; empty otherwise */
         "com.englow3.exam.dto.response.QuestionBankItemResponse.AcceptedAnswerResponse": {
@@ -7520,6 +7296,15 @@ export interface components {
             content: string | null;
             /** Format: int32 */
             orderNo: number;
+        };
+        "com.englow3.exam.dto.response.QuestionOptionResponse": {
+            /** Format: uuid */
+            id: string;
+            content: string;
+            /** Format: int32 */
+            orderNo: number;
+            correct: boolean;
+            explanation: string | null;
         };
         "com.englow3.shared.page.PageResponseCom.englow3.exam.dto.response.QuestionBankItemResponse": {
             items: components["schemas"]["com.englow3.exam.dto.response.QuestionBankItemResponse"][];
@@ -11734,242 +11519,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.flashcard.dto.response.AuthoringResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    detail_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    update_6: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.exam.dto.request.UpdateExamRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.response.ExamResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    replaceContent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.exam.dto.request.UpdateExamContentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.response.ExamDetailResponse"];
                 };
             };
             /** @description Invalid request */
@@ -17962,167 +17511,6 @@ export interface operations {
             };
         };
     };
-    search: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-                title?: string;
-                /** @description Zero-based page index (0..N) */
-                page?: number;
-                /** @description The size of the page to be returned */
-                size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.speaking.dto.response.SpeakingPromptReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    create_5: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.speaking.dto.request.CreateSpeakingPromptRequest"];
-            };
-        };
-        responses: {
-            /** @description Speaking prompt created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.speaking.dto.response.SpeakingPromptReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     submitForReview_1: {
         parameters: {
             query?: never;
@@ -18661,167 +18049,6 @@ export interface operations {
             };
         };
     };
-    search_1: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-                title?: string;
-                /** @description Zero-based page index (0..N) */
-                page?: number;
-                /** @description The size of the page to be returned */
-                size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.quiz.dto.response.ContentReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    create_6: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.quiz.dto.request.CreateQuizRequest"];
-            };
-        };
-        responses: {
-            /** @description Quiz created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.quiz.dto.response.QuizSummaryResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     submitForReview_2: {
         parameters: {
             query?: never;
@@ -18996,86 +18223,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.quiz.dto.response.ContentReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    addQuestions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.quiz.dto.request.AddQuizQuestionsRequest"];
-            };
-        };
-        responses: {
-            /** @description Quiz questions added */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.quiz.dto.response.QuizSummaryResponse"];
                 };
             };
             /** @description Invalid request */
@@ -19749,7 +18896,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -20077,167 +19224,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.exam.dto.response.FullTestResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    search_2: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-                title?: string;
-                /** @description Zero-based page index (0..N) */
-                page?: number;
-                /** @description The size of the page to be returned */
-                size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.flashcard.dto.response.ContentReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    createSet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.flashcard.dto.request.CreateFlashcardSetRequest"];
-            };
-        };
-        responses: {
-            /** @description Flashcard set created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.flashcard.dto.response.FlashcardSetResponse"];
                 };
             };
             /** @description Invalid request */
@@ -20687,86 +19673,6 @@ export interface operations {
             };
         };
     };
-    addCards: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.flashcard.dto.request.AddFlashcardsRequest"];
-            };
-        };
-        responses: {
-            /** @description Flashcards added */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.flashcard.dto.response.FlashcardSetResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     archive_4: {
         parameters: {
             query?: never;
@@ -21101,168 +20007,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.flashcard.dto.result.FlashcardImportResult"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    search_3: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-                examType?: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
-                title?: string;
-                /** @description Zero-based page index (0..N) */
-                page?: number;
-                /** @description The size of the page to be returned */
-                size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.exam.dto.response.ExamListItemResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    create_8: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.exam.dto.request.CreateExamRequest"];
-            };
-        };
-        responses: {
-            /** @description Exam created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.response.ExamResponse"];
                 };
             };
             /** @description Invalid request */
@@ -22175,167 +20919,6 @@ export interface operations {
             };
         };
     };
-    search_4: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-                title?: string;
-                /** @description Zero-based page index (0..N) */
-                page?: number;
-                /** @description The size of the page to be returned */
-                size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.dictation.dto.response.ContentReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    create_9: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.dictation.dto.request.CreateDictationLessonRequest"];
-            };
-        };
-        responses: {
-            /** @description Dictation lesson created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.dictation.dto.response.DictationLessonResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     submitForReview_6: {
         parameters: {
             query?: never;
@@ -22354,86 +20937,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.dictation.dto.response.ContentReviewResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    addSentences: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.dictation.dto.request.AddDictationSentencesRequest"];
-            };
-        };
-        responses: {
-            /** @description Dictation sentences added */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.dictation.dto.response.DictationLessonResponse"];
                 };
             };
             /** @description Invalid request */
@@ -23280,7 +21783,7 @@ export interface operations {
             };
         };
     };
-    create_10: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -24815,80 +23318,6 @@ export interface operations {
             };
         };
     };
-    conversations_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.tutor.dto.result.TutorConversationSummaryResult"][];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     conversation: {
         parameters: {
             query?: never;
@@ -26208,7 +24637,7 @@ export interface operations {
             };
         };
     };
-    search_5: {
+    search: {
         parameters: {
             query?: {
                 category?: string;
@@ -26975,7 +25404,7 @@ export interface operations {
             };
         };
     };
-    search_6: {
+    search_1: {
         parameters: {
             query: {
                 q: string;
@@ -27922,7 +26351,7 @@ export interface operations {
             };
         };
     };
-    search_7: {
+    search_2: {
         parameters: {
             query?: {
                 examType?: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
@@ -29775,7 +28204,7 @@ export interface operations {
             };
         };
     };
-    search_8: {
+    search_3: {
         parameters: {
             query?: {
                 term?: string;
@@ -30240,7 +28669,7 @@ export interface operations {
             };
         };
     };
-    search_9: {
+    search_4: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
@@ -30323,7 +28752,173 @@ export interface operations {
             };
         };
     };
-    search_10: {
+    search_5: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+                title?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.speaking.dto.response.SpeakingPromptReviewResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    search_6: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+                title?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.quiz.dto.response.ContentReviewResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    search_7: {
         parameters: {
             query?: {
                 skillType?: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
@@ -30481,7 +29076,7 @@ export interface operations {
             };
         };
     };
-    detail_2: {
+    detail_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30573,6 +29168,256 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.generation.dto.response.GenerationAllowanceResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    search_8: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+                title?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.flashcard.dto.response.ContentReviewResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    search_9: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+                examType?: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
+                title?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.exam.dto.response.ExamListItemResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    search_10: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+                title?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.dictation.dto.response.ContentReviewResponse"];
                 };
             };
             /** @description Invalid request */
