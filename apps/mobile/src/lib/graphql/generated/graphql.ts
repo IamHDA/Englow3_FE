@@ -103,11 +103,6 @@ export type TutorMessageFieldsFragment = { id: string, orderNo: number, role: Ty
 
 export type TutorConversationSummaryFieldsFragment = { id: string, title: string, topic: string | null, messageCount: number, lastMessageAt: string, createdAt: string, archivedAt: string | null, useLearningContext: boolean, quizAttemptId: string | null, quizQuestionId: string | null, assessmentAttemptId: string | null, examAttemptId: string | null, examQuestionId: string | null };
 
-export type TutorConversationsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type TutorConversationsQuery = { tutorConversations: Array<{ id: string, title: string, topic: string | null, messageCount: number, lastMessageAt: string, createdAt: string, archivedAt: string | null, useLearningContext: boolean, quizAttemptId: string | null, quizQuestionId: string | null, assessmentAttemptId: string | null, examAttemptId: string | null, examQuestionId: string | null }> };
-
 export type TutorConversationQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -2112,42 +2107,6 @@ export function useSetLevelCheckWeightMutation(baseOptions?: ApolloReactHooks.Mu
 export type SetLevelCheckWeightMutationHookResult = ReturnType<typeof useSetLevelCheckWeightMutation>;
 export type SetLevelCheckWeightMutationResult = ApolloReactCommon.MutationResult<SetLevelCheckWeightMutation>;
 export type SetLevelCheckWeightMutationOptions = ApolloReactCommon.MutationHookOptions<SetLevelCheckWeightMutation, SetLevelCheckWeightMutationVariables>;
-export const TutorConversationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"TutorConversations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tutorConversations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"TutorConversationSummaryFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TutorConversationSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TutorConversationSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"messageCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastMessageAt"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"archivedAt"}},{"kind":"Field","name":{"kind":"Name","value":"useLearningContext"}},{"kind":"Field","name":{"kind":"Name","value":"quizAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"quizQuestionId"}},{"kind":"Field","name":{"kind":"Name","value":"assessmentAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"examQuestionId"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useTutorConversationsQuery__
- *
- * To run a query within a React component, call `useTutorConversationsQuery` and pass it any options that fit your needs.
- * When your component renders, `useTutorConversationsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useTutorConversationsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useTutorConversationsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<TutorConversationsQuery, TutorConversationsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<TutorConversationsQuery, TutorConversationsQueryVariables>(TutorConversationsDocument, options);
-      }
-export function useTutorConversationsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TutorConversationsQuery, TutorConversationsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<TutorConversationsQuery, TutorConversationsQueryVariables>(TutorConversationsDocument, options);
-        }
-export function useTutorConversationsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<TutorConversationsQuery, TutorConversationsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<TutorConversationsQuery, TutorConversationsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useTutorConversationsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<TutorConversationsQuery, TutorConversationsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<TutorConversationsQuery | undefined, TutorConversationsQueryVariables>;
-export function useTutorConversationsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<TutorConversationsQuery, TutorConversationsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<TutorConversationsQuery, TutorConversationsQueryVariables>(TutorConversationsDocument, options as any);
-        }
-export type TutorConversationsQueryHookResult = ReturnType<typeof useTutorConversationsQuery>;
-export type TutorConversationsLazyQueryHookResult = ReturnType<typeof useTutorConversationsLazyQuery>;
-export type TutorConversationsSuspenseQueryHookResult = ReturnType<typeof useTutorConversationsSuspenseQuery>;
-export type TutorConversationsQueryResult = ApolloReactCommon.QueryResult<TutorConversationsQuery, TutorConversationsQueryVariables>;
 export const TutorConversationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"TutorConversation"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tutorConversation"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"conversation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"TutorConversationSummaryFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"messages"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"TutorMessageFields"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TutorMessageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TutorMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"role"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"model"}},{"kind":"Field","name":{"kind":"Name","value":"reported"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"answeredAt"}},{"kind":"Field","name":{"kind":"Name","value":"revision"}},{"kind":"Field","name":{"kind":"Name","value":"restartCount"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"correction"}},{"kind":"Field","name":{"kind":"Name","value":"reportStatus"}},{"kind":"Field","name":{"kind":"Name","value":"sources"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"label"}},{"kind":"Field","name":{"kind":"Name","value":"resourceId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"versionNumber"}},{"kind":"Field","name":{"kind":"Name","value":"excerpt"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TutorConversationSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TutorConversationSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"messageCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastMessageAt"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"archivedAt"}},{"kind":"Field","name":{"kind":"Name","value":"useLearningContext"}},{"kind":"Field","name":{"kind":"Name","value":"quizAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"quizQuestionId"}},{"kind":"Field","name":{"kind":"Name","value":"assessmentAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"examQuestionId"}}]}}]} as unknown as DocumentNode;
 
 /**

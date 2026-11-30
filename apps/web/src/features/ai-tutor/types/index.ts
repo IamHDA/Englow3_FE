@@ -1,6 +1,6 @@
 import type {
   TutorConversationQuery,
-  TutorConversationsQuery,
+  TutorConversationSummaryFieldsFragment,
 } from "@/lib/graphql/generated/documents";
 
 /**
@@ -11,5 +11,4 @@ import type {
 export type TutorMessage =
   TutorConversationQuery["tutorConversation"]["messages"][number];
 
-export type TutorConversationSummary =
-  TutorConversationsQuery["tutorConversations"][number];
+export type TutorConversationSummary = TutorConversationSummaryFieldsFragment;

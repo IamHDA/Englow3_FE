@@ -118,7 +118,7 @@ describe("/api/bff/[...path]", () => {
 
   it.each([
     ["GET", `rest/admin/authoring/EXAM/${UUID}`, ""],
-    ["PUT", `rest/admin/authoring/EXAM/${UUID}/content`, ""],
+    ["PUT", `rest/admin/authoring/EXAM/${UUID}`, ""],
     ["POST", "rest/admin/dictation/import/validate", ""],
     ["POST", "rest/admin/subscriptions/revoke", ""],
     ["GET", "rest/account/subscription", ""],

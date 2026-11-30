@@ -39,12 +39,6 @@ fragment TutorConversationSummaryFields on TutorConversationSummary {
   examQuestionId
 }
 
-query TutorConversations {
-  tutorConversations {
-    ...TutorConversationSummaryFields
-  }
-}
-
 query TutorConversation($id: ID!) {
   tutorConversation(id: $id) {
     conversation {

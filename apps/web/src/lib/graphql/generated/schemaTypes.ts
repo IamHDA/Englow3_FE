@@ -1177,6 +1177,7 @@ export type ExamAttemptPage = {
 };
 
 export enum ExamAttemptStatus {
+  AWAITING_GRADES = "AWAITING_GRADES",
   EXPIRED = "EXPIRED",
   IN_PROGRESS = "IN_PROGRESS",
   SCORED = "SCORED",
@@ -3181,7 +3182,6 @@ export type Query = {
   translationSet: TranslationSetDetail;
   translationSets: TranslationSetPage;
   tutorConversation: TutorConversation;
-  tutorConversations: Array<TutorConversationSummary>;
   tutorHistory: TutorHistoryPage;
   tutorMemory: TutorMemory;
   tutorMessages: TutorMessagePage;

@@ -264,10 +264,6 @@ export class TutorApi {
     );
   }
 
-  getConversations(): Promise<TutorConversationSummaryResponse[]> {
-    return this.client.get(`${TUTOR_BASE_PATH}/conversations`);
-  }
-
   getConversation(id: string): Promise<TutorConversationResponse> {
     return this.client.get(
       `${TUTOR_BASE_PATH}/conversations/${encodeURIComponent(id)}`,

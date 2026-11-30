@@ -338,6 +338,7 @@ export const examTypeDefs = /* GraphQL */ `
 
   enum ExamAttemptStatus {
     IN_PROGRESS
+    AWAITING_GRADES
     SCORED
     EXPIRED
   }
