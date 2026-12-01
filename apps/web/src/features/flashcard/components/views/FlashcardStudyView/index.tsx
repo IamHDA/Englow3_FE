@@ -11,7 +11,7 @@ import {
 } from "@mantine/core";
 import { IconArrowLeft, IconClock } from "@tabler/icons-react";
 import Link from "next/link";
-import React from "react";
+import React, { useRef, useState } from "react";
 import { useFlashcardStudy } from "../../../hooks/useFlashcardStudy";
 // Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
 // hooks để Server Component không kéo theo "@apollo/client/react".
@@ -50,6 +50,9 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     variables: { id: setId },
   });
   const [rateFlashcard] = useRateFlashcardMutation();
+  const [isStartingNextSession, setIsStartingNextSession] = useState(false);
+  const [startNextSessionError, setStartNextSessionError] = useState(false);
+  const startingNextSessionRef = useRef(false);
 
   const cards = queueData?.flashcardStudyQueue ?? [];
   const set = setData?.flashcardSetSummary;
@@ -65,10 +68,12 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     summaryData,
     flipCard,
     speakCard,
+    pronunciationMode,
     rateCard,
     restartStudy,
     saving,
     saveError,
+    lastSavedSchedule,
   } = useFlashcardStudy({
     cards,
     setName: set?.name ?? "",
@@ -76,24 +81,61 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
       const response = await rateFlashcard({
         variables: { flashcardId: cardId, rating, timeSpentSeconds },
       });
-      if (!response.data) throw new Error("Rating was not saved");
+      const savedReview = response.data?.rateFlashcard;
+      if (!savedReview || response.error) {
+        throw new Error("Rating was not saved");
+      }
+      return savedReview;
     },
   });
+
+  const pronunciationMessage =
+    pronunciationMode === "recorded"
+      ? t.flashcard.recordedAudioLabel
+      : pronunciationMode === "synthesized"
+        ? t.flashcard.synthesizedAudioLabel
+        : pronunciationMode === "unavailable"
+          ? t.flashcard.unavailableAudioLabel
+          : null;
+  const lastSavedScheduleMessage = lastSavedSchedule
+    ? t.flashcard.lastSavedScheduleLabel
+        .replace("{word}", lastSavedSchedule.cardLemma)
+        .replace(
+          "{date}",
+          new Date(lastSavedSchedule.dueAt).toLocaleString(
+            isVi ? "vi-VN" : "en-GB",
+            { dateStyle: "medium", timeStyle: "short" },
+          ),
+        )
+    : null;
 
   // Phiên mới thì xin hàng chờ mới. Chạy lại danh sách cũ là chấm lại đúng những
   // thẻ vừa chấm xong, chưa tới hạn - backend không tính đó là ôn tập, và người
   // học chỉ thấy lại thứ vừa xem. Lấy lại thất bại thì vẫn ở màn tổng kết để thử lại.
-  const startNextSession = () => {
-    void refetchQueue()
-      .then(() => restartStudy())
-      .catch(() => undefined);
+  const startNextSession = async () => {
+    if (startingNextSessionRef.current) return;
+    startingNextSessionRef.current = true;
+    setIsStartingNextSession(true);
+    setStartNextSessionError(false);
+    try {
+      const result = await refetchQueue();
+      if (result.error || !result.data?.flashcardStudyQueue) {
+        throw result.error ?? new Error("Review queue was not returned");
+      }
+      restartStudy();
+    } catch {
+      setStartNextSessionError(true);
+    } finally {
+      startingNextSessionRef.current = false;
+      setIsStartingNextSession(false);
+    }
   };
 
-  if (queueLoading && cards.length === 0) {
+  if (!isCompleted && queueLoading && cards.length === 0) {
     return <FlashcardStudySkeleton />;
   }
 
-  if (queueError && cards.length === 0) {
+  if (!isCompleted && queueError && cards.length === 0) {
     return (
       <Page width="focus">
         <LoadErrorState
@@ -115,6 +157,8 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
         <FlashcardSessionSummary
           summary={summaryData}
           onRestart={startNextSession}
+          isRestarting={isStartingNextSession}
+          restartError={startNextSessionError}
         />
       </Page>
     );
@@ -212,6 +256,16 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
         {saving && (
           <Text role="status" ta="center">
             {isVi ? "Đang lưu đánh giá…" : "Saving rating…"}
+          </Text>
+        )}
+        {pronunciationMessage && (
+          <Text role="status" ta="center" fz="xs" c="dimmed">
+            {pronunciationMessage}
+          </Text>
+        )}
+        {lastSavedScheduleMessage && (
+          <Text role="status" ta="center" fz="xs" c="dimmed">
+            {lastSavedScheduleMessage}
           </Text>
         )}
         <FlashcardStudyControls

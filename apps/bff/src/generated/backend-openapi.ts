@@ -6062,6 +6062,8 @@ export interface components {
             dueAt: string;
             /** Format: int32 */
             lapseCount: number;
+            /** Format: int32 */
+            xpAwarded: number;
         };
         "com.englow3.exam.dto.request.StartExamAttemptRequest": {
             /** @enum {string|null} */

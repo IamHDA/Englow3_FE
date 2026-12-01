@@ -17,18 +17,18 @@ interface FlashcardStatsOverviewProps {
 }
 
 export function FlashcardStatsOverview({ stats }: FlashcardStatsOverviewProps) {
-  const { isVi } = useLanguage();
+  const { isVi, t } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const statItems = [
     {
-      title: tr("Tổng số từ đã học", "Words learned"),
-      value: `${stats.totalCardsLearned} ${tr("từ", "words")}`,
+      title: t.flashcard.cardsReviewedLabel,
+      value: `${stats.cardsReviewed} ${t.flashcard.cardsUnit}`,
       icon: IconCards,
       color: "indigo",
     },
     {
-      title: tr("Tỷ lệ ghi nhớ dài hạn", "Long-term retention"),
-      value: `${stats.retentionRatePercent}%`,
+      title: t.flashcard.selfAssessedRecallLabel,
+      value: `${stats.selfAssessedRecallPercent}%`,
       icon: IconBrain,
       color: "teal",
     },

@@ -1,6 +1,7 @@
 import type {
   FlashcardFieldsFragment,
   FlashcardSetFieldsFragment,
+  RateFlashcardMutation,
 } from "@/lib/graphql/generated/documents";
 import type { ReviewRating } from "@/lib/graphql/generated";
 
@@ -19,6 +20,10 @@ export type FlashcardTopic =
  */
 export type FlashcardItem = FlashcardFieldsFragment;
 export type FlashcardSet = FlashcardSetFieldsFragment;
+export type FlashcardReviewReceipt = RateFlashcardMutation["rateFlashcard"];
+export type FlashcardReviewSchedule = Pick<FlashcardReviewReceipt, "dueAt"> & {
+  cardLemma: string;
+};
 
 /** The four buttons, as the schema names them. */
 export type SRSRating = ReviewRating;
@@ -32,7 +37,9 @@ export interface FlashcardStudyResult {
 export interface FlashcardSessionSummaryData {
   setName: string;
   totalReviewed: number;
-  accuracyPercent: number;
+  selfAssessedRecallPercent: number;
+  totalXpAwarded: number;
+  lastSavedSchedule: FlashcardReviewSchedule | null;
   studyDurationFormatted: string;
   breakdown: {
     again: number;
@@ -44,8 +51,8 @@ export interface FlashcardSessionSummaryData {
 
 export interface FlashcardStatsData {
   period: "7 Days" | "30 Days" | "3 Months" | "All Time";
-  totalCardsLearned: number;
-  retentionRatePercent: number;
+  cardsReviewed: number;
+  selfAssessedRecallPercent: number;
   studyTimeHours: number;
   dailyStreakDays: number;
   activityDays: Array<{

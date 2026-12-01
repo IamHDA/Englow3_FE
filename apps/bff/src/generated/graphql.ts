@@ -1443,6 +1443,8 @@ export type FlashcardReview = {
   lapseCount: Scalars['Int']['output'];
   repetitions: Scalars['Int']['output'];
   status: FlashcardReviewStatus;
+  /** Progress XP earned by this saved review, regardless of the rating. */
+  xpAwarded: Scalars['Int']['output'];
 };
 
 export type FlashcardReviewStatus =
@@ -6071,6 +6073,7 @@ export type FlashcardReviewResolvers<ContextType = GraphQLContext, ParentType ex
   lapseCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   repetitions?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['FlashcardReviewStatus'], ParentType, ContextType>;
+  xpAwarded?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
 export type FlashcardSessionSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FlashcardSessionSummary'] = ResolversParentTypes['FlashcardSessionSummary']> = ResolversObject<{

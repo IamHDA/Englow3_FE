@@ -4160,6 +4160,7 @@ export type RateFlashcardMutation = {
     intervalDays: number;
     dueAt: string;
     lapseCount: number;
+    xpAwarded: number;
   };
 };
 
@@ -24038,6 +24039,7 @@ export const RateFlashcardDocument = {
                 },
                 { kind: "Field", name: { kind: "Name", value: "dueAt" } },
                 { kind: "Field", name: { kind: "Name", value: "lapseCount" } },
+                { kind: "Field", name: { kind: "Name", value: "xpAwarded" } },
               ],
             },
           },
