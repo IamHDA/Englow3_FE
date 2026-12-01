@@ -37,5 +37,23 @@ it("serves GraphQL and REST from the one app both entry points use", async () =>
   });
   expect(rest.status).toBe(401);
 
+  const personalImport = await fetch(`${base}/rest/flashcards/my-sets`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{",
+  });
+  expect(personalImport.status).toBe(401);
+  expect(personalImport.headers.get("x-request-id")).toMatch(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  );
+  expect(personalImport.headers.get("cache-control")).toBe("no-store");
+
+  const largeGraphql = await fetch(`${base}/graphql`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ query: "#".repeat(128 * 1024) }),
+  });
+  expect(largeGraphql.status).toBe(413);
+
   expect((await fetch(`${base}/nowhere`)).status).toBe(404);
 });

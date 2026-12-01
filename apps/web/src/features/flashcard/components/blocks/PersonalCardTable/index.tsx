@@ -10,7 +10,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import type { PersonalFlashcardFieldsFragment } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -19,12 +19,14 @@ export function PersonalCardTable({
   cards,
   busy,
   onAdd,
+  onImport,
   onEdit,
   onDelete,
 }: {
   cards: PersonalFlashcardFieldsFragment[];
   busy: boolean;
   onAdd: () => void;
+  onImport: () => void;
   onEdit: (card: PersonalFlashcardFieldsFragment) => void;
   onDelete: (card: PersonalFlashcardFieldsFragment) => void;
 }) {
@@ -38,14 +40,24 @@ export function PersonalCardTable({
           <Title order={3} fz="lg">
             {tr("Thẻ", "Cards")} ({cards.length})
           </Title>
-          <Button
-            variant="light"
-            leftSection={<Plus size={16} />}
-            onClick={onAdd}
-            disabled={busy}
-          >
-            {tr("Thêm thẻ", "Add a card")}
-          </Button>
+          <Group>
+            <Button
+              variant="light"
+              leftSection={<Upload size={16} />}
+              onClick={onImport}
+              disabled={busy}
+            >
+              {tr("Nhập thẻ", "Import cards")}
+            </Button>
+            <Button
+              variant="light"
+              leftSection={<Plus size={16} />}
+              onClick={onAdd}
+              disabled={busy}
+            >
+              {tr("Thêm thẻ", "Add a card")}
+            </Button>
+          </Group>
         </Group>
         {cards.length === 0 ? (
           <Text c="dimmed" fz="sm" ta="center" py="md">

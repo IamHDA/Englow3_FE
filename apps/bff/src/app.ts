@@ -10,6 +10,7 @@ import { formatError, logServerErrors } from "./graphql/errors.js";
 import { queryLimitRule } from "./graphql/limits.js";
 import { resolvers, typeDefs } from "./graphql/schema.js";
 import { importRoute } from "./http/importRoute.js";
+import { flashcardImportRoute } from "./http/flashcardImportRoute.js";
 import { tutorStreamRoute } from "./http/tutorStreamRoute.js";
 import { tutorAudioRoute } from "./http/tutorAudioRoute.js";
 import { tutorDataRoute } from "./http/tutorDataRoute.js";
@@ -64,6 +65,12 @@ export async function createApp() {
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), tutorStreamRoute());
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), tutorAudioRoute());
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), tutorDataRoute());
+  app.use(
+    "/rest",
+    corsMiddleware(),
+    rateLimitMiddleware(),
+    flashcardImportRoute(),
+  );
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), importRoute());
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), authoringRoute());
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), accountRoute());

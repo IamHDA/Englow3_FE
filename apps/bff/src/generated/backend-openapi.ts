@@ -1044,6 +1044,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/flashcards/my-sets/{id}/cards/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importPersonalCards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/exams/{id}/attempts": {
         parameters: {
             query?: never;
@@ -6064,6 +6080,22 @@ export interface components {
             lapseCount: number;
             /** Format: int32 */
             xpAwarded: number;
+        };
+        "com.englow3.flashcard.dto.request.ImportPersonalCardsRequest": {
+            cards: components["schemas"]["com.englow3.flashcard.dto.request.PersonalCardRequest"][];
+            /**
+             * @default KEEP
+             * @enum {string}
+             */
+            duplicatePolicy: "KEEP" | "SKIP_EXACT";
+        };
+        "com.englow3.flashcard.dto.response.PersonalCardImportResponse": {
+            /** Format: uuid */
+            setId: string;
+            /** Format: int32 */
+            importedCount: number;
+            /** Format: int32 */
+            skippedCount: number;
         };
         "com.englow3.exam.dto.request.StartExamAttemptRequest": {
             /** @enum {string|null} */
@@ -15174,8 +15206,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Personal set created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15261,6 +15293,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.flashcard.dto.response.PersonalCardResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    importPersonalCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["com.englow3.flashcard.dto.request.ImportPersonalCardsRequest"];
+            };
+        };
+        responses: {
+            /** @description Cards imported */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.flashcard.dto.response.PersonalCardImportResponse"];
                 };
             };
             /** @description Invalid request */
