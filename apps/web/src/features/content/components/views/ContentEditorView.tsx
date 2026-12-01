@@ -40,6 +40,7 @@ import {
 import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
 import { ExamTreeEditor } from "../blocks/ExamTreeEditor";
+import { normalizeExam, sumExamScores } from "../../examDocument";
 import {
   PROMPT_CATEGORY_OPTIONS,
   QUIZ_CATEGORY_OPTIONS,
@@ -300,6 +301,17 @@ function Editor({
     draft.setValue((v) => ({
       ...v,
       metadata: { ...v.metadata, [key]: value },
+      ...(kind === "EXAM" && key === "certificateType"
+        ? {
+            content: {
+              ...v.content,
+              sections: normalizeExam(
+                v.content?.sections ?? [],
+                typeof value === "string" ? value : null,
+              ),
+            },
+          }
+        : {}),
     }));
   }
   const back = () =>
@@ -327,11 +339,21 @@ function Editor({
       const body = structuredClone(doc);
       body.metadata.slug ||= `lesson-${crypto.randomUUID()}`;
       // A zero-question exam can be saved as a draft; publication validates completeness.
-      if (kind === "EXAM")
+      if (kind === "EXAM") {
+        body.content = {
+          ...body.content,
+          sections: normalizeExam(
+            body.content?.sections ?? [],
+            body.metadata.certificateType,
+          ),
+        };
         body.metadata.maxRawScore = Math.max(
           1,
-          body.content?.sections?.reduce((n, s) => n + s.maxRawScore, 0) ?? 0,
+          sumExamScores(
+            body.content?.sections?.map((s) => s.maxRawScore) ?? [],
+          ),
         );
+      }
       const result = await authoringRequest<AuthoringDocument>(
         `${kind}${initial.id ? `/${initial.id}` : ""}`,
         initial.id ? "PUT" : "POST",
@@ -354,20 +376,15 @@ function Editor({
                 "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ; tải bản mới trước khi lưu lại.",
                 "This item changed in another session. Your draft is retained; reload before saving again.",
               )
-            : e.code === "EXAM_PRODUCTIVE_SECTION"
+            : e.code === "UNAUTHENTICATED"
               ? t(
-                  "Đề thi thử không chứa được phần Writing/Speaking. Đổi phần đó sang Listening hoặc Reading; Writing/Speaking soạn ở Quản trị → Writing & Speaking.",
-                  "A mock exam cannot hold a Writing/Speaking section. Switch it to Listening or Reading; author Writing/Speaking under Admin → Writing & Speaking.",
+                  "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
+                  "Your session expired. Sign in and reopen the draft.",
                 )
-              : e.code === "UNAUTHENTICATED"
-                ? t(
-                    "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
-                    "Your session expired. Sign in and reopen the draft.",
-                  )
-                : t(
-                    "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
-                    "Save failed. Check the fields and connection, then retry.",
-                  ),
+              : t(
+                  "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+                  "Save failed. Check the fields and connection, then retry.",
+                ),
         );
       } else
         setFailure(t("Chưa lưu được nội dung.", "Could not save content."));
@@ -441,6 +458,14 @@ function Editor({
     >
       {confirmModal}
       <Stack gap="lg">
+        {kind === "EXAM" && !initial.id && (
+          <Alert color="blue">
+            {t(
+              "Bước 1: nhập thông tin đề và lưu nháp. Sau đó thêm từng kỹ năng, phần thi, nhóm câu và upload ảnh/audio tại đúng vị trí.",
+              "Step 1: enter exam details and save a draft. Then add sections, parts, question groups and upload images/audio where they belong.",
+            )}
+          </Alert>
+        )}
         {mediaPending > 0 && (
           <Alert color="blue" role="status">
             {t(
@@ -711,6 +736,8 @@ function Editor({
                           )}
                           min={0}
                           value={doc.metadata.passScore ?? ""}
+                          max={9999.9}
+                          decimalScale={1}
                           disabled={disabled}
                           error={errors["metadata.passScore"]}
                           onChange={(v) =>
@@ -794,6 +821,7 @@ function Editor({
                   id={initial.id}
                   disabled={disabled}
                   sections={doc.content?.sections ?? []}
+                  certificateType={doc.metadata.certificateType}
                   errors={errors}
                   change={(sections) =>
                     draft.setValue((v) => ({ ...v, content: { sections } }))

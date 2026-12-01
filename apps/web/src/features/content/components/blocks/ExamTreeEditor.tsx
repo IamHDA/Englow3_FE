@@ -1,4 +1,6 @@
 "use client";
+import { normalizeExam } from "../../examDocument";
+export { normalizeExam } from "../../examDocument";
 import {
   Accordion,
   Button,
@@ -45,16 +47,23 @@ const blankPart = (): ExamPart => ({
 });
 const blankQuestion = (skill: string): ExamQuestion => ({
   content: "",
-  questionType: "SINGLE_CHOICE",
+  questionType:
+    skill === "WRITING"
+      ? "WRITTEN_RESPONSE"
+      : skill === "SPEAKING"
+        ? "SPOKEN_RESPONSE"
+        : "SINGLE_CHOICE",
   difficultyLevel: "MEDIUM",
   skillType: skill,
   orderNo: 1,
-  maxRawScore: 1,
+  maxRawScore: ["WRITING", "SPEAKING"].includes(skill) ? 9 : 1,
   explanation: "",
-  options: [
-    { label: "A", content: "", correct: false, orderNo: 1 },
-    { label: "B", content: "", correct: false, orderNo: 2 },
-  ],
+  options: ["WRITING", "SPEAKING"].includes(skill)
+    ? []
+    : [
+        { label: "A", content: "", correct: false, orderNo: 1 },
+        { label: "B", content: "", correct: false, orderNo: 2 },
+      ],
 });
 const blankOptions = () => blankQuestion("").options;
 
@@ -71,6 +80,14 @@ export function changeQuestionType(
   return {
     ...question,
     questionType,
+    rubricNotes: ["WRITTEN_RESPONSE", "SPOKEN_RESPONSE"].includes(questionType)
+      ? question.rubricNotes
+      : null,
+    sampleAnswer: ["WRITTEN_RESPONSE", "SPOKEN_RESPONSE"].includes(questionType)
+      ? question.sampleAnswer
+      : null,
+    minimumWords:
+      questionType === "WRITTEN_RESPONSE" ? question.minimumWords : null,
     options: own
       ? question.options.length
         ? question.options
@@ -88,44 +105,11 @@ export function changeQuestionType(
         : [],
   };
 }
-/** Sections a mock exam cannot score - see the skill selector below. */
+/** Sections answered by writing or recording, without an objective answer key. */
 function isProductive(sectionType: string): boolean {
   return sectionType === "WRITING" || sectionType === "SPEAKING";
 }
 
-export function normalizeExam(sections: ExamSection[]) {
-  let questionOrder = 1;
-  return sections.map((s, si) => {
-    const parts = s.parts.map((p, pi) => ({
-      ...p,
-      orderNo: pi + 1,
-      questionSets: p.questionSets.map((set, qi) => ({
-        ...set,
-        orderNo: qi + 1,
-        questions: set.questions.map((q) => ({
-          ...q,
-          orderNo: questionOrder++,
-          options: q.options.map((o, oi) => ({ ...o, orderNo: oi + 1 })),
-        })),
-      })),
-    }));
-    return {
-      ...s,
-      orderNo: si + 1,
-      maxRawScore: parts.reduce(
-        (n, p) =>
-          n +
-          p.questionSets.reduce(
-            (m, set) =>
-              m + set.questions.reduce((k, q) => k + q.maxRawScore, 0),
-            0,
-          ),
-        0,
-      ),
-      parts,
-    };
-  });
-}
 /** The accordion value of a part: its section and position. */
 export function partKey(sectionIndex: number, partIndex: number): string {
   return `${sectionIndex}:${partIndex}`;
@@ -157,6 +141,7 @@ export function ExamTreeEditor({
   disabled,
   media,
   onMediaBusy,
+  certificateType,
 }: {
   sections: ExamSection[];
   change: (s: ExamSection[]) => void;
@@ -165,6 +150,7 @@ export function ExamTreeEditor({
   disabled?: boolean;
   media?: Record<string, string>;
   onMediaBusy?: (active: boolean) => void;
+  certificateType?: string | null;
 }) {
   const { isVi } = useLanguage();
   const t = (vi: string, en: string) => (isVi ? vi : en);
@@ -187,9 +173,51 @@ export function ExamTreeEditor({
   function mutate(run: (s: ExamSection[]) => void) {
     const next = structuredClone(sections);
     run(next);
-    change(normalizeExam(next));
+    change(normalizeExam(next, certificateType));
   }
   const { confirm, confirmModal } = useConfirm();
+  async function changeSkill(index: number, skill: string) {
+    const old = sections[index];
+    if (old.sectionType === skill) return;
+    const converts = isProductive(old.sectionType) || isProductive(skill);
+    if (
+      converts &&
+      old.parts.some((p) => p.questionSets.some((g) => g.questions.length)) &&
+      !(await confirm({
+        title: t("Đổi kỹ năng?", "Change section skill?"),
+        body: t(
+          "Các dạng trả lời và đáp án trong phần này sẽ được đổi theo kỹ năng mới. Nội dung câu hỏi được giữ lại.",
+          "Answer types and keys in this section will change to fit the new skill. Question text is retained.",
+        ),
+        confirmLabel: t("Đổi kỹ năng", "Change skill"),
+        danger: true,
+      }))
+    )
+      return;
+    mutate((a) => {
+      const section = a[index];
+      section.sectionType = skill;
+      section.scoredByCriteria = isProductive(skill);
+      for (const part of section.parts)
+        for (const group of part.questionSets)
+          for (const q of group.questions) {
+            q.skillType = skill;
+            if (converts)
+              Object.assign(
+                q,
+                changeQuestionType(
+                  q,
+                  skill === "WRITING"
+                    ? "WRITTEN_RESPONSE"
+                    : skill === "SPEAKING"
+                      ? "SPOKEN_RESPONSE"
+                      : "SINGLE_CHOICE",
+                ),
+                { minimumWords: null },
+              );
+          }
+    });
+  }
   /** Asks before taking out a section, part, set or question with what it holds. */
   const confirmRemoval = (what: string) =>
     confirm({
@@ -228,31 +256,21 @@ export function ExamTreeEditor({
                 <Group grow>
                   <Select
                     label={t("Kỹ năng", "Skill")}
-                    // Choice questions only: Writing and Speaking need an
-                    // essay or a recording and a rubric, which live in
-                    // Writing & Speaking. An older paper may still hold one,
-                    // so it stays visible - with the reason it cannot stay.
-                    data={
-                      isProductive(s.sectionType)
-                        ? ["LISTENING", "READING", s.sectionType]
-                        : ["LISTENING", "READING"]
-                    }
-                    error={
-                      isProductive(s.sectionType)
-                        ? t(
-                            "Đề thi thử chỉ chấm câu trắc nghiệm. Soạn Writing/Speaking ở Quản trị → Writing & Speaking, rồi đổi phần này sang Listening hoặc Reading.",
-                            "Mock exams score choice questions only. Author Writing/Speaking under Admin → Writing & Speaking, then switch this section to Listening or Reading.",
-                          )
-                        : undefined
-                    }
+                    data={["LISTENING", "READING", "WRITING", "SPEAKING"].map(
+                      (value) => ({
+                        value,
+                        label: value,
+                        disabled: sections.some(
+                          (other, i) => i !== si && other.sectionType === value,
+                        ),
+                      }),
+                    )}
                     value={s.sectionType}
                     disabled={disabled}
                     allowDeselect={false}
-                    onChange={(v) =>
-                      mutate((a) => {
-                        a[si].sectionType = v ?? "READING";
-                      })
-                    }
+                    onChange={(v) => {
+                      if (v) void changeSkill(si, v);
+                    }}
                   />
                   <NumberInput
                     label={t(
@@ -289,7 +307,7 @@ export function ExamTreeEditor({
                     <Accordion.Item key={pi} value={partKey(si, pi)}>
                       <Accordion.Control>
                         <Text fw={600} span>
-                          {t("Phần", "Part")} {pi + 1}
+                          {t("Phần", "Part")} {p.orderNo}
                           {p.title ? ` · ${p.title}` : ""}
                         </Text>
                         <Text c="dimmed" size="sm" span>
@@ -584,6 +602,22 @@ export function ExamTreeEditor({
                                             data={[
                                               {
                                                 value:
+                                                  ExamQuestionKind.WRITTEN_RESPONSE,
+                                                label: t(
+                                                  "Bài viết tự luận",
+                                                  "Written response",
+                                                ),
+                                              },
+                                              {
+                                                value:
+                                                  ExamQuestionKind.SPOKEN_RESPONSE,
+                                                label: t(
+                                                  "Trả lời bằng ghi âm",
+                                                  "Spoken response",
+                                                ),
+                                              },
+                                              {
+                                                value:
                                                   ExamQuestionKind.SINGLE_CHOICE,
                                                 label: t(
                                                   "Một đáp án đúng",
@@ -614,7 +648,18 @@ export function ExamTreeEditor({
                                                   "Match from the group's list",
                                                 ),
                                               },
-                                            ]}
+                                            ].filter((option) =>
+                                              s.sectionType === "WRITING"
+                                                ? option.value ===
+                                                  ExamQuestionKind.WRITTEN_RESPONSE
+                                                : s.sectionType === "SPEAKING"
+                                                  ? option.value ===
+                                                    ExamQuestionKind.SPOKEN_RESPONSE
+                                                  : ![
+                                                      "WRITTEN_RESPONSE",
+                                                      "SPOKEN_RESPONSE",
+                                                    ].includes(option.value),
+                                            )}
                                             allowDeselect={false}
                                             value={q.questionType}
                                             disabled={disabled}
@@ -646,7 +691,9 @@ export function ExamTreeEditor({
                                               "Điểm câu",
                                               "Question points",
                                             )}
-                                            min={0.5}
+                                            min={0.01}
+                                            max={999999.99}
+                                            decimalScale={2}
                                             step={0.5}
                                             error={
                                               errors[`${prefix}.maxRawScore`]
@@ -699,6 +746,75 @@ export function ExamTreeEditor({
                                             }
                                           />
                                         </Group>
+                                        {[
+                                          "WRITTEN_RESPONSE",
+                                          "SPOKEN_RESPONSE",
+                                        ].includes(q.questionType) && (
+                                          <Stack gap="sm">
+                                            <Textarea
+                                              label={t(
+                                                "Hướng dẫn chấm (chỉ người chấm thấy)",
+                                                "Rubric notes (graders only)",
+                                              )}
+                                              value={q.rubricNotes ?? ""}
+                                              disabled={disabled}
+                                              onChange={(e) =>
+                                                update({
+                                                  ...q,
+                                                  rubricNotes:
+                                                    e.currentTarget.value,
+                                                })
+                                              }
+                                              autosize
+                                              minRows={2}
+                                            />
+                                            <Textarea
+                                              label={t(
+                                                "Bài mẫu (chỉ người chấm thấy)",
+                                                "Sample answer (graders only)",
+                                              )}
+                                              value={q.sampleAnswer ?? ""}
+                                              disabled={disabled}
+                                              onChange={(e) =>
+                                                update({
+                                                  ...q,
+                                                  sampleAnswer:
+                                                    e.currentTarget.value,
+                                                })
+                                              }
+                                              autosize
+                                              minRows={2}
+                                            />
+                                            {q.questionType ===
+                                              "WRITTEN_RESPONSE" && (
+                                              <NumberInput
+                                                label={t(
+                                                  "Số từ tối thiểu (tùy chọn)",
+                                                  "Minimum words (optional)",
+                                                )}
+                                                min={1}
+                                                max={1000}
+                                                allowDecimal={false}
+                                                value={q.minimumWords ?? ""}
+                                                disabled={disabled}
+                                                error={
+                                                  errors[
+                                                    `${prefix}.minimumWords`
+                                                  ]
+                                                }
+                                                onChange={(v) =>
+                                                  update({
+                                                    ...q,
+                                                    minimumWords:
+                                                      v === ""
+                                                        ? null
+                                                        : Number(v),
+                                                  })
+                                                }
+                                              />
+                                            )}
+                                          </Stack>
+                                        )}
                                         {q.questionType ===
                                           ExamQuestionKind.TEXT_ENTRY && (
                                           <AcceptedAnswersEditor
@@ -899,12 +1015,15 @@ export function ExamTreeEditor({
         onClick={() =>
           mutate((a) =>
             a.push({
-              sectionType: a.some((s) => s.sectionType === "READING")
-                ? "LISTENING"
-                : "READING",
+              sectionType:
+                ["READING", "LISTENING", "WRITING", "SPEAKING"].find(
+                  (skill) => !a.some((s) => s.sectionType === skill),
+                ) ?? "READING",
               orderNo: a.length + 1,
               maxRawScore: 0,
-              scoredByCriteria: false,
+              scoredByCriteria: ["READING", "LISTENING"].every((skill) =>
+                a.some((s) => s.sectionType === skill),
+              ),
               parts: [blankPart()],
             }),
           )

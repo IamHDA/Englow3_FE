@@ -78,6 +78,9 @@ export type Entry = {
   pairs?: { leftText: string; rightText: string }[];
 };
 export type ExamQuestion = {
+  rubricNotes?: string | null;
+  sampleAnswer?: string | null;
+  minimumWords?: number | null;
   questionType: string;
   content: string;
   difficultyLevel: string;

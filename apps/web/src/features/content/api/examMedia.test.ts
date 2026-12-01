@@ -1,0 +1,84 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { examMediaType, uploadExamMedia } from "./examMedia";
+const mocks = vi.hoisted(() => ({ request: vi.fn() }));
+vi.mock("./authoring", async (original) => ({
+  ...(await original<typeof import("./authoring")>()),
+  authoringRequest: mocks.request,
+}));
+afterEach(() => {
+  vi.restoreAllMocks();
+  mocks.request.mockReset();
+});
+it("sends bytes only to storage without cookies and finalizes only after PUT succeeds", async () => {
+  const file = new File([new Uint8Array(24)], "track.MP3");
+  mocks.request
+    .mockResolvedValueOnce({
+      objectKey: "exam/incoming/pending.mp3",
+      uploadUrl: "https://storage.example/signed",
+    })
+    .mockResolvedValueOnce({
+      objectKey: "exam/audios/sealed.mp3",
+      mediaUrl: "https://storage.example/read",
+    });
+  const fetch = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response(null, { status: 200 }));
+  const result = await uploadExamMedia("exam", file);
+  expect(mocks.request.mock.calls[0]).toEqual([
+    "EXAM/exam/media/uploads",
+    "POST",
+    { contentType: "audio/mpeg", contentLength: 24 },
+  ]);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    "https://storage.example/signed",
+    expect.objectContaining({
+      method: "PUT",
+      credentials: "omit",
+      body: file,
+      headers: { "content-type": "audio/mpeg" },
+    }),
+  );
+  expect(mocks.request.mock.calls[1]).toEqual([
+    "EXAM/exam/media/uploads/complete",
+    "POST",
+    { objectKey: "exam/incoming/pending.mp3" },
+  ]);
+  expect(result.objectKey).toBe("exam/audios/sealed.mp3");
+});
+it("does not finalize or automatically retry a failed storage upload", async () => {
+  mocks.request.mockResolvedValueOnce({
+    objectKey: "pending",
+    uploadUrl: "https://storage.example/signed",
+  });
+  const fetch = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response(null, { status: 503 }));
+  await expect(
+    uploadExamMedia("exam", new File([new Uint8Array(24)], "track.mp3")),
+  ).rejects.toThrow("MEDIA_STORAGE_UNREACHABLE");
+  expect(mocks.request).toHaveBeenCalledOnce();
+  expect(fetch).toHaveBeenCalledOnce();
+});
+it("rejects insecure non-local upload destinations before sending bytes", async () => {
+  mocks.request.mockResolvedValueOnce({
+    objectKey: "pending",
+    uploadUrl: "http://external.example/upload",
+  });
+  const fetch = vi.spyOn(globalThis, "fetch");
+  await expect(
+    uploadExamMedia("exam", new File([new Uint8Array(24)], "track.mp3")),
+  ).rejects.toThrow("MEDIA_UPLOAD_URL_INVALID");
+  expect(fetch).not.toHaveBeenCalled();
+});
+it("enforces different image/audio size limits before requesting a ticket", () => {
+  const audio = new File([new Uint8Array(24)], "track.wav"),
+    image = new File([new Uint8Array(24)], "image.png");
+  Object.defineProperty(audio, "size", { value: 50 * 1024 * 1024 });
+  Object.defineProperty(image, "size", { value: 10 * 1024 * 1024 + 1 });
+  expect(examMediaType(audio)).toBe("audio/wav");
+  expect(() => examMediaType(image)).toThrow();
+  expect(() =>
+    examMediaType(new File([new Uint8Array(24)], "image.svg")),
+  ).toThrow();
+  expect(mocks.request).not.toHaveBeenCalled();
+});
