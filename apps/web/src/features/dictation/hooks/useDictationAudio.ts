@@ -2,6 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+function isAbortError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "AbortError"
+  );
+}
+
 interface UseDictationAudioOptions {
   /**
    * Bản ghi, ký sẵn và ngắn hạn. Trước đây hook này đọc transcript bằng speech
@@ -21,6 +30,12 @@ interface UseDictationAudioOptions {
   audioEndMs?: number | null;
 }
 
+interface FailedAudio {
+  url: string | null;
+  startMs: number | null;
+  endMs: number | null;
+}
+
 export function useDictationAudio({
   audioUrl,
   durationSeconds = 5,
@@ -33,8 +48,11 @@ export function useDictationAudio({
   const [replayCount, setReplayCount] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const [error, setError] = useState(false);
+  const [failedAudio, setFailedAudio] = useState<FailedAudio | null>(null);
+  const error =
+    failedAudio?.url === audioUrl &&
+    failedAudio.startMs === audioStartMs &&
+    failedAudio.endMs === audioEndMs;
 
   /** Cửa sổ của câu, tính bằng giây. Chỉ có khi cả hai mốc cùng có. */
   const window_ = useMemo(() => {
@@ -57,15 +75,7 @@ export function useDictationAudio({
     durationRef.current = duration;
   }, [duration]);
 
-  const stopTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
   const stopAudio = useCallback(() => {
-    stopTimer();
     setIsPlaying(false);
     if (audioRef.current) {
       audioRef.current.onended = null;
@@ -75,7 +85,17 @@ export function useDictationAudio({
       audioRef.current = null;
     }
     setCurrentTime(0);
-  }, [stopTimer]);
+  }, []);
+
+  const pauseAudio = useCallback(() => {
+    const element = audioRef.current;
+    if (element) {
+      element.pause();
+      const offset = element.currentTime - (window_?.start ?? 0);
+      setCurrentTime(Math.min(durationRef.current, Math.max(0, offset)));
+    }
+    setIsPlaying(false);
+  }, [window_]);
 
   const playFrom = useCallback(
     (offsetSeconds: number) => {
@@ -85,10 +105,14 @@ export function useDictationAudio({
       setIsPlaying(true);
       setCurrentTime(offsetSeconds);
 
-      setError(false);
+      setFailedAudio(null);
       if (!audioUrl) {
         setIsPlaying(false);
-        setError(true);
+        setFailedAudio({
+          url: audioUrl,
+          startMs: audioStartMs,
+          endMs: audioEndMs,
+        });
         return;
       }
 
@@ -100,6 +124,7 @@ export function useDictationAudio({
       // trôi khỏi âm thanh ngay khi file tải chậm hoặc trình duyệt đổi tốc độ,
       // và với một cửa sổ thì nó còn phải biết dừng ở đâu.
       element.ontimeupdate = () => {
+        if (audioRef.current !== element) return;
         const played = element.currentTime - (window_?.start ?? 0);
         if (window_ && element.currentTime >= window_.end) {
           element.pause();
@@ -111,37 +136,71 @@ export function useDictationAudio({
       };
 
       element.onended = () => {
+        if (audioRef.current !== element) return;
         setCurrentTime(durationRef.current);
         setIsPlaying(false);
       };
 
       element.onerror = () => {
         if (audioRef.current !== element) return;
-        setError(true);
+        setFailedAudio({
+          url: audioUrl,
+          startMs: audioStartMs,
+          endMs: audioEndMs,
+        });
         setIsPlaying(false);
       };
 
       audioRef.current = element;
-      void element.play().catch(() => {
-        if (audioRef.current !== element) return;
-        setError(true);
+      void element.play().catch((playError: unknown) => {
+        if (audioRef.current !== element || isAbortError(playError)) return;
+        setFailedAudio({
+          url: audioUrl,
+          startMs: audioStartMs,
+          endMs: audioEndMs,
+        });
         // Trình duyệt chặn phát tự động: giữ nguyên trạng thái dừng thay vì
         // hiện thanh tiến trình chạy trong im lặng.
         setIsPlaying(false);
       });
     },
-    [audioUrl, playbackSpeed, stopAudio, window_],
+    [audioEndMs, audioStartMs, audioUrl, playbackSpeed, stopAudio, window_],
   );
 
   const playAudio = useCallback(() => playFrom(0), [playFrom]);
 
+  const resumeAudio = useCallback(() => {
+    const element = audioRef.current;
+    if (!element) {
+      playFrom(0);
+      return;
+    }
+    const offset = element.currentTime - (window_?.start ?? 0);
+    if (offset >= durationRef.current) {
+      playFrom(0);
+      return;
+    }
+
+    setFailedAudio(null);
+    setIsPlaying(true);
+    void element.play().catch((playError: unknown) => {
+      if (audioRef.current !== element || isAbortError(playError)) return;
+      setFailedAudio({
+        url: audioUrl,
+        startMs: audioStartMs,
+        endMs: audioEndMs,
+      });
+      setIsPlaying(false);
+    });
+  }, [audioEndMs, audioStartMs, audioUrl, playFrom, window_]);
+
   const togglePlay = useCallback(() => {
     if (isPlaying) {
-      stopAudio();
+      pauseAudio();
     } else {
-      playAudio();
+      resumeAudio();
     }
-  }, [isPlaying, playAudio, stopAudio]);
+  }, [isPlaying, pauseAudio, resumeAudio]);
 
   const replay = useCallback(() => {
     setReplayCount((prev) => prev + 1);
@@ -165,6 +224,10 @@ export function useDictationAudio({
       if (audioRef.current) {
         audioRef.current.currentTime = (window_?.start ?? 0) + next;
         setCurrentTime(next);
+        if (window_ && next === durationRef.current) {
+          audioRef.current.pause();
+          setIsPlaying(false);
+        }
         return;
       }
       playFrom(next);

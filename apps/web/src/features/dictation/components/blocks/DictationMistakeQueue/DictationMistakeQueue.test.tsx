@@ -40,6 +40,13 @@ const LINE: MistakeSentence = {
   lastResponse: "the cat",
 } as MistakeSentence;
 
+const SECOND_LINE: MistakeSentence = {
+  ...LINE,
+  sentenceId: "s2",
+  lessonTitle: "At the hotel",
+  lastResponse: "the dog",
+};
+
 function submission(
   overrides: Partial<DictationSubmission>,
 ): DictationSubmission {
@@ -57,11 +64,11 @@ function submission(
   } as DictationSubmission;
 }
 
-function renderQueue(onCheck = vi.fn()) {
+function renderQueue(onCheck = vi.fn(), mistakes: MistakeSentence[] = [LINE]) {
   render(
     <MantineProvider theme={theme}>
       <LanguageProvider>
-        <DictationMistakeQueue mistakes={[LINE]} onCheck={onCheck} />
+        <DictationMistakeQueue mistakes={mistakes} onCheck={onCheck} />
       </LanguageProvider>
     </MantineProvider>,
   );
@@ -148,5 +155,80 @@ describe("DictationMistakeQueue", () => {
       expect(screen.getByText(/Chưa chấm được|Could not check/)).toBeTruthy(),
     );
     expect(screen.queryByText(/Chính xác|Correct!/)).toBeNull();
+  });
+
+  it("allows retry after the server check rejects", async () => {
+    const onCheck = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("network failure"))
+      .mockResolvedValueOnce(submission({}));
+    renderQueue(onCheck);
+
+    await typeAndCheck("The cat sat on the mat");
+    expect(
+      await screen.findByText(/Chưa chấm được|Could not check/),
+    ).toBeTruthy();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /kiểm tra kết quả|check/i }),
+    );
+
+    expect(await screen.findByText(/Chính xác|Correct!/)).toBeTruthy();
+    expect(onCheck).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the current sentence selected while a check is pending", async () => {
+    let resolveCheck!: (value: DictationSubmission) => void;
+    const onCheck = vi.fn(
+      () =>
+        new Promise<DictationSubmission>((resolve) => {
+          resolveCheck = resolve;
+        }),
+    );
+    renderQueue(onCheck, [LINE, SECOND_LINE]);
+
+    await typeAndCheck("The cat sat on the mat");
+    const otherSentence = screen.getByRole("button", { name: "At the hotel" });
+
+    expect(otherSentence).toBeDisabled();
+    await userEvent.click(otherSentence);
+    expect(screen.getByRole("textbox")).toHaveValue("The cat sat on the mat");
+
+    resolveCheck(submission({}));
+    expect(await screen.findByText(/The cat sat on the mat\./)).toBeTruthy();
+  });
+
+  it("resets result and failure feedback when switching queue items", async () => {
+    const onCheck = vi
+      .fn()
+      .mockResolvedValueOnce(
+        submission({ cleared: false, accuracyPercent: 50 }),
+      )
+      .mockResolvedValueOnce(null);
+    renderQueue(onCheck, [LINE, SECOND_LINE]);
+
+    await typeAndCheck("The cat");
+    expect(
+      await screen.findByText(/Not quite right|Chưa hoàn toàn chính xác/),
+    ).toBeTruthy();
+    expect(screen.getByText(/The cat sat on the mat\./)).toBeTruthy();
+
+    await userEvent.click(screen.getByRole("button", { name: "At the hotel" }));
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(
+      screen.queryByText(/Not quite right|Chưa hoàn toàn chính xác/),
+    ).toBeNull();
+    expect(screen.queryByText(/The cat sat on the mat\./)).toBeNull();
+
+    await typeAndCheck("The dog");
+    expect(
+      await screen.findByText(/Chưa chấm được|Could not check/),
+    ).toBeTruthy();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "At the airport" }),
+    );
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.queryByText(/Chưa chấm được|Could not check/)).toBeNull();
   });
 });

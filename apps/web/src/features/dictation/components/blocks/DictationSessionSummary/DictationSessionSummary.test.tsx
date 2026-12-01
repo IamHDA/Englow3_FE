@@ -55,6 +55,10 @@ it("labels the mistakes in Vietnamese", () => {
   renderSummary("vi");
   expect(screen.getByText("Câu 3")).toBeTruthy();
   expect(screen.getByText("(Bỏ qua)")).toBeTruthy();
+  expect(screen.getByText("Độ chính xác phiên này")).toBeTruthy();
+  expect(screen.getByText("Từ đúng / tổng từ tính điểm")).toBeTruthy();
+  expect(screen.getByText("Đối chiếu từ trong phiên này")).toBeTruthy();
+  expect(screen.getByText("Sai hoặc thừa: 20%")).toBeTruthy();
   expect(screen.queryByText(/Sentence \d/)).toBeNull();
 });
 
@@ -62,5 +66,9 @@ it("labels the mistakes in English", () => {
   renderSummary("en");
   expect(screen.getByText("Sentence 3")).toBeTruthy();
   expect(screen.getByText("(Skipped)")).toBeTruthy();
+  expect(screen.getByText("Session Accuracy")).toBeTruthy();
+  expect(screen.getByText("Correct / scored words")).toBeTruthy();
+  expect(screen.getByText("Session Word Comparison")).toBeTruthy();
+  expect(screen.getByText("Wrong / extra: 20%")).toBeTruthy();
   expect(screen.queryByText("(Bỏ qua)")).toBeNull();
 });

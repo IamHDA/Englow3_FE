@@ -89,22 +89,27 @@ export function removeRecording(key: string) {
 export async function clearBrowserDrafts() {
   generation++;
   try {
-    for (const key of Object.keys(localStorage))
+    for (const key of Object.keys(localStorage)) {
       if (
         key.startsWith(FORM_DRAFT_PREFIX) ||
         key.startsWith("englow3_exam_attempt_")
-      )
+      ) {
         localStorage.removeItem(key);
+      }
+    }
   } catch {
     /* Storage can be restricted. */
   }
   try {
-    for (const key of Object.keys(sessionStorage))
+    for (const key of Object.keys(sessionStorage)) {
       if (
         key.startsWith("englow-writing:") ||
+        key.startsWith("englow-dictation:") ||
         key.startsWith("englow3_exam_attempt_")
-      )
+      ) {
         sessionStorage.removeItem(key);
+      }
+    }
   } catch {
     /* Storage can be restricted. */
   }

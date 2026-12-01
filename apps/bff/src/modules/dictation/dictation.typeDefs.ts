@@ -205,6 +205,10 @@ export const dictationTypeDefs = /* GraphQL */ `
     Marks one transcription and returns the correct text with it. An empty
     answer is a real answer - it scores zero rather than being rejected.
     """
-    submitDictation(sentenceId: ID!, response: String!): DictationSubmission!
+    submitDictation(
+      sentenceId: ID!
+      response: String!
+      submissionId: ID
+    ): DictationSubmission!
   }
 `;
