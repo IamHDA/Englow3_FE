@@ -43,13 +43,13 @@ export function DictationSessionSummary({
 
   const kpiCards = [
     {
-      label: t.dictation.overallAccuracy,
+      label: isVi ? "Độ chính xác phiên này" : "Session Accuracy",
       value: `${summary.overallAccuracyPercent}%`,
       icon: Trophy,
       color: "orange",
     },
     {
-      label: t.dictation.wordsCorrect,
+      label: isVi ? "Từ đúng / tổng từ tính điểm" : "Correct / scored words",
       value: summary.wordsCorrectRatio,
       icon: CheckCircle2,
       color: "teal",
@@ -192,8 +192,15 @@ export function DictationSessionSummary({
               </Stack>
 
               <Title order={4} size="h5" fw={700} c="ink.9" mt="xs">
-                {t.dictation.accuracyBreakdown}
+                {isVi
+                  ? "Đối chiếu từ trong phiên này"
+                  : "Session Word Comparison"}
               </Title>
+              <Text size="xs" c="ink.6">
+                {isVi
+                  ? "Phân bố từ đúng, sai/thừa và thiếu trong câu trả lời cuối của từng câu; đây không phải điểm chính xác của phiên."
+                  : "Distribution of correct, wrong/extra, and missing words in each sentence’s latest answer; this is separate from session accuracy."}
+              </Text>
               <Progress.Root size="xl" radius="xl">
                 <Progress.Section
                   value={summary.breakdown.correctPercent}
@@ -253,7 +260,7 @@ export function DictationSessionSummary({
                     }}
                   />
                   <Text size="xs" c="ink.6">
-                    {t.dictation.legendIncorrect}:{" "}
+                    {isVi ? "Sai hoặc thừa" : "Wrong / extra"}:{" "}
                     {summary.breakdown.incorrectPercent}%
                   </Text>
                 </Group>

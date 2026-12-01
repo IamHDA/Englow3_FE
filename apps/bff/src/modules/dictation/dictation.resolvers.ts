@@ -36,6 +36,7 @@ export const dictationResolvers = {
       return ctx.apis.dictationApi.submitDictation(
         args.sentenceId,
         args.response,
+        args.submissionId,
       );
     },
   },

@@ -902,6 +902,7 @@ export type DictationLessonDetailQuery = { dictationLesson: { lesson: { id: stri
 export type SubmitDictationMutationVariables = Exact<{
   sentenceId: string | number;
   response: string;
+  submissionId?: string | number | null | undefined;
 }>;
 
 
@@ -5215,7 +5216,7 @@ export type DictationLessonDetailQueryHookResult = ReturnType<typeof useDictatio
 export type DictationLessonDetailLazyQueryHookResult = ReturnType<typeof useDictationLessonDetailLazyQuery>;
 export type DictationLessonDetailSuspenseQueryHookResult = ReturnType<typeof useDictationLessonDetailSuspenseQuery>;
 export type DictationLessonDetailQueryResult = ApolloReactCommon.QueryResult<DictationLessonDetailQuery, DictationLessonDetailQueryVariables>;
-export const SubmitDictationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SubmitDictation"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sentenceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"response"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitDictation"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sentenceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sentenceId"}}},{"kind":"Argument","name":{"kind":"Name","value":"response"},"value":{"kind":"Variable","name":{"kind":"Name","value":"response"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sentenceId"}},{"kind":"Field","name":{"kind":"Name","value":"correctText"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"correctWordCount"}},{"kind":"Field","name":{"kind":"Name","value":"totalWordCount"}},{"kind":"Field","name":{"kind":"Name","value":"cleared"}}]}}]}}]} as unknown as DocumentNode;
+export const SubmitDictationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SubmitDictation"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sentenceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"response"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"submissionId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitDictation"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sentenceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sentenceId"}}},{"kind":"Argument","name":{"kind":"Name","value":"response"},"value":{"kind":"Variable","name":{"kind":"Name","value":"response"}}},{"kind":"Argument","name":{"kind":"Name","value":"submissionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"submissionId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sentenceId"}},{"kind":"Field","name":{"kind":"Name","value":"correctText"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"accuracyPercent"}},{"kind":"Field","name":{"kind":"Name","value":"correctWordCount"}},{"kind":"Field","name":{"kind":"Name","value":"totalWordCount"}},{"kind":"Field","name":{"kind":"Name","value":"cleared"}}]}}]}}]} as unknown as DocumentNode;
 export type SubmitDictationMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SubmitDictationMutation, SubmitDictationMutationVariables>) => Promise<any>;
 
 /**
@@ -5233,6 +5234,7 @@ export type SubmitDictationMutationFn = (options?: ApolloReactCommon.MutationFun
  *   variables: {
  *      sentenceId: // value for 'sentenceId'
  *      response: // value for 'response'
+ *      submissionId: // value for 'submissionId'
  *   },
  * });
  */

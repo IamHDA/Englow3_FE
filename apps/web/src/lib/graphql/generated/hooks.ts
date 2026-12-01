@@ -3204,6 +3204,7 @@ export type DictationLessonDetailQuery = {
 export type SubmitDictationMutationVariables = Exact<{
   sentenceId: string | number;
   response: string;
+  submissionId?: string | number | null | undefined;
 }>;
 
 export type SubmitDictationMutation = {
@@ -15848,8 +15849,16 @@ export type DictationLessonDetailQueryResult = ApolloReactCommon.QueryResult<
   DictationLessonDetailQueryVariables
 >;
 export const SubmitDictationDocument = gql`
-  mutation SubmitDictation($sentenceId: ID!, $response: String!) {
-    submitDictation(sentenceId: $sentenceId, response: $response) {
+  mutation SubmitDictation(
+    $sentenceId: ID!
+    $response: String!
+    $submissionId: ID
+  ) {
+    submitDictation(
+      sentenceId: $sentenceId
+      response: $response
+      submissionId: $submissionId
+    ) {
       sentenceId
       correctText
       translationVi
@@ -15883,6 +15892,7 @@ export type SubmitDictationMutationFn = (
  *   variables: {
  *      sentenceId: // value for 'sentenceId'
  *      response: // value for 'response'
+ *      submissionId: // value for 'submissionId'
  *   },
  * });
  */

@@ -3201,6 +3201,7 @@ export type DictationLessonDetailQuery = {
 export type SubmitDictationMutationVariables = Exact<{
   sentenceId: string | number;
   response: string;
+  submissionId?: string | number | null | undefined;
 }>;
 
 export type SubmitDictationMutation = {
@@ -20577,6 +20578,14 @@ export const SubmitDictationDocument = {
             },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "submissionId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -20599,6 +20608,14 @@ export const SubmitDictationDocument = {
                 value: {
                   kind: "Variable",
                   name: { kind: "Name", value: "response" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "submissionId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "submissionId" },
                 },
               },
             ],

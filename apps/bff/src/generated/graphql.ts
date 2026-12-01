@@ -2817,6 +2817,7 @@ export type MutationSubmitContentForReviewArgs = {
 export type MutationSubmitDictationArgs = {
   response: Scalars['String']['input'];
   sentenceId: Scalars['ID']['input'];
+  submissionId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 

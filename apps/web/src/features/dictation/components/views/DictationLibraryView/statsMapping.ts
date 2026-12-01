@@ -74,8 +74,8 @@ export function toStatsData(
       lessonId: session.lessonId,
       lessonTitle: session.lessonTitle,
       sentenceCountLabel: isVi
-        ? `${session.sentenceCount} câu`
-        : `${session.sentenceCount} sentences`,
+        ? `${session.sentenceCount} lượt`
+        : `${session.sentenceCount} attempts`,
       accuracyLabel: `${session.accuracyPercent}%`,
       studyTimeLabel: formatDuration(session.listeningSeconds, isVi),
       // Số gợi ý đã dùng chưa được ghi lại - cần một cột trên dictation_attempts.

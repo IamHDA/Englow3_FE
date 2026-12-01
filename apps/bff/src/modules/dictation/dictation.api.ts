@@ -9,6 +9,7 @@ import type {
   DictationLessonDetailResponse,
   DictationLessonPageResponse,
   DictationStatsResponse,
+  DictationSubmissionRequest,
   DictationSubmissionResponse,
   MistakeSentenceResponse,
 } from "./dictation.types.js";
@@ -57,10 +58,17 @@ export class DictationApi {
   submitDictation(
     sentenceId: string,
     response: string,
+    submissionId?: string | null,
   ): Promise<DictationSubmissionResponse> {
+    const request: DictationSubmissionRequest = {
+      response,
+      ...(submissionId !== undefined && submissionId !== null
+        ? { submissionId }
+        : {}),
+    };
     return this.client.post(
       `${DICTATION_BASE_PATH}/sentences/${encodeURIComponent(sentenceId)}/attempts`,
-      { response },
+      request,
     );
   }
 

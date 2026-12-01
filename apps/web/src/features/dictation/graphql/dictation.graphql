@@ -77,8 +77,16 @@ query DictationLessonDetail($id: ID!) {
   }
 }
 
-mutation SubmitDictation($sentenceId: ID!, $response: String!) {
-  submitDictation(sentenceId: $sentenceId, response: $response) {
+mutation SubmitDictation(
+  $sentenceId: ID!
+  $response: String!
+  $submissionId: ID
+) {
+  submitDictation(
+    sentenceId: $sentenceId
+    response: $response
+    submissionId: $submissionId
+  ) {
     sentenceId
     correctText
     translationVi

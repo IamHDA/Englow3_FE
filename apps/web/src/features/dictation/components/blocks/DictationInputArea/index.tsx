@@ -13,6 +13,7 @@ import {
 import { CircleCheck, Check, SkipForward, TriangleAlert } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { MAX_DICTATION_RESPONSE_LENGTH } from "../../../constants/practiceLimits";
 import type { DictationProgressiveFeedback } from "../../../types";
 
 interface DictationInputAreaProps {
@@ -62,6 +63,7 @@ export function DictationInputArea({
           minRows={3}
           maxRows={6}
           autosize
+          maxLength={MAX_DICTATION_RESPONSE_LENGTH}
           size="md"
           value={value}
           onChange={(e) => onChange(e.currentTarget.value)}
