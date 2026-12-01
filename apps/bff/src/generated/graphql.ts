@@ -939,6 +939,16 @@ export type DailyTaskStatus =
   | 'CURRENT'
   | 'UPCOMING';
 
+export type DictationCatalogue = {
+  __typename?: 'DictationCatalogue';
+  continueLesson?: Maybe<DictationLesson>;
+  items: Array<DictationLesson>;
+  page: Scalars['Int']['output'];
+  size: Scalars['Int']['output'];
+  totalItems: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
 export type DictationDailyAccuracy = {
   __typename?: 'DictationDailyAccuracy';
   accuracyPercent: Scalars['Int']['output'];
@@ -1102,6 +1112,7 @@ export type ExamAttempt = {
   __typename?: 'ExamAttempt';
   convertedScore?: Maybe<Scalars['Float']['output']>;
   correctAnswerCount?: Maybe<Scalars['Int']['output']>;
+  deadlineAt?: Maybe<Scalars['DateTime']['output']>;
   examId: Scalars['ID']['output'];
   /** Null except on a history row - a sitting knows its own paper's name. */
   examTitle?: Maybe<Scalars['String']['output']>;
@@ -1303,7 +1314,9 @@ export type ExamQuestionType =
   | 'MATCHING'
   | 'MULTIPLE_CHOICE'
   | 'SINGLE_CHOICE'
-  | 'TEXT_ENTRY';
+  | 'SPOKEN_RESPONSE'
+  | 'TEXT_ENTRY'
+  | 'WRITTEN_RESPONSE';
 
 export type ExamSectionDetail = {
   __typename?: 'ExamSectionDetail';
@@ -3129,6 +3142,7 @@ export type Query = {
    * no argument because the only path anyone can read is their own.
    */
   dailyPath: DailyPath;
+  dictationCatalogue: DictationCatalogue;
   dictationLesson: DictationLessonDetail;
   dictationLessons: DictationLessonPage;
   /**
@@ -3431,6 +3445,17 @@ export type QueryChatMessagesArgs = {
   beforeSeq?: InputMaybe<Scalars['Float']['input']>;
   conversationId: Scalars['ID']['input'];
   limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryDictationCatalogueArgs = {
+  level?: InputMaybe<Scalars['String']['input']>;
+  order?: InputMaybe<Scalars['String']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  progress?: InputMaybe<Scalars['String']['input']>;
+  size?: InputMaybe<Scalars['Int']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  topic?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -4809,6 +4834,7 @@ export type ResolversTypes = ResolversObject<{
   DailyTaskStatus: DailyTaskStatus;
   Date: ResolverTypeWrapper<Scalars['Date']['output']>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
+  DictationCatalogue: ResolverTypeWrapper<DictationCatalogue>;
   DictationDailyAccuracy: ResolverTypeWrapper<DictationDailyAccuracy>;
   DictationDifficultSentence: ResolverTypeWrapper<DictationDifficultSentence>;
   DictationLesson: ResolverTypeWrapper<DictationLesson>;
@@ -5055,6 +5081,7 @@ export type ResolversParentTypes = ResolversObject<{
   DailyTask: DailyTask;
   Date: Scalars['Date']['output'];
   DateTime: Scalars['DateTime']['output'];
+  DictationCatalogue: DictationCatalogue;
   DictationDailyAccuracy: DictationDailyAccuracy;
   DictationDifficultSentence: DictationDifficultSentence;
   DictationLesson: DictationLesson;
@@ -5715,6 +5742,15 @@ export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversT
   name: 'DateTime';
 }
 
+export type DictationCatalogueResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DictationCatalogue'] = ResolversParentTypes['DictationCatalogue']> = ResolversObject<{
+  continueLesson?: Resolver<Maybe<ResolversTypes['DictationLesson']>, ParentType, ContextType>;
+  items?: Resolver<Array<ResolversTypes['DictationLesson']>, ParentType, ContextType>;
+  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
 export type DictationDailyAccuracyResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DictationDailyAccuracy'] = ResolversParentTypes['DictationDailyAccuracy']> = ResolversObject<{
   accuracyPercent?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   attemptCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -5836,6 +5872,7 @@ export type ExamResolvers<ContextType = GraphQLContext, ParentType extends Resol
 export type ExamAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamAttempt'] = ResolversParentTypes['ExamAttempt']> = ResolversObject<{
   convertedScore?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   correctAnswerCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  deadlineAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   examId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   examTitle?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -6541,6 +6578,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   chatMessages?: Resolver<Array<ResolversTypes['ChatMessage']>, ParentType, ContextType, RequireFields<QueryChatMessagesArgs, 'conversationId'>>;
   chatUnreadCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   dailyPath?: Resolver<ResolversTypes['DailyPath'], ParentType, ContextType>;
+  dictationCatalogue?: Resolver<ResolversTypes['DictationCatalogue'], ParentType, ContextType, RequireFields<QueryDictationCatalogueArgs, 'order' | 'page' | 'size'>>;
   dictationLesson?: Resolver<ResolversTypes['DictationLessonDetail'], ParentType, ContextType, RequireFields<QueryDictationLessonArgs, 'id'>>;
   dictationLessons?: Resolver<ResolversTypes['DictationLessonPage'], ParentType, ContextType, RequireFields<QueryDictationLessonsArgs, 'page' | 'size'>>;
   dictationMistakes?: Resolver<Array<ResolversTypes['MistakeSentence']>, ParentType, ContextType>;
@@ -7191,6 +7229,7 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   DailyTask?: DailyTaskResolvers<ContextType>;
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
+  DictationCatalogue?: DictationCatalogueResolvers<ContextType>;
   DictationDailyAccuracy?: DictationDailyAccuracyResolvers<ContextType>;
   DictationDifficultSentence?: DictationDifficultSentenceResolvers<ContextType>;
   DictationLesson?: DictationLessonResolvers<ContextType>;

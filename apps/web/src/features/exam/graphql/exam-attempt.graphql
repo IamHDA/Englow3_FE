@@ -1,4 +1,5 @@
 fragment ExamAttemptFields on ExamAttempt {
+  deadlineAt
   id
   examId
   status

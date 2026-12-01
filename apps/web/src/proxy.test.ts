@@ -4,14 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({
   claims: null as { sub: string } | null,
+  failure: null as Error | null,
 }));
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({
     auth: {
-      getClaims: async () => ({
-        data: session.claims ? { claims: session.claims } : null,
-      }),
+      getClaims: async () => {
+        if (session.failure) throw session.failure;
+        return { data: session.claims ? { claims: session.claims } : null };
+      },
     },
   }),
 }));
@@ -30,6 +32,7 @@ function visit(path: string) {
 
 beforeEach(() => {
   session.claims = null;
+  session.failure = null;
 });
 
 describe("pages that need an account", () => {
@@ -82,4 +85,12 @@ describe("pages that need an account", () => {
       expect(response.headers.get("location")).toBeNull();
     },
   );
+});
+
+it("returns a retryable failure, preserving the session, rather than redirecting to login during an Auth outage", async () => {
+  session.failure = new TypeError("Auth offline");
+  const response = await visit("/profile");
+  expect(response.status).toBe(503);
+  expect(response.headers.get("location")).toBeNull();
+  expect(response.headers.get("retry-after")).toBe("5");
 });

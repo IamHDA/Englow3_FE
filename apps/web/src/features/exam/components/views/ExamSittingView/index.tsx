@@ -502,6 +502,11 @@ export function ExamSittingView({
         router.push(fullTestSittingPath(fullTestSittingId));
         return;
       }
+      if (attempt.deadlineAt) {
+        pending.current = false;
+        router.push(`/exams/sections/${attempt.id}`);
+        return;
+      }
       setBlockedChoice(null);
       setUntimed(attempt.timeLimitSeconds == null);
       setPractice(attempt.mode === ExamAttemptMode.PRACTICE);
@@ -999,6 +1004,7 @@ export function ExamSittingView({
                 <PartSheet
                   key={currentPartEntry.key}
                   section={currentSection}
+                  certificateType={paper.certificateType}
                   part={currentPart}
                   answers={answers}
                   flaggedIds={flaggedIds}

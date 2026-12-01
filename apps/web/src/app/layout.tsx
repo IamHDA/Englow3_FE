@@ -9,7 +9,7 @@ import {
 } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { headers, cookies } from "next/headers";
 import { Lexend, Source_Sans_3 } from "next/font/google";
 import { Suspense } from "react";
 
@@ -24,12 +24,14 @@ import { NavigationProgress } from "@/shared/components/NavigationProgress";
 import { SlowBackendNotice } from "@/shared/components/SlowBackendNotice";
 import { CookieNotice } from "@/shared/components/CookieNotice";
 import { ServiceRecovery } from "@/shared/components/ServiceRecovery";
+import { PerformanceReporter } from "@/shared/components/PerformanceReporter";
 import { theme } from "@/lib/mantine/theme";
 import { siteUrl } from "@/config/siteUrl";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 import { SiteHeader } from "@/shared/components/SiteHeader";
 import { SkipLink } from "@/shared/components/SkipLink";
 import { HideInAdmin } from "@/shared/components/SiteHeader/HideInAdmin";
+import { COOKIE_NOTICE_KEY } from "@/shared/constants/preferences";
 
 // Lexend for headings - designed for reading ease; Source Sans 3 for body
 // copy. Both carry the Vietnamese subset (diacritics render in the font, not a
@@ -84,8 +86,12 @@ export default async function RootLayout({
   // The nonce proxy.ts made for this response: the one inline script this
   // layout writes (the colour-scheme bootstrap) must carry it or the browser's
   // policy refuses to run it.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const session = await getServerSession();
+  const [headerStore, cookieStore, session] = await Promise.all([
+    headers(),
+    cookies(),
+    getServerSession(),
+  ]);
+  const nonce = headerStore.get("x-nonce") ?? undefined;
   // Profile data must never block the authenticated shell while the BE wakes.
   const initialProfile = { profile: null, hasError: false };
 
@@ -101,6 +107,7 @@ export default async function RootLayout({
       <body suppressHydrationWarning>
         <MantineProvider theme={theme} defaultColorScheme="light">
           <JitlessZod />
+          <PerformanceReporter />
           <Notifications position="top-right" zIndex={1000} />
           {/* useSearchParams inside needs a Suspense boundary of its own, or
               every page would render client-side only. */}
@@ -123,7 +130,11 @@ export default async function RootLayout({
                         {children}
                       </main>
                       <OnboardingGate />
-                      <CookieNotice />
+                      <CookieNotice
+                        initiallyAcknowledged={
+                          cookieStore.get(COOKIE_NOTICE_KEY)?.value === "1"
+                        }
+                      />
                     </UserTourProvider>
                   </OnboardingProvider>
                 </LanguageProvider>

@@ -23,6 +23,37 @@ fragment DictationSentenceFields on DictationSentence {
   bestAccuracyPercent
 }
 
+query DictationCatalogue(
+  $topic: String
+  $title: String
+  $level: String
+  $progress: String
+  $order: String
+  $page: Int
+  $size: Int
+) {
+  dictationCatalogue(
+    topic: $topic
+    title: $title
+    level: $level
+    progress: $progress
+    order: $order
+    page: $page
+    size: $size
+  ) {
+    items {
+      ...DictationLessonFields
+    }
+    page
+    size
+    totalItems
+    totalPages
+    continueLesson {
+      ...DictationLessonFields
+    }
+  }
+}
+
 query DictationLessons($topic: String, $title: String, $page: Int, $size: Int) {
   dictationLessons(topic: $topic, title: $title, page: $page, size: $size) {
     items {

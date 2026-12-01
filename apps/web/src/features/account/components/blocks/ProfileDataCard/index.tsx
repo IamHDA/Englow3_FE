@@ -45,6 +45,8 @@ const copy = {
       "Xoá vĩnh viễn tài khoản và toàn bộ dữ liệu học. Không thể khôi phục.",
     modalTitle: "Xoá tài khoản vĩnh viễn?",
     willDelete: "Sẽ bị xoá ngay và không thể khôi phục:",
+    retained:
+      "Bài đăng, bình luận, tin nhắn đã gửi và ảnh kèm theo vẫn có thể được giữ lại cho người nhận/cộng đồng dưới tên người dùng đã xoá. Hãy xoá hoặc thu hồi nội dung nhạy cảm trước khi tiếp tục.",
     items: [
       "Hồ sơ, mục tiêu và ảnh đại diện",
       "Kết quả bài thi, bài chấm Writing và Speaking, bản ghi âm",
@@ -82,6 +84,8 @@ const copy = {
       "Permanently deletes the account and all learning data. It cannot be undone.",
     modalTitle: "Delete your account permanently?",
     willDelete: "This is deleted at once and cannot be recovered:",
+    retained:
+      "Posts, comments, sent messages and attached images may remain for their recipients or the community, shown as a deleted user. Remove or recall sensitive content before continuing.",
     items: [
       "Your profile, goals and avatar",
       "Exam results, Writing and Speaking marking, recordings",
@@ -250,6 +254,9 @@ export function ProfileDataCard({ email }: { email: string }) {
               <List.Item key={item}>{item}</List.Item>
             ))}
           </List>
+          <Text size="sm" c="dimmed">
+            {c.retained}
+          </Text>
           <TextInput
             label={c.emailLabel}
             description={c.typeEmail(email)}

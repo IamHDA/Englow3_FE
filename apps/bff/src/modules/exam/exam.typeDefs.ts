@@ -233,6 +233,8 @@ export const examTypeDefs = /* GraphQL */ `
   TEXT_ENTRY is typed; MATCHING chooses one entry of its set's setOptions.
   """
   enum ExamQuestionType {
+    WRITTEN_RESPONSE
+    SPOKEN_RESPONSE
     SINGLE_CHOICE
     MULTIPLE_CHOICE
     TEXT_ENTRY
@@ -453,6 +455,7 @@ export const examTypeDefs = /* GraphQL */ `
   }
 
   type ExamAttempt {
+    deadlineAt: DateTime
     id: ID!
     examId: ID!
     status: ExamAttemptStatus!

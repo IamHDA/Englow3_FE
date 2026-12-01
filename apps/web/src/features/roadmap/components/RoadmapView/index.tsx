@@ -263,7 +263,7 @@ export function RoadmapView() {
                 )}
               </Text>
             )}
-            <Button component={Link} href="/study" variant="subtle">
+            <Button component={Link} href="/study/daily-path" variant="subtle">
               {tr("Tự luyện trong thư viện", "Practise in the library")}
             </Button>
           </Stack>
@@ -286,7 +286,12 @@ export function RoadmapView() {
               )}
             </Text>
           </Group>
-          <Button component={Link} href="/study" variant="subtle" mt="md">
+          <Button
+            component={Link}
+            href="/study/daily-path"
+            variant="subtle"
+            mt="md"
+          >
             {tr("Mở thư viện", "Open library")}
           </Button>
         </Card>

@@ -17,6 +17,8 @@ export interface StimulusAudioProps {
   onceForAttempt?: string;
   autoPlay: boolean;
   onEnded: () => void;
+  onPlay?: () => void;
+  preload?: "none" | "auto";
 }
 
 /** The audio of a part or a question set, in a real test or in practice. */
@@ -27,6 +29,8 @@ export function StimulusAudio({
   onceForAttempt,
   autoPlay,
   onEnded,
+  onPlay,
+  preload = "none",
 }: StimulusAudioProps) {
   if (onceForAttempt) {
     return (
@@ -38,6 +42,8 @@ export function StimulusAudio({
         label={label}
         autoPlay={autoPlay}
         onEnded={onEnded}
+        onPlay={onPlay}
+        preload={preload}
       />
     );
   }
@@ -48,6 +54,8 @@ export function StimulusAudio({
       label={label}
       autoPlay={autoPlay}
       onEnded={onEnded}
+      onPlay={onPlay}
+      preload={preload}
     />
   );
 }
@@ -61,7 +69,12 @@ function PracticeAudio({
   label,
   autoPlay,
   onEnded,
-}: Pick<StimulusAudioProps, "src" | "label" | "autoPlay" | "onEnded">) {
+  onPlay,
+  preload,
+}: Pick<
+  StimulusAudioProps,
+  "src" | "label" | "autoPlay" | "onEnded" | "onPlay" | "preload"
+>) {
   const audio = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -72,10 +85,11 @@ function PracticeAudio({
     <audio
       ref={audio}
       controls
-      preload="none"
+      preload={preload}
       src={src}
       aria-label={label}
       onEnded={onEnded}
+      onPlay={onPlay}
       style={{ width: "100%" }}
     />
   );

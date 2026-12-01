@@ -1,4 +1,6 @@
 import type { paths } from "../../generated/backend-openapi.js";
+export type DictationCatalogueResponse =
+  paths["/api/dictation/catalogue"]["get"]["responses"][200]["content"]["application/json"];
 
 // mirrors the dictation module's REST contract exactly as the backend returns it.
 

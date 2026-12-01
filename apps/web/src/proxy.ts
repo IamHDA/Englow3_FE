@@ -5,6 +5,11 @@ import {
   NextResponse,
 } from "next/server";
 import { probeServices } from "@/server/serviceStatus";
+import {
+  authFetch,
+  availableClaims,
+  isAuthUnavailable,
+} from "@/lib/supabase/availability";
 import { rootAuthCallback } from "@/features/auth/rootAuthCallback";
 
 import { contentSecurityPolicy, createNonce } from "@/config/securityHeaders";
@@ -110,6 +115,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const sessionOnly = request.cookies.get(SESSION_ONLY_COOKIE)?.value === "1";
 
   const supabase = createServerClient(supabaseUrl!, supabaseAnonKey!, {
+    global: { fetch: authFetch },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet) => {
@@ -132,8 +138,27 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // the project's cached JWKS, where getUser asked the Auth server on every
   // single navigation - a round trip to Supabase before any page could start.
   // It still refreshes an expired session, which is what this file is for.
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims ?? null;
+  let user;
+  try {
+    const { data } = await availableClaims(() => supabase.auth.getClaims());
+    user = data?.claims ?? null;
+  } catch (error) {
+    if (!isAuthUnavailable(error)) throw error;
+    const failed = new NextResponse(
+      "Dịch vụ đăng nhập đang phản hồi chậm. Vui lòng tải lại trang. / Sign-in is temporarily unavailable. Please reload.",
+      {
+        status: 503,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "no-store",
+          "retry-after": "5",
+          "content-security-policy": policy,
+        },
+      },
+    );
+    for (const cookie of response.cookies.getAll()) failed.cookies.set(cookie);
+    return failed;
+  }
 
   if (!user && isMemberOnly(request.nextUrl.pathname)) {
     const landing = request.nextUrl.clone();

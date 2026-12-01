@@ -37,6 +37,11 @@ runs:
         APP: ${{ inputs.app }}
       run: pnpm --filter "$APP" --if-present run build
 
+    - name: Check web bundle budgets and record route inventory
+      if: inputs.app == 'web'
+      shell: bash
+      run: node scripts/performance-report.mjs --check --summary >> "$GITHUB_STEP_SUMMARY"
+
     # `--if-present` turns a missing script into a silent pass, so a green check
     # can mean "clean" or "never ran". Spell out which.
     - name: Summarise

@@ -21,5 +21,7 @@ export { RestError as AccountApiError };
 export const fetchSubscription = () =>
   rest<Subscription>("/account/subscription");
 export const fetchPlans = () => rest<Plan[]>("/plans");
+export const fetchAccountExport = () =>
+  rest<Record<string, unknown>>("/account/export");
 export const eraseAccount = (confirmEmail: string) =>
   rest<void>("/account/erase", { method: "POST", body: { confirmEmail } });
