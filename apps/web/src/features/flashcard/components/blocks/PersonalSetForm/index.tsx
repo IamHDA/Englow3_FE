@@ -11,18 +11,20 @@ import {
   Group,
   MultiSelect,
   Paper,
+  Pagination,
   Radio,
   Select,
   SimpleGrid,
   Stack,
+  Table,
   Text,
   Textarea,
   TextInput,
   Title,
 } from "@mantine/core";
-import { Globe, Lock, Plus, Trash2, Users } from "lucide-react";
+import { Globe, Lock, Plus, Trash2, Upload, Users } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Controller,
   FormProvider,
@@ -39,9 +41,11 @@ import {
 import {
   EMPTY_PERSONAL_CARD,
   personalSetSchema,
+  type PersonalCardValues,
   type PersonalSetValues,
 } from "../../../personalSetSchema";
 import { PersonalCardFields } from "../../parts/PersonalCardFields";
+import { PersonalFlashcardImport } from "../PersonalFlashcardImport";
 
 export interface FriendOption {
   id: string;
@@ -84,7 +88,76 @@ export function PersonalSetForm({
     formState: { errors },
   } = form;
   const cards = useFieldArray({ control, name: "cards" });
+  const watchedCards = useWatch({ control, name: "cards" }) ?? [];
   const visibility = useWatch({ control, name: "visibility" });
+  const [importOpened, setImportOpened] = useState(false);
+  const [importedIndexes, setImportedIndexes] = useState<number[]>([]);
+  const [importedPage, setImportedPage] = useState(1);
+  const importedIndexSet = useMemo(
+    () => new Set(importedIndexes),
+    [importedIndexes],
+  );
+  const isEmptyCard = (card: PersonalCardValues) =>
+    Object.values(card).every((value) => !value.trim());
+  const replaceDefaultBlank =
+    watchedCards.length === 1 && isEmptyCard(watchedCards[0]);
+  const cardsAvailableToImport = Math.max(
+    0,
+    PERSONAL_SET_LIMITS.cards -
+      watchedCards.length +
+      (replaceDefaultBlank ? 1 : 0),
+  );
+  const cardsToCompare = watchedCards
+    .filter((card) => card.lemma.trim() || card.definitionVi.trim())
+    .map(({ lemma, definitionVi }) => ({ lemma, definitionVi }));
+  const importedPages = Math.max(1, Math.ceil(importedIndexes.length / 10));
+  const visibleImportedIndexes = importedIndexes.slice(
+    (importedPage - 1) * 10,
+    importedPage * 10,
+  );
+
+  const handleImportDraftCards = async (
+    importedCards: PersonalCardValues[],
+  ) => {
+    const current = form.getValues("cards") ?? [];
+    const dropDefault = current.length === 1 && isEmptyCard(current[0]);
+    const base = dropDefault ? [] : current;
+    if (base.length + importedCards.length > PERSONAL_SET_LIMITS.cards)
+      throw new Error(
+        tr(
+          `Bộ thẻ chỉ nhận tối đa ${PERSONAL_SET_LIMITS.cards} thẻ khi tạo.`,
+          `A new set can have at most ${PERSONAL_SET_LIMITS.cards} cards.`,
+        ),
+      );
+    cards.replace([...base, ...importedCards]);
+    const newIndexes = importedCards.map((_, index) => base.length + index);
+    setImportedIndexes((currentIndexes) => [
+      ...(dropDefault ? [] : currentIndexes),
+      ...newIndexes,
+    ]);
+    setImportedPage(1);
+    return { importedCount: importedCards.length, skippedCount: 0 };
+  };
+
+  const removeDraftCard = (index: number) => {
+    cards.remove(index);
+    setImportedIndexes((currentIndexes) =>
+      currentIndexes
+        .filter((cardIndex) => cardIndex !== index)
+        .map((cardIndex) => (cardIndex > index ? cardIndex - 1 : cardIndex)),
+    );
+    setImportedPage(1);
+  };
+
+  const removeImportedCards = () => {
+    const current = form.getValues("cards") ?? [];
+    const remaining = current.filter(
+      (_, index) => !importedIndexSet.has(index),
+    );
+    cards.replace(remaining.length ? remaining : [{ ...EMPTY_PERSONAL_CARD }]);
+    setImportedIndexes([]);
+    setImportedPage(1);
+  };
 
   const friendData = friends.map((friend) => ({
     value: friend.id,
@@ -300,51 +373,140 @@ export function PersonalSetForm({
                   )}
                 </Text>
               </Group>
-              {cards.fields.map((card, index) => (
-                <Paper
-                  key={card.id}
-                  withBorder
-                  radius="md"
-                  p="sm"
-                  bg="var(--mantine-color-default-hover)"
+              <Group>
+                <Button
+                  variant="light"
+                  leftSection={<Upload size={16} />}
+                  disabled={submitting || cardsAvailableToImport === 0}
+                  onClick={() => setImportOpened(true)}
                 >
-                  <Stack gap="xs">
+                  {tr("Nhập thẻ", "Import cards")}
+                </Button>
+                <Button
+                  variant="light"
+                  leftSection={<Plus size={16} />}
+                  disabled={
+                    submitting ||
+                    cards.fields.length >= PERSONAL_SET_LIMITS.cards
+                  }
+                  onClick={() => cards.append({ ...EMPTY_PERSONAL_CARD })}
+                >
+                  {tr("Thêm thẻ thủ công", "Add a card manually")}
+                </Button>
+              </Group>
+              {importedIndexes.length > 0 && (
+                <Paper withBorder radius="md" p="sm">
+                  <Stack gap="sm">
                     <Group justify="space-between">
-                      <Text fz="sm" fw={600}>
-                        {tr("Thẻ", "Card")} {index + 1}
-                      </Text>
-                      <ActionIcon
+                      <Title order={4} fz="sm">
+                        {tr(
+                          `Thẻ đã nhập (${importedIndexes.length})`,
+                          `Imported cards (${importedIndexes.length})`,
+                        )}
+                      </Title>
+                      <Button
                         variant="subtle"
                         color="red"
-                        aria-label={tr(
-                          `Xóa thẻ ${index + 1}`,
-                          `Remove card ${index + 1}`,
-                        )}
+                        size="compact-sm"
                         disabled={submitting}
-                        onClick={() => cards.remove(index)}
+                        onClick={removeImportedCards}
                       >
-                        <Trash2 size={16} />
-                      </ActionIcon>
+                        {tr("Xóa thẻ đã nhập", "Remove imported cards")}
+                      </Button>
                     </Group>
-                    <PersonalCardFields
-                      prefix={`cards.${index}.`}
-                      disabled={submitting}
-                    />
+                    <Table.ScrollContainer minWidth={420}>
+                      <Table striped withTableBorder>
+                        <Table.Thead>
+                          <Table.Tr>
+                            <Table.Th>{tr("Dòng", "Card")}</Table.Th>
+                            <Table.Th>
+                              {tr("Từ tiếng Anh", "English term")}
+                            </Table.Th>
+                            <Table.Th>
+                              {tr("Nghĩa tiếng Việt", "Vietnamese meaning")}
+                            </Table.Th>
+                          </Table.Tr>
+                        </Table.Thead>
+                        <Table.Tbody>
+                          {visibleImportedIndexes.map((index) => (
+                            <Table.Tr key={`imported-${index}`}>
+                              <Table.Td>{index + 1}</Table.Td>
+                              <Table.Td>{watchedCards[index]?.lemma}</Table.Td>
+                              <Table.Td>
+                                {watchedCards[index]?.definitionVi}
+                              </Table.Td>
+                            </Table.Tr>
+                          ))}
+                        </Table.Tbody>
+                      </Table>
+                    </Table.ScrollContainer>
+                    {importedPages > 1 && (
+                      <Group justify="center">
+                        <Pagination
+                          value={importedPage}
+                          total={importedPages}
+                          onChange={setImportedPage}
+                          getItemProps={(pageNumber) => ({
+                            "aria-label": tr(
+                              `Trang ${pageNumber}`,
+                              `Page ${pageNumber}`,
+                            ),
+                          })}
+                        />
+                      </Group>
+                    )}
                   </Stack>
                 </Paper>
-              ))}
-              <Button
-                variant="light"
-                leftSection={<Plus size={16} />}
-                disabled={
-                  submitting || cards.fields.length >= PERSONAL_SET_LIMITS.cards
-                }
-                onClick={() => cards.append({ ...EMPTY_PERSONAL_CARD })}
-              >
-                {tr("Thêm thẻ", "Add a card")}
-              </Button>
+              )}
+              {cards.fields
+                .map((card, index) => ({ card, index }))
+                .filter(({ index }) => !importedIndexSet.has(index))
+                .map(({ card, index }) => (
+                  <Paper
+                    key={card.id}
+                    withBorder
+                    radius="md"
+                    p="sm"
+                    bg="var(--mantine-color-default-hover)"
+                  >
+                    <Stack gap="xs">
+                      <Group justify="space-between">
+                        <Text fz="sm" fw={600}>
+                          {tr("Thẻ", "Card")} {index + 1}
+                        </Text>
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          aria-label={tr(
+                            `Xóa thẻ ${index + 1}`,
+                            `Remove card ${index + 1}`,
+                          )}
+                          disabled={submitting}
+                          onClick={() => removeDraftCard(index)}
+                        >
+                          <Trash2 size={16} />
+                        </ActionIcon>
+                      </Group>
+                      <PersonalCardFields
+                        prefix={`cards.${index}.`}
+                        disabled={submitting}
+                      />
+                    </Stack>
+                  </Paper>
+                ))}
             </Stack>
           </Paper>
+        )}
+
+        {mode === "create" && (
+          <PersonalFlashcardImport
+            opened={importOpened}
+            mode="create"
+            existingCards={cardsToCompare}
+            maxCards={cardsAvailableToImport}
+            onConfirm={handleImportDraftCards}
+            onClose={() => setImportOpened(false)}
+          />
         )}
 
         <Group justify="flex-end">

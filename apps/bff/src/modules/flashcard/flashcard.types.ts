@@ -32,9 +32,22 @@ export type FlashcardStatsResponse =
 
 // POST /api/flashcards/my-sets - a learner's own set as its owner edits it
 export type PersonalSetResponse =
-  paths["/api/flashcards/my-sets"]["post"]["responses"][200]["content"]["application/json"];
+  paths["/api/flashcards/my-sets"]["post"]["responses"][201]["content"]["application/json"];
 export type SavePersonalSetRequest =
   paths["/api/flashcards/my-sets"]["post"]["requestBody"]["content"]["application/json"];
+
+// POST /api/flashcards/my-sets/{id}/cards/import
+type BackendPersonalCardImportRequest =
+  paths["/api/flashcards/my-sets/{id}/cards/import"]["post"]["requestBody"]["content"]["application/json"];
+
+// The OpenAPI component requires only `cards`; openapi-typescript makes defaulted fields required.
+export type PersonalCardImportRequest = Omit<
+  BackendPersonalCardImportRequest,
+  "duplicatePolicy"
+> &
+  Partial<Pick<BackendPersonalCardImportRequest, "duplicatePolicy">>;
+export type PersonalCardImportResponse =
+  paths["/api/flashcards/my-sets/{id}/cards/import"]["post"]["responses"][201]["content"]["application/json"];
 
 // POST /api/flashcards/my-sets/{id}/cards
 export type PersonalCardResponse =

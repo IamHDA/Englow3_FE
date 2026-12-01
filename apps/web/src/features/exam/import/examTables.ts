@@ -1,4 +1,9 @@
 import { ExamFolderError } from "./examImportError";
+import {
+  checkXlsxWorkbook,
+  parseDelimitedText,
+  readBrowserFile,
+} from "@/shared/import/fileTables";
 
 type Row = { cells: Record<string, string>; source: string };
 type Tables = Record<string, Row[]>;
@@ -11,163 +16,18 @@ const required: Record<string, string[]> = {
   questions: ["section_type", "part_no", "group_no", "question_no", "content"],
   matching_options: ["section_type", "part_no", "group_no", "label", "content"],
 };
-async function readFile(
-  file: File,
-  binary = false,
-): Promise<string | ArrayBuffer> {
-  if (binary && typeof file.arrayBuffer === "function")
-    return file.arrayBuffer();
-  if (!binary && typeof file.text === "function") return file.text();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string | ArrayBuffer);
-    reader.onerror = reject;
-    if (binary) reader.readAsArrayBuffer(file);
-    else reader.readAsText(file);
-  });
-}
 /** Quoted fields, escaped quotes and multiline cells; Excel's comma/semicolon/tab exports are accepted. */
 export function parseExamCsv(raw: string): string[][] {
-  const text = raw.replace(/^\uFEFF/, "");
-  const counts = new Map([
-    [",", 0],
-    [";", 0],
-    ["\t", 0],
-  ]);
-  let inQuote = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '"') {
-      if (inQuote && text[i + 1] === '"') i++;
-      else inQuote = !inQuote;
-    } else if (!inQuote) {
-      if (c === "\n" || c === "\r") break;
-      if (counts.has(c)) counts.set(c, counts.get(c)! + 1);
-    }
-  }
-  const delimiter = [...counts].sort((a, b) => b[1] - a[1])[0][0];
-  const rows: string[][] = [];
-  let row: string[] = [],
-    cell = "",
-    quoted = false,
-    closed = false;
-  const endCell = () => {
-    row.push(cell);
-    cell = "";
-    closed = false;
-    if (row.length > 64)
-      throw new ExamFolderError(["CSV: tối đa 64 cột / at most 64 columns"]);
-  };
-  const endRow = () => {
-    endCell();
-    rows.push(row);
-    row = [];
-    if (rows.length > 2001)
-      throw new ExamFolderError([
-        "CSV: tối đa 2000 dòng dữ liệu / at most 2000 data rows",
-      ]);
-  };
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else {
-          quoted = false;
-          closed = true;
-        }
-      } else cell += c;
-      continue;
-    }
-    if (c === delimiter) endCell();
-    else if (c === "\r" || c === "\n") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      endRow();
-    } else if (c === '"' && !cell && !closed) quoted = true;
-    else if (closed && c.trim())
-      throw new ExamFolderError([
-        `CSV dòng ${rows.length + 1}: ký tự sau dấu đóng ngoặc kép / text after closing quote`,
-      ]);
-    else if (c === '"')
-      throw new ExamFolderError([
-        `CSV dòng ${rows.length + 1}: dấu ngoặc kép không hợp lệ / invalid quote`,
-      ]);
-    else if (!closed) cell += c;
-  }
-  if (quoted)
-    throw new ExamFolderError([
-      `CSV dòng ${rows.length + 1}: chưa đóng ngoặc kép / unterminated quoted field`,
-    ]);
-  if (cell || row.length || closed) endRow();
-  return rows;
+  return parseDelimitedText(raw, {
+    maxColumns: 64,
+    maxRows: 2001,
+    error: (message) => new ExamFolderError([message]),
+  });
 }
 
 /** Reject oversized declared ZIP expansion and executable/external workbook packages before parsing Excel. */
 export function checkExamWorkbook(buffer: ArrayBuffer) {
-  const v = new DataView(buffer);
-  let end = -1;
-  for (
-    let i = buffer.byteLength - 22;
-    i >= Math.max(0, buffer.byteLength - 65557);
-    i--
-  )
-    if (
-      v.getUint32(i, true) === 0x06054b50 &&
-      i + 22 + v.getUint16(i + 20, true) === buffer.byteLength
-    ) {
-      end = i;
-      break;
-    }
-  if (end < 0)
-    throw new ExamFolderError([
-      "Excel: chọn file .xlsx hợp lệ / choose a valid .xlsx workbook",
-    ]);
-  const entries = v.getUint16(end + 10, true);
-  let offset = v.getUint32(end + 16, true),
-    total = 0;
-  if (entries > 256 || entries < 1)
-    throw new ExamFolderError([
-      "Excel: quá nhiều thành phần / too many workbook entries",
-    ]);
-  const seen = new Set<string>();
-  for (let i = 0; i < entries; i++) {
-    if (offset + 46 > end || v.getUint32(offset, true) !== 0x02014b50)
-      throw new ExamFolderError([
-        "Excel: cấu trúc file không hợp lệ / invalid archive",
-      ]);
-    const length = v.getUint16(offset + 28, true),
-      extra = v.getUint16(offset + 30, true),
-      comment = v.getUint16(offset + 32, true);
-    const size = v.getUint32(offset + 24, true);
-    if (offset + 46 + length + extra + comment > end)
-      throw new ExamFolderError([
-        "Excel: cấu trúc file không hợp lệ / invalid archive",
-      ]);
-    const name = new TextDecoder()
-      .decode(new Uint8Array(buffer, offset + 46, length))
-      .toLowerCase();
-    total += size;
-    if (
-      v.getUint16(offset + 8, true) & 1 ||
-      size > 10 * 1024 * 1024 ||
-      total > 20 * 1024 * 1024 ||
-      seen.has(name) ||
-      name.startsWith("/") ||
-      name.includes("../") ||
-      /vbaproject|externallinks|embeddings/.test(name)
-    )
-      throw new ExamFolderError([
-        "Excel: file được mã hóa, có nội dung ngoài mẫu hoặc quá lớn / encrypted, unsupported or oversized workbook",
-      ]);
-    seen.add(name);
-    offset += 46 + length + extra + comment;
-  }
-  if (!seen.has("xl/workbook.xml"))
-    throw new ExamFolderError([
-      "Excel: không tìm thấy workbook / workbook not found",
-    ]);
+  checkXlsxWorkbook(buffer, (message) => new ExamFolderError([message]));
 }
 function records(name: string, values: unknown[][], source: string): Row[] {
   if (!values.length || values.length > 2001)
@@ -279,7 +139,7 @@ export async function readExamTables(files: Map<string, File>) {
       throw new ExamFolderError([
         `${path}: Excel tối đa 5 MiB / Excel limit is 5 MiB`,
       ]);
-    const bytes = (await readFile(file, true)) as ArrayBuffer;
+    const bytes = (await readBrowserFile(file, true)) as ArrayBuffer;
     checkExamWorkbook(bytes);
     try {
       const { default: readExcelFile } =
@@ -312,7 +172,7 @@ export async function readExamTables(files: Map<string, File>) {
         ]);
       tables[name] = records(
         name,
-        parseExamCsv((await readFile(file.file)) as string),
+        parseExamCsv((await readBrowserFile(file.file)) as string),
         file.path,
       );
       used.push(file.path);

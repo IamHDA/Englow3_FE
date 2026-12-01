@@ -313,6 +313,7 @@ export interface FlashcardTranslations {
   dueTodayColumn: string;
   lastStudiedColumn: string;
   viewButton: string;
+  importer: FlashcardImportTranslations;
 }
 
 export interface DailyPathTranslations {
@@ -835,6 +836,71 @@ export interface PronunciationTranslations {
   backToLibraryButton: string;
   notFinishedTitle: string;
   checkResultAgainButton: string;
+}
+
+export interface FlashcardImportTranslations {
+  title: string;
+  sourceModeFile: string;
+  sourceModePaste: string;
+  fileLabel: string;
+  downloadSample: string;
+  pasteLabel: string;
+  pasteHelp: string;
+  parsePaste: string;
+  reading: string;
+  stepSource: string;
+  stepOptions: string;
+  stepPreview: string;
+  sheetLabel: string;
+  headerLabel: string;
+  wordColumnLabel: string;
+  meaningColumnLabel: string;
+  pasteColumnDelimiter: string;
+  pasteRowDelimiter: string;
+  tabDelimiter: string;
+  commaDelimiter: string;
+  dashDelimiter: string;
+  spacedDashDelimiter: string;
+  newlineDelimiter: string;
+  semicolonDelimiter: string;
+  mappingNote: string;
+  previewCount: string;
+  validCount: string;
+  invalidCount: string;
+  duplicateCount: string;
+  skipInvalid: string;
+  keepAllChoice: string;
+  skipExactChoice: string;
+  duplicatesHelp: string;
+  invalidRowsHelp: string;
+  rowColumn: string;
+  wordColumn: string;
+  meaningColumn: string;
+  errorsColumn: string;
+  duplicateRowStatus: string;
+  importedCardsTitle: string;
+  clearImportedCards: string;
+  noRows: string;
+  maxCards: string;
+  previous: string;
+  nextPreview: string;
+  backToOptions: string;
+  cancel: string;
+  confirmCreate: string;
+  confirmAppend: string;
+  saving: string;
+  sourceRetained: string;
+  prepared: string;
+  imported: string;
+  skipped: string;
+  authExpired: string;
+  forbidden: string;
+  missingSet: string;
+  conflict: string;
+  validation: string;
+  tooLarge: string;
+  serverUnavailable: string;
+  saveFallback: string;
 }
 
 export interface AppTranslations {
