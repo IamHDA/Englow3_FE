@@ -69,6 +69,21 @@ export function authoringRoute() {
     },
   );
   router.use(express.json({ limit: "2mb" }));
+  router.post("/admin/authoring/EXAM/validate", (req, res) =>
+    forward(req, res, "POST", "/api/admin/exams/authoring/validate", req.body),
+  );
+  for (const action of ["uploads", "uploads/complete"]) {
+    router.post(`/admin/authoring/EXAM/:id/media/${action}`, (req, res) => {
+      if (!uuid.test(req.params.id)) return void res.sendStatus(404);
+      return forward(
+        req,
+        res,
+        "POST",
+        `/api/admin/exams/${req.params.id}/media/${action}`,
+        req.body,
+      );
+    });
+  }
   router.get("/admin/exam-score-conversions/toeic", (req, res) =>
     forward(req, res, "GET", "/api/admin/exam-score-conversions/toeic"),
   );
