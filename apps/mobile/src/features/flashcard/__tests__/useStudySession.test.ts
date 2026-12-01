@@ -5,6 +5,7 @@ import { ReviewRating } from "@/lib/graphql/generated";
 import { useStudySession } from "../useStudySession";
 
 const cards = [{ id: "a" }, { id: "b" }];
+const hardRecallCards = [{ id: "a" }];
 
 describe("useStudySession", () => {
   it("rates each card in turn and finishes with the tally", async () => {
@@ -47,6 +48,17 @@ describe("useStudySession", () => {
     expect(result.current.index).toBe(0);
     expect(result.current.saveError).toBe(true);
     expect(result.current.counts.easy).toBe(0);
+  });
+
+  it("counts a hard recall as self-assessed recall", async () => {
+    const rate = jest.fn().mockResolvedValue(undefined);
+    const { result } = await renderHook(() =>
+      useStudySession(hardRecallCards, rate),
+    );
+
+    await act(async () => result.current.submit(ReviewRating.HARD));
+
+    expect(result.current.accuracy).toBe(100);
   });
 
   it("starts over when a new queue arrives", async () => {

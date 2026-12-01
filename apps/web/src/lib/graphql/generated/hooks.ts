@@ -4163,6 +4163,7 @@ export type RateFlashcardMutation = {
     intervalDays: number;
     dueAt: string;
     lapseCount: number;
+    xpAwarded: number;
   };
 };
 
@@ -18517,6 +18518,7 @@ export const RateFlashcardDocument = gql`
       intervalDays
       dueAt
       lapseCount
+      xpAwarded
     }
   }
 `;

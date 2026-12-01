@@ -1470,6 +1470,8 @@ export type FlashcardReview = {
   lapseCount: Scalars["Int"]["output"];
   repetitions: Scalars["Int"]["output"];
   status: FlashcardReviewStatus;
+  /** Progress XP earned by this saved review, regardless of the rating. */
+  xpAwarded: Scalars["Int"]["output"];
 };
 
 export enum FlashcardReviewStatus {
