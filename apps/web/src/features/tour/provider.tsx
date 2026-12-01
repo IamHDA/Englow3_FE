@@ -11,7 +11,10 @@ import {
   useCompleteMyTourMutation,
   useMyTourStatusQuery,
 } from "@/lib/graphql/generated/hooks";
-import { TourSpotlight } from "./TourSpotlight";
+import dynamic from "next/dynamic";
+const TourSpotlight = dynamic(() =>
+  import("./TourSpotlight").then((m) => m.TourSpotlight),
+);
 
 import { ADMIN_TOUR, LEARNER_TOUR, STAFF_TOUR } from "./constants/tourSteps";
 
@@ -132,7 +135,7 @@ export function UserTourProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      {role && (
+      {opened && role && (
         <TourSpotlight
           key={`${identity}:${replayNumber}`}
           steps={steps}

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { beforeAbort } from "@/lib/network/deadline";
 
 /**
  * Where the BFF is, as the server sees it. `BFF_GRAPHQL_URL` is server-only;
@@ -54,6 +55,8 @@ type Forward = {
   contentType?: string | null;
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** Public service probes must not depend on refreshing an account session. */
+  authenticated?: boolean;
   /** The browser's address, so the BFF's ceiling is per person. */
   clientIp?: string;
   /** What to answer when the BFF cannot be reached at all. */
@@ -73,30 +76,44 @@ export async function forwardToBff(
     contentType,
     timeoutMs = TIMEOUT_MS,
     signal,
+    authenticated = true,
     clientIp,
     unreachable,
   }: Forward,
 ): Promise<Response> {
   const start = performance.now();
   const requestId = crypto.randomUUID();
+  // The same deadline covers session refresh and the upstream request. Starting
+  // it after getSession() leaves a slow Auth server outside every timeout.
+  const deadline = signal
+    ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
+    : AbortSignal.timeout(timeoutMs);
   let upstream: Response;
+  let authMs = 0;
+  let upstreamMs = 0;
   try {
+    deadline.throwIfAborted();
+    const auth = authenticated
+      ? await beforeAbort(authorization, deadline)
+      : {};
+    authMs = performance.now() - start;
+    deadline.throwIfAborted();
+    const upstreamStart = performance.now();
     upstream = await fetch(url, {
       method,
       headers: {
         "x-request-id": requestId,
         ...(contentType ? { "content-type": contentType } : {}),
         ...callerHeaders(clientIp),
-        ...(await authorization()),
+        ...auth,
       },
       body: body ?? undefined,
       // A request body that is a stream must say it will not be replayed.
       ...(body && typeof body !== "string" ? { duplex: "half" } : {}),
-      signal: signal
-        ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
-        : AbortSignal.timeout(timeoutMs),
+      signal: deadline,
       cache: "no-store",
     } as RequestInit);
+    upstreamMs = performance.now() - upstreamStart;
   } catch {
     return unreachable();
   }
@@ -108,7 +125,7 @@ export async function forwardToBff(
         upstream.headers.get("content-type") ?? "application/json",
       "cache-control": "no-store",
       "x-request-id": upstream.headers.get("x-request-id") ?? requestId,
-      "server-timing": `bff;dur=${(performance.now() - start).toFixed(1)}`,
+      "server-timing": `auth;dur=${authMs.toFixed(1)}, upstream;dur=${upstreamMs.toFixed(1)}, bff;dur=${(performance.now() - start).toFixed(1)}`,
     },
   });
 }

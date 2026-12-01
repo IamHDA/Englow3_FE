@@ -6,6 +6,7 @@ import { BackendError } from "./backendError.js";
 
 /** One per request - it carries a per-request token, never share across requests. */
 export class BackendClient {
+  private readonly reads = new Map<string, Promise<unknown>>();
   constructor(
     private readonly baseUrl: string,
     private readonly timeoutMs: number,
@@ -14,7 +15,15 @@ export class BackendClient {
   ) {}
 
   get<T>(path: string): Promise<T> {
-    return this.request<T>("GET", path);
+    const existing = this.reads.get(path);
+    if (existing) return existing as Promise<T>;
+    const pending = this.request<T>("GET", path);
+    this.reads.set(path, pending);
+    const done = () => {
+      if (this.reads.get(path) === pending) this.reads.delete(path);
+    };
+    void pending.then(done, done);
+    return pending;
   }
 
   /**

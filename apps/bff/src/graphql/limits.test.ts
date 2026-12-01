@@ -15,6 +15,28 @@ const errorsFor = (query: string) =>
   );
 
 describe("queryLimitRule", () => {
+  it("counts root fields inside fragments", () => {
+    expect(
+      errorsFor(
+        "{ ...A } fragment A on Query { health ... on Query { node { id } health } }",
+      ),
+    ).toContain("Query asks for more than 2 root fields.");
+  });
+
+  it("bounds exponentially expanded fragments", () => {
+    const fragments = ["fragment F0 on Node { id }"];
+    for (let i = 1; i <= 60; i++)
+      fragments.push(`fragment F${i} on Node { ...F${i - 1} ...F${i - 1} }`);
+    expect(errorsFor(`{ node { ...F60 } } ${fragments.join("\n")}`)).toContain(
+      "Query expands to more than 5000 fields or exceeds the validation budget.",
+    );
+  });
+
+  it("counts aliases each time a fragment is expanded", () => {
+    expect(
+      errorsFor("{ node { ...F ...F ...F } } fragment F on Node { a: id }"),
+    ).toContain("Query uses more than 2 aliases.");
+  });
   it("lets an ordinary query through", () => {
     expect(errorsFor("{ node { child { id } } health }")).toEqual([]);
   });

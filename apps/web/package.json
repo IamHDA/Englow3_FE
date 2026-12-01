@@ -9,7 +9,7 @@
     "preview:local": "next build && next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint",
     "test": "vitest run",
-    "codegen": "graphql-codegen --config codegen.ts && node scripts/fixSuspenseOverload.mjs"
+    "codegen": "graphql-codegen --config codegen.ts && node scripts/fixSuspenseOverload.mjs && prettier --write src/lib/graphql/generated/documents.ts src/lib/graphql/generated/hooks.ts src/lib/graphql/generated/schemaTypes.ts"
   },
   "dependencies": {
     "@apollo/client": "^4.2.12",
@@ -33,7 +33,8 @@
     "remark-gfm": "^4.0.1",
     "rxjs": "^7.8.2",
     "server-only": "^0.0.1",
-    "zod": "^4.6.6"
+    "zod": "^4.6.6",
+    "@englow3/contracts": "workspace:*"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^7.4.6",

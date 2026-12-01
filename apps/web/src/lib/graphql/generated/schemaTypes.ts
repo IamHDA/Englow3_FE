@@ -960,6 +960,16 @@ export enum DailyTaskStatus {
   UPCOMING = "UPCOMING",
 }
 
+export type DictationCatalogue = {
+  __typename?: "DictationCatalogue";
+  continueLesson?: Maybe<DictationLesson>;
+  items: Array<DictationLesson>;
+  page: Scalars["Int"]["output"];
+  size: Scalars["Int"]["output"];
+  totalItems: Scalars["Int"]["output"];
+  totalPages: Scalars["Int"]["output"];
+};
+
 export type DictationDailyAccuracy = {
   __typename?: "DictationDailyAccuracy";
   accuracyPercent: Scalars["Int"]["output"];
@@ -1123,6 +1133,7 @@ export type ExamAttempt = {
   __typename?: "ExamAttempt";
   convertedScore?: Maybe<Scalars["Float"]["output"]>;
   correctAnswerCount?: Maybe<Scalars["Int"]["output"]>;
+  deadlineAt?: Maybe<Scalars["DateTime"]["output"]>;
   examId: Scalars["ID"]["output"];
   /** Null except on a history row - a sitting knows its own paper's name. */
   examTitle?: Maybe<Scalars["String"]["output"]>;
@@ -1326,7 +1337,9 @@ export enum ExamQuestionType {
   MATCHING = "MATCHING",
   MULTIPLE_CHOICE = "MULTIPLE_CHOICE",
   SINGLE_CHOICE = "SINGLE_CHOICE",
+  SPOKEN_RESPONSE = "SPOKEN_RESPONSE",
   TEXT_ENTRY = "TEXT_ENTRY",
+  WRITTEN_RESPONSE = "WRITTEN_RESPONSE",
 }
 
 export type ExamSectionDetail = {
@@ -3070,6 +3083,7 @@ export type Query = {
    * no argument because the only path anyone can read is their own.
    */
   dailyPath: DailyPath;
+  dictationCatalogue: DictationCatalogue;
   dictationLesson: DictationLessonDetail;
   dictationLessons: DictationLessonPage;
   /**
@@ -3345,6 +3359,16 @@ export type QueryChatMessagesArgs = {
   beforeSeq?: InputMaybe<Scalars["Float"]["input"]>;
   conversationId: Scalars["ID"]["input"];
   limit?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
+export type QueryDictationCatalogueArgs = {
+  level?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  progress?: InputMaybe<Scalars["String"]["input"]>;
+  size?: InputMaybe<Scalars["Int"]["input"]>;
+  title?: InputMaybe<Scalars["String"]["input"]>;
+  topic?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryDictationLessonArgs = {

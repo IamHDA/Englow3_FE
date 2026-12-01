@@ -15,6 +15,7 @@ import { tutorAudioRoute } from "./http/tutorAudioRoute.js";
 import { tutorDataRoute } from "./http/tutorDataRoute.js";
 import { authoringRoute } from "./http/authoringRoute.js";
 import { accountRoute } from "./http/accountRoute.js";
+import { studyRoute } from "./http/studyRoute.js";
 import { serviceStatusRoute } from "./http/serviceStatus.js";
 
 /**
@@ -66,6 +67,7 @@ export async function createApp() {
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), importRoute());
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), authoringRoute());
   app.use("/rest", corsMiddleware(), rateLimitMiddleware(), accountRoute());
+  app.use("/rest", corsMiddleware(), rateLimitMiddleware(), studyRoute());
 
   return app;
 }

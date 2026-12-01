@@ -1,5 +1,6 @@
 import { createServerClient, type SetAllCookies } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
+import { authFetch } from "./availability";
 
 import { hardenedCookieOptions, isHttps, SESSION_ONLY_COOKIE } from "./cookies";
 
@@ -34,6 +35,7 @@ export async function createSupabaseServerClient({
     sessionOnly ?? cookieStore.get(SESSION_ONLY_COOKIE)?.value === "1";
 
   return createServerClient(supabaseUrl!, supabaseAnonKey!, {
+    global: { fetch: authFetch },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: ((cookiesToSet) => {

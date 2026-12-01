@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { availableClaims } from "@/lib/supabase/availability";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -17,9 +19,11 @@ import { toAuthSession, type AuthSession } from "@/features/auth/types";
  * proceed through proxy.ts even when a stale or tampered cookie was rejected.
  * getSession().user alone is not a verified identity. JWKS are cached by the SDK.
  */
-export async function getServerSession(): Promise<AuthSession | null> {
+export const getServerSession = cache(async (): Promise<AuthSession | null> => {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.getClaims();
+  const { data, error } = await availableClaims(() =>
+    supabase.auth.getClaims(),
+  );
   const claims = data?.claims;
   if (error || !claims || typeof claims.sub !== "string") return null;
   return toAuthSession({
@@ -27,4 +31,4 @@ export async function getServerSession(): Promise<AuthSession | null> {
     email: typeof claims.email === "string" ? claims.email : undefined,
     app_metadata: claims.app_metadata ?? {},
   });
-}
+});

@@ -1,5 +1,10 @@
-import { Stack, router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import {
+  Stack,
+  router,
+  useLocalSearchParams,
+  useFocusEffect,
+} from "expo-router";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import {
@@ -39,6 +44,12 @@ export default function FlashcardSetScreen() {
     variables: { id: setId, page, size: 20 },
   });
   const audio = useAudio();
+  const { refetch: refetchDetail } = detail;
+  useFocusEffect(
+    useCallback(() => {
+      void refetchDetail().catch(() => undefined);
+    }, [refetchDetail]),
+  );
 
   return (
     <Screen
@@ -58,6 +69,18 @@ export default function FlashcardSetScreen() {
           <>
             <Card style={{ marginBottom: spacing.lg }}>
               <AppText variant="heading">{data.set.name}</AppText>
+              {data.set.canEdit ? (
+                <Button
+                  title="Sửa bộ thẻ"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/study/flashcards/[setId]/edit",
+                      params: { setId },
+                    })
+                  }
+                />
+              ) : null}
               {data.set.description ? (
                 <AppText tone="muted">{data.set.description}</AppText>
               ) : null}

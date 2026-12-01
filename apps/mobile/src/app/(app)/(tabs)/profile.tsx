@@ -157,6 +157,11 @@ export default function ProfileScreen() {
           title="Đổi mật khẩu"
           onPress={() => router.push("/profile/password")}
         />
+        <ListItem
+          icon="download-outline"
+          title="Tải dữ liệu của tôi"
+          onPress={() => router.push("/profile/data")}
+        />
         {tour.canReplay ? (
           <ListItem
             icon="help-circle-outline"

@@ -40,6 +40,8 @@ export function HomeView() {
           alt=""
           fill
           priority
+          fetchPriority="high"
+          quality={60}
           sizes="100vw"
           className={classes.heroPhoto}
         />

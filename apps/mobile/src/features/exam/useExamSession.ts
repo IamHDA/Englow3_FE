@@ -24,46 +24,91 @@ export function useExamAutosave(
   initialVersion: number | null,
 ) {
   const [save] = useSaveExamDraftMutation();
-  const version = useRef<number | null>(initialVersion);
+  const active = useRef({
+    id: attemptId,
+    version: initialVersion,
+    latest: null as ExamAnswers | null,
+    flight: null as Promise<boolean> | null,
+    blocked: false,
+  });
   const [blocked, setBlocked] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const latest = useRef<ExamAnswers | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (initialVersion !== null && version.current === null)
-      version.current = initialVersion;
-  }, [initialVersion]);
-
-  const flush = useCallback(async () => {
-    if (!paper || !latest.current || blocked) return;
-    const answers = latest.current;
-    latest.current = null;
-    setSaving(true);
-    try {
-      const { data } = await save({
-        variables: {
-          attemptId,
-          version: version.current ?? 0,
-          answers: toSubmitInput(paper, answers),
-        },
-      });
-      if (data) {
-        version.current = data.saveExamDraft.version;
-        setLastSavedAt(data.saveExamDraft.savedAt);
-      }
-    } catch (failure) {
-      if (backendCodeOf(failure) === "EXAM_DRAFT_CHANGED") setBlocked(true);
-      else latest.current ??= answers; // retried with the next change
-    } finally {
+    if (active.current.id !== attemptId) {
+      active.current = {
+        id: attemptId,
+        version: initialVersion,
+        latest: null,
+        flight: null,
+        blocked: false,
+      };
+      setBlocked(false);
       setSaving(false);
+      setSaveError(false);
+      setLastSavedAt(null);
+    } else if (active.current.version === null && initialVersion !== null) {
+      active.current.version = initialVersion;
     }
-  }, [attemptId, paper, save, blocked]);
+  }, [attemptId, initialVersion]);
+
+  const flush = useCallback(
+    async (answers?: ExamAnswers): Promise<boolean> => {
+      const context = active.current;
+      if (!paper || context.id !== attemptId || context.blocked) return false;
+      if (answers) context.latest = answers;
+      if (timer.current) clearTimeout(timer.current);
+      if (context.flight) return context.flight;
+      const run = async () => {
+        setSaving(true);
+        setSaveError(false);
+        try {
+          while (context === active.current && context.latest) {
+            const snapshot = context.latest;
+            context.latest = null;
+            try {
+              const { data } = await save({
+                variables: {
+                  attemptId: context.id,
+                  version: context.version ?? 0,
+                  answers: toSubmitInput(paper, snapshot),
+                },
+              });
+              if (!data) throw new Error("Missing draft result");
+              context.version = data.saveExamDraft.version;
+              if (context === active.current)
+                setLastSavedAt(data.saveExamDraft.savedAt);
+            } catch (failure) {
+              context.latest ??= snapshot;
+              context.blocked = backendCodeOf(failure) === "EXAM_DRAFT_CHANGED";
+              if (context === active.current) {
+                setBlocked(context.blocked);
+                setSaveError(true);
+              }
+              return false;
+            }
+          }
+          return context === active.current;
+        } finally {
+          if (context === active.current) setSaving(false);
+        }
+      };
+      context.flight = run();
+      try {
+        return await context.flight;
+      } finally {
+        context.flight = null;
+      }
+    },
+    [attemptId, paper, save],
+  );
 
   const schedule = useCallback(
     (answers: ExamAnswers) => {
-      latest.current = answers;
+      active.current.latest = answers;
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), AUTOSAVE_MS);
     },
@@ -73,11 +118,13 @@ export function useExamAutosave(
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      // An old response cannot update the next screen or start another save.
+      active.current = { ...active.current, latest: null, flight: null };
     },
     [],
   );
 
-  return { schedule, flush, blocked, saving, lastSavedAt };
+  return { schedule, flush, blocked, saving, saveError, lastSavedAt };
 }
 
 /**

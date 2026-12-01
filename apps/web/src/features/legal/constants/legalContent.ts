@@ -154,14 +154,15 @@ export const PRIVACY: LegalSection[] = [
   {
     title: "6. Cookie và lưu trữ trên trình duyệt",
     blocks: [
-      "Englow3 chỉ dùng cookie cần thiết: cookie phiên đăng nhập để giữ bạn đăng nhập. Không có cookie quảng cáo hay theo dõi hành vi.",
+      "Englow3 chỉ dùng cookie cần thiết để giữ bạn đăng nhập và nhớ việc bạn đã đọc thông báo cookie. Không có cookie quảng cáo hay theo dõi hành vi.",
       "Trình duyệt cũng lưu một số lựa chọn của bạn như ngôn ngữ giao diện, trạng thái hướng dẫn và việc bạn đã đọc thông báo cookie.",
+      "Để cải thiện tốc độ, hệ thống lấy mẫu số đo kỹ thuật về thời gian hiển thị và phản hồi của trang. Các số đo này không kèm ID tài khoản, nội dung bài làm hoặc tham số URL.",
     ],
   },
   {
     title: "7. Thời gian lưu trữ",
     blocks: [
-      "Dữ liệu được giữ trong thời gian bạn còn tài khoản. Khi bạn xoá tài khoản, dữ liệu của bạn bị xoá khỏi hệ thống đang vận hành ngay lập tức; bản sao lưu của nhà cung cấp hạ tầng được xoá theo chu kỳ sao lưu của họ.",
+      "Dữ liệu được giữ trong thời gian bạn còn tài khoản. Khi bạn xoá tài khoản, hồ sơ và dữ liệu học tập bị xoá khỏi hệ thống đang vận hành. Bài đăng, bình luận, tin nhắn đã gửi và ảnh đính kèm có thể được giữ lại cho cộng đồng hoặc người nhận, hiển thị dưới tên người dùng đã xoá. Việc này không tự xoá thông tin cá nhân bạn đã viết trong nội dung; hãy sửa, xoá hoặc thu hồi trước khi xoá tài khoản. Bản sao lưu của nhà cung cấp hạ tầng được xoá theo chu kỳ sao lưu của họ.",
     ],
   },
   {
