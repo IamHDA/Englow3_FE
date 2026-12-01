@@ -54,7 +54,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest --ci",
+    "test": "jest --ci --runInBand",
     "codegen": "graphql-codegen --config codegen.ts && node ../web/scripts/fixSuspenseOverload.mjs src/lib/graphql/generated/graphql.ts"
   },
   "private": true,
