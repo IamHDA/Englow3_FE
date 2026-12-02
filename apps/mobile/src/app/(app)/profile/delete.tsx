@@ -49,8 +49,10 @@ export default function DeleteAccountScreen() {
           Thao tác này không thể hoàn tác.
         </AppText>
         <AppText style={{ marginTop: spacing.xs }}>
-          Hồ sơ, tiến độ học, bài làm, bài viết và tin nhắn của bạn sẽ bị xoá
-          vĩnh viễn.
+          Hồ sơ và dữ liệu học tập sẽ bị xoá vĩnh viễn. Bài đăng, bình luận, tin
+          nhắn đã gửi và ảnh kèm theo có thể được giữ cho cộng đồng hoặc người
+          nhận dưới tên người dùng đã xoá. Hãy xoá hoặc thu hồi nội dung nhạy
+          cảm trước khi tiếp tục.
         </AppText>
       </Card>
       <Notice message={error} />
@@ -69,7 +71,7 @@ export default function DeleteAccountScreen() {
         onPress={() =>
           Alert.alert(
             "Xoá tài khoản?",
-            "Mọi dữ liệu của bạn sẽ mất vĩnh viễn.",
+            "Hồ sơ và dữ liệu học không thể khôi phục. Nội dung cộng đồng và tin nhắn đã gửi có thể vẫn được giữ lại như mô tả ở trên.",
             [
               { text: "Huỷ", style: "cancel" },
               {

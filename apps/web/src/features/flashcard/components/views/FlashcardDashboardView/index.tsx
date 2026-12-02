@@ -211,7 +211,7 @@ export function FlashcardDashboardView({
             <FlashcardHeroCard
               dueCount={totalDueCount}
               streakDays={stats?.dailyStreakDays ?? null}
-              retentionPercent={stats?.retentionRatePercent ?? null}
+              retentionPercent={stats?.selfAssessedRecallPercent ?? null}
               primarySetId={filteredSets[0]?.id ?? sets[0]?.id ?? ""}
             />
 

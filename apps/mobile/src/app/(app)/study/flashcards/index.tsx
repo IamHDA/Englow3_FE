@@ -1,15 +1,17 @@
-import { Stack, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { Stack, router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { formatDate } from "@/features/shared/labels";
 import {
   useFlashcardSetsQuery,
   useFlashcardStatsQuery,
+  FlashcardSetScope,
 } from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
+  Button,
   Card,
   Chip,
   ChipRow,
@@ -31,6 +33,7 @@ export default function FlashcardCatalogueScreen() {
   const [title, setTitle] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [scope, setScope] = useState(FlashcardSetScope.CATALOGUE);
 
   // Search as the learner pauses typing, not on every key.
   useEffect(() => {
@@ -42,8 +45,14 @@ export default function FlashcardCatalogueScreen() {
   }, [search]);
 
   const sets = useFlashcardSetsQuery({
-    variables: { topic, title: title || null, page, size: PAGE_SIZE },
+    variables: { scope, topic, title: title || null, page, size: PAGE_SIZE },
   });
+  const { refetch: refetchSets } = sets;
+  useFocusEffect(
+    useCallback(() => {
+      void refetchSets().catch(() => undefined);
+    }, [refetchSets]),
+  );
   const stats = useFlashcardStatsQuery({ variables: { periodDays: 7 } });
   const info = sets.data?.flashcardCatalogueInfo;
 
@@ -56,6 +65,31 @@ export default function FlashcardCatalogueScreen() {
       }}
     >
       <Stack.Screen options={{ title: "Thẻ từ vựng" }} />
+      <Button
+        title="Tạo bộ thẻ cá nhân"
+        icon="add"
+        onPress={() => router.push("/study/flashcards/new")}
+      />
+      <ChipRow>
+        {(
+          [
+            [FlashcardSetScope.CATALOGUE, "Thư viện"],
+            [FlashcardSetScope.MINE, "Của tôi"],
+            [FlashcardSetScope.COMMUNITY, "Cộng đồng / chia sẻ"],
+          ] as const
+        ).map(([v, label]) => (
+          <Chip
+            key={v}
+            label={label}
+            selected={scope === v}
+            onPress={() => {
+              setScope(v);
+              setTopic(null);
+              setPage(0);
+            }}
+          />
+        ))}
+      </ChipRow>
 
       {stats.data ? (
         <Card style={{ marginBottom: spacing.lg }}>

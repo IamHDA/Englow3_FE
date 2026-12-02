@@ -85,11 +85,11 @@ export function Flashcard3DCard({
                   )}
                 </Badge>
               )}
-              <Tooltip label={t.flashcard.listenNativeAudioTooltip}>
+              <Tooltip label={t.flashcard.listenAudioTooltip}>
                 <ActionIcon
                   variant="subtle"
                   color="indigo"
-                  size="lg"
+                  size={44}
                   radius="xl"
                   onClick={handleSpeak}
                   aria-label={t.flashcard.listenAudioAria}
@@ -120,7 +120,7 @@ export function Flashcard3DCard({
               <ActionIcon
                 variant="light"
                 color="indigo"
-                size="sm"
+                size={44}
                 radius="xl"
                 onClick={handleSpeak}
                 aria-label={t.flashcard.pronounceWordAria}
@@ -175,7 +175,7 @@ export function Flashcard3DCard({
             <ActionIcon
               variant="subtle"
               color="indigo"
-              size="md"
+              size={44}
               radius="xl"
               onClick={handleSpeak}
               aria-label={t.flashcard.listenAgainAria}

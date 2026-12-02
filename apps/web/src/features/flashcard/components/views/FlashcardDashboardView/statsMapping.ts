@@ -41,8 +41,8 @@ export function toStatsData(
 ): FlashcardStatsData {
   return {
     period,
-    totalCardsLearned: stats.cardsStudied,
-    retentionRatePercent: stats.retentionPercent,
+    cardsReviewed: stats.cardsStudied,
+    selfAssessedRecallPercent: stats.retentionPercent,
     // Một chữ số thập phân: "0 giờ" cho hai mươi phút học là sai.
     studyTimeHours: Math.round((stats.studySeconds / 3600) * 10) / 10,
     dailyStreakDays: stats.streakDays,

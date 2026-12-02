@@ -50,6 +50,46 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("structured authoring REST boundary", () => {
+  it.each([
+    ["EXAM/validate", "/api/admin/exams/authoring/validate"],
+    [
+      "EXAM/10000000-0000-0000-0000-000000000001/media/uploads",
+      "/api/admin/exams/10000000-0000-0000-0000-000000000001/media/uploads",
+    ],
+    [
+      "EXAM/10000000-0000-0000-0000-000000000001/media/uploads/complete",
+      "/api/admin/exams/10000000-0000-0000-0000-000000000001/media/uploads/complete",
+    ],
+  ])(
+    "forwards the authenticated import operation %s",
+    async (path, backend) => {
+      const fetch = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(new Response(null, { status: 204 }));
+      expect((await call(path, { token: "Bearer test" })).status).toBe(204);
+      expect(String(fetch.mock.calls[0][0])).toContain(backend);
+      expect(fetch.mock.calls[0][1]?.headers).toMatchObject({
+        authorization: "Bearer test",
+      });
+    },
+  );
+  it("rejects an unauthenticated direct-upload ticket", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch");
+    expect(
+      (await call("EXAM/10000000-0000-0000-0000-000000000001/media/uploads"))
+        .status,
+    ).toBe(401);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("does not forward the retired content-only exam edit", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch");
+    const result = await call(
+      "EXAM/10000000-0000-0000-0000-000000000001/content",
+      { token: "Bearer test", method: "PUT" },
+    );
+    expect(result.status).toBe(404);
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it("forwards flashcard audio as multipart to its own module", async () => {
     const fetch = vi
       .spyOn(globalThis, "fetch")

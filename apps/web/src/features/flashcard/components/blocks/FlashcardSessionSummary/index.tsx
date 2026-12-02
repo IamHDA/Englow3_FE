@@ -3,6 +3,7 @@
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import {
+  Alert,
   Badge,
   Box,
   Button,
@@ -29,48 +30,34 @@ import { FlashcardSessionSummaryData } from "../../../types";
 interface FlashcardSessionSummaryProps {
   summary: FlashcardSessionSummaryData;
   onRestart: () => void;
+  isRestarting?: boolean;
+  restartError?: boolean;
 }
 
 export function FlashcardSessionSummary({
   summary,
   onRestart,
+  isRestarting = false,
+  restartError = false,
 }: FlashcardSessionSummaryProps) {
-  const { isVi } = useLanguage();
-  const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const getFeedback = (accuracy: number) => {
-    if (accuracy >= 85)
-      return {
-        text: tr(
-          "Xuất sắc! Trí nhớ của bạn rất tuyệt vời.",
-          "Excellent! Your memory is in great shape.",
-        ),
-        color: "teal",
-      };
-    if (accuracy >= 65)
-      return {
-        text: tr(
-          "Khá tốt! Hãy tiếp tục duy trì chuỗi học này.",
-          "Good work! Keep the streak going.",
-        ),
-        color: "blue",
-      };
-    return {
-      text: tr(
-        "Cần luyện tập thêm! Hãy ôn lại những từ chưa nhớ nhé.",
-        "Needs more practice - review the words you missed.",
-      ),
-      color: "orange",
-    };
-  };
-
-  const feedback = getFeedback(summary.accuracyPercent);
+  const { isVi, t } = useLanguage();
+  const lastReviewedScheduleMessage = summary.lastSavedSchedule
+    ? t.flashcard.lastReviewedScheduleLabel
+        .replace("{word}", summary.lastSavedSchedule.cardLemma)
+        .replace(
+          "{date}",
+          new Date(summary.lastSavedSchedule.dueAt).toLocaleString(
+            isVi ? "vi-VN" : "en-GB",
+            { dateStyle: "medium", timeStyle: "short" },
+          ),
+        )
+    : null;
 
   return (
     <Card
       withBorder
       padding="xl"
       radius="lg"
-      shadow="sm"
       style={{ maxWidth: 640, margin: "0 auto" }}
     >
       <Stack align="center" gap="md">
@@ -79,14 +66,14 @@ export function FlashcardSessionSummary({
         </ThemeIcon>
 
         <Stack align="center" gap={4}>
-          <Badge size="lg" variant="dot" color={feedback.color}>
-            {tr("HOÀN THÀNH PHIÊN HỌC", "SESSION COMPLETE")}
+          <Badge size="lg" variant="dot" color="brand">
+            {t.flashcard.studySessionComplete}
           </Badge>
           <Text fz="xl" fw={700} ta="center">
             {summary.setName}
           </Text>
           <Text fz="sm" c="dimmed" ta="center">
-            {feedback.text}
+            {t.flashcard.sessionRecallNote}
           </Text>
         </Stack>
 
@@ -96,11 +83,11 @@ export function FlashcardSessionSummary({
             thickness={10}
             roundCaps
             sections={[
-              { value: summary.accuracyPercent, color: feedback.color },
+              { value: summary.selfAssessedRecallPercent, color: "brand" },
             ]}
             label={
               <Text ta="center" fw={700} fz="lg">
-                {summary.accuracyPercent}%
+                {summary.selfAssessedRecallPercent}%
               </Text>
             }
           />
@@ -108,39 +95,51 @@ export function FlashcardSessionSummary({
             <Group gap="xs">
               <IconCheck size={18} color="var(--mantine-color-teal-6)" />
               <Text fz="sm">
-                {tr("Đã ôn tập", "Reviewed")}:{" "}
+                {t.flashcard.cardsReviewedLabel}:{" "}
                 <b>
-                  {summary.totalReviewed} {tr("từ", "words")}
+                  {summary.totalReviewed} {t.flashcard.cardsUnit}
                 </b>
               </Text>
             </Group>
             <Group gap="xs">
               <IconClock size={18} color="var(--mantine-color-blue-6)" />
               <Text fz="sm">
-                {tr("Thời gian học", "Study time")}:{" "}
+                {isVi ? "Thời gian học" : "Study time"}:{" "}
                 <b>{summary.studyDurationFormatted}</b>
               </Text>
             </Group>
             <Group gap="xs">
               <IconFlame size={18} color="var(--mantine-color-orange-6)" />
               <Text fz="sm">
-                {tr("Điểm kinh nghiệm", "Experience")}:{" "}
-                <b>+{summary.totalReviewed * 5} XP</b>
+                {t.flashcard.sessionExperienceLabel}:{" "}
+                <b>+{summary.totalXpAwarded} XP</b>
               </Text>
             </Group>
           </Stack>
         </Group>
 
+        {lastReviewedScheduleMessage && (
+          <Text fz="xs" c="dimmed" ta="center" role="status">
+            {lastReviewedScheduleMessage}
+          </Text>
+        )}
+
+        {restartError && (
+          <Alert color="red" role="alert" w="100%">
+            {t.flashcard.restartSessionError}
+          </Alert>
+        )}
+
         {/* Breakdown Breakdown */}
         <Box w="100%">
           <Text fz="xs" fw={700} c="dimmed" mb="xs">
-            {tr("CHI TIẾT PHÂN BỔ ĐÁNH GIÁ:", "RATING BREAKDOWN:")}
+            {isVi ? "CHI TIẾT ĐÁNH GIÁ:" : "RATING BREAKDOWN:"}
           </Text>
           <Grid gap="xs">
             <Grid.Col span={3}>
               <Card withBorder padding="xs" radius="sm" ta="center" bg="red.0">
                 <Text fz="xs" c="red.9" fw={600}>
-                  {tr("Chưa nhớ", "Again")}
+                  {t.flashcard.ratingAgainHint}
                 </Text>
                 <Text fz="lg" fw={700} c="red.8">
                   {summary.breakdown.again}
@@ -156,7 +155,7 @@ export function FlashcardSessionSummary({
                 bg="orange.0"
               >
                 <Text fz="xs" c="orange.9" fw={600}>
-                  {tr("Khó nhớ", "Hard")}
+                  {t.flashcard.ratingHardHint}
                 </Text>
                 <Text fz="lg" fw={700} c="orange.8">
                   {summary.breakdown.hard}
@@ -166,7 +165,7 @@ export function FlashcardSessionSummary({
             <Grid.Col span={3}>
               <Card withBorder padding="xs" radius="sm" ta="center" bg="blue.0">
                 <Text fz="xs" c="blue.9" fw={600}>
-                  {tr("Nhớ tốt", "Good")}
+                  {t.flashcard.ratingGoodHint}
                 </Text>
                 <Text fz="lg" fw={700} c="blue.8">
                   {summary.breakdown.good}
@@ -176,7 +175,7 @@ export function FlashcardSessionSummary({
             <Grid.Col span={3}>
               <Card withBorder padding="xs" radius="sm" ta="center" bg="teal.0">
                 <Text fz="xs" c="teal.9" fw={600}>
-                  {tr("Rất dễ", "Easy")}
+                  {t.flashcard.ratingEasyHint}
                 </Text>
                 <Text fz="lg" fw={700} c="teal.8">
                   {summary.breakdown.easy}
@@ -194,15 +193,17 @@ export function FlashcardSessionSummary({
             variant="default"
             leftSection={<IconArrowLeft size={18} />}
           >
-            {tr("Về danh sách", "Back to sets")}
+            {t.flashcard.backToDecksButton}
           </Button>
           <Button
             variant="filled"
             color="indigo"
             onClick={onRestart}
+            loading={isRestarting}
+            disabled={isRestarting}
             leftSection={<IconRotateClockwise size={18} />}
           >
-            {tr("Luyện tập lại", "Practise again")}
+            {t.flashcard.startReview}
           </Button>
         </Group>
       </Stack>

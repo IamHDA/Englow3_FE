@@ -3,6 +3,7 @@ import { Alert, FileButton, Button, Image, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { authoringRequest } from "../../api/authoring";
+import { uploadExamMedia } from "../../api/examMedia";
 export function AuthoringMedia({
   kind,
   id,
@@ -27,7 +28,7 @@ export function AuthoringMedia({
   const [error, setError] = useState(false);
   async function upload(file: File | null) {
     if (!file) return;
-    if (file.size > 12 * 1024 * 1024) {
+    if (file.size > (kind === "EXAM" ? (image ? 10 : 50) : 12) * 1024 * 1024) {
       setError(true);
       return;
     }
@@ -63,18 +64,21 @@ export function AuthoringMedia({
           URL.revokeObjectURL(temp);
         }
       }
-      const result = await authoringRequest<{
-        objectKey: string;
-        url?: string;
-        mediaUrl?: string;
-      }>(
-        `${kind}/${id ?? "00000000-0000-0000-0000-000000000000"}/media`,
-        "POST",
-        file,
-      );
+      const result =
+        kind === "EXAM" && id
+          ? await uploadExamMedia(id, file)
+          : await authoringRequest<{
+              objectKey: string;
+              url?: string;
+              mediaUrl?: string;
+            }>(
+              `${kind}/${id ?? "00000000-0000-0000-0000-000000000000"}/media`,
+              "POST",
+              file,
+            );
       onUploaded(
         result.objectKey,
-        result.url ?? result.mediaUrl ?? "",
+        ("url" in result ? result.url : undefined) ?? result.mediaUrl ?? "",
         seconds,
       );
     } catch {
@@ -129,8 +133,8 @@ export function AuthoringMedia({
       {error && (
         <Alert color="orange">
           {isVi
-            ? "Không tải được file. Chọn đúng định dạng, tối đa 12 MB, rồi thử lại."
-            : "Upload failed. Choose a supported file under 12 MB and retry."}
+            ? `Không tải được file. Kiểm tra kết nối và định dạng; tối đa ${kind === "EXAM" ? (image ? 10 : 50) : 12} MiB.`
+            : `Upload failed. Check connection and format; limit ${kind === "EXAM" ? (image ? 10 : 50) : 12} MiB.`}
         </Alert>
       )}
     </Stack>

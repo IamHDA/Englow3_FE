@@ -36,6 +36,15 @@ function Harness({ onSpeak = vi.fn(), onFlip = vi.fn() }) {
   const { isFlipped, flipCard } = useFlashcardStudy({
     cards,
     setName: "Travel",
+    onRate: async (cardId) => ({
+      flashcardId: cardId,
+      status: FlashcardReviewStatus.NEW,
+      repetitions: 0,
+      intervalDays: 0,
+      dueAt: "2026-09-26T10:00:00.000Z",
+      lapseCount: 0,
+      xpAwarded: 0,
+    }),
   });
   return (
     <MantineProvider theme={theme}>

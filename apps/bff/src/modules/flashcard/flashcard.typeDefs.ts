@@ -216,6 +216,10 @@ export const flashcardTypeDefs = /* GraphQL */ `
     intervalDays: Int!
     dueAt: DateTime!
     lapseCount: Int!
+    """
+    Progress XP earned by this saved review, regardless of the rating.
+    """
+    xpAwarded: Int!
   }
 
   type FlashcardDailyActivity {

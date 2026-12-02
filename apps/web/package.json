@@ -9,11 +9,12 @@
     "preview:local": "next build && next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint",
     "test": "vitest run",
-    "codegen": "graphql-codegen --config codegen.ts && node scripts/fixSuspenseOverload.mjs"
+    "codegen": "graphql-codegen --config codegen.ts && node scripts/fixSuspenseOverload.mjs && prettier --write src/lib/graphql/generated/documents.ts src/lib/graphql/generated/hooks.ts src/lib/graphql/generated/schemaTypes.ts"
   },
   "dependencies": {
     "@apollo/client": "^4.2.12",
     "@apollo/client-integration-nextjs": "^0.14.5",
+    "@englow3/contracts": "workspace:*",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@hookform/resolvers": "^5.7.1",
     "@mantine/core": "^9.5.1",
@@ -30,6 +31,7 @@
     "react-hook-form": "^7.85.0",
     "react-icons": "^5.7.0",
     "react-markdown": "^10.1.0",
+    "read-excel-file": "9.3.20",
     "remark-gfm": "^4.0.1",
     "rxjs": "^7.8.2",
     "server-only": "^0.0.1",

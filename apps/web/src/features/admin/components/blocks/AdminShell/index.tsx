@@ -101,6 +101,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
       label: "Writing & Speaking",
       icon: ClipboardList,
     },
+    {
+      href: "/admin/gradings",
+      label: isVi ? "Chấm bài theo đề" : "Exam answer grading",
+      icon: ClipboardList,
+    },
     // Staff and admin both moderate; the backend refuses anyone else.
     {
       href: "/admin/blog",

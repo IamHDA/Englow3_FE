@@ -26,6 +26,15 @@ export const dictationTypeDefs = /* GraphQL */ `
     totalPages: Int!
   }
 
+  type DictationCatalogue {
+    items: [DictationLesson!]!
+    page: Int!
+    size: Int!
+    totalItems: Int!
+    totalPages: Int!
+    continueLesson: DictationLesson
+  }
+
   """
   A sentence as the learner practises it. It carries the transcript so the
   screen can mark an answer the moment it is typed instead of waiting on a
@@ -170,6 +179,7 @@ export const dictationTypeDefs = /* GraphQL */ `
   }
 
   extend type Query {
+    dictationCatalogue(topic: String, title: String, level: String, progress: String, order: String = "recent", page: Int = 0, size: Int = 12): DictationCatalogue!
     dictationLessons(
       topic: String
       title: String
@@ -195,6 +205,10 @@ export const dictationTypeDefs = /* GraphQL */ `
     Marks one transcription and returns the correct text with it. An empty
     answer is a real answer - it scores zero rather than being rejected.
     """
-    submitDictation(sentenceId: ID!, response: String!): DictationSubmission!
+    submitDictation(
+      sentenceId: ID!
+      response: String!
+      submissionId: ID
+    ): DictationSubmission!
   }
 `;

@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.18.0",
   "scripts": {
+    "performance:inventory": "node scripts/performance-report.mjs --check --summary",
     "dev:web": "pnpm --filter web dev",
     "dev:bff": "pnpm --filter bff dev",
     "dev:mobile": "pnpm --filter mobile start",

@@ -52,6 +52,12 @@ export function getStudyLinks(t?: AppTranslations["nav"]): StudyLink[] {
       icon: Mic,
     },
     {
+      label: nav.pronunciation,
+      description: nav.pronunciationDesc,
+      href: "/study/pronunciation",
+      icon: Mic,
+    },
+    {
       label: nav.dictation,
       description: nav.dictationDesc,
       href: "/study/dictation",

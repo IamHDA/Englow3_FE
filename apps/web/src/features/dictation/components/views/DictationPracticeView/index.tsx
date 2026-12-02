@@ -18,9 +18,9 @@ import {
 } from "@/lib/graphql/generated/hooks";
 import { DictationPracticeSkeleton } from "../../blocks/DictationPracticeSkeleton";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { useAuth } from "@/features/auth";
 import { useDictationAudio } from "../../../hooks/useDictationAudio";
 import { useDictationPractice } from "../../../hooks/useDictationPractice";
 import { DictationAudioPlayer } from "../../blocks/DictationAudioPlayer";
@@ -53,7 +53,7 @@ const EMPTY_LESSON = {
 export function DictationPracticeView({
   lessonId,
 }: DictationPracticeViewProps) {
-  const router = useRouter();
+  const { session } = useAuth();
   const { isVi, t } = useLanguage();
 
   const { data, loading, error, refetch } = useDictationLessonDetailQuery({
@@ -73,9 +73,9 @@ export function DictationPracticeView({
    * đây chỉ là việc lưu, và server chấm lại từ transcript của nó rồi mới ghi.
    */
   const recordAttempt = useCallback(
-    async (sentenceId: string, typed: string) => {
+    async (sentenceId: string, typed: string, submissionId: string) => {
       const response = await submitDictation({
-        variables: { sentenceId, response: typed },
+        variables: { sentenceId, response: typed, submissionId },
       }).catch(() => null);
       return Boolean(response?.data?.submitDictation);
     },
@@ -86,9 +86,8 @@ export function DictationPracticeView({
     lesson ?? EMPTY_LESSON,
     sentences,
     recordAttempt,
+    session?.userId,
   );
-  const updateReplayCount = practice.setReplayCount;
-
   const audio = useDictationAudio({
     audioUrl: practice.currentSentence?.audioUrl ?? null,
     durationSeconds: practice.currentSentence
@@ -99,14 +98,73 @@ export function DictationPracticeView({
   });
   const resetAudioReplayCount = audio.resetReplayCount;
   const restartSession = practice.restartPractice;
+  const addReplayCount = practice.addReplayCount;
+  const replayIdentity = String(session?.userId ?? "") + ":" + lessonId;
+  const lastAudioReplayCount = useRef({
+    identity: replayIdentity,
+    count: audio.replayCount,
+  });
   const restartPractice = useCallback(() => {
     resetAudioReplayCount();
+    lastAudioReplayCount.current = { identity: replayIdentity, count: 0 };
     restartSession();
-  }, [resetAudioReplayCount, restartSession]);
+  }, [replayIdentity, resetAudioReplayCount, restartSession]);
+
+  const saveStatus = practice.unsavedCount > 0 && (
+    <Alert
+      color={practice.failedCount > 0 ? "yellow" : "blue"}
+      title={
+        practice.failedCount > 0
+          ? isVi
+            ? "Chưa lưu được một số câu"
+            : "Some answers are not saved"
+          : isVi
+            ? "Đang lưu câu trả lời"
+            : "Saving answers"
+      }
+    >
+      {practice.isSaving
+        ? isVi
+          ? "Đang ghi kết quả luyện tập vào lịch sử."
+          : "Your practice results are being recorded in your history."
+        : isVi
+          ? "Kết quả vẫn hiện bình thường nhưng chưa được ghi vào lịch sử. Kiểm tra kết nối rồi thử lại."
+          : "Your results are shown as usual but are not in your history yet. Check your connection and try again."}
+      {practice.failedCount > 0 && (
+        <Button
+          variant="subtle"
+          size="compact-sm"
+          onClick={practice.retrySaving}
+        >
+          {isVi ? "Lưu lại" : "Save again"}
+        </Button>
+      )}
+    </Alert>
+  );
 
   useEffect(() => {
-    updateReplayCount(audio.replayCount);
-  }, [audio.replayCount, updateReplayCount]);
+    const previous = lastAudioReplayCount.current;
+    if (previous.identity === replayIdentity) {
+      const replayDelta = audio.replayCount - previous.count;
+      if (replayDelta > 0) addReplayCount(replayDelta);
+    }
+    lastAudioReplayCount.current = {
+      identity: replayIdentity,
+      count: audio.replayCount,
+    };
+  }, [addReplayCount, audio.replayCount, replayIdentity]);
+
+  const draftStatus = practice.draftStorageFailed && (
+    <Alert
+      color="yellow"
+      role="alert"
+      title={isVi ? "Chưa lưu được bản nháp" : "Draft not saved"}
+    >
+      {isVi
+        ? "Trình duyệt không thể lưu bản nháp phiên này. Hãy giữ trang đang mở để không mất câu trả lời."
+        : "This browser could not save a resume copy. Keep this page open to retain your answers."}
+    </Alert>
+  );
 
   if (loading && lesson === undefined) {
     return <DictationPracticeSkeleton />;
@@ -131,13 +189,15 @@ export function DictationPracticeView({
   if (practice.isCompleted) {
     return (
       <Page width="focus">
-        <DictationSessionSummary
-          summary={practice.summaryData}
-          onRestart={restartPractice}
-          onReviewMistakes={() => {
-            router.push(`/study/dictation/${lesson.id}/review`);
-          }}
-        />
+        <Stack gap="lg">
+          {draftStatus}
+          {saveStatus}
+          <DictationSessionSummary
+            summary={practice.summaryData}
+            onRestart={restartPractice}
+            onReviewMistakes={practice.startMistakeReview}
+          />
+        </Stack>
       </Page>
     );
   }
@@ -160,6 +220,8 @@ export function DictationPracticeView({
   return (
     <Page width="focus">
       <Stack gap="lg">
+        {draftStatus}
+        {saveStatus}
         {audio.error && (
           <Alert color="red" role="alert">
             {isVi
@@ -238,26 +300,6 @@ export function DictationPracticeView({
           disabled={practice.isAdvancing}
           focusKey={practice.currentIndex}
         />
-
-        {practice.unsavedCount > 0 && !practice.isSaving && (
-          <Alert
-            color="yellow"
-            title={
-              isVi ? "Chưa lưu được một số câu" : "Some answers are not saved"
-            }
-          >
-            {isVi
-              ? "Kết quả vẫn hiện bình thường nhưng chưa được ghi vào lịch sử. Kiểm tra kết nối rồi thử lại."
-              : "Your results are shown as usual but are not in your history yet. Check your connection and try again."}
-            <Button
-              variant="subtle"
-              size="compact-sm"
-              onClick={practice.retrySaving}
-            >
-              {isVi ? "Lưu lại" : "Save again"}
-            </Button>
-          </Alert>
-        )}
       </Stack>
     </Page>
   );

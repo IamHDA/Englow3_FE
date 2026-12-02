@@ -9,7 +9,7 @@ type RawTutorConversation =
 type RawTutorMessage = RawTutorConversation["messages"][number];
 
 export type TutorConversationSummaryResponse =
-  paths["/api/tutor/conversations"]["get"]["responses"][200]["content"]["application/json"][number] & {
+  RawTutorConversation["conversation"] & {
     archivedAt?: string | null;
     useLearningContext: boolean;
     quizAttemptId?: string | null;

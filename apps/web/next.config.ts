@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Announcing the framework tells an attacker which CVE list to read first.
   poweredByHeader: false,
+  images: {
+    // The darkened landing background needs fewer bytes; other images retain 75.
+    qualities: [60, 75],
+  },
   async headers() {
     return [
       {

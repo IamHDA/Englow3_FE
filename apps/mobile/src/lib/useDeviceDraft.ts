@@ -26,12 +26,46 @@ export function useDeviceDraft<T>(
   const [storageError, setStorageError] = useState(false);
   const [ready, setReady] = useState(key === null);
   const saved = useRef(false);
+  const writes = useRef<Promise<unknown>>(Promise.resolve());
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef({ key, baseline, value, ready: false, dirty: false });
   const validateRef = useRef(validate);
   useEffect(() => {
     validateRef.current = validate;
   });
 
   const dirty = JSON.stringify(value) !== baseline;
+  useEffect(() => {
+    latest.current = { key, baseline, value, ready, dirty };
+  }, [key, baseline, value, ready, dirty]);
+
+  const persist = useCallback(
+    (snapshot: typeof latest.current, report = true) => {
+      if (!snapshot.key || !snapshot.ready) return;
+      const destination = snapshot.key;
+      writes.current = writes.current
+        .catch(() => undefined)
+        .then(() =>
+          snapshot.dirty
+            ? AsyncStorage.setItem(
+                destination,
+                JSON.stringify({
+                  baseline: snapshot.baseline,
+                  at: Date.now(),
+                  value: snapshot.value,
+                }),
+              )
+            : AsyncStorage.removeItem(destination),
+        );
+      if (report)
+        void writes.current.then(
+          () => setStorageError(false),
+          () => setStorageError(true),
+        );
+      else void writes.current.catch(() => undefined);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!key) return;
@@ -66,31 +100,50 @@ export function useDeviceDraft<T>(
 
   useEffect(() => {
     if (!ready || !key || saved.current) return;
-    const timer = setTimeout(() => {
-      const write = dirty
-        ? AsyncStorage.setItem(
-            key,
-            JSON.stringify({ baseline, at: Date.now(), value }),
-          )
-        : AsyncStorage.removeItem(key);
-      write
-        .then(() => setStorageError(false))
-        .catch(() => setStorageError(true));
-    }, WRITE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [ready, key, dirty, value, baseline]);
+    timer.current = setTimeout(() => persist(latest.current), WRITE_DELAY_MS);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [ready, key, dirty, value, baseline, persist]);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      // Back/close before the debounce must still preserve the learner's latest edits.
+      if (!saved.current) persist(latest.current, false);
+    },
+    [persist],
+  );
 
   /** The server has the edits now; stop keeping them on the phone. */
   const markSaved = useCallback(() => {
     saved.current = true;
-    if (key) void AsyncStorage.removeItem(key);
+    if (timer.current) clearTimeout(timer.current);
+    if (key) {
+      // A slow older write must finish before removal, or it can resurrect a saved draft.
+      writes.current = writes.current
+        .catch(() => undefined)
+        .then(() => AsyncStorage.removeItem(key));
+      void writes.current.catch(() => undefined);
+    }
   }, [key]);
 
   /** Drops the restored edits and goes back to what the server has. */
   const discard = useCallback(() => {
     setValue(JSON.parse(baseline) as T);
     setRestored(false);
-    if (key) void AsyncStorage.removeItem(key);
+    if (timer.current) clearTimeout(timer.current);
+    latest.current = {
+      ...latest.current,
+      value: JSON.parse(baseline) as T,
+      dirty: false,
+    };
+    if (key) {
+      writes.current = writes.current
+        .catch(() => undefined)
+        .then(() => AsyncStorage.removeItem(key));
+      void writes.current.catch(() => undefined);
+    }
   }, [key, baseline]);
 
   return {

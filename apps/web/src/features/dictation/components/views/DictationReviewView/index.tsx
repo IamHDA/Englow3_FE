@@ -11,10 +11,11 @@ import {
 } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useApolloClient } from "@apollo/client/react";
 
 // Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
 // hooks để Server Component không kéo theo "@apollo/client/react".
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 
 import {
   useDictationMistakesQuery,
@@ -24,6 +25,7 @@ import {
 import { DictationMistakeQueue } from "../../blocks/DictationMistakeQueue";
 import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { useAuth } from "@/features/auth";
 
 /**
  * Những câu người học hay sai, trên toàn bộ bài học chứ không riêng một bài.
@@ -35,12 +37,17 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
  */
 export function DictationReviewView() {
   const { isVi } = useLanguage();
+  const { session } = useAuth();
+  const client = useApolloClient();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const { data, loading, error } = useDictationMistakesQuery({
     fetchPolicy: "cache-and-network",
   });
 
   const [submitDictation] = useSubmitDictationMutation();
+  const submissionIds = useRef(
+    new Map<string, { answer: string; id: string }>(),
+  );
 
   const mistakes = data?.dictationMistakes ?? [];
 
@@ -52,12 +59,30 @@ export function DictationReviewView() {
    */
   const checkSentence = useCallback(
     async (sentenceId: string, typed: string) => {
+      const key = `${session?.userId ?? ""}:${sentenceId}`;
+      const prior = submissionIds.current.get(key);
+      const submissionId =
+        prior?.answer === typed ? prior.id : crypto.randomUUID();
+      submissionIds.current.set(key, { answer: typed, id: submissionId });
       const response = await submitDictation({
-        variables: { sentenceId, response: typed },
+        variables: { sentenceId, response: typed, submissionId },
       }).catch(() => null);
-      return response?.data?.submitDictation ?? null;
+      const submission = response?.data?.submitDictation ?? null;
+      if (submission) {
+        submissionIds.current.delete(key);
+        void client
+          .refetchQueries({
+            include: [
+              "DictationMistakes",
+              "DictationStats",
+              "DictationLessonDetail",
+            ],
+          })
+          .catch(() => undefined);
+      }
+      return submission;
     },
-    [submitDictation],
+    [client, session?.userId, submitDictation],
   );
 
   return (
@@ -99,7 +124,11 @@ export function DictationReviewView() {
         ) : loading && mistakes.length === 0 ? (
           <Skeleton height={420} radius="md" />
         ) : (
-          <DictationMistakeQueue mistakes={mistakes} onCheck={checkSentence} />
+          <DictationMistakeQueue
+            key={session?.userId ?? "anonymous"}
+            mistakes={mistakes}
+            onCheck={checkSentence}
+          />
         )}
       </Stack>
     </Page>

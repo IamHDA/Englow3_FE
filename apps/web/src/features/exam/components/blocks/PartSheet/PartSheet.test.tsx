@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PartSheet, type PartSheetProps } from "./index";
 
@@ -73,6 +73,7 @@ function renderSheet(overrides: Partial<PartSheetProps> = {}) {
 
 describe("PartSheet", () => {
   const play = vi.fn().mockResolvedValue(undefined);
+  afterEach(() => vi.useRealTimers());
 
   beforeEach(() => {
     sessionStorage.clear();
@@ -148,5 +149,154 @@ describe("PartSheet", () => {
     expect(play.mock.contexts[0]).toBe(partClip);
     fireEvent.ended(partClip);
     expect(play.mock.contexts[1]).toBe(setClip);
+  });
+
+  function toeic(partNo: number, count: number): Partial<PartSheetProps> {
+    const base = props();
+    return {
+      certificateType: "TOEIC",
+      autoPlayFirstClip: true,
+      part: {
+        ...base.part,
+        orderNo: partNo,
+        audioUrl: null,
+        questionSets: [0, 1].map((group) => ({
+          id: `group-${group}`,
+          orderNo: group + 1,
+          audioUrl: `https://example.test/group-${group}.mp3`,
+          questions: Array.from({ length: count }, (_, i) => ({
+            ...question(`q-${group}-${i}`, group * count + i + 1),
+            options: ["a", "b", "c", "d"].map((id, orderNo) => ({
+              id: `${group}-${i}-${id}`,
+              content: id,
+              orderNo,
+            })),
+          })),
+        })),
+      } as PartSheetProps["part"],
+    };
+  }
+
+  it.each(["attempt-1", undefined])(
+    "waits five seconds after all four options of a Part 1 question (%s)",
+    (attempt) => {
+      vi.useFakeTimers();
+      const { container } = renderSheet({
+        ...toeic(1, 1),
+        audioOnceForAttempt: attempt,
+      });
+      const [first, second] = container.querySelectorAll("audio");
+      fireEvent.play(first);
+      fireEvent.playing(first);
+      act(() => vi.advanceTimersByTime(10_000));
+      expect(screen.queryByRole("timer")).toBeNull();
+      expect(play).toHaveBeenCalledTimes(1);
+      fireEvent.ended(first);
+      expect(screen.getByRole("timer")).toHaveTextContent("5");
+      act(() => vi.advanceTimersByTime(4999));
+      expect(play).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(1));
+      expect(play.mock.contexts[1]).toBe(second);
+    },
+  );
+
+  it("gives Part 2 only two seconds between question/response groups", () => {
+    vi.useFakeTimers();
+    const { container } = renderSheet(toeic(2, 1));
+    const [first, second] = container.querySelectorAll("audio");
+    fireEvent.ended(first);
+    expect(screen.getByRole("timer")).toHaveTextContent("2");
+    expect(second).toHaveAttribute("preload", "auto");
+    act(() => vi.advanceTimersByTime(1999));
+    expect(play).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(1));
+    expect(play.mock.contexts[1]).toBe(second);
+  });
+
+  it("starts the first TOEIC group immediately after the part directions", () => {
+    const given = toeic(1, 1);
+    const { container } = renderSheet({
+      ...given,
+      part: { ...given.part!, audioUrl: "https://example.test/directions.mp3" },
+    });
+    const [directions, firstGroup] = container.querySelectorAll("audio");
+    fireEvent.ended(directions);
+    expect(play.mock.contexts[1]).toBe(firstGroup);
+    expect(screen.queryByRole("timer")).toBeNull();
+  });
+
+  it.each([3, 4])(
+    "waits five seconds once for the whole three-question Part %i group",
+    (partNo) => {
+      vi.useFakeTimers();
+      const { container } = renderSheet(toeic(partNo, 3));
+      const [first, second] = container.querySelectorAll("audio");
+      fireEvent.ended(first);
+      act(() => vi.advanceTimersByTime(5000));
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(play.mock.contexts[1]).toBe(second);
+      expect(screen.queryByRole("timer")).toBeNull();
+    },
+  );
+
+  it("does not add TOEIC gaps to a complete IELTS recording", () => {
+    const { container } = renderSheet({
+      ...toeic(1, 3),
+      certificateType: "IELTS",
+    });
+    const [first, second] = container.querySelectorAll("audio");
+    fireEvent.ended(first);
+    expect(play.mock.contexts[1]).toBe(second);
+    expect(screen.queryByRole("timer")).toBeNull();
+  });
+
+  it("cancels a pending transition when practice playback is started manually", () => {
+    vi.useFakeTimers();
+    const { container } = renderSheet({
+      ...toeic(4, 3),
+      audioOnceForAttempt: undefined,
+    });
+    const [first, second] = container.querySelectorAll("audio");
+    fireEvent.ended(first);
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.play(second);
+    expect(screen.queryByRole("timer")).toBeNull();
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores duplicate end events instead of extending the answer break", () => {
+    vi.useFakeTimers();
+    const { container } = renderSheet(toeic(1, 1));
+    const [first, second] = container.querySelectorAll("audio");
+    fireEvent.ended(first);
+    act(() => vi.advanceTimersByTime(3000));
+    fireEvent.ended(first);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(play.mock.contexts[1]).toBe(second);
+  });
+
+  it("cancels queued playback when leaving the part", () => {
+    vi.useFakeTimers();
+    const { container, unmount } = renderSheet(toeic(4, 3));
+    fireEvent.ended(container.querySelector("audio")!);
+    unmount();
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows answer time after the final group without replaying it or navigating away", () => {
+    vi.useFakeTimers();
+    const { container, props: given } = renderSheet(toeic(4, 3));
+    const [first, second] = container.querySelectorAll("audio");
+    fireEvent.ended(first);
+    act(() => vi.advanceTimersByTime(5000));
+    fireEvent.play(second);
+    fireEvent.ended(second);
+    expect(screen.getByRole("timer")).toHaveTextContent("5");
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(given.onNextPart).not.toHaveBeenCalled();
   });
 });

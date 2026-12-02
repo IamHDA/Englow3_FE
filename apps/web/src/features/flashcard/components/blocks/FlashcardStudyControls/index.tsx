@@ -64,8 +64,16 @@ export function FlashcardStudyControls({
           disabled={disabled}
           leftSection={<IconX size={18} />}
           rightSection={<Kbd size="xs">1</Kbd>}
+          aria-label={`${t.flashcard.ratingAgainHint}. ${t.flashcard.ratingAgainDescription}`}
         >
-          {t.flashcard.ratingAgainHint}
+          <Stack gap={0} align="center">
+            <Text fz="sm" fw={600} lh={1.2}>
+              {t.flashcard.ratingAgainHint}
+            </Text>
+            <Text fz="xs" c="dimmed" fw={400} lh={1.2}>
+              {t.flashcard.ratingAgainDescription}
+            </Text>
+          </Stack>
         </Button>
 
         {/* Rating 2: Hard */}
@@ -78,8 +86,16 @@ export function FlashcardStudyControls({
           disabled={disabled}
           leftSection={<IconClock size={18} />}
           rightSection={<Kbd size="xs">2</Kbd>}
+          aria-label={`${t.flashcard.ratingHardHint}. ${t.flashcard.ratingHardDescription}`}
         >
-          {t.flashcard.ratingHardHint}
+          <Stack gap={0} align="center">
+            <Text fz="sm" fw={600} lh={1.2}>
+              {t.flashcard.ratingHardHint}
+            </Text>
+            <Text fz="xs" c="dimmed" fw={400} lh={1.2}>
+              {t.flashcard.ratingHardDescription}
+            </Text>
+          </Stack>
         </Button>
 
         {/* Rating 3: Good */}
@@ -92,8 +108,16 @@ export function FlashcardStudyControls({
           disabled={disabled}
           leftSection={<IconCheck size={18} />}
           rightSection={<Kbd size="xs">3</Kbd>}
+          aria-label={`${t.flashcard.ratingGoodHint}. ${t.flashcard.ratingGoodDescription}`}
         >
-          {t.flashcard.ratingGoodHint}
+          <Stack gap={0} align="center">
+            <Text fz="sm" fw={600} lh={1.2}>
+              {t.flashcard.ratingGoodHint}
+            </Text>
+            <Text fz="xs" c="dimmed" fw={400} lh={1.2}>
+              {t.flashcard.ratingGoodDescription}
+            </Text>
+          </Stack>
         </Button>
 
         {/* Rating 4: Easy */}
@@ -106,8 +130,16 @@ export function FlashcardStudyControls({
           disabled={disabled}
           leftSection={<IconMoodSmile size={18} />}
           rightSection={<Kbd size="xs">4</Kbd>}
+          aria-label={`${t.flashcard.ratingEasyHint}. ${t.flashcard.ratingEasyDescription}`}
         >
-          {t.flashcard.ratingEasyHint}
+          <Stack gap={0} align="center">
+            <Text fz="sm" fw={600} lh={1.2}>
+              {t.flashcard.ratingEasyHint}
+            </Text>
+            <Text fz="xs" c="dimmed" fw={400} lh={1.2}>
+              {t.flashcard.ratingEasyDescription}
+            </Text>
+          </Stack>
         </Button>
       </Group>
     </Stack>

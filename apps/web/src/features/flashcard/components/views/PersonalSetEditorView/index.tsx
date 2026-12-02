@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, Group, Modal, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Group, Modal, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   FlashcardSetVisibility,
   type PersonalFlashcardFieldsFragment,
@@ -15,7 +15,6 @@ import {
 // hooks để Server Component không kéo theo "@apollo/client/react".
 import {
   useAddMyFlashcardMutation,
-  useCreateMyFlashcardSetMutation,
   useDeleteMyFlashcardMutation,
   useDeleteMyFlashcardSetMutation,
   useFlashcardTopicsQuery,
@@ -42,8 +41,14 @@ import {
 import { FlashcardVisibilityBadge } from "../../blocks/FlashcardVisibilityBadge";
 import { PersonalCardForm } from "../../blocks/PersonalCardForm";
 import { PersonalCardTable } from "../../blocks/PersonalCardTable";
+import { PersonalFlashcardImport } from "../../blocks/PersonalFlashcardImport";
 import { PersonalSetEditorSkeleton } from "../../blocks/PersonalSetEditorSkeleton";
 import { PersonalSetForm } from "../../blocks/PersonalSetForm";
+import {
+  appendPersonalFlashcards,
+  createPersonalFlashcardSet,
+  flashcardImportErrorMessage,
+} from "../../../import/flashcardImportApi";
 
 const MY_SETS_HREF = "/study/flashcards?scope=MINE";
 
@@ -94,7 +99,7 @@ type CardEditing =
  * changed and removed one at a time.
  */
 export function PersonalSetEditorView({ setId }: { setId?: string }) {
-  const { isVi } = useLanguage();
+  const { isVi, t } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const router = useRouter();
   const editing = setId !== undefined;
@@ -109,7 +114,6 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   });
   const topicsQuery = useFlashcardTopicsQuery();
 
-  const [createSet, createState] = useCreateMyFlashcardSetMutation();
   const [updateSet, updateState] = useUpdateMyFlashcardSetMutation();
   const [deleteSet, deleteState] = useDeleteMyFlashcardSetMutation();
   const [addCard, addState] = useAddMyFlashcardMutation();
@@ -120,6 +124,11 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   const [cardToDelete, setCardToDelete] =
     useState<PersonalFlashcardFieldsFragment | null>(null);
   const [confirmingSetDelete, setConfirmingSetDelete] = useState(false);
+  const [creatingSet, setCreatingSet] = useState(false);
+  const [createdSet, setCreatedSet] = useState(false);
+  const createPending = useRef(false);
+  const [importOpened, setImportOpened] = useState(false);
+  const [refreshCardsFailed, setRefreshCardsFailed] = useState(false);
 
   const refuse = (failure: unknown) => {
     const copy = PERSONAL_SET_REFUSALS[backendCodeOf(failure) ?? ""];
@@ -141,11 +150,14 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
     displayName: friend.displayName,
   }));
   const topics = topicsQuery.data?.flashcardCatalogueInfo.topics ?? [];
+  const knownSet =
+    (setQuery.data ?? setQuery.previousData)?.myFlashcardSet ?? null;
+  const set = knownSet?.id === setId ? knownSet : null;
 
-  if (editing && setQuery.loading && !setQuery.data) {
+  if (editing && setQuery.loading && !set) {
     return <PersonalSetEditorSkeleton />;
   }
-  if (editing && (setQuery.error || !setQuery.data)) {
+  if (editing && !set) {
     return (
       <Page>
         <LoadErrorState
@@ -161,34 +173,78 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
     );
   }
 
-  const set = setQuery.data?.myFlashcardSet ?? null;
-
   async function handleSaveSet(values: PersonalSetValues) {
-    try {
-      if (set) {
-        await updateSet({
-          variables: {
-            id: set.id,
-            input: toPersonalSetInput(values, set.version),
-          },
-        });
+    if (!set) {
+      if (createPending.current) return;
+      createPending.current = true;
+      setCreatingSet(true);
+      let created: { id: string };
+      try {
+        created = await createPersonalFlashcardSet(values);
+      } catch (failure) {
+        createPending.current = false;
+        setCreatingSet(false);
         notifications.show({
-          color: "teal",
-          message: tr("Đã lưu bộ thẻ.", "Set saved."),
+          color: "red",
+          message: flashcardImportErrorMessage(failure, t.flashcard.importer),
         });
-      } else {
-        const result = await createSet({
-          variables: { input: toPersonalSetInput(values, null) },
-        });
-        const id = result.data?.createMyFlashcardSet.id;
-        notifications.show({
-          color: "teal",
-          message: tr("Đã tạo bộ thẻ.", "Set created."),
-        });
-        if (id) router.push(`/study/flashcards/${id}`);
+        return;
       }
+      setCreatedSet(true);
+      notifications.show({
+        color: "teal",
+        message: tr("Đã tạo bộ thẻ.", "Set created."),
+      });
+      router.push(`/study/flashcards/${created.id}`);
+      return;
+    }
+    try {
+      await updateSet({
+        variables: {
+          id: set.id,
+          input: toPersonalSetInput(values, set.version),
+        },
+      });
+      notifications.show({
+        color: "teal",
+        message: tr("Đã lưu bộ thẻ.", "Set saved."),
+      });
     } catch (failure) {
       refuse(failure);
+    }
+  }
+
+  async function handleAppendImportedCards(
+    cards: PersonalCardValues[],
+    policy: "KEEP" | "SKIP_EXACT",
+  ) {
+    if (!set) throw new Error(t.flashcard.importer.missingSet);
+    let result;
+    try {
+      result = await appendPersonalFlashcards(set.id, cards, policy);
+    } catch (failure) {
+      throw new Error(
+        flashcardImportErrorMessage(failure, t.flashcard.importer),
+      );
+    }
+    try {
+      await setQuery.refetch();
+      setRefreshCardsFailed(false);
+    } catch {
+      setRefreshCardsFailed(true);
+    }
+    return {
+      importedCount: result.importedCount,
+      skippedCount: result.skippedCount,
+    };
+  }
+
+  async function refreshImportedCards() {
+    try {
+      await setQuery.refetch();
+      setRefreshCardsFailed(false);
+    } catch {
+      setRefreshCardsFailed(true);
     }
   }
 
@@ -291,7 +347,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
           friends={friends}
           friendsLoading={friendsQuery.loading}
           topicSuggestions={topics}
-          submitting={createState.loading || updateState.loading}
+          submitting={creatingSet || createdSet || updateState.loading}
           onSubmit={handleSaveSet}
         />
 
@@ -300,11 +356,45 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
             cards={set.cards}
             busy={cardBusy}
             onAdd={() => setCardEditing({ kind: "new" })}
+            onImport={() => setImportOpened(true)}
             onEdit={(card) => setCardEditing({ kind: "existing", card })}
             onDelete={setCardToDelete}
           />
         )}
+        {set && refreshCardsFailed && (
+          <Alert color="yellow" variant="light">
+            <Stack gap="sm">
+              <Text size="sm">
+                {tr(
+                  "Thẻ đã được nhập nhưng danh sách chưa tải lại được. Thử làm mới để xem các thẻ mới.",
+                  "The cards were imported, but the list could not refresh. Retry to show the new cards.",
+                )}
+              </Text>
+              <Group>
+                <Button
+                  variant="light"
+                  onClick={() => void refreshImportedCards()}
+                >
+                  {tr("Tải lại danh sách thẻ", "Refresh card list")}
+                </Button>
+              </Group>
+            </Stack>
+          </Alert>
+        )}
       </Stack>
+
+      {set && (
+        <PersonalFlashcardImport
+          opened={importOpened}
+          mode="append"
+          existingCards={set.cards.map(({ lemma, definitionVi }) => ({
+            lemma,
+            definitionVi,
+          }))}
+          onConfirm={handleAppendImportedCards}
+          onClose={() => setImportOpened(false)}
+        />
+      )}
 
       <Modal
         opened={cardEditing !== null}

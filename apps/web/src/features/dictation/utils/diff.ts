@@ -23,6 +23,94 @@ function words(text: string): string[] {
     .filter((token) => cleanWord(token) !== "");
 }
 
+function roundedPercent(correctWords: number, denominator: number): number {
+  if (denominator === 0) return 0;
+  // Match the backend's two-decimal HALF_UP rounding using integer arithmetic.
+  return (
+    Math.floor((correctWords * 10_000 + denominator / 2) / denominator) / 100
+  );
+}
+
+function accuracyPercent(
+  correctWords: number,
+  expectedWords: number,
+  actualWords: number,
+): number {
+  if (expectedWords === 0) return 0;
+  return roundedPercent(correctWords, Math.max(expectedWords, actualWords));
+}
+
+/**
+ * Aggregate the latest result for each session sentence using the backend's
+ * denominator. The word alignment breakdown is a separate, disjoint count of
+ * displayed alignment operations, so its categories add up to 100%.
+ */
+export function computeDictationSessionScore(diffs: readonly DiffResult[]) {
+  let correctWordsCount = 0;
+  let totalWordsCount = 0;
+  let correctOperations = 0;
+  let wrongOperations = 0;
+  let missingOperations = 0;
+  let alignmentOperations = 0;
+
+  for (const diff of diffs) {
+    let actualWordsCount = 0;
+    correctWordsCount += diff.correctWordsCount;
+    for (const item of diff.items) {
+      alignmentOperations++;
+      if (item.type === "missing") {
+        missingOperations++;
+        continue;
+      }
+
+      actualWordsCount++;
+      if (item.type === "ok") correctOperations++;
+      else wrongOperations++;
+    }
+    totalWordsCount += Math.max(diff.totalWordsCount, actualWordsCount);
+  }
+
+  const operationCounts = [
+    correctOperations,
+    wrongOperations,
+    missingOperations,
+  ];
+  const breakdown: [number, number, number] = [0, 0, 0];
+
+  if (alignmentOperations > 0) {
+    const exactPercentages = operationCounts.map(
+      (count) => (count * 100) / alignmentOperations,
+    );
+    exactPercentages.forEach((percentage, index) => {
+      breakdown[index] = Math.floor(percentage);
+    });
+
+    const remainingPercent =
+      100 - breakdown.reduce((sum, value) => sum + value, 0);
+    const byLargestRemainder = exactPercentages
+      .map((percentage, index) => ({
+        index,
+        remainder: percentage - breakdown[index],
+      }))
+      .sort((left, right) => right.remainder - left.remainder);
+    for (let index = 0; index < remainingPercent; index++) {
+      const category = byLargestRemainder[index];
+      if (category) breakdown[category.index]++;
+    }
+  }
+
+  return {
+    correctWordsCount,
+    totalWordsCount,
+    accuracyPercent: roundedPercent(correctWordsCount, totalWordsCount),
+    breakdown: {
+      correctPercent: breakdown[0],
+      incorrectPercent: breakdown[1],
+      missingPercent: breakdown[2],
+    },
+  };
+}
+
 /**
  * Daily Dictation-style feedback: keep the correct prefix, reveal one next
  * word, and mask everything after it until the learner checks again.
@@ -75,17 +163,6 @@ export function computeWordDiff(
   // Một token chỉ toàn dấu câu (ví dụ "-") không phải từ, như phía backend.
   const expectedTokens = words(expectedText);
   const actualTokens = words(actualText);
-
-  if (expectedTokens.length === 0) {
-    return {
-      accuracyPercent: 100,
-      correctWordsCount: 0,
-      totalWordsCount: 0,
-      mistakesCount: 0,
-      items: [],
-      fixes: [],
-    };
-  }
 
   // DP table for LCS
   const n = actualTokens.length;
@@ -178,12 +255,14 @@ export function computeWordDiff(
   const mistakesCount = items.filter((it) => it.type !== "ok").length;
   const totalCount = expectedTokens.length;
 
-  const rawPercent =
-    (correctCount / Math.max(totalCount, actualTokens.length)) * 100;
-  const accuracyPercent = Math.max(0, Math.min(100, Math.round(rawPercent)));
+  const accuracy = accuracyPercent(
+    correctCount,
+    totalCount,
+    actualTokens.length,
+  );
 
   return {
-    accuracyPercent,
+    accuracyPercent: accuracy,
     correctWordsCount: correctCount,
     totalWordsCount: totalCount,
     mistakesCount,

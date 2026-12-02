@@ -43,7 +43,7 @@ export function DictationMistakeQueue({
   mistakes,
   onCheck,
 }: DictationMistakeQueueProps) {
-  const { t } = useLanguage();
+  const { t, isVi } = useLanguage();
   const [queue, setQueue] = useState<MistakeSentence[]>(mistakes);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [inputVal, setInputVal] = useState("");
@@ -70,22 +70,28 @@ export function DictationMistakeQueue({
     if (!currentItem || checking) return;
     setChecking(true);
     setCheckFailed(false);
-    const submitted = await onCheck(currentItem.sentenceId, inputVal);
-    setChecking(false);
+    try {
+      const submitted = await onCheck(currentItem.sentenceId, inputVal);
 
-    if (!submitted) {
-      // Không chấm được thì nói thế, không đoán. Người học gõ lại được ngay.
+      if (!submitted) {
+        // Không chấm được thì nói thế, không đoán. Người học gõ lại được ngay.
+        setCheckFailed(true);
+        return;
+      }
+      setResult(submitted);
+      // "Đạt" theo đúng một quy tắc của server. Trước đây chỗ này đòi 100%,
+      // trong khi mọi màn khác tính 80% là xong.
+      setIsCorrect(submitted.cleared);
+      setIsChecked(true);
+    } catch {
       setCheckFailed(true);
-      return;
+    } finally {
+      setChecking(false);
     }
-    setResult(submitted);
-    // "Đạt" theo đúng một quy tắc của server. Trước đây chỗ này đòi 100%,
-    // trong khi mọi màn khác tính 80% là xong.
-    setIsCorrect(submitted.cleared);
-    setIsChecked(true);
   };
 
   const handleNext = () => {
+    if (checking) return;
     if (isCorrect) {
       // remove current item
       const newQueue = queue.filter((_, idx) => idx !== currentIndex);
@@ -100,6 +106,7 @@ export function DictationMistakeQueue({
   };
 
   const handleSkip = () => {
+    if (checking) return;
     setCurrentIndex((prev) => (prev + 1) % queue.length);
     resetTurn();
   };
@@ -185,10 +192,11 @@ export function DictationMistakeQueue({
                   variant={isActive ? "filled" : "light"}
                   color={isActive ? "orange" : "gray"}
                   radius="xl"
+                  disabled={checking}
                   onClick={() => {
+                    if (checking) return;
                     setCurrentIndex(idx);
-                    setInputVal("");
-                    setIsChecked(false);
+                    resetTurn();
                   }}
                   fw={600}
                 >
@@ -234,6 +242,14 @@ export function DictationMistakeQueue({
       {checkFailed && (
         <Alert color="warn" radius="md">
           <Text size="sm">{t.dictation.checkFailedMessage}</Text>
+        </Alert>
+      )}
+
+      {audio.error && (
+        <Alert color="red" role="alert">
+          {isVi
+            ? "Không phát được âm thanh. Thử phát lại hoặc tải lại bài nghe."
+            : "Audio is unavailable. Try playing again or reload the lesson."}
         </Alert>
       )}
 

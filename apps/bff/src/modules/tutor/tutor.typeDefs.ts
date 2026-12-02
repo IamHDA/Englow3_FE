@@ -228,7 +228,6 @@ export const tutorTypeDefs = /* GraphQL */ `
     ): TutorHistoryPage!
     tutorMessages(id: ID!, page: Int = 0, size: Int = 30): TutorMessagePage!
     tutorReply(conversationId: ID!, messageId: ID!): TutorMessage!
-    tutorConversations: [TutorConversationSummary!]!
     tutorConversation(id: ID!): TutorConversation!
   }
 
