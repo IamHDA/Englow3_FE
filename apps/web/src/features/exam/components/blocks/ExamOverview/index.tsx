@@ -72,6 +72,8 @@ export interface ExamOverviewProps {
    * paper was reached some other way; the library tab stands in for it then.
    */
   fullTestHome?: { href: string; label: string } | null;
+  /** A part to tick in the practice picker, from the daily path. */
+  practicePartId?: string | null;
 }
 
 export function ExamOverview({
@@ -84,6 +86,7 @@ export function ExamOverview({
   onStart,
   fullTestBack = null,
   fullTestHome = null,
+  practicePartId = null,
 }: ExamOverviewProps) {
   const { t, isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
@@ -269,6 +272,7 @@ export function ExamOverview({
               <Tabs.Panel value="practice">
                 <ExamPracticePicker
                   sections={outline}
+                  initialPartId={practicePartId}
                   loading={outlineLoading}
                   failed={outlineFailed}
                   starting={

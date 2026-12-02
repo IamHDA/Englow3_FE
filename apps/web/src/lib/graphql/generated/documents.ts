@@ -5359,6 +5359,7 @@ export type DailyPathQuery = {
       kind: Types.DailyTaskKind;
       status: Types.DailyTaskStatus;
       targetId: string;
+      partId: string | null;
       title: string;
       order: number;
       unitsRemaining: number;
@@ -28271,6 +28272,10 @@ export const DailyPathDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "targetId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "partId" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "order" } },

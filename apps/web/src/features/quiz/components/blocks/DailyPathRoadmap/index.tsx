@@ -31,6 +31,7 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
 import type { AppTranslations } from "@/shared/constants/translations";
 import {
   TASK_KIND_HREFS,
+  taskKey,
   TASK_KIND_LABELS,
   TASK_UNIT_LABELS,
 } from "../../../constants/dailyPath";
@@ -143,11 +144,11 @@ export function DailyPathRoadmap({ tasks }: DailyPathRoadmapProps) {
             const Icon = KIND_ICONS[task.kind];
             const isCompleted = task.status === DailyTaskStatus.COMPLETED;
             const isCurrent = task.status === DailyTaskStatus.CURRENT;
-            const href = TASK_KIND_HREFS[task.kind](task.targetId);
+            const href = TASK_KIND_HREFS[task.kind](task);
 
             return (
               <Card
-                key={`${task.kind}:${task.targetId}`}
+                key={taskKey(task)}
                 withBorder
                 padding="md"
                 radius="md"

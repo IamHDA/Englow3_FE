@@ -34,15 +34,19 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export default function ExamDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `part` comes from the daily path: a Writing or Speaking node is one part of
+  // this paper, so the screen opens in practice mode with it already chosen.
+  const { id, part } = useLocalSearchParams<{ id: string; part?: string }>();
   const detail = useExamDetailQuery({
     variables: { id },
     fetchPolicy: "cache-and-network",
   });
   const outline = useExamOutlineQuery({ variables: { examId: id } });
   const [start, startState] = useStartExamAttemptMutation();
-  const [mode, setMode] = useState<ExamAttemptMode>(ExamAttemptMode.FULL);
-  const [partIds, setPartIds] = useState<string[]>([]);
+  const [mode, setMode] = useState<ExamAttemptMode>(
+    part ? ExamAttemptMode.PRACTICE : ExamAttemptMode.FULL,
+  );
+  const [partIds, setPartIds] = useState<string[]>(part ? [part] : []);
   const [error, setError] = useState<string | null>(null);
 
   async function begin(onOpen?: OpenAttemptChoice) {

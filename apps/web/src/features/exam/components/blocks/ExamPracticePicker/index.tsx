@@ -32,6 +32,11 @@ const NO_LIMIT = "none";
 
 export interface ExamPracticePickerProps {
   sections: ExamOutlineSection[] | null;
+  /**
+   * A part ticked on arrival. Ignored when the paper has no such part or it has
+   * no questions yet, the same rule the checkboxes follow.
+   */
+  initialPartId?: string | null;
   loading: boolean;
   failed: boolean;
   starting: boolean;
@@ -48,6 +53,7 @@ export interface ExamPracticePickerProps {
  */
 export function ExamPracticePicker({
   sections,
+  initialPartId = null,
   loading,
   failed,
   starting,
@@ -58,7 +64,9 @@ export function ExamPracticePicker({
 }: ExamPracticePickerProps) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(initialPartId ? [initialPartId] : []),
+  );
   const [limit, setLimit] = useState<string>(NO_LIMIT);
   // Có bài dở thì phần thiết lập bị khóa: chọn lại part hay giờ làm cho một bài
   // sẽ không đổi gì ở bài đang dở, nên trông như đã đổi mà thật ra không. Muốn
@@ -176,7 +184,7 @@ export function ExamPracticePicker({
                   <Group key={part.id} justify="space-between" wrap="nowrap">
                     <Checkbox
                       label={part.title}
-                      checked={selected.has(part.id)}
+                      checked={selected.has(part.id) && part.questionCount > 0}
                       disabled={part.questionCount === 0 || locked}
                       onChange={(event) =>
                         toggle([part.id], event.currentTarget.checked)
