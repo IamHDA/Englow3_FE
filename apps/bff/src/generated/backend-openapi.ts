@@ -84,38 +84,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/roadmap/level-checks/{levelCheckId}/speaking-attempt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["attachSpeakingAttempt"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/roadmap/level-checks/{levelCheckId}/exam-attempt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["attachExamAttempt"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/onboarding/target-skills": {
         parameters: {
             query?: never;
@@ -445,22 +413,6 @@ export interface paths {
         };
         get: operations["authoring_1"];
         put: operations["updateAuthoring_1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/roadmap/level-check-weights": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["current"];
-        put: operations["set"];
         post?: never;
         delete?: never;
         options?: never;
@@ -846,22 +798,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["start"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/roadmap/level-checks/{levelCheckId}/skip-speaking": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["skipSpeaking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3076,22 +3012,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/roadmap/level-checks/{levelCheckId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/roadmap/level-checks/latest": {
         parameters: {
             query?: never;
@@ -4473,23 +4393,11 @@ export interface components {
         };
         "com.englow3.roadmap.dto.response.LevelCheckResponse": {
             /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            purpose: "ONBOARDING" | "MILESTONE";
-            /** @enum {string} */
-            status: "IN_PROGRESS" | "AWAITING_SPEAKING" | "COMPLETED";
-            /** Format: uuid */
-            milestoneId: string;
-            /** Format: uuid */
-            examId: string;
-            /** Format: uuid */
-            speakingTaskId: string;
-            /** Format: uuid */
             examAttemptId: string;
             /** Format: uuid */
-            speakingAttemptId: string;
+            examId: string;
+            status: string;
             speakingSkipped: boolean;
-            speakingFailed: boolean;
             /** @enum {string} */
             vocabLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             /** @enum {string} */
@@ -4497,13 +4405,20 @@ export interface components {
             /** @enum {string} */
             speakingLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             /** @enum {string} */
-            resultLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** @enum {string} */
             provisionalLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** @enum {string} */
+            resultLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             /** Format: date-time */
-            createdAt: string;
+            startedAt: string;
             /** Format: date-time */
-            completedAt: string;
+            scoredAt: string;
+        };
+        "com.englow3.roadmap.dto.response.StartedLevelCheckResponse": {
+            /** Format: uuid */
+            examAttemptId: string;
+            /** Format: uuid */
+            examId: string;
+            resumed: boolean;
         };
         "com.englow3.user.dto.request.SelectTargetSkillsRequest": {
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING" | "GRAMMAR" | "VOCABULARY" | "PRONUNCIATION")[];
@@ -4963,42 +4878,6 @@ export interface components {
             status: string;
             reviewNote: string;
             metadata: components["schemas"]["com.englow3.speaking.dto.command.CreateSpeakingPromptCommand"];
-        };
-        "com.englow3.roadmap.dto.request.SetLevelCheckWeightRequest": {
-            purposeCode: string;
-            /** Format: int32 */
-            vocabulary?: number;
-            /** Format: int32 */
-            listening?: number;
-            /** Format: int32 */
-            speaking?: number;
-            /** Format: int32 */
-            priority?: number;
-        };
-        "com.englow3.roadmap.dto.response.LevelCheckWeightsResponse": {
-            purposes: components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckWeightsResponse.PurposeResponse"][];
-            history: components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckWeightsResponse.ChangeResponse"][];
-        };
-        "com.englow3.roadmap.dto.response.LevelCheckWeightsResponse.ChangeResponse": {
-            /** Format: uuid */
-            id: string;
-            purposeCode: string;
-            /** Format: int32 */
-            vocabulary: number;
-            /** Format: int32 */
-            listening: number;
-            /** Format: int32 */
-            speaking: number;
-            /** Format: int32 */
-            priority: number;
-            /** Format: date-time */
-            effectiveFrom: string;
-            changedBy: string;
-        };
-        "com.englow3.roadmap.dto.response.LevelCheckWeightsResponse.PurposeResponse": {
-            purposeCode: string;
-            displayName: string;
-            inForce: components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckWeightsResponse.ChangeResponse"];
         };
         "com.englow3.quiz.dto.request.AddQuizQuestionsRequest": {
             questions: components["schemas"]["com.englow3.quiz.dto.request.AddQuizQuestionsRequest.QuestionRequest"][];
@@ -5771,9 +5650,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "FLASHCARD_SET" | "DICTATION_LESSON" | "QUIZ" | "SPEAKING_PROMPT" | "ASSESSMENT_TASK";
+            kind: "FLASHCARD_SET" | "DICTATION_LESSON" | "QUIZ" | "SPEAKING_PROMPT" | "ASSESSMENT_TASK" | "EXAM_PART";
             /** Format: uuid */
             contentId: string;
+            /** Format: uuid */
+            examId: string | null;
             title: string;
             skill: string;
             required: boolean;
@@ -5807,11 +5688,6 @@ export interface components {
             /** Format: date-time */
             achievedAt: string;
             ready: boolean;
-            /**
-             * Format: uuid
-             * @description Set instead of examId on an IELTS mock milestone: the full test to sit
-             */
-            fullTestId: string | null;
         };
         "com.englow3.roadmap.dto.response.RoadmapResponse.StageResponse": {
             /** Format: uuid */
@@ -5835,12 +5711,6 @@ export interface components {
             percentDone: number;
             items: components["schemas"]["com.englow3.roadmap.dto.response.RoadmapResponse.ItemResponse"][];
             milestone: components["schemas"]["com.englow3.roadmap.dto.response.RoadmapResponse.MilestoneResponse"];
-        };
-        "com.englow3.roadmap.dto.request.StartLevelCheckRequest": {
-            /** @enum {string} */
-            purpose: "ONBOARDING" | "MILESTONE";
-            /** Format: uuid */
-            milestoneId?: string;
         };
         "com.englow3.quiz.dto.response.QuizAttemptResponse": {
             /** Format: uuid */
@@ -8519,166 +8389,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.tutor.dto.result.TutorConversationSummaryResult"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    attachSpeakingAttempt: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                levelCheckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.roadmap.dto.request.AttemptLinkRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    attachExamAttempt: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                levelCheckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.roadmap.dto.request.AttemptLinkRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckResponse"];
                 };
             };
             /** @description Invalid request */
@@ -11590,158 +11300,6 @@ export interface operations {
             };
         };
     };
-    current: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckWeightsResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    set: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.roadmap.dto.request.SetLevelCheckWeightRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckWeightsResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     authoring_2: {
         parameters: {
             query?: never;
@@ -14324,86 +13882,6 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.roadmap.dto.request.StartLevelCheckRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    skipSpeaking: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                levelCheckId: string;
-            };
-            cookie?: never;
-        };
         requestBody?: never;
         responses: {
             /** @description OK */
@@ -14412,7 +13890,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckResponse"];
+                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.StartedLevelCheckResponse"];
                 };
             };
             /** @description Invalid request */
@@ -26234,82 +25712,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.speaking.dto.response.SpeakingAttemptResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    get_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                levelCheckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.roadmap.dto.response.LevelCheckResponse"];
                 };
             };
             /** @description Invalid request */

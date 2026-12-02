@@ -130,11 +130,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
             label: isVi ? "Gói dịch vụ" : "Plans",
             icon: CreditCard,
           },
-          {
-            href: "/admin/level-check-weights",
-            label: isVi ? "Trọng số đo trình độ" : "Level-check weights",
-            icon: Scale,
-          },
         ]
       : []),
   ];

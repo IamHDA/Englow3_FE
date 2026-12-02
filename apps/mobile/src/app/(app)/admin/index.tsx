@@ -83,13 +83,6 @@ const ENTRIES: Entry[] = [
     href: "/admin/content",
   },
   {
-    title: "Trọng số kiểm tra trình độ",
-    subtitle: "Theo mục tiêu học",
-    icon: "options-outline",
-    href: "/admin/level-check-weights",
-    adminOnly: true,
-  },
-  {
     title: "Quy đổi điểm TOEIC",
     subtitle: "Bảng điểm theo ngày hiệu lực",
     icon: "swap-horizontal-outline",

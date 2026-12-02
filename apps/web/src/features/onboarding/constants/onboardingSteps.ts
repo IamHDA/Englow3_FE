@@ -207,10 +207,6 @@ export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Điểm mục tiêu phải cao hơn điểm hiện tại. Bạn có thể tiếp tục tự luyện nếu đã đạt mục tiêu.",
     en: "The target must be above your current score. You can keep practising if your goal is already reached.",
   },
-  LEVEL_CHECK_PAPER_NOT_FOUND: {
-    vi: "Bài đo trình độ chưa sẵn sàng. Bạn hãy tự chọn trình độ bên dưới.",
-    en: "The level test is not ready yet. Choose your level below instead.",
-  },
   TARGET_LEVEL_NOT_ABOVE_CURRENT: {
     vi: "Trình độ muốn đạt phải cao hơn trình độ hiện tại.",
     en: "The target level must be above your current level.",

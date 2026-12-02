@@ -10,6 +10,7 @@ export function contentHref(
   kind: RoadmapContentKind,
   contentId: string,
   skill: string | null | undefined,
+  examId?: string | null,
 ): string {
   switch (kind) {
     case RoadmapContentKind.FLASHCARD_SET:
@@ -20,6 +21,11 @@ export function contentHref(
       return `/study/quiz/${contentId}`;
     case RoadmapContentKind.SPEAKING_PROMPT:
       return `/study/pronunciation/${contentId}`;
+    case RoadmapContentKind.EXAM_PART:
+      // The paper's page lists its parts to practise; the roadmap starts the
+      // practice of this one part straight away (`RoadmapItemLink`) and falls
+      // back to this page when it cannot.
+      return examId ? `/exams/${examId}` : "/exams";
     case RoadmapContentKind.ASSESSMENT_TASK:
       return skill === "WRITING"
         ? `/study/writing/${contentId}`
@@ -32,6 +38,10 @@ export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, Words> = {
   [RoadmapContentKind.DICTATION_LESSON]: { vi: "Nghe chép", en: "Dictation" },
   [RoadmapContentKind.QUIZ]: { vi: "Trắc nghiệm", en: "Quiz" },
   [RoadmapContentKind.SPEAKING_PROMPT]: { vi: "Phát âm", en: "Pronunciation" },
+  [RoadmapContentKind.EXAM_PART]: {
+    vi: "Viết / Nói IELTS",
+    en: "IELTS Writing / Speaking",
+  },
   [RoadmapContentKind.ASSESSMENT_TASK]: {
     vi: "Viết / Nói",
     en: "Writing / Speaking",
@@ -98,6 +108,14 @@ export const ROADMAP_ERROR_MESSAGES: Record<string, Words> = {
   LEVEL_CHECK_PAPER_NOT_FOUND: {
     vi: "Bài đo trình độ chưa sẵn sàng. Vui lòng thử lại sau.",
     en: "The level test is not ready yet. Try again later.",
+  },
+  LEVEL_CHECK_NOT_FOR_CERTIFICATE: {
+    vi: "Bài đo trình độ dành cho người học không luyện chứng chỉ. Trình độ của bạn được ghi từ đề thi của chứng chỉ.",
+    en: "The level test is for learners without a certificate goal. Your level is recorded from your certificate test.",
+  },
+  SECTION_NOT_SKIPPABLE: {
+    vi: "Không bỏ qua được phần Nói của bài này nữa. Bạn hãy làm tiếp phần Nói.",
+    en: "The Speaking part can no longer be skipped. Carry on with it.",
   },
 };
 
