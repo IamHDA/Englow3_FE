@@ -28,7 +28,7 @@ import {
   newFolderImportSession,
   type ImportProgress,
 } from "../../../import/importExamFolder";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "../../../constants/adminExams";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { FolderPreview } from "./FolderPreview";
 
 export function ExamImportView() {

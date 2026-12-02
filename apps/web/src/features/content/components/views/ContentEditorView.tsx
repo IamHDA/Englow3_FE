@@ -19,7 +19,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@/features/exam";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";

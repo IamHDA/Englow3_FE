@@ -6,7 +6,6 @@ export { AdminExamListView } from "./components/views/AdminExamListView";
 export { AdminExamTableSkeleton } from "./components/blocks/AdminExamTable/AdminExamTableSkeleton";
 export { RejectExamModal } from "./components/blocks/RejectExamModal";
 export {
-  ADMIN_EXAM_ERROR_MESSAGES,
   ADMIN_EXAM_GENERIC_ERROR,
   EXAM_STATUS_COLORS,
   EXAM_STATUS_LABELS,
