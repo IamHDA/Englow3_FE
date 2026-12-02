@@ -6,11 +6,11 @@ Dự án Frontend cho hệ thống học tiếng Anh **Englow3**, được quả
 
 ## 🌐 Live Environments & Deployment Links
 
-| Environment    | Branch    | Web App (Next.js)                                                          | BFF GraphQL Server                                                                         |
-| -------------- | --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Production** | `main`    | [https://englow3-web.vercel.app](https://englow3-web.vercel.app)           | [https://englow3-bff.vercel.app/graphql](https://englow3-bff.vercel.app/graphql)           |
-| **Staging**    | `dev`     | [https://englow3-web-dev.vercel.app](https://englow3-web-dev.vercel.app)   | [https://englow3-bff-dev.vercel.app/graphql](https://englow3-bff-dev.vercel.app/graphql)   |
-| **Testing**    | `testing` | [https://englow3.duckdns.org](https://englow3.duckdns.org) | BFF nội bộ Docker, truy cập qua web |
+| Environment    | Branch    | Web App (Next.js)                                                        | BFF GraphQL Server                                                                       |
+| -------------- | --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| **Production** | `main`    | [https://englow3-web.vercel.app](https://englow3-web.vercel.app)         | [https://englow3-bff.vercel.app/graphql](https://englow3-bff.vercel.app/graphql)         |
+| **Staging**    | `dev`     | [https://englow3-web-dev.vercel.app](https://englow3-web-dev.vercel.app) | [https://englow3-bff-dev.vercel.app/graphql](https://englow3-bff-dev.vercel.app/graphql) |
+| **Testing**    | `testing` | [https://englow3.duckdns.org](https://englow3.duckdns.org)               | BFF nội bộ Docker, truy cập qua web                                                      |
 
 ---
 
@@ -107,12 +107,12 @@ Repository secrets/variables trước lần push đầu tiên.
 CI xác thực code trước deploy. PR chạy CI nhưng không deploy; khi push lên branch,
 `deploy.yml` gọi CI và chỉ tiếp tục nếu CI xanh.
 
-| Branch / sự kiện | Nơi deploy | Địa chỉ |
-| ---------------- | ---------- | ------- |
-| `push` vào `main` | Vercel production | domain production |
-| `push` vào `dev` | Vercel preview | `englow3-web-dev.vercel.app` và BFF tương ứng |
-| `push` vào `testing` | Docker trên VPS | `https://englow3.duckdns.org` |
-| `workflow_dispatch` | theo branch được chọn | VPS nếu branch là `testing`, nếu không thì Vercel |
+| Branch / sự kiện     | Nơi deploy            | Địa chỉ                                           |
+| -------------------- | --------------------- | ------------------------------------------------- |
+| `push` vào `main`    | Vercel production     | domain production                                 |
+| `push` vào `dev`     | Vercel preview        | `englow3-web-dev.vercel.app` và BFF tương ứng     |
+| `push` vào `testing` | Docker trên VPS       | `https://englow3.duckdns.org`                     |
+| `workflow_dispatch`  | theo branch được chọn | VPS nếu branch là `testing`, nếu không thì Vercel |
 
 Vercel giữ hai môi trường `main`/`dev`; testing dùng Supabase và VPS theo
 [hướng dẫn deploy](deploy/vps/README.md). Các cấu hình testing được đọc từ

@@ -1559,6 +1559,22 @@ export type QuizzesQueryVariables = Exact<{
 
 export type QuizzesQuery = { quizzes: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, slug: string, title: string, description: string, category: string, targetLevel: string | null, timeLimitSeconds: number, passingScorePercent: number, questionCount: number, bestScorePercent: number | null, attemptCount: number }> } };
 
+export type QuizSummaryQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type QuizSummaryQuery = { quizSummary: { id: string, slug: string, title: string, description: string, category: string, targetLevel: string | null, timeLimitSeconds: number, passingScorePercent: number, questionCount: number, bestScorePercent: number | null, attemptCount: number } };
+
+export type QuizAttemptHistoryQueryVariables = Exact<{
+  quizId: string | number;
+  page: number;
+  size: number;
+}>;
+
+
+export type QuizAttemptHistoryQuery = { quizAttemptHistory: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, quizId: string, startedAt: string, submittedAt: string, scorePercentage: number, correctAnswerCount: number, questionCount: number, passed: boolean }> } };
+
 export type StartQuizAttemptMutationVariables = Exact<{
   quizId: string | number;
 }>;
@@ -1572,6 +1588,13 @@ export type QuizPaperQueryVariables = Exact<{
 
 
 export type QuizPaperQuery = { quizPaper: { attemptId: string, quizId: string, title: string, description: string, timeLimitSeconds: number, expiresAt: string, questions: Array<{ id: string, orderNo: number, questionType: Types.QuizQuestionType, title: string, prompt: string, points: number, beforeText: string | null, afterText: string | null, originalSentence: string | null, rewriteKeyword: string | null, wordBank: Array<string>, scrambledWords: Array<string>, leftTexts: Array<string>, rightTexts: Array<string>, options: Array<{ id: string, orderNo: number, label: string, content: string }> }> } };
+
+export type QuizAttemptResultQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type QuizAttemptResultQuery = { quizAttempt: { id: string, quizId: string, quizTitle: string, status: Types.QuizAttemptStatus, startedAt: string, expiresAt: string, submittedAt: string | null, score: number | null, maxScore: number, scorePercentage: number | null, correctAnswerCount: number | null, questionCount: number, passed: boolean | null, resumed: boolean, reviews: Array<{ questionId: string, questionType: Types.QuizQuestionType, prompt: string, userAnswerText: string, correctAnswerText: string, correct: boolean, pointsEarned: number, pointsPossible: number, explanation: string }> } };
 
 export type SubmitQuizAttemptMutationVariables = Exact<{
   attemptId: string | number;
@@ -7915,6 +7938,82 @@ export type QuizzesQueryHookResult = ReturnType<typeof useQuizzesQuery>;
 export type QuizzesLazyQueryHookResult = ReturnType<typeof useQuizzesLazyQuery>;
 export type QuizzesSuspenseQueryHookResult = ReturnType<typeof useQuizzesSuspenseQuery>;
 export type QuizzesQueryResult = ApolloReactCommon.QueryResult<QuizzesQuery, QuizzesQueryVariables>;
+export const QuizSummaryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"QuizSummary"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"quizSummary"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"QuizFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Quiz"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"timeLimitSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"passingScorePercent"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}},{"kind":"Field","name":{"kind":"Name","value":"attemptCount"}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useQuizSummaryQuery__
+ *
+ * To run a query within a React component, call `useQuizSummaryQuery` and pass it any options that fit your needs.
+ * When your component renders, `useQuizSummaryQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useQuizSummaryQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useQuizSummaryQuery(baseOptions: ApolloReactHooks.QueryHookOptions<QuizSummaryQuery, QuizSummaryQueryVariables> & ({ variables: QuizSummaryQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<QuizSummaryQuery, QuizSummaryQueryVariables>(QuizSummaryDocument, options);
+      }
+export function useQuizSummaryLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<QuizSummaryQuery, QuizSummaryQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<QuizSummaryQuery, QuizSummaryQueryVariables>(QuizSummaryDocument, options);
+        }
+export function useQuizSummarySuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<QuizSummaryQuery, QuizSummaryQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<QuizSummaryQuery, QuizSummaryQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useQuizSummarySuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<QuizSummaryQuery, QuizSummaryQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<QuizSummaryQuery | undefined, QuizSummaryQueryVariables>;
+export function useQuizSummarySuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<QuizSummaryQuery, QuizSummaryQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<QuizSummaryQuery, QuizSummaryQueryVariables>(QuizSummaryDocument, options as any);
+        }
+export type QuizSummaryQueryHookResult = ReturnType<typeof useQuizSummaryQuery>;
+export type QuizSummaryLazyQueryHookResult = ReturnType<typeof useQuizSummaryLazyQuery>;
+export type QuizSummarySuspenseQueryHookResult = ReturnType<typeof useQuizSummarySuspenseQuery>;
+export type QuizSummaryQueryResult = ApolloReactCommon.QueryResult<QuizSummaryQuery, QuizSummaryQueryVariables>;
+export const QuizAttemptHistoryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"QuizAttemptHistory"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"quizId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"quizAttemptHistory"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"quizId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"quizId"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"quizId"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"passed"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useQuizAttemptHistoryQuery__
+ *
+ * To run a query within a React component, call `useQuizAttemptHistoryQuery` and pass it any options that fit your needs.
+ * When your component renders, `useQuizAttemptHistoryQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useQuizAttemptHistoryQuery({
+ *   variables: {
+ *      quizId: // value for 'quizId'
+ *      page: // value for 'page'
+ *      size: // value for 'size'
+ *   },
+ * });
+ */
+export function useQuizAttemptHistoryQuery(baseOptions: ApolloReactHooks.QueryHookOptions<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables> & ({ variables: QuizAttemptHistoryQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>(QuizAttemptHistoryDocument, options);
+      }
+export function useQuizAttemptHistoryLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>(QuizAttemptHistoryDocument, options);
+        }
+export function useQuizAttemptHistorySuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useQuizAttemptHistorySuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<QuizAttemptHistoryQuery | undefined, QuizAttemptHistoryQueryVariables>;
+export function useQuizAttemptHistorySuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>(QuizAttemptHistoryDocument, options as any);
+        }
+export type QuizAttemptHistoryQueryHookResult = ReturnType<typeof useQuizAttemptHistoryQuery>;
+export type QuizAttemptHistoryLazyQueryHookResult = ReturnType<typeof useQuizAttemptHistoryLazyQuery>;
+export type QuizAttemptHistorySuspenseQueryHookResult = ReturnType<typeof useQuizAttemptHistorySuspenseQuery>;
+export type QuizAttemptHistoryQueryResult = ApolloReactCommon.QueryResult<QuizAttemptHistoryQuery, QuizAttemptHistoryQueryVariables>;
 export const StartQuizAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartQuizAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"quizId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startQuizAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"quizId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"quizId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"QuizAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"quizId"}},{"kind":"Field","name":{"kind":"Name","value":"quizTitle"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"score"}},{"kind":"Field","name":{"kind":"Name","value":"maxScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"passed"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}}]}}]} as unknown as DocumentNode;
 export type StartQuizAttemptMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartQuizAttemptMutation, StartQuizAttemptMutationVariables>) => Promise<any>;
 
@@ -7979,6 +8078,43 @@ export type QuizPaperQueryHookResult = ReturnType<typeof useQuizPaperQuery>;
 export type QuizPaperLazyQueryHookResult = ReturnType<typeof useQuizPaperLazyQuery>;
 export type QuizPaperSuspenseQueryHookResult = ReturnType<typeof useQuizPaperSuspenseQuery>;
 export type QuizPaperQueryResult = ApolloReactCommon.QueryResult<QuizPaperQuery, QuizPaperQueryVariables>;
+export const QuizAttemptResultDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"QuizAttemptResult"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"quizAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"QuizAttemptFields"}},{"kind":"Field","name":{"kind":"Name","value":"reviews"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"QuizReviewFields"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"quizId"}},{"kind":"Field","name":{"kind":"Name","value":"quizTitle"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"score"}},{"kind":"Field","name":{"kind":"Name","value":"maxScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"passed"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizReviewFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizQuestionReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"questionType"}},{"kind":"Field","name":{"kind":"Name","value":"prompt"}},{"kind":"Field","name":{"kind":"Name","value":"userAnswerText"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerText"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"pointsEarned"}},{"kind":"Field","name":{"kind":"Name","value":"pointsPossible"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __useQuizAttemptResultQuery__
+ *
+ * To run a query within a React component, call `useQuizAttemptResultQuery` and pass it any options that fit your needs.
+ * When your component renders, `useQuizAttemptResultQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useQuizAttemptResultQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useQuizAttemptResultQuery(baseOptions: ApolloReactHooks.QueryHookOptions<QuizAttemptResultQuery, QuizAttemptResultQueryVariables> & ({ variables: QuizAttemptResultQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>(QuizAttemptResultDocument, options);
+      }
+export function useQuizAttemptResultLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>(QuizAttemptResultDocument, options);
+        }
+export function useQuizAttemptResultSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useQuizAttemptResultSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<QuizAttemptResultQuery | undefined, QuizAttemptResultQueryVariables>;
+export function useQuizAttemptResultSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>(QuizAttemptResultDocument, options as any);
+        }
+export type QuizAttemptResultQueryHookResult = ReturnType<typeof useQuizAttemptResultQuery>;
+export type QuizAttemptResultLazyQueryHookResult = ReturnType<typeof useQuizAttemptResultLazyQuery>;
+export type QuizAttemptResultSuspenseQueryHookResult = ReturnType<typeof useQuizAttemptResultSuspenseQuery>;
+export type QuizAttemptResultQueryResult = ApolloReactCommon.QueryResult<QuizAttemptResultQuery, QuizAttemptResultQueryVariables>;
 export const SubmitQuizAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SubmitQuizAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"attemptId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"answers"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QuizAnswerInput"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitQuizAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"attemptId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"attemptId"}}},{"kind":"Argument","name":{"kind":"Name","value":"answers"},"value":{"kind":"Variable","name":{"kind":"Name","value":"answers"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"QuizAttemptFields"}},{"kind":"Field","name":{"kind":"Name","value":"reviews"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"QuizReviewFields"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"quizId"}},{"kind":"Field","name":{"kind":"Name","value":"quizTitle"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"score"}},{"kind":"Field","name":{"kind":"Name","value":"maxScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"passed"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizReviewFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizQuestionReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"questionType"}},{"kind":"Field","name":{"kind":"Name","value":"prompt"}},{"kind":"Field","name":{"kind":"Name","value":"userAnswerText"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerText"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"pointsEarned"}},{"kind":"Field","name":{"kind":"Name","value":"pointsPossible"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}}]}}]} as unknown as DocumentNode;
 export type SubmitQuizAttemptMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SubmitQuizAttemptMutation, SubmitQuizAttemptMutationVariables>) => Promise<any>;
 

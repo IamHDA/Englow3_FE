@@ -124,7 +124,6 @@ export function QuizResultSummary({
                   <b>{formatTime(result.timeSpentSeconds)}</b>
                 </Text>
               </Group>
-
             </Stack>
           </Group>
 
@@ -167,7 +166,9 @@ export function QuizResultSummary({
           data={[
             {
               value: "all",
-              label: isVi ? `Tất cả (${result.reviews.length})` : `All (${result.reviews.length})`,
+              label: isVi
+                ? `Tất cả (${result.reviews.length})`
+                : `All (${result.reviews.length})`,
             },
             {
               value: "incorrect",
@@ -227,7 +228,9 @@ export function QuizResultSummary({
                   <Text
                     fz="sm"
                     fw={600}
-                    c={unanswered ? "dimmed" : rev.isCorrect ? "teal.8" : "red.8"}
+                    c={
+                      unanswered ? "dimmed" : rev.isCorrect ? "teal.8" : "red.8"
+                    }
                     style={{ whiteSpace: "pre-line" }}
                   >
                     {unanswered
@@ -303,7 +306,9 @@ export function QuizResultSummary({
         ))}
         {reviews.length === 0 && (
           <Text fz="sm" c="dimmed" ta="center" py="md">
-            {isVi ? "Không có câu nào trong bộ lọc này." : "No questions match this filter."}
+            {isVi
+              ? "Không có câu nào trong bộ lọc này."
+              : "No questions match this filter."}
           </Text>
         )}
         {reviewPageCount > 1 && (
