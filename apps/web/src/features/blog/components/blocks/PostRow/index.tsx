@@ -12,6 +12,7 @@ import { AuthorChip } from "../../parts/AuthorChip";
 import { TagBadges } from "../../parts/TagBadges";
 import { Timestamp } from "../../parts/Timestamp";
 import { SaveButton } from "../SaveButton";
+import cardClasses from "../PostCard/PostCard.module.css";
 
 import classes from "./PostRow.module.css";
 
@@ -30,16 +31,23 @@ export function PostRow({ post, savePending, onToggleSave }: PostRowProps) {
   const { t } = useLanguage();
   const copy = t.blog.card;
   return (
-    <Flex component="article" gap="md" align="flex-start" py={24}>
+    <Flex
+      component="article"
+      gap="md"
+      align="flex-start"
+      py={24}
+      px="md"
+      className={`${cardClasses.card} ${classes.row}`}
+    >
       <Stack gap={10} flex={1} miw={0}>
         <TagBadges tags={post.tags} />
         <Title order={3} className={classes.title}>
           <Anchor
             component={Link}
             href={BLOG_ROUTES.post(post.id)}
-            c="navy.9"
             underline="never"
-            className={classes.link}
+            inherit
+            className={cardClasses.link}
           >
             {post.title}
           </Anchor>
