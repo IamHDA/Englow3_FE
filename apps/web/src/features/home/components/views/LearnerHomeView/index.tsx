@@ -39,6 +39,7 @@ import {
   DailyQuestsCard,
   levelTitle,
   TASK_KIND_HREFS,
+  taskKey,
   TASK_KIND_LABELS,
   TASK_UNIT_LABELS,
 } from "@/features/quiz";
@@ -241,7 +242,7 @@ export function LearnerHomeView() {
                     </Text>
                     <Button
                       component={Link}
-                      href={TASK_KIND_HREFS[next.kind](next.targetId)}
+                      href={TASK_KIND_HREFS[next.kind](next)}
                       color="orange"
                       size="md"
                       rightSection={<ArrowRight size={18} aria-hidden="true" />}
@@ -296,9 +297,9 @@ export function LearnerHomeView() {
                     const Icon = TASK_ICONS[task.kind];
                     return (
                       <UnstyledButton
-                        key={`${task.kind}-${task.targetId}`}
+                        key={taskKey(task)}
                         component={Link}
-                        href={TASK_KIND_HREFS[task.kind](task.targetId)}
+                        href={TASK_KIND_HREFS[task.kind](task)}
                         className={classes.taskRow}
                       >
                         <Group wrap="nowrap" gap="sm">

@@ -41,11 +41,12 @@ const sections = [
   },
 ] as ExamOutlineSection[];
 
-function renderPicker(onStart = vi.fn()) {
+function renderPicker(onStart = vi.fn(), initialPartId: string | null = null) {
   render(
     <MantineProvider>
       <ExamPracticePicker
         sections={sections}
+        initialPartId={initialPartId}
         loading={false}
         failed={false}
         starting={false}
@@ -116,6 +117,28 @@ describe("ExamPracticePicker", () => {
     expect(screen.getByLabelText("Part 1: Photographs")).toBeEnabled();
     fireEvent.click(screen.getByLabelText("Part 1: Photographs"));
     expect(startButton()).toBeEnabled();
+  });
+
+  // The daily path opens a Writing or Speaking node as one part of its paper.
+  it("arrives with the part from the daily path already ticked", () => {
+    const onStart = renderPicker(vi.fn(), "p5");
+
+    expect(
+      screen.getByRole("checkbox", { name: "Part 5: Incomplete Sentences" }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: "Part 1: Photographs" }),
+    ).not.toBeChecked();
+    fireEvent.click(startButton());
+    expect(onStart).toHaveBeenCalledWith(["p5"], null);
+  });
+
+  it("ignores an arriving part that is unknown or holds no questions", () => {
+    renderPicker(vi.fn(), "empty");
+    expect(
+      screen.getByRole("checkbox", { name: "Part 3: Conversations" }),
+    ).not.toBeChecked();
+    expect(startButton()).toBeDisabled();
   });
 
   it("cannot start until a part is chosen", () => {
