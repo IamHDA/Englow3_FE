@@ -16,12 +16,12 @@ Khi tiếp tục những việc còn dở thì sử dụng subagent luna 6.0 xhi
 
 ## Trạng thái hiện tại
 
-- Backend quiz đã implement và parent review; formatter đạt và 24 test tập trung đạt, gồm repository integration với PostgreSQL Testcontainers. Chưa chạy `mvn clean verify` toàn bộ.
-- Fixture 100 câu, validator, importer và README đã tạo và parent review ở mức cấu trúc/luồng API. Validator và 18 test Node đạt. Chưa import vào database hoặc duyệt nội dung bằng người thật.
-- BFF/web đã hoàn tất lượt codegen/test/typecheck và parent review ngày 02/12: BFF 452 test đạt, web quiz 14 test đạt, typecheck cả hai đạt. OpenAPI được xuất thật từ backend với PostgreSQL Testcontainers dùng một lần; các type tạm đã thay bằng generated types/hooks. Registry vẫn trả `EACCES` khi pnpm tự resolve workspace; đã dùng dependency local có sẵn và binary trực tiếp để hoàn tất kiểm tra.
-- Không xóa/sửa các thay đổi có sẵn của người dùng. Kiểm tra lại `git status` trước khi làm.
-- Frontend đang có các thư mục/file untracked: `.idea/.name`, `.pnpm-store/`, `output/`; không đưa chúng vào thay đổi quiz.
-
+- FE quiz/BFF đã được parent review và push lên FE `origin/testing`: `56aab03f8df7cd983d0aa7209ad5efc94980339e`. BE quiz core `08e4a54` và importer login follow-up `74118ce70253061c22274a07b990dcaa1e3f1f02` đã được parent review và push lên BE `origin/testing`.
+- FE integration kiểm tra đạt: BFF 43 files / 455 tests; web 162 files / 1148 tests; `tsc --noEmit` cả hai app, ESLint tập trung, BFF/web codegen với Quiz+Dictation, Prettier generated outputs và `git diff --check`. Web suite có warning act/jsdom, không fail.
+- BE formatter đạt; `mvn --batch-mode clean verify` đạt 1620 tests, 0 failures/errors, 3 skipped. Docker không khả dụng nên Testcontainers không khởi chạy; lần chạy integration test riêng build thành công nhưng thực thi 0 test. Fixture/import/login Node tests đạt 29/29; không chạy sign-in/import thật hoặc duyệt nội dung bằng người dùng.
+- Fixture hiện có 100 câu / 400 lựa chọn / 100 giải thích. Importer hỗ trợ Supabase login qua frontend env file; chỉ chạy apply khi có tài khoản Staff/Admin hợp lệ và nội dung đã được review. Không ghi credential hay token vào repo.
+- Không sửa schema/migration trong đợt này. Browser end-to-end, production build, mobile và live fixture import chưa được kiểm tra.
+- Các thư mục/file untracked cá nhân `.idea/.name`, `.pnpm-store/`, `output/` vẫn ngoài phạm vi; không stage.
 ## Workspace
 
 - FE/BFF/mobile: `C:\Users\huadu\.codex\worktrees\33c6\Englow3_FE`.
@@ -130,14 +130,13 @@ Mẫu cho từng đầu việc:
 - Còn dở / blocker:
 ```
 
-- **Đã hoàn thành:** backend quiz, artifact mock và codegen/test/typecheck BFF/web theo nhật ký ngày 02/12. Parent đã review output, generated contracts và các sửa refresh/restore.
-- **Đang làm:** không còn subagent đang chạy sau lượt bàn giao này.
-- **Còn dở:** import thật và review/publish fixture khi có API/token hợp lệ; chưa kiểm tra browser end-to-end, production build hoặc mobile trong lượt BFF/web này. Các checkbox kế hoạch gốc chưa được rà để đánh dấu từng mục; xem nhật ký mới nhất làm nguồn trạng thái.
-- **File đã sửa:** xem ba mục nhật ký subagent bên dưới và `git status` ở cả hai repo.
-- **Kiểm tra đã chạy:** backend formatter + 24 test; mock validator + 18 test; xuất OpenAPI integration 1 test đạt; BFF 42 files/452 test đạt, web quiz 2 files/14 test đạt, codegen và typecheck BFF/web đạt, lint/format các file được agent kiểm tra đạt.
-- **Blocker đã xác nhận:** không còn blocker cho codegen/test/typecheck BFF/web; chưa có API token/base URL để import fixture thật. Dependency junctions phụ thuộc package directories của checkout FE gốc; xem nhật ký env_codegen để tái lập.
-- **Bước tiếp theo:** khi tiếp tục phần còn lại, dùng tối đa hai subagent Luna 6.0 xhigh, ghi nhật ký ngay khi bắt đầu; review nội dung fixture và import qua API khi có cấu hình hợp lệ. Browser end-to-end là kiểm chứng bổ sung chưa làm, không coi các test hiện tại thay cho luồng browser thật.
-
+- **Đã hoàn thành:** FE commit `56aab03f` và BE commits `08e4a54` / `74118ce` đã được review/push trên testing tương ứng; codegen, FE checks, backend checks và fixture/login tests được ghi trong nhật ký mới nhất.
+- **Đang làm:** không còn thay đổi code đang triển khai; chỉ hoàn tất docs-only handoff sync/push.
+- **Còn dở:** live Supabase sign-in/import và review nội dung fixture cần credential người dùng hợp lệ cùng người duyệt; Testcontainers không chạy được trong môi trường hiện tại. Browser e2e, production build và mobile chưa chạy.
+- **File đã sửa:** xem các mục nhật ký subagent bên dưới; file untracked cá nhân không được stage.
+- **Kiểm tra đã chạy:** backend formatter + `mvn clean verify` (1620 tests, 0 failures/errors, 3 skipped; Testcontainers caveat) + 29 Node tests; FE BFF 455 tests, web 1148 tests, typecheck, focused ESLint, codegen, Prettier và `git diff --check` đạt.
+- **Blocker đã xác nhận:** không có blocker cho code đã push. Live import chưa chạy vì chưa có credential đăng nhập; Docker/Testcontainers không khả dụng.
+- **Bước tiếp theo:** nếu cần import thật, dùng CLI login command trong mục tổng kết cuối sau khi có tài khoản Staff/Admin và review nội dung; không cần rerun tests cho docs-only commit.
 Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, quyết định contract, lệnh kiểm tra và kết quả, việc chưa xong, blocker cụ thể, cùng bước tiếp theo có thể thực hiện ngay. Đánh dấu checkbox chỉ khi đã có bằng chứng hoàn thành.
 
 ### Subagent `quiz_backend` — Backend quiz — HOÀN THÀNH
@@ -180,15 +179,44 @@ Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, q
 - Kiểm tra đã chạy và kết quả: codegen (PowerShell, cwd `apps/web`): `$env:GRAPHQL_SCHEMA_SOURCE='local'; & '.\node_modules\.bin\graphql-codegen.CMD' --config 'codegen.ts'` PASS; `node scripts/fixSuspenseOverload.mjs` PASS; Prettier direct `.CMD --write` trên các file đổi/generated PASS; ESLint direct `.CMD` trên 9 file web đổi PASS; Vitest direct `.CMD run src/features/quiz/hooks/useQuizEngine.test.ts src/features/quiz/components/views/QuizSittingView/QuizSittingView.test.tsx` PASS (2 files, 14 tests); `tsc.CMD --noEmit` PASS cho app web; `git diff --check` PASS. Test gồm timer sau clock jump/expiry callback-once, restore position, reload/resume, submit retry cả trước/sau deadline, và refresh failure sau submit.
 - Còn dở / blocker: không có blocker web. Một lần thử `pnpm --filter web exec tsc --version` kích hoạt auto-resolve của workspace và registry npm trả `EACCES`; các lệnh còn lại chạy trực tiếp binary cài sẵn, không đổi manifests/lock/dependencies.
 
-### Subagent `push_quiz_be` — Tích hợp backend quiz vào testing — ĐANG LÀM
-- Trạng thái: đã đọc `AGENTS.md`, `CONTRIBUTING.md`, `docs/module-map.md` và handoff; đang chuẩn bị source commit quiz-only.
-- Việc cụ thể đang xử lý: xác nhận phạm vi gồm 9 file Java hiện có, 3 file Java mới và 7 file `data_pipeline/quiz_mock/`; loại riêng `.claude/settings.local.json`, `docs/database/` và `tools/`. Đã fetch `origin/testing` mới nhất (`f820595`); source branch (`83e1de3`) có các commit exam/flashcard khác nên phải cherry-pick riêng source commit.
-- Bước tiếp theo dự kiến: stage đúng 19 file quiz, tạo source commit cục bộ, áp dụng commit đó lên worktree sạch tại `origin/testing`, chạy formatter/verify và báo parent ancestry, diff cùng kết quả kiểm tra để review trước khi chờ chỉ thị push.
+### Subagent `push_quiz_be` — Tích hợp backend quiz vào testing — ĐÃ PUSH
+- Trạng thái: source commit `920c406` đã được tích hợp, parent review và push thành công lên `origin/testing` tại `08e4a54` (parent `f820595`). Local branch `testing` đã fast-forward và khớp remote. Source worktree vẫn giữ `.claude/settings.local.json`, `docs/database/`, `tools/` là untracked.
+- File đã lên nhánh: đúng 19 file quiz: 9 file Java sửa, 3 file Java mới, 7 file `data_pipeline/quiz_mock/`; không gồm exam/flashcard history, schema/migration hay file ngoài phạm vi.
+- Kiểm tra: `git diff --check` PASS; `mvn formatter:validate` PASS (1300 file); `mvn --batch-mode clean verify` PASS (1620 tests, 0 failures/errors, 3 skipped); fixture validator PASS (100 câu, 400 lựa chọn, 100 giải thích; distribution 40/40/20); Node pipeline tests PASS 18/18.
+- Giới hạn kiểm tra: Docker environment không khả dụng kể cả khi chạy elevated; Testcontainers không khởi động. Chạy riêng `QuizAttemptReadRepositoryIntegrationTest` BUILD SUCCESS nhưng 0 tests thực thi; full verify vẫn hoàn tất.
+### Subagent `push_quiz_be` — Đăng nhập Supabase cho quiz importer — ĐÃ PUSH
+- Trạng thái: parent review/approval xong; follow-up commit `74118ce` đã push thành công lên `origin/testing`. Local branch `testing` fast-forward và khớp remote `74118ce`; checkpoint trước đó là `08e4a54`.
+- File đã lên nhánh: `data_pipeline/quiz_mock/import_quiz_fixture.mjs`, `data_pipeline/quiz_mock/README.md`, `data_pipeline/quiz_mock/tests/quiz_import_login.test.mjs`; không thay đổi schema/backend Java.
+- Đã làm: `--login --auth-env <frontend .env.local> --apply [--submit-for-review]`; prompt email bình thường/password ẩn, khôi phục raw/paused state và reject EOF/close; Supabase Auth `POST /auth/v1/token?grant_type=password` dùng publishable/legacy anon key, từ chối service-role/secret; access token chỉ ở memory, không in/lưu credential, session hay token. Auth lỗi dừng trước mọi backend read/write.
+- Kiểm tra: Node fixture/import/login tests PASS 29/29; `node --check` hai JS files, fixture validator (100 câu/400 lựa chọn/100 giải thích), CLI `--dry-run`, `--help`, `git diff --check` đều PASS.
+- Command trong PowerShell: `$authEnv = "<path-to-Englow3_FE/apps/web/.env.local>"`, sau đó `node data_pipeline/quiz_mock/import_quiz_fixture.mjs --login --auth-env $authEnv --apply --submit-for-review`. File cần `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` hoặc legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- Giới hạn: không chạy live sign-in/import thật vì không có credential người dùng trong lượt này; các flow được kiểm tra với fake Auth/backend. File `.env.local` chưa có trong những vị trí FE phổ biến của worktree hiện tại; user cần trỏ tới file local thực tế. Supabase skill/changelog/Auth docs đã được đối chiếu.
 ## Nhật ký riêng push_quiz_fe
 
-- **Trạng thái:** ĐANG LÀM.
-- **Đang xử lý:** ghi nhận và chuẩn bị tích hợp các thay đổi quiz FE/BFF trong workspace Englow3_FE; tránh stage cache và file cá nhân.
-- **Bước tiếp theo:** đọc hướng dẫn FE/BFF, đối chiếu `origin/testing`, rồi tạo commit nguồn quiz để parent review trước khi push.
-
+- **Trạng thái:** HOÀN THÀNH — FE core và docs-only handoff đã được push sau khi BE auth follow-up hoàn tất.
+- **Đã hoàn thành:** source commit `98592e0a6992f40acd03cad3ea8e84e5d7336ec7` được tích hợp thành `56aab03f8df7cd983d0aa7209ad5efc94980339e`; parent review/authorize push, fetch xác nhận FE `origin/testing`. BFF/web codegen và full test/typecheck/lint pass.
+- **Bước tiếp theo:** không còn việc FE; live import/review fixture chỉ khi có auth hợp lệ và người duyệt nội dung.
 - **Mốc FE 1:** hướng dẫn FE/BFF đã đọc; không có `AGENTS.md` hoặc `CONTRIBUTING.md` áp dụng ở root/apps. Fetch `origin testing` hoàn tất sau khi cần quyền ghi Git metadata dùng chung; `FETCH_HEAD` là `4acf9d39` (nhánh `origin/testing`). Quiz source có overlap khi cherry-pick với dictation tại BFF `generated/graphql.ts`, web generated `documents.ts`/`hooks.ts`/`schemaTypes.ts`, và bản dịch `en.ts`/`vi.ts`; cần giữ cả hai bộ operation/nhãn.
 - **Bước tiếp theo:** rà contract/diff và cập nhật file merge an toàn; tạo source commit chỉ với phạm vi quiz, sau đó cherry-pick lên `4acf9d39` và kiểm tra lại.
+
+- **Mốc FE 3 (02/12):** source commit `98592e0a6992f40acd03cad3ea8e84e5d7336ec7` đã cherry-pick lên `origin/testing` base `4acf9d39`, kết quả `56aab03f`; không có conflict. BFF và web codegen đã chạy trên schema gộp Quiz+Dictation; Prettier cho outputs đạt. BFF full suite: 43 file / 455 test đạt; BFF `tsc --noEmit` và ESLint tập trung đạt. Web `tsc --noEmit` và ESLint tập trung đạt. Web full suite đạt 162 file / 1148 test; chỉ có warning act/jsdom, không fail.
+- **Đã hoàn thành:** web Vitest kết thúc với 162 files / 1148 tests đạt; generated Quiz+Dictation đã xác nhận không drift sau codegen.
+- **Bước tiếp theo:** không còn việc code/test FE; handoff final được đồng bộ và push bằng docs-only commit.
+
+- **Mốc FE cuối (02/12):** đã được parent review và push FE core không force lên `origin/testing`. Trước push fetch thấy target `4acf9d39` và fast-forward ready; sau push refetched xác nhận `origin/testing = 56aab03f8df7cd983d0aa7209ad5efc94980339e`. Commit: `56aab03 feat(quiz): improve learner flow and results`.
+- **Kiểm tra cuối:** BFF 43 file / 455 test đạt; web 162 file / 1148 test đạt; `tsc --noEmit` cả BFF/web đạt; ESLint tập trung đạt; BFF/web codegen trên schema gộp Dictation+Quiz đạt; Prettier generated outputs và `git diff --check` đạt. Web suite có warning act/jsdom, không fail.
+- **Còn dở / blocker:** không có blocker code FE. BE core/login follow-up đã hoàn tất; handoff đồng bộ từ base và commit riêng docs-only. File untracked cá nhân `.idea/.name`, `.pnpm-store/`, `output/` không stage/push.
+- **Bước tiếp theo:** không còn code/test work FE; live import/review fixture chỉ khi có auth hợp lệ và người duyệt nội dung.
+## Tổng kết cuối — FE và BE quiz trên testing (02/12/2026)
+
+- FE core đã được parent review và push lên FE `origin/testing`: `56aab03f8df7cd983d0aa7209ad5efc94980339e` (`feat(quiz): improve learner flow and results`). BE quiz core và importer login follow-up đã được parent review, push lên BE `origin/testing`: `08e4a54` và `74118ce70253061c22274a07b990dcaa1e3f1f02`.
+- FE checks: BFF 43 files / 455 tests; web 162 files / 1148 tests; `tsc --noEmit` cả hai app, ESLint tập trung, BFF/web codegen với Quiz+Dictation, Prettier generated outputs và `git diff --check` đều đạt. Web suite có warning act/jsdom, không fail.
+- BE checks: `mvn formatter:validate` 1300 files đạt; `mvn --batch-mode clean verify` đạt 1620 tests, 0 failures/errors, 3 skipped. Docker không khả dụng nên Testcontainers không khởi chạy; integration test riêng build thành công nhưng thực thi 0 test. Fixture validator và Node fixture/import/login tests đạt 29/29; CLI dry-run/help và `git diff --check` đạt. Login/import thật và review nội dung bởi người dùng chưa chạy.
+- CLI login/apply khi có tài khoản Staff/Admin hợp lệ và file frontend env cục bộ (không ghi credential/token vào repo):
+
+  ```powershell
+  $authEnv = "<path-to-Englow3_FE/apps/web/.env.local>"
+  node data_pipeline/quiz_mock/import_quiz_fixture.mjs --login --auth-env $authEnv --apply --submit-for-review
+  ```
+
+- Đây là docs-only commit; không chạy lại tests cho tài liệu.
