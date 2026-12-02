@@ -132,6 +132,44 @@ describe("structured authoring REST boundary", () => {
     expect(result.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
+  it("passes an exam's task types and submission window to the backend untouched", async () => {
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response("{}", { status: 200 }));
+    const body = {
+      version: 3,
+      metadata: { title: "Mock", submissionWindowSeconds: 604800 },
+      content: {
+        sections: [
+          {
+            sectionType: "WRITING",
+            timeLimitSeconds: 3600,
+            parts: [
+              {
+                questionSets: [
+                  {
+                    questions: [
+                      { questionType: "WRITTEN_RESPONSE", taskType: "TASK_1" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    };
+    const result = await call("EXAM/10000000-0000-0000-0000-000000000001", {
+      token: "Bearer test",
+      method: "PUT",
+      body: JSON.stringify(body),
+    });
+    expect(result.status).toBe(200);
+    expect(String(fetch.mock.calls[0][0])).toContain(
+      "/api/admin/exams/10000000-0000-0000-0000-000000000001/authoring",
+    );
+    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual(body);
+  });
   it("refuses an unauthenticated edit without reaching the backend", async () => {
     const fetch = vi.spyOn(globalThis, "fetch");
     expect((await call("QUIZ")).status).toBe(401);

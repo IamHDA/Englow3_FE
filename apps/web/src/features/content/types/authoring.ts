@@ -26,6 +26,8 @@ export type Metadata = {
   durationSeconds?: number;
   maxRawScore?: number;
   passScore?: number | null;
+  /** Seconds to hand in every section; null is a single sitting. */
+  submissionWindowSeconds?: number | null;
 };
 export type Option = {
   label: string;
@@ -81,6 +83,8 @@ export type ExamQuestion = {
   rubricNotes?: string | null;
   sampleAnswer?: string | null;
   minimumWords?: number | null;
+  /** WRITTEN_RESPONSE: TASK_1/TASK_2; SPOKEN_RESPONSE: PART_1/2/3; else absent. */
+  taskType?: string | null;
   questionType: string;
   content: string;
   difficultyLevel: string;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
 import { AuthoringError, authoringRequest } from "@/lib/authoring";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { useRest } from "@/lib/useRest";
@@ -38,7 +39,9 @@ import {
   withEntries,
 } from "./document";
 import { Fields, QuizFields } from "./EntryFields";
+import { hasProductiveSection, withSubmissionWindowDefault } from "./exam";
 import { ExamTree } from "./ExamTree";
+import { SubmissionWindowField } from "./SubmissionWindowField";
 import { cardFields, sentenceFields } from "./fields";
 import { MediaUpload } from "./MediaUpload";
 import { ContentPreview } from "./Preview";
@@ -223,8 +226,8 @@ function Editor({
         setFailure(
           ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(cause.code)
             ? "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ trên máy; tải bản mới trước khi lưu lại."
-            : cause.code === "EXAM_PRODUCTIVE_SECTION"
-              ? "Đề thi thử không chứa được phần Writing/Speaking. Đổi phần đó sang Listening hoặc Reading; Writing/Speaking soạn ở Quản trị → Đề Nói & Viết."
+            : kind === "EXAM" && EXAM_ADMIN_ERRORS[cause.code]
+              ? EXAM_ADMIN_ERRORS[cause.code]!
               : cause.code === "UNAUTHENTICATED"
                 ? "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp."
                 : "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
@@ -344,7 +347,14 @@ function Editor({
               sections={doc.content?.sections ?? []}
               errors={errors}
               change={(sections) =>
-                update((current) => ({ ...current, content: { sections } }))
+                update((current) => ({
+                  ...current,
+                  metadata: withSubmissionWindowDefault(
+                    current.metadata,
+                    sections,
+                  ),
+                  content: { sections },
+                }))
               }
             />
           ) : kind !== "SPEAKING_PROMPT" ? (
@@ -779,6 +789,16 @@ function MetadataForm({
               meta("passScore", clean === "" ? null : Number(clean));
             }}
           />
+          {hasProductiveSection(doc.content?.sections ?? []) ||
+          m.submissionWindowSeconds != null ? (
+            <SubmissionWindowField
+              seconds={m.submissionWindowSeconds}
+              required={hasProductiveSection(doc.content?.sections ?? [])}
+              disabled={disabled}
+              error={errors["metadata.submissionWindowSeconds"]}
+              onChange={(seconds) => meta("submissionWindowSeconds", seconds)}
+            />
+          ) : null}
           <AppText>
             Tổng điểm từ câu hỏi:{" "}
             {doc.content?.sections?.reduce((n, s) => n + s.maxRawScore, 0) ?? 0}

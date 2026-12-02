@@ -16,6 +16,9 @@ The manual editor remains available on devices without it.
 initial draft. Add skills, parts, groups and questions, and upload images/audio
 at the part or group that uses them. Written/spoken question types, private
 rubric notes, sample answers and written minimum-word settings are supported.
+Every written or spoken question carries a task type (Task 1/2 for written, Part
+1/2/3 for spoken), and a paper with a Writing or Speaking section needs a
+submission window and a time limit on each such section.
 Changing a populated section's skill asks before converting answer types/keys.
 
 Both methods use the same versioned authoring save and produce a **DRAFT**.
@@ -29,14 +32,20 @@ Headers are on row one. XLSX sheet names and CSV basenames are `exam`, `parts`,
 include a Vietnamese README with the complete column and answer-format guide.
 
 - `exam`: exactly one data row with title, description and duration in seconds;
-  optional exam/certificate type, certificate variant, target level, pass score.
+  optional exam/certificate type, certificate variant, target level, pass score
+  and `submission_window_seconds` (3600 to 2592000: how long a learner has, from
+  starting, to hand in every section). The window is required when the paper has
+  a Writing or Speaking section, e.g. 604800 (7 days) for an IELTS mock.
 - `parts`: section type + part number, title, instructions/passage, optional
-  media paths and a consistent section time across the section's rows.
+  media paths and a consistent section time across the section's rows
+  (`section_time_seconds`, required for WRITING and SPEAKING).
 - `groups`: section type + part number + group number, shared stimulus and media.
   Multiple questions sharing a recording belong to the same group.
 - `questions`: the same parent key plus question number and prompt; question
   type, points, difficulty, options A–H, correct labels, accepted spellings,
-  matching answers and productive grading fields.
+  matching answers and productive grading fields. `task_type` is required on
+  WRITTEN_RESPONSE (`TASK_1` or `TASK_2`) and SPOKEN_RESPONSE (`PART_1`,
+  `PART_2` or `PART_3`) and left empty on every other question.
 - `matching_options`: parent group key, label and list-entry content.
 
 CSV supports comma, semicolon or tab separators, UTF-8/BOM, escaped quotes and
@@ -46,6 +55,13 @@ or accepted spellings. Do not combine independent exams into one workbook.
 Question points support two decimal places; total points cannot exceed 999999.99.
 The optional passing score supports one decimal place, up to 9999.9 and no more
 than the paper's total, matching the existing database without rounding it.
+
+The preview applies the backend's Writing/Speaking publication rules, so a
+problem is shown before the draft is created: a missing window, section time or
+task type; no Writing/Speaking on a TOEIC paper; and for an IELTS mock Writing of
+exactly 3600 seconds with one Task 1 and one Task 2, Speaking of 660-840 seconds
+with at least one of each Part. Listening/Reading blueprint checks stay with the
+backend at review.
 
 Numeric part/group/question columns determine order. Skill order is Listening,
 Reading, Writing, Speaking. TOEIC Reading gets parts 5–7; IELTS question numbers
