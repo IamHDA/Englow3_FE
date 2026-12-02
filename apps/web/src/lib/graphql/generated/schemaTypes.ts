@@ -884,6 +884,12 @@ export enum ContentStatus {
   REJECTED = "REJECTED",
 }
 
+export type CreateSupportTicketInput = {
+  description: Scalars["String"]["input"];
+  imageId?: InputMaybe<Scalars["ID"]["input"]>;
+  title: Scalars["String"]["input"];
+};
+
 export type DailyPath = {
   __typename?: "DailyPath";
   level: Scalars["Int"]["output"];
@@ -1804,6 +1810,12 @@ export enum GenerationStatus {
   RUNNING = "RUNNING",
 }
 
+export type HandleSupportTicketInput = {
+  response?: InputMaybe<Scalars["String"]["input"]>;
+  status: SupportTicketStatus;
+  version: Scalars["Int"]["input"];
+};
+
 export enum LearnerAttemptStatus {
   COMPLETED = "COMPLETED",
   IN_PROGRESS = "IN_PROGRESS",
@@ -2099,6 +2111,7 @@ export type Mutation = {
    * published to plan with, and ROADMAP_DAILY_LIMIT after five a day.
    */
   createRoadmap: Roadmap;
+  createSupportTicket: SupportTicket;
   createTutorResource: TutorResource;
   deleteBlogComment: Scalars["Boolean"]["output"];
   deleteBlogPost: Scalars["Boolean"]["output"];
@@ -2107,6 +2120,7 @@ export type Mutation = {
   deleteMyFlashcardSet: Scalars["Boolean"]["output"];
   editAssessmentTask: AssessmentTask;
   gradeAssessment: AssessmentAttempt;
+  handleSupportTicket: SupportTicket;
   /**
    * The browser is still on a full sitting. Returns whether the sitting is still
    * open: a sitting nobody has reported on for a couple of minutes is ended by
@@ -2278,6 +2292,7 @@ export type Mutation = {
    * before the learner records anything.
    */
   startSpeakingAttempt: SpeakingUploadTicket;
+  startSupportImageUpload: SupportImageUpload;
   submitAssessment: AssessmentAttempt;
   /**
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators. Held
@@ -2451,6 +2466,10 @@ export type MutationCreateMyFlashcardSetArgs = {
   input: SavePersonalFlashcardSetInput;
 };
 
+export type MutationCreateSupportTicketArgs = {
+  input: CreateSupportTicketInput;
+};
+
 export type MutationCreateTutorResourceArgs = {
   input: TutorResourceInput;
 };
@@ -2484,6 +2503,11 @@ export type MutationGradeAssessmentArgs = {
   report: Scalars["String"]["input"];
   transcript?: InputMaybe<Scalars["String"]["input"]>;
   version: Scalars["Int"]["input"];
+};
+
+export type MutationHandleSupportTicketArgs = {
+  id: Scalars["ID"]["input"];
+  input: HandleSupportTicketInput;
 };
 
 export type MutationHeartbeatExamAttemptArgs = {
@@ -2763,6 +2787,11 @@ export type MutationStartSpeakingAttemptArgs = {
   promptId: Scalars["ID"]["input"];
 };
 
+export type MutationStartSupportImageUploadArgs = {
+  contentLength: Scalars["Int"]["input"];
+  contentType: Scalars["String"]["input"];
+};
+
 export type MutationSubmitAssessmentArgs = {
   id: Scalars["ID"]["input"];
 };
@@ -3017,6 +3046,7 @@ export type Query = {
   adminFullTests: Array<FullTest>;
   /** Staff and administrators only. */
   adminOverview: AdminOverview;
+  adminSupportTickets: SupportTicketPage;
   assessmentAssignment: AssessmentAssignment;
   assessmentAttempt: AssessmentAttempt;
   assessmentCapabilities: AssessmentCapabilities;
@@ -3160,6 +3190,7 @@ export type Query = {
    */
   myFlashcardSet: PersonalFlashcardSet;
   myFullTestSittings: Array<FullTestSitting>;
+  mySupportTickets: SupportTicketPage;
   myTourStatus: UserTourStatus;
   outgoingFriendRequests: FriendRequestPage;
   /**
@@ -3260,6 +3291,12 @@ export type QueryAdminExamsArgs = {
 
 export type QueryAdminFullTestArgs = {
   id: Scalars["ID"]["input"];
+};
+
+export type QueryAdminSupportTicketsArgs = {
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  size?: InputMaybe<Scalars["Int"]["input"]>;
+  status?: InputMaybe<SupportTicketStatus>;
 };
 
 export type QueryAssessmentAssignmentArgs = {
@@ -3485,6 +3522,11 @@ export type QueryMyFlashcardSetArgs = {
 };
 
 export type QueryMyFullTestSittingsArgs = {
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  size?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
+export type QueryMySupportTicketsArgs = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   size?: InputMaybe<Scalars["Int"]["input"]>;
 };
@@ -4144,6 +4186,44 @@ export type SubmitAnswerInput = {
    */
   textAnswer?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export type SupportImageUpload = {
+  __typename?: "SupportImageUpload";
+  contentType: Scalars["String"]["output"];
+  imageId: Scalars["ID"]["output"];
+  uploadUrl: Scalars["String"]["output"];
+};
+
+export type SupportTicket = {
+  __typename?: "SupportTicket";
+  createdAt: Scalars["DateTime"]["output"];
+  description: Scalars["String"]["output"];
+  handledBy?: Maybe<Scalars["ID"]["output"]>;
+  id: Scalars["ID"]["output"];
+  imageUrl?: Maybe<Scalars["String"]["output"]>;
+  reporterId: Scalars["ID"]["output"];
+  response?: Maybe<Scalars["String"]["output"]>;
+  status: SupportTicketStatus;
+  title: Scalars["String"]["output"];
+  updatedAt: Scalars["DateTime"]["output"];
+  version: Scalars["Int"]["output"];
+};
+
+export type SupportTicketPage = {
+  __typename?: "SupportTicketPage";
+  items: Array<SupportTicket>;
+  page: Scalars["Int"]["output"];
+  size: Scalars["Int"]["output"];
+  totalItems: Scalars["Int"]["output"];
+  totalPages: Scalars["Int"]["output"];
+};
+
+export enum SupportTicketStatus {
+  CLOSED = "CLOSED",
+  IN_PROGRESS = "IN_PROGRESS",
+  OPEN = "OPEN",
+  RESOLVED = "RESOLVED",
+}
 
 /**
  * The certificate a learner aims at. Deliberately not the exam module's

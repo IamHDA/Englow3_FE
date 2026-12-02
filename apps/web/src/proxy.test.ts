@@ -37,6 +37,7 @@ beforeEach(() => {
 
 describe("pages that need an account", () => {
   it.each([
+    "/support",
     "/friends",
     "/friends?tab=requests",
     "/people/67136874-3a1b-40fa-90c1-7411689b42e3",
@@ -61,6 +62,7 @@ describe("pages that need an account", () => {
   );
 
   it.each([
+    "/support",
     "/friends",
     "/people/67136874-3a1b-40fa-90c1-7411689b42e3",
     "/chat",

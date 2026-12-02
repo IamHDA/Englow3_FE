@@ -4,6 +4,7 @@ import { Avatar, Menu, Text, UnstyledButton } from "@mantine/core";
 import {
   ChevronDown,
   CircleHelp,
+  LifeBuoy,
   LogOut,
   Settings,
   ShieldCheck,
@@ -73,6 +74,13 @@ export function SiteHeaderUserMenu({
           onClick={replay}
         >
           {isVi ? "Hướng dẫn sử dụng" : "Website guide"}
+        </Menu.Item>
+        <Menu.Item
+          component={Link}
+          href="/support"
+          leftSection={<LifeBuoy aria-hidden="true" size={16} />}
+        >
+          {isVi ? "Hỗ trợ / Báo lỗi" : "Support / Report an issue"}
         </Menu.Item>
         {/* Chỉ là lối tắt cho người có quyền - layout /admin tự chặn người
             không đủ quyền, nên ẩn nút không phải là chốt chặn. */}
