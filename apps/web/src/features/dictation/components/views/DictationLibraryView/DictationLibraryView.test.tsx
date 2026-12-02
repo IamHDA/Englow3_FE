@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,12 +8,46 @@ import { LanguageProvider } from "@/shared/context/LanguageContext";
 import type { DictationLesson } from "../../../types";
 import { DictationLibraryView } from "./index";
 
-const mocks = vi.hoisted(() => ({ lessons: vi.fn() }));
-vi.mock("../../../hooks/useAllDictationLessons", () => ({
-  useAllDictationLessons: () => mocks.lessons(),
+const mocks = vi.hoisted(() => ({
+  lessons: vi.fn(),
+  catalogue: vi.fn(),
+  stats: vi.fn(),
 }));
 vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useDictationStatsQuery: () => ({ data: undefined }),
+  useDictationCatalogueQuery: (options: {
+    skip: boolean;
+    variables: { topic: string | null; page: number; size: number };
+  }) => {
+    mocks.catalogue(options);
+    const result = mocks.lessons();
+    if (options.skip) return { refetch: vi.fn() };
+    const rows = (result.lessons ?? []).filter(
+      (lesson: DictationLesson) =>
+        !options.variables.topic || lesson.topic === options.variables.topic,
+    );
+    return {
+      loading: result.loading,
+      error: result.error,
+      refetch: vi.fn(),
+      data: {
+        dictationCatalogue: {
+          items: rows.slice(
+            options.variables.page * options.variables.size,
+            (options.variables.page + 1) * options.variables.size,
+          ),
+          page: options.variables.page,
+          size: options.variables.size,
+          totalItems: rows.length,
+          totalPages: Math.ceil(rows.length / options.variables.size),
+          continueLesson: null,
+        },
+      },
+    };
+  },
+  useDictationStatsQuery: (options: unknown) => {
+    mocks.stats(options);
+    return { data: undefined };
+  },
 }));
 
 const lessons: DictationLesson[] = Array.from({ length: 109 }, (_, index) => ({
@@ -41,6 +75,8 @@ function renderLibrary() {
 
 beforeEach(() => {
   localStorage.setItem("englow3_lang", "vi");
+  mocks.catalogue.mockClear();
+  mocks.stats.mockClear();
   mocks.lessons.mockReturnValue({ lessons, loading: false, error: undefined });
   Element.prototype.scrollIntoView = vi.fn();
 });
@@ -78,6 +114,15 @@ describe("dictation library pagination", () => {
     await user.click(
       await screen.findByRole("option", { name: "Du lịch & Sân bay" }),
     );
+    expect(mocks.catalogue).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({
+          topic: "Travel",
+          page: 0,
+          size: 12,
+        }),
+      }),
+    );
     expect(screen.getByRole("status")).toHaveTextContent("1–12 / 13");
     expect(screen.getByText("Lesson 097")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Trang sau" }));
@@ -106,7 +151,9 @@ describe("dictation library pagination", () => {
         </LanguageProvider>
       </MantineProvider>,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("1–2 / 2");
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("1–2 / 2"),
+    );
     expect(
       screen.queryByRole("navigation", { name: "Phân trang bài nghe" }),
     ).not.toBeInTheDocument();

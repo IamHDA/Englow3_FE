@@ -67,8 +67,17 @@ export default function ExamSittingScreen() {
   const paper = paperQuery.data?.attemptPaper;
   const info = attempt.data?.examAttempt;
   const finished =
-    info != null && info.status !== ExamAttemptStatus.IN_PROGRESS;
+    info != null &&
+    !info.deadlineAt &&
+    info.status !== ExamAttemptStatus.IN_PROGRESS;
 
+  useEffect(() => {
+    if (info?.deadlineAt)
+      router.replace({
+        pathname: "/exams/sections/[attemptId]",
+        params: { attemptId },
+      });
+  }, [info?.deadlineAt, attemptId]);
   // Already scored or expired: show the result instead.
   useEffect(() => {
     if (finished)
@@ -78,10 +87,11 @@ export default function ExamSittingScreen() {
       });
   }, [finished, attemptId]);
 
-  const ready = paper && info && draft.data && !finished;
+  const ready = paper && info && !info.deadlineAt && draft.data && !finished;
 
   return ready ? (
     <Sitting
+      key={attemptId}
       attemptId={attemptId}
       fullTestSitting={fullTestSitting}
       paper={paper}
@@ -132,6 +142,7 @@ function Sitting({
   const [answers, setAnswers] = useState<ExamAnswers>(initialAnswers);
   const [partIndex, setPartIndex] = useState(0);
   const [sendFailed, setSendFailed] = useState(false);
+  const [preparingSubmit, setPreparingSubmit] = useState(false);
   const sending = useRef(false);
 
   const autosave = useExamAutosave(attemptId, paper, draftVersion);
@@ -140,8 +151,16 @@ function Sitting({
   async function send() {
     if (sending.current) return;
     sending.current = true;
+    setPreparingSubmit(true);
     setSendFailed(false);
     try {
+      if (
+        Date.now() < Date.parse(info.expiresAt) &&
+        !(await autosave.flush(answers))
+      ) {
+        setSendFailed(true);
+        return;
+      }
       const { data } = await submit({
         variables: { attemptId, answers: toSubmitInput(paper, answers) },
       });
@@ -160,6 +179,7 @@ function Sitting({
       setSendFailed(true);
     } finally {
       sending.current = false;
+      setPreparingSubmit(false);
     }
   }
 
@@ -184,6 +204,7 @@ function Sitting({
   ).length;
 
   function change(questionId: string, answer: ExamAnswer | undefined) {
+    if (sending.current || autosave.blocked || presenceClosed) return;
     const next = { ...answers };
     if (answer === undefined) delete next[questionId];
     else next[questionId] = answer;
@@ -225,7 +246,7 @@ function Sitting({
             ) : null,
         }}
       />
-      {submitState.loading ? (
+      {submitState.loading || preparingSubmit ? (
         <LoadingState label="Đang nộp và chấm bài…" />
       ) : (
         <>
@@ -256,12 +277,21 @@ function Sitting({
                 ? "Lượt thi đã bị đóng do mất kết nối quá lâu. Câu trả lời đã lưu vẫn được tính."
                 : autosave.blocked
                   ? "Bài này vừa được lưu từ thiết bị khác. Hãy mở lại để tiếp tục từ bản mới nhất."
-                  : sendFailed
-                    ? "Chưa nộp được bài. Kiểm tra mạng rồi thử lại."
-                    : null
+                  : autosave.saveError
+                    ? "Chưa lưu được bản mới nhất. Kiểm tra mạng rồi bấm Lưu lại."
+                    : sendFailed
+                      ? "Chưa nộp được bài. Kiểm tra mạng rồi thử lại."
+                      : null
             }
           />
 
+          {autosave.saveError && !autosave.blocked ? (
+            <Button
+              title="Lưu lại"
+              loading={autosave.saving}
+              onPress={() => void autosave.flush(answers)}
+            />
+          ) : null}
           <ChipRow>
             {parts.map((item, index) => (
               <Chip
@@ -315,7 +345,10 @@ function Sitting({
                         question={question}
                         set={set}
                         answer={answers[question.id]}
-                        onChange={(answer) => change(question.id, answer)}
+                        onChange={(answer) => {
+                          if (Date.now() < Date.parse(info.expiresAt))
+                            change(question.id, answer);
+                        }}
                         disabled={secondsLeft === 0}
                       />
                     ))}

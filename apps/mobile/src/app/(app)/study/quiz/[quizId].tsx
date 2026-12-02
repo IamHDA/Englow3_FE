@@ -3,11 +3,9 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 
-import {
-  encodeAnswer,
-  isAnswered,
-  type QuizAnswer,
-} from "@/features/quiz/answerEncoding";
+import { encodeAnswer, isAnswered } from "@/features/quiz/answerEncoding";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { useQuizDraft } from "@/features/quiz/useQuizDraft";
 import { QuestionView } from "@/features/quiz/QuestionView";
 import { formatDuration } from "@/features/shared/labels";
 import { useCountdown } from "@/features/shared/useCountdown";
@@ -99,7 +97,9 @@ export default function QuizSittingScreen() {
     );
   }
 
-  return <QuizSitting attemptId={attemptId} onScored={setScored} />;
+  return (
+    <QuizSitting key={attemptId} attemptId={attemptId} onScored={setScored} />
+  );
 }
 
 function QuizSitting({
@@ -114,27 +114,35 @@ function QuizSitting({
     fetchPolicy: "network-only",
   });
   const [submit, submitState] = useSubmitQuizAttemptMutation();
-  const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
+  const { me } = useAuth();
+  const draft = useQuizDraft(me?.id, attemptId);
+  const answers = draft.answers;
   const [current, setCurrent] = useState(0);
   const [sendFailed, setSendFailed] = useState(false);
   const pending = useRef(false);
   const paper = paperQuery.data?.quizPaper;
 
   async function send() {
-    if (!paper || pending.current) return;
+    if (!paper || !draft.ready || pending.current) return;
     pending.current = true;
     setSendFailed(false);
     try {
       // Every question goes out, answered or not: a missing answer is wrong, not absent.
+      const submittedAnswers =
+        Date.now() >= Date.parse(paper.expiresAt) || draft.locked
+          ? draft.lock()
+          : answers;
       const payload = paper.questions.map((question) => ({
         questionId: question.id,
-        response: encodeAnswer(question, answers[question.id]),
+        response: encodeAnswer(question, submittedAnswers[question.id]),
       }));
       const { data } = await submit({
         variables: { attemptId, answers: payload },
       });
-      if (data) onScored(data.submitQuizAttempt);
-      else setSendFailed(true);
+      if (data) {
+        await draft.clear().catch(() => undefined);
+        onScored(data.submitQuizAttempt);
+      } else setSendFailed(true);
     } catch {
       setSendFailed(true);
     } finally {
@@ -142,7 +150,10 @@ function QuizSitting({
     }
   }
 
-  const secondsLeft = useCountdown(paper?.expiresAt, () => void send());
+  const secondsLeft = useCountdown(
+    draft.ready ? paper?.expiresAt : null,
+    () => void send(),
+  );
 
   function confirmSubmit() {
     if (!paper) return;
@@ -176,9 +187,9 @@ function QuizSitting({
         }}
       />
       <QueryView
-        loading={paperQuery.loading}
+        loading={paperQuery.loading || !draft.ready}
         error={paperQuery.error}
-        data={paper}
+        data={draft.ready ? paper : undefined}
         onRetry={() => void paperQuery.refetch()}
       >
         {(data) => {
@@ -237,13 +248,23 @@ function QuizSitting({
                 <QuestionView
                   question={question}
                   answer={answers[question.id]}
-                  onChange={(answer) =>
-                    setAnswers((value) => ({ ...value, [question.id]: answer }))
+                  onChange={(answer) => {
+                    if (Date.now() < Date.parse(data.expiresAt))
+                      draft.answer(question.id, answer);
+                  }}
+                  disabled={
+                    submitState.loading || secondsLeft === 0 || draft.locked
                   }
-                  disabled={submitState.loading}
                 />
               </Card>
 
+              <Notice
+                message={
+                  draft.storageError
+                    ? "Chưa lưu được trên thiết bị. Hãy giữ màn hình mở và nộp bài trước khi rời đi."
+                    : null
+                }
+              />
               <Notice
                 message={
                   sendFailed
@@ -391,8 +412,8 @@ function QuizResult({
 
 const styles = StyleSheet.create({
   dot: {
-    width: 32,
-    height: 32,
+    width: 44,
+    height: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,

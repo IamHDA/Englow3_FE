@@ -126,6 +126,68 @@ describe("PersonalSetForm", () => {
       screen.getByRole("button", { name: "Lưu thay đổi" }),
     ).toBeInTheDocument();
   });
+
+  async function preparePastedCards(text: string) {
+    fireEvent.click(screen.getByRole("button", { name: "Nhập thẻ" }));
+    fireEvent.click(await screen.findByLabelText("Dán Quizlet"));
+    fireEvent.change(screen.getByLabelText("Dán danh sách từ và nghĩa"), {
+      target: { value: text },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Đọc văn bản đã dán" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Xem trước" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Dùng các thẻ này" }),
+    );
+    await screen.findByText(/Đã chuẩn bị 1 thẻ/);
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Dùng các thẻ này" }),
+      ).not.toBeInTheDocument(),
+    );
+  }
+
+  it("imports from the untouched default card, keeps metadata, and saves only on form submit", async () => {
+    const { onSubmit } = renderForm();
+    type(/Tên bộ thẻ/, "Quizlet set");
+    type(/Chủ đề/, "Travel");
+
+    await preparePastedCards("river bank\tbờ sông");
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText("river bank")).toBeInTheDocument();
+
+    submit();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const values = onSubmit.mock.calls[0][0] as PersonalSetValues;
+    expect(values.name).toBe("Quizlet set");
+    expect(values.topic).toBe("Travel");
+    expect(values.cards).toHaveLength(1);
+    expect(values.cards[0]).toMatchObject({
+      lemma: "river bank",
+      definitionVi: "bờ sông",
+    });
+  });
+
+  it("appends imported cards without replacing a manual card draft", async () => {
+    const { onSubmit } = renderForm();
+    type(/Tên bộ thẻ/, "Mixed set");
+    type(/Chủ đề/, "Travel");
+    type(/Từ \/ cụm từ/, "boarding pass");
+    type(/Nghĩa tiếng Việt/, "thẻ lên máy bay");
+
+    await preparePastedCards("river bank\tbờ sông");
+    expect(screen.getByLabelText(/Từ \/ cụm từ/)).toHaveValue("boarding pass");
+
+    submit();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const values = onSubmit.mock.calls[0][0] as PersonalSetValues;
+    expect(values.cards).toHaveLength(2);
+    expect(values.cards[0].lemma).toBe("boarding pass");
+    expect(values.cards[1]).toMatchObject({
+      lemma: "river bank",
+      definitionVi: "bờ sông",
+    });
+  });
 });
 
 describe("toPersonalSetInput", () => {

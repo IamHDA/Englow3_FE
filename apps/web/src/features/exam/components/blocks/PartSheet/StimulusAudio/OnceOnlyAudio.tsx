@@ -81,6 +81,8 @@ export function OnceOnlyAudio({
   label,
   autoPlay = false,
   onEnded,
+  onPlay,
+  preload = "none",
 }: {
   src: string;
   /** Định danh ổn định của đoạn âm thanh (URL ký sẵn đổi mỗi lần tải nên không dùng được). */
@@ -91,6 +93,8 @@ export function OnceOnlyAudio({
   autoPlay?: boolean;
   /** The clip played to its end. */
   onEnded?: () => void;
+  onPlay?: () => void;
+  preload?: "none" | "auto";
 }) {
   const { isVi } = useLanguage();
   const audio = useRef<HTMLAudioElement>(null);
@@ -145,9 +149,10 @@ export function OnceOnlyAudio({
         {/* Không có `controls`: người thi không có nút tạm dừng, tua hay phát lại. */}
         <audio
           ref={audio}
-          preload="none"
+          preload={preload}
           src={src}
           controlsList="nodownload noplaybackrate"
+          onPlay={onPlay}
           onContextMenu={(event) => event.preventDefault()}
           onTimeUpdate={(event) => {
             const { currentTime, duration } = event.currentTarget;

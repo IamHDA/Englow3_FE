@@ -1,0 +1,578 @@
+import { Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Alert, View } from "react-native";
+import { fetch } from "expo/fetch";
+import { File } from "expo-file-system";
+import {
+  gradingFeedback,
+  createSectionDraftWriter,
+  isSubmittedAnswers,
+  type SectionSitting,
+  type SectionState,
+  type SectionType,
+  type SubmittedAnswer,
+  type RecordingTicket,
+} from "@englow3/contracts";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { useCountdown } from "@/features/shared/useCountdown";
+import { formatDuration } from "@/features/shared/labels";
+import { useAttemptPaperQuery } from "@/lib/graphql/generated";
+import { rest, RestError } from "@/lib/rest";
+import { useDeviceDraft } from "@/lib/useDeviceDraft";
+import { ExamQuestion, Stimulus } from "@/features/exam/ExamQuestion";
+import { isTyped, type Paper, type ExamAnswer } from "@/features/exam/answers";
+import { useRecorder, ClipPlayer, type Recording } from "@/ui/audio";
+import {
+  AppText,
+  Badge,
+  Button,
+  Card,
+  Chip,
+  ChipRow,
+  LoadingState,
+  Notice,
+  Screen,
+  Section,
+  TextField,
+} from "@/ui/components";
+import { spacing } from "@/ui/theme";
+const labels: Record<SectionType, string> = {
+  LISTENING: "Nghe",
+  READING: "Đọc",
+  WRITING: "Viết",
+  SPEAKING: "Nói",
+};
+export default function SectionSittingScreen() {
+  const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
+  const [initial, setInitial] = useState<SectionSitting | null>(null),
+    [error, setError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    rest<SectionSitting>(`/exam-attempts/${attemptId}/sections`)
+      .then((v) => {
+        if (active) setInitial(v);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attemptId]);
+  return initial ? (
+    <Loaded key={attemptId} initial={initial} />
+  ) : (
+    <Screen>
+      <Stack.Screen options={{ title: "Lượt thi" }} />
+      {error ? (
+        <>
+          <Notice message="Không mở được lượt thi. Kiểm tra mạng rồi thử lại." />
+          <Button
+            title="Thử lại"
+            onPress={() => {
+              setError(false);
+              void rest<SectionSitting>(`/exam-attempts/${attemptId}/sections`)
+                .then(setInitial)
+                .catch(() => setError(true));
+            }}
+          />
+        </>
+      ) : (
+        <LoadingState />
+      )}
+    </Screen>
+  );
+}
+function Loaded({ initial }: { initial: SectionSitting }) {
+  const { me } = useAuth();
+  const [data, setData] = useState(initial),
+    [selected, setSelected] = useState<SectionType | null>(null),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState<string | null>(null);
+  const pending = useRef(false),
+    timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefix = `/exam-attempts/${initial.attemptId}`;
+  const [writer] = useState(() =>
+    createSectionDraftWriter(initial.draftVersion, (type, version, answers) =>
+      rest<SectionSitting>(
+        `/exam-attempts/${initial.attemptId}/sections/${type}/draft`,
+        { method: "PUT", body: { version, answers } },
+      ),
+    ),
+  );
+  const paper = useAttemptPaperQuery({
+    variables: { attemptId: initial.attemptId },
+    fetchPolicy: "network-only",
+  });
+  const current = data.sections.find((s) => s.type === selected);
+  const seconds = useCountdown(
+    current?.status === "IN_PROGRESS" ? current.expiresAt : null,
+    () => {
+      void rest<SectionSitting>(`${prefix}/sections`)
+        .then(setData)
+        .catch(() =>
+          setError("Chưa cập nhật được trạng thái hết giờ. Thử tải lại."),
+        );
+    },
+  );
+  useEffect(() => {
+    const tick = setInterval(() => {
+      if (!pending.current)
+        void rest<SectionSitting>(
+          `/exam-attempts/${initial.attemptId}/sections`,
+        )
+          .then(setData)
+          .catch(() => undefined);
+    }, 10000);
+    return () => clearInterval(tick);
+  }, [initial.attemptId]);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  function explain(f: unknown) {
+    return f instanceof RestError && f.code === "EXAM_DRAFT_CHANGED"
+      ? "Bản nháp đã đổi từ nơi khác. Mở lại lượt thi để tải bản mới nhất."
+      : "Chưa lưu được thay đổi. Kiểm tra mạng rồi bấm Lưu lại. Nháp trên thiết bị vẫn được giữ khi bộ nhớ khả dụng.";
+  }
+  async function flush() {
+    if (timer.current) clearTimeout(timer.current);
+    const result = await writer.flush();
+    if (result) setData(result);
+  }
+  async function act(
+    type: SectionType,
+    action: "open" | "submit",
+    answers?: SubmittedAnswer[],
+  ) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      if (action !== "submit" || seconds === null || seconds > 0) await flush();
+      if (
+        action === "open" &&
+        data.sections.find((s) => s.type === type)?.status !== "NOT_STARTED"
+      ) {
+        setSelected(type);
+        return;
+      }
+      const result = await rest<SectionSitting>(
+        `${prefix}/sections/${type}/${action}`,
+        {
+          method: "POST",
+          ...(action === "submit" ? { body: { answers: answers ?? [] } } : {}),
+        },
+      );
+      setData(result);
+      setSelected(type);
+    } catch (f) {
+      setError(explain(f));
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  function changed(type: SectionType, answers: SubmittedAnswer[]) {
+    writer.enqueue(type, answers);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      void flush()
+        .then(() => setError(null))
+        .catch((f) => setError(explain(f)));
+    }, 600);
+  }
+  const section = paper.data?.attemptPaper.sections.find(
+    (s) => s.sectionType === selected,
+  );
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: data.title }} />
+      <AppText variant="heading">{data.title}</AppText>
+      <Badge label={data.status} />
+      <AppText tone="muted">
+        Hạn nộp:{" "}
+        {data.deadlineAt
+          ? new Date(data.deadlineAt).toLocaleString("vi-VN")
+          : "—"}
+        . Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ hệ
+        thống nộp nháp đã lưu cuối cùng.
+      </AppText>
+      {data.overallBand != null ? (
+        <AppText variant="heading">
+          Band ước tính: {data.overallBand}
+          {data.status !== "SCORED" ? " · tạm thời" : ""}
+        </AppText>
+      ) : null}
+      <Notice message={error} />
+      {error ? (
+        <Button
+          title="Lưu lại"
+          disabled={busy}
+          onPress={() =>
+            void flush()
+              .then(() => setError(null))
+              .catch((f) => setError(explain(f)))
+          }
+        />
+      ) : null}
+      <ChipRow>
+        {data.sections.map((s) => (
+          <Chip
+            key={s.id}
+            label={`${labels[s.type]} · ${s.status}${s.band != null ? ` · ${s.band}` : ""}`}
+            selected={s.type === selected}
+            onPress={() => {
+              if (!busy) void act(s.type, "open");
+            }}
+          />
+        ))}
+      </ChipRow>
+      {paper.error ? (
+        <>
+          <Notice message="Không tải được đề bài." />
+          <Button title="Thử lại" onPress={() => void paper.refetch()} />
+        </>
+      ) : null}
+      {section && current ? (
+        <Editor
+          key={section.id}
+          owner={me?.id}
+          attemptId={initial.attemptId}
+          section={section}
+          state={current}
+          initialAnswers={data.draftAnswers}
+          results={data.answers}
+          busy={busy}
+          seconds={seconds}
+          onChange={(v) => changed(current.type, v)}
+          onSubmit={(v) => void act(current.type, "submit", v)}
+          onBusy={setBusy}
+        />
+      ) : null}
+      {data.status === "AWAITING_GRADES" ? (
+        <Notice
+          tone="info"
+          message="Bài viết/nói đang chờ AI hoặc giáo viên chấm. Bạn có thể rời trang và quay lại xem phản hồi."
+        />
+      ) : null}
+    </Screen>
+  );
+}
+function Editor({
+  owner,
+  attemptId,
+  section,
+  state,
+  initialAnswers,
+  results,
+  busy,
+  seconds,
+  onChange,
+  onSubmit,
+  onBusy,
+}: {
+  owner?: string;
+  attemptId: string;
+  section: Paper["sections"][number];
+  state: SectionState;
+  initialAnswers: SubmittedAnswer[];
+  results: SectionSitting["answers"];
+  busy: boolean;
+  seconds: number | null;
+  onChange: (v: SubmittedAnswer[]) => void;
+  onSubmit: (v: SubmittedAnswer[]) => void;
+  onBusy: (v: boolean) => void;
+}) {
+  const ids = new Set(
+    section.parts.flatMap((p) =>
+      p.questionSets.flatMap((s) => s.questions.map((q) => q.id)),
+    ),
+  );
+  const draft = useDeviceDraft(
+    owner,
+    `section:${attemptId}:${section.id}`,
+    initialAnswers.filter((v) => ids.has(v.questionId)),
+    isSubmittedAnswers,
+  );
+  const { markSaved } = draft;
+  useEffect(() => {
+    if (state.status !== "IN_PROGRESS" && state.status !== "NOT_STARTED")
+      markSaved();
+  }, [state.status, markSaved]);
+  const answers = draft.value;
+  const locked =
+    busy || !draft.ready || state.status !== "IN_PROGRESS" || seconds === 0;
+  function change(id: string, value: Partial<SubmittedAnswer>) {
+    if (locked) return;
+    const old = answers.find((v) => v.questionId === id) ?? {
+      questionId: id,
+      selectedOptionIds: [],
+    };
+    const next = [
+      ...answers.filter((v) => v.questionId !== id),
+      { ...old, ...value },
+    ];
+    draft.setValue(next);
+    onChange(next);
+  }
+  function choice(id: string, value: ExamAnswer | undefined) {
+    change(id, {
+      selectedOptionIds:
+        typeof value === "string" ? [value] : Array.isArray(value) ? value : [],
+      textAnswer: isTyped(value) ? value.text : null,
+    });
+  }
+  return (
+    <Section
+      title={`${labels[state.type]}${seconds != null ? ` · ${formatDuration(seconds)}` : ""}`}
+    >
+      {draft.restored ? (
+        <Notice
+          tone="info"
+          message="Đã khôi phục bản nháp trên thiết bị. Bấm Lưu nháp để gửi nội dung khôi phục lên máy chủ."
+        />
+      ) : null}
+      <Notice
+        message={
+          draft.storageError
+            ? "Chưa lưu được nháp trên thiết bị. Hãy giữ màn hình mở và lưu lên máy chủ trước khi rời đi."
+            : null
+        }
+      />
+      {section.parts.map((part) => (
+        <View key={part.id} style={{ marginBottom: spacing.lg }}>
+          <AppText variant="heading">{part.title}</AppText>
+          <AppText>{part.instruction}</AppText>
+          <Stimulus
+            content={part.content}
+            audioUrl={part.audioUrl}
+            imageUrl={part.imageUrl}
+          />
+          {part.questionSets.map((set) => (
+            <View key={set.id}>
+              <AppText variant="label">{set.title}</AppText>
+              <AppText>{set.instruction}</AppText>
+              <Stimulus
+                content={set.content}
+                audioUrl={set.audioUrl}
+                imageUrl={set.imageUrl}
+              />
+              {set.questions.map((q) => {
+                const answer = answers.find((a) => a.questionId === q.id),
+                  result = results.find((r) => r.questionId === q.id);
+                return (
+                  <Card key={q.id} style={{ marginBottom: spacing.md }}>
+                    <AppText variant="label">
+                      {q.numberFrom}. {q.content}
+                    </AppText>
+                    {q.questionType === "WRITTEN_RESPONSE" ? (
+                      <>
+                        <TextField
+                          label="Bài viết"
+                          value={answer?.textAnswer ?? result?.textAnswer ?? ""}
+                          multiline
+                          maxLength={30000}
+                          editable={!locked}
+                          onChangeText={(text) =>
+                            change(q.id, { textAnswer: text })
+                          }
+                        />
+                        <AppText tone="muted">
+                          {
+                            (answer?.textAnswer ?? "")
+                              .trim()
+                              .split(/\s+/)
+                              .filter(Boolean).length
+                          }{" "}
+                          từ
+                        </AppText>
+                      </>
+                    ) : q.questionType === "SPOKEN_RESPONSE" ? (
+                      <RecordingInput
+                        attemptId={attemptId}
+                        questionId={q.id}
+                        limit={part.orderNo === 2 ? 120 : 180}
+                        disabled={locked}
+                        onBusy={onBusy}
+                        accepted={!!answer?.audioUploadId}
+                        existingUrl={result?.audioUrl ?? null}
+                        onUploaded={(id) => {
+                          if (state.status !== "IN_PROGRESS") return;
+                          const next = [
+                            ...answers.filter((v) => v.questionId !== q.id),
+                            {
+                              questionId: q.id,
+                              selectedOptionIds: [],
+                              audioUploadId: id,
+                            },
+                          ];
+                          draft.setValue(next);
+                          onChange(next);
+                        }}
+                      />
+                    ) : (
+                      <ExamQuestion
+                        question={q}
+                        set={set}
+                        disabled={locked}
+                        answer={
+                          answer?.textAnswer != null
+                            ? { text: answer.textAnswer }
+                            : q.questionType === "MULTIPLE_CHOICE"
+                              ? answer?.selectedOptionIds
+                              : answer?.selectedOptionIds[0]
+                        }
+                        onChange={(v) => choice(q.id, v)}
+                      />
+                    )}
+                    {result?.report ? (
+                      <Feedback report={result.report} />
+                    ) : null}
+                  </Card>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      ))}
+      {state.status === "IN_PROGRESS" ? (
+        <>
+          <Button
+            title="Lưu nháp"
+            disabled={locked}
+            onPress={() => onChange(answers)}
+          />
+          <Button
+            title="Nộp phần này"
+            disabled={busy || !draft.ready}
+            onPress={() =>
+              Alert.alert(
+                "Nộp phần này?",
+                "Sau khi nộp bạn không thể sửa đáp án.",
+                [
+                  { text: "Làm tiếp", style: "cancel" },
+                  { text: "Nộp bài", onPress: () => onSubmit(answers) },
+                ],
+              )
+            }
+          />
+        </>
+      ) : null}
+    </Section>
+  );
+}
+function RecordingInput({
+  attemptId,
+  questionId,
+  limit,
+  disabled,
+  onBusy,
+  onUploaded,
+  accepted,
+  existingUrl,
+}: {
+  attemptId: string;
+  questionId: string;
+  limit: number;
+  disabled: boolean;
+  onBusy: (v: boolean) => void;
+  onUploaded: (id: string) => void;
+  accepted: boolean;
+  existingUrl: string | null;
+}) {
+  const [recording, setRecording] = useState<Recording | null>(null),
+    [sending, setSending] = useState(false),
+    [error, setError] = useState<string | null>(null);
+  const flight = useRef(false);
+  const recorder = useRecorder(limit, setRecording);
+  useEffect(() => {
+    onBusy(recorder.isRecording || sending);
+    return () => onBusy(false);
+  }, [recorder.isRecording, sending, onBusy]);
+  async function upload() {
+    if (!recording || flight.current) return;
+    flight.current = true;
+    setSending(true);
+    setError(null);
+    try {
+      const ticket = await rest<RecordingTicket>(
+        `/exam-attempts/${attemptId}/recordings`,
+        {
+          method: "POST",
+          body: { questionId, contentLength: recording.bytes.length },
+        },
+      );
+      const response = await fetch(ticket.uploadUrl, {
+        method: "PUT",
+        headers: { "content-type": "audio/wav" },
+        body: new Uint8Array(recording.bytes),
+      });
+      if (!response.ok) throw new Error("upload");
+      await rest(
+        `/exam-attempts/${attemptId}/recordings/${ticket.uploadId}/seal`,
+        { method: "POST" },
+      );
+      onUploaded(ticket.uploadId);
+      try {
+        const file = new File(recording.uri);
+        if (file.exists) file.delete();
+      } catch {
+        /* Cache cleanup can be retried by the OS. */
+      }
+    } catch {
+      setError(
+        "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
+      );
+    } finally {
+      flight.current = false;
+      setSending(false);
+    }
+  }
+  return (
+    <View>
+      <AppText tone="muted">
+        Tối đa {limit} giây · {recorder.seconds} giây{" "}
+        {accepted ? "· Đã lưu bản ghi" : ""}
+      </AppText>
+      <Notice message={error ?? recorder.error} />
+      {recording?.uri || existingUrl ? (
+        <ClipPlayer url={recording?.uri ?? existingUrl ?? ""} />
+      ) : null}
+      <Button
+        title={recorder.isRecording ? "Dừng ghi" : "Ghi âm"}
+        disabled={(disabled && !recorder.isRecording) || sending}
+        onPress={() => {
+          if (recorder.isRecording) void recorder.stop().then(setRecording);
+          else {
+            setRecording(null);
+            void recorder.start();
+          }
+        }}
+      />
+      <Button
+        title="Lưu bản ghi"
+        disabled={disabled || !recording || recorder.isRecording}
+        loading={sending}
+        onPress={() => void upload()}
+      />
+    </View>
+  );
+}
+function Feedback({ report }: { report: string }) {
+  const parsed = gradingFeedback(report);
+  if (!parsed) return null;
+  return (
+    <View>
+      <AppText>{parsed.summary}</AppText>
+      {parsed.criteria.map((c) => (
+        <AppText key={c.key} tone="muted">
+          {c.feedback}
+        </AppText>
+      ))}
+    </View>
+  );
+}

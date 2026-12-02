@@ -93,7 +93,9 @@ export function useStudySession<T extends { id: string }>(
   const accuracy =
     reviewed === 0
       ? 0
-      : Math.round(((counts.good + counts.easy) / reviewed) * 100);
+      : Math.round(
+          ((counts.hard + counts.good + counts.easy) / reviewed) * 100,
+        );
 
   return {
     card,

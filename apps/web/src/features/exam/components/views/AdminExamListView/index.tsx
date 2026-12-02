@@ -144,8 +144,8 @@ export function AdminExamListView() {
         <Stack gap={4}>
           <Group justify="space-between">
             <PageHeader title={tr("Quản lý đề thi", "Exams")} />
-            <Button component={Link} href={`/admin/content/editor/EXAM/new`}>
-              {tr("Tạo mới", "Create")}
+            <Button component={Link} href="/admin/exams/import">
+              {tr("Tạo / Nhập đề", "Create / Import")}
             </Button>
           </Group>
           {!canReview && (

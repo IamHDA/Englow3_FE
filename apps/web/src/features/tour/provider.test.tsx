@@ -98,7 +98,7 @@ beforeEach(() => {
 describe("UserTourProvider", () => {
   it("highlights a real control for a learner whose application UUID differs from the Supabase UUID", async () => {
     renderTour();
-    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(await screen.findByRole("dialog")).toBeVisible();
     expect(screen.getByText("Bài kiểm tra đầu vào")).toBeVisible();
     await waitFor(() =>
       expect(
@@ -107,20 +107,20 @@ describe("UserTourProvider", () => {
     );
   });
 
-  it("allows manual guidance if the status request failed, without reopening automatically", () => {
+  it("allows manual guidance if the status request failed, without reopening automatically", async () => {
     state.statusError = new Error("Service unavailable");
     renderTour();
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Replay tour" }));
-    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(await screen.findByRole("dialog")).toBeVisible();
   });
 
-  it("does not interrupt password recovery", () => {
+  it("does not interrupt password recovery", async () => {
     state.pathname = "/auth/reset";
     renderTour();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
-  it("waits until learner onboarding has finished", () => {
+  it("waits until learner onboarding has finished", async () => {
     state.requiresOnboarding = true;
     renderTour();
 
@@ -130,8 +130,8 @@ describe("UserTourProvider", () => {
   it("shows nine anchored learner steps and persists a skip", async () => {
     renderTour();
 
-    expect(screen.getByText("Bước 1 / 9")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua" }));
+    expect(await screen.findByText("Bước 1 / 9")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Bỏ qua" }));
 
     await waitFor(() => expect(state.complete).toHaveBeenCalledOnce());
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -139,7 +139,7 @@ describe("UserTourProvider", () => {
 
   it("moves the highlight to the next button and back without saving completion", async () => {
     renderTour();
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Tiếp" }));
     await waitFor(() =>
       expect(
         document.querySelector('[data-tour-highlight="learner-daily-path"]'),
@@ -167,7 +167,7 @@ describe("UserTourProvider", () => {
     expect(state.complete).not.toHaveBeenCalled();
   });
 
-  it("does not interrupt a sitting and returns to the tour home only on explicit replay", () => {
+  it("does not interrupt a sitting and returns to the tour home only on explicit replay", async () => {
     state.pathname = "/exams/in-progress";
     renderTour();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -179,18 +179,18 @@ describe("UserTourProvider", () => {
   it("allows a temporary close if completion cannot be saved", async () => {
     state.complete.mockRejectedValue(new Error("Backend unavailable"));
     renderTour();
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Bỏ qua" }));
     fireEvent.click(await screen.findByRole("button", { name: "Đóng tạm" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("shows the staff tour only inside administration", () => {
+  it("shows the staff tour only inside administration", async () => {
     state.role = Role.STAFF;
     state.pathname = "/admin";
     renderTour();
 
-    expect(screen.getByText("Bước 1 / 4")).toBeTruthy();
-    expect(screen.getByText("Xem tổng quan công việc")).toBeTruthy();
+    expect(await screen.findByText("Bước 1 / 4")).toBeTruthy();
+    expect(await screen.findByText("Xem tổng quan công việc")).toBeTruthy();
   });
 
   it("lets an admin replay a completed tour without writing again", async () => {
@@ -201,8 +201,8 @@ describe("UserTourProvider", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Replay tour" }));
-    expect(screen.getByText("Bước 1 / 4")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua" }));
+    expect(await screen.findByText("Bước 1 / 4")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Bỏ qua" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(state.complete).not.toHaveBeenCalled();

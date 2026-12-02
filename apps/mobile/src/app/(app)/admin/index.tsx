@@ -29,6 +29,12 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    title: "Chấm bài theo đề thi",
+    subtitle: "Writing/Speaking theo section, phân công và lịch sử sửa điểm",
+    icon: "school-outline",
+    href: "/admin/gradings",
+  },
+  {
     title: "Chấm bài Nói & Viết",
     subtitle: "Hàng chờ giáo viên chấm",
     icon: "school-outline",

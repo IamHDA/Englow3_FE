@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { computeProgressiveFeedback, computeWordDiff } from "./diff";
+import {
+  computeDictationSessionScore,
+  computeProgressiveFeedback,
+  computeWordDiff,
+} from "./diff";
 
 describe("computeWordDiff", () => {
   it("returns 100% accuracy on exact match ignoring punctuation and case", () => {
@@ -35,6 +39,118 @@ describe("computeWordDiff", () => {
     expect(res.correctWordsCount).toBe(0);
     expect(res.items.length).toBe(2);
     expect(res.items.every((it) => it.type === "missing")).toBe(true);
+  });
+
+  it("matches the scorer's two-decimal accuracy for fractional scores", () => {
+    const res = computeWordDiff(
+      "The cat sat on the mat.",
+      "The cat sat on a mat.",
+    );
+
+    expect(res.accuracyPercent).toBe(83.33);
+  });
+
+  it("scores an empty expected sentence as zero and marks entered words extra", () => {
+    const res = computeWordDiff("", "guess");
+
+    expect(res.accuracyPercent).toBe(0);
+    expect(res.mistakesCount).toBe(1);
+    expect(res.items).toEqual([
+      { text: "guess", type: "extra", actual: "guess" },
+    ]);
+  });
+});
+
+describe("computeDictationSessionScore", () => {
+  it("uses the longer expected or actual word count when there are extras", () => {
+    const score = computeDictationSessionScore([
+      computeWordDiff("the cat sat", "the cat sat on mat"),
+    ]);
+
+    expect(score.correctWordsCount).toBe(3);
+    expect(score.totalWordsCount).toBe(5);
+    expect(score.accuracyPercent).toBe(60);
+    expect(score.breakdown).toEqual({
+      correctPercent: 60,
+      incorrectPercent: 40,
+      missingPercent: 0,
+    });
+  });
+
+  it("counts missing words in the score denominator and the missing category", () => {
+    const score = computeDictationSessionScore([
+      computeWordDiff("the cat sat", "the cat"),
+    ]);
+
+    expect(score.correctWordsCount).toBe(2);
+    expect(score.totalWordsCount).toBe(3);
+    expect(score.accuracyPercent).toBe(66.67);
+    expect(score.breakdown).toEqual({
+      correctPercent: 67,
+      incorrectPercent: 0,
+      missingPercent: 33,
+    });
+  });
+
+  it("counts a substitution once as wrong", () => {
+    const score = computeDictationSessionScore([
+      computeWordDiff("the cat sat", "the dog sat"),
+    ]);
+
+    expect(score.correctWordsCount).toBe(2);
+    expect(score.totalWordsCount).toBe(3);
+    expect(score.accuracyPercent).toBe(66.67);
+    expect(score.breakdown).toEqual({
+      correctPercent: 67,
+      incorrectPercent: 33,
+      missingPercent: 0,
+    });
+  });
+
+  it("keeps missing and extra alignment categories disjoint", () => {
+    const score = computeDictationSessionScore([
+      computeWordDiff("a b c", "a x b"),
+    ]);
+
+    expect(score.correctWordsCount).toBe(2);
+    expect(score.totalWordsCount).toBe(3);
+    expect(score.accuracyPercent).toBe(66.67);
+    expect(score.breakdown).toEqual({
+      correctPercent: 50,
+      incorrectPercent: 25,
+      missingPercent: 25,
+    });
+    expect(
+      score.breakdown.correctPercent +
+        score.breakdown.incorrectPercent +
+        score.breakdown.missingPercent,
+    ).toBe(100);
+  });
+
+  it("aggregates each sentence using its own scoring denominator", () => {
+    const score = computeDictationSessionScore([
+      computeWordDiff("a b", "a b c d"),
+      computeWordDiff("x y z", "x y"),
+    ]);
+
+    expect(score.correctWordsCount).toBe(4);
+    expect(score.totalWordsCount).toBe(7);
+    expect(score.accuracyPercent).toBe(57.14);
+  });
+
+  it("returns zero score and empty percentages with no results", () => {
+    const score = computeDictationSessionScore([]);
+
+    expect(score).toEqual({
+      correctWordsCount: 0,
+      totalWordsCount: 0,
+      accuracyPercent: 0,
+      breakdown: {
+        correctPercent: 0,
+        incorrectPercent: 0,
+        missingPercent: 0,
+      },
+    });
   });
 });
 

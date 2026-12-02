@@ -69,6 +69,8 @@ export function contentSecurityPolicy({
     // blob: is the recording the learner just made, played back before upload.
     `media-src 'self' blob: https:${local}`,
     "font-src 'self' data:",
+    // The Excel reader's trusted decompression worker is generated from the bundled code.
+    "worker-src 'self' blob:",
     `connect-src 'self' https: wss:${local}${websocket}`,
     "object-src 'none'",
     "base-uri 'self'",

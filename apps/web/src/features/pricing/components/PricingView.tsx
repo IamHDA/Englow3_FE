@@ -14,6 +14,7 @@ import {
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { CheckoutPanel } from "@/features/billing/CheckoutPanel";
 
 import { CONTACT_EMAIL } from "@/features/legal";
 import { Page, PageHeader } from "@/shared/components/Page";
@@ -91,6 +92,7 @@ export function PricingView({ plans, live }: { plans: Plan[]; live: boolean }) {
   const { language } = useLanguage();
   const c = copy[language];
   const [period, setPeriod] = useState<Period>("monthly");
+  const [checkoutAvailable, setCheckoutAvailable] = useState(false);
   const free = plans.find((plan) => plan.code === "FREE");
   const pro = plans.find((plan) => plan.code === "PRO");
   const saving =
@@ -189,7 +191,16 @@ export function PricingView({ plans, live }: { plans: Plan[]; live: boolean }) {
                   c.keepData,
                 ]}
               />
-              {CONTACT_EMAIL ? (
+              {checkoutAvailable ? (
+                <Button
+                  component="a"
+                  href="#checkout"
+                  color="orange"
+                  radius="md"
+                >
+                  {language === "vi" ? "Thanh toán Pro" : "Pro checkout"}
+                </Button>
+              ) : CONTACT_EMAIL ? (
                 <Button
                   component="a"
                   href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Englow3 Pro")}`}
@@ -204,12 +215,23 @@ export function PricingView({ plans, live }: { plans: Plan[]; live: boolean }) {
                 </Button>
               )}
               <Text size="xs" c="ink.6">
-                {c.paymentNote} {c.referencePrices}
+                {checkoutAvailable ? (
+                  language === "vi" ? (
+                    "Xác nhận giá và chu kỳ trong phần thanh toán bên dưới."
+                  ) : (
+                    "Confirm the price and billing period in the checkout below."
+                  )
+                ) : (
+                  <>
+                    {c.paymentNote} {c.referencePrices}
+                  </>
+                )}
               </Text>
             </Stack>
           </Paper>
         )}
       </SimpleGrid>
+      <CheckoutPanel onAvailable={setCheckoutAvailable} />
 
       <Text size="sm">
         <Link href="/terms" className={classes.link}>

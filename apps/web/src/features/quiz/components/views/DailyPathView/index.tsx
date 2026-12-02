@@ -60,7 +60,10 @@ export function DailyPathView({ initialTab = "roadmap" }: DailyPathViewProps) {
     loading: pathLoading,
     error: pathError,
     refetch: refetchPath,
-  } = useDailyPathQuery({ fetchPolicy: "cache-and-network" });
+  } = useDailyPathQuery({
+    skip: activeTab !== "roadmap",
+    fetchPolicy: "cache-and-network",
+  });
 
   const path = pathData?.dailyPath;
 

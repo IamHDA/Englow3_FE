@@ -1,14 +1,14 @@
 import type { LearnerAttemptStatus } from "../../generated/graphql.js";
 import type { paths } from "../../generated/backend-openapi.js";
 
-// mirrors GET /api/admin/exams/{id}/... etc. Admin-side exam list/detail.
+// Admin exam catalogue.
 export type ExamPageResponse =
   paths["/api/admin/exams"]["get"]["responses"][200]["content"]["application/json"];
 export type ExamListItemResponse = ExamPageResponse["items"][number];
 
-// mirrors ExamResponse (POST create/publish/archive, PUT update) exactly as the backend returns it
+// Review actions return the same exam metadata.
 export type ExamResponse =
-  paths["/api/admin/exams"]["post"]["responses"][201]["content"]["application/json"];
+  paths["/api/admin/exams/{id}/publish"]["post"]["responses"][200]["content"]["application/json"];
 
 // mirrors GET /api/exams (learner search) - returns published exams
 type RawLearnerExamPageResponse =

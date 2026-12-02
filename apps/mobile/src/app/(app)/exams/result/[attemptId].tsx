@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, router, useLocalSearchParams } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
 
 import { questionNumberLabel } from "@/features/exam/answers";
@@ -31,6 +32,14 @@ export default function ExamResultScreen() {
     variables: { id: attemptId },
     fetchPolicy: "cache-and-network",
   });
+
+  useEffect(() => {
+    if (result.data?.examAttempt.deadlineAt)
+      router.replace({
+        pathname: "/exams/sections/[attemptId]",
+        params: { attemptId },
+      });
+  }, [result.data?.examAttempt.deadlineAt, attemptId]);
 
   return (
     <Screen>

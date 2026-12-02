@@ -122,10 +122,6 @@ export const tutorResolvers = {
       ctx.requireToken();
       return ctx.apis.tutorApi.getReply(args.conversationId, args.messageId);
     },
-    tutorConversations: (_, __, ctx) => {
-      ctx.requireToken();
-      return ctx.apis.tutorApi.getConversations();
-    },
     tutorConversation: (_, args, ctx) => {
       ctx.requireToken();
       return ctx.apis.tutorApi.getConversation(args.id);

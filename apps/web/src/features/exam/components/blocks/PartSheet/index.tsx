@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import {
   Box,
   Button,
@@ -29,6 +29,9 @@ import { hasSetMaterial } from "../../../examParts";
 import { QuestionCard } from "../QuestionCard";
 import { GapText } from "../../parts/GapText";
 import { StimulusAudio } from "./StimulusAudio";
+import { AnswerPause } from "./AnswerPause";
+import { listeningClips } from "../../../listeningSequence";
+import { useListeningSequence } from "../../../hooks/useListeningSequence";
 import classes from "./PartSheet.module.css";
 
 type Section = ExamPaper["sections"][number];
@@ -36,6 +39,7 @@ type Part = Section["parts"][number];
 
 export interface PartSheetProps {
   section: Section;
+  certificateType?: string | null;
   part: Part;
   answers: ExamAnswers;
   flaggedIds: ReadonlySet<string>;
@@ -69,12 +73,13 @@ export interface PartSheetProps {
  * each question set - a set with material of its own is one block, the
  * material on top and its questions under it.
  *
- * The clips on the page play in order: once one ends, the next one starts.
+ * Clips play in order, with TOEIC answer time after each complete question set.
  * The first starts by itself only when the learner went on to this part, so
  * looking at a part ahead of time does not use up a clip heard once.
  */
 export function PartSheet({
   section,
+  certificateType,
   part,
   answers,
   flaggedIds,
@@ -92,28 +97,21 @@ export function PartSheet({
   const { t, isVi } = useLanguage();
   const isListening = section.sectionType.toUpperCase().includes("LISTEN");
 
-  // The clips of the page in the order they are heard: the part's, then each set's.
-  const clipIds = [
-    ...(part.audioUrl ? [`part-${part.id}`] : []),
-    ...part.questionSets
-      .filter((set) => set.audioUrl)
-      .map((set) => `set-${set.id}`),
-  ];
-  const [autoClip, setAutoClip] = useState<string | null>(
-    autoPlayFirstClip ? (clipIds[0] ?? null) : null,
+  const clips = useMemo(
+    () => listeningClips(part, certificateType, section.sectionType),
+    [part, certificateType, section.sectionType],
   );
-  const playNextAfter = (clipId: string) => {
-    const next = clipIds[clipIds.indexOf(clipId) + 1];
-    if (next) setAutoClip(next);
-  };
+  const sequence = useListeningSequence(clips, autoPlayFirstClip);
   const audioFor = (clipId: string, src: string) => (
     <StimulusAudio
       src={src}
       audioId={clipId}
       label={t.exam.audioStimulus}
       onceForAttempt={audioOnceForAttempt}
-      autoPlay={autoClip === clipId}
-      onEnded={() => playNextAfter(clipId)}
+      autoPlay={sequence.autoClip === clipId}
+      onPlay={() => sequence.onClipStarted(clipId)}
+      onEnded={() => sequence.onClipEnded(clipId)}
+      preload={sequence.answerPause?.nextId === clipId ? "auto" : "none"}
     />
   );
 
@@ -263,6 +261,13 @@ export function PartSheet({
                         </Text>
                       </Group>
                       {audioFor(`set-${questionSet.id}`, questionSet.audioUrl)}
+                      {sequence.answerPause?.clipId ===
+                        `set-${questionSet.id}` && (
+                        <AnswerPause
+                          expiresAt={sequence.answerPause.expiresAt}
+                          last={sequence.answerPause.nextId === null}
+                        />
+                      )}
                     </Box>
                   )}
                 </Box>

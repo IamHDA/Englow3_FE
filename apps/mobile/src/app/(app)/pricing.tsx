@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { CheckoutPanel } from "@/features/billing/CheckoutPanel";
 import { useEffect, useState } from "react";
 
 import {
@@ -14,7 +15,6 @@ import {
   Card,
   ErrorState,
   LoadingState,
-  Notice,
   Row,
   Screen,
 } from "@/ui/components";
@@ -100,9 +100,12 @@ export default function PricingScreen() {
               </AppText>
             </Card>
           ))}
-          <Notice
-            tone="info"
-            message="Thanh toán trong ứng dụng sắp ra mắt. Liên hệ đội ngũ Englow3 nếu bạn muốn dùng gói Pro."
+          <CheckoutPanel
+            onPaid={() => {
+              void fetchSubscription()
+                .then(setSubscription)
+                .catch(() => undefined);
+            }}
           />
         </>
       )}

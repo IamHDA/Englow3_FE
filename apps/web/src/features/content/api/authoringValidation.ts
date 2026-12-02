@@ -8,6 +8,7 @@ import {
   sentenceFields,
 } from "../components/blocks/AuthoringFields";
 import { ExamQuestionKind } from "../constants/examQuestionTypes";
+import { sumExamScores } from "../examDocument";
 
 export function validateAuthoring(
   kind: AuthoringKind,
@@ -74,18 +75,29 @@ export function validateAuthoring(
         "Chọn phiên bản chứng chỉ tương ứng.",
         "Choose a matching certificate variant.",
       );
-    const total =
-      document.content?.sections?.reduce((n, s) => n + s.maxRawScore, 0) ?? 0;
+    const total = sumExamScores(
+      document.content?.sections?.map((s) => s.maxRawScore) ?? [],
+    );
+    if (total > 999999.99)
+      invalid(
+        "maxRawScore",
+        "Tổng điểm vượt giới hạn lưu trữ.",
+        "Total points exceed the supported scale.",
+      );
     if (
       metadata.passScore != null &&
       (!Number.isFinite(metadata.passScore) ||
         metadata.passScore < 0 ||
-        metadata.passScore > total)
+        metadata.passScore > total ||
+        metadata.passScore > 9999.9 ||
+        Math.abs(
+          metadata.passScore * 10 - Math.round(metadata.passScore * 10),
+        ) > 0.000001)
     )
       invalid(
         "passScore",
-        "Điểm đạt phải trong thang điểm của đề.",
-        "Passing score must be within the exam score range.",
+        "Điểm đạt phải trong thang điểm của đề, tối đa 9.999,9 và một chữ số thập phân.",
+        "Passing score must be within the exam score range, up to 9999.9 with one decimal place.",
       );
   }
   for (const key of kind === "FLASHCARD_SET"
@@ -230,10 +242,58 @@ export function validateAuthoring(
           set.questions.forEach((q, ji) => {
             const p = `${setPath}.questions[${ji}]`;
             if (!q.content.trim()) errors[`${p}.content`] = required;
-            if (!Number.isFinite(q.maxRawScore) || q.maxRawScore <= 0)
+            if (
+              !Number.isFinite(q.maxRawScore) ||
+              q.maxRawScore < 0.01 ||
+              q.maxRawScore > 999999.99 ||
+              Math.abs(q.maxRawScore * 100 - Math.round(q.maxRawScore * 100)) >
+                0.000001
+            )
               errors[`${p}.maxRawScore`] = isVi
-                ? "Điểm phải lớn hơn 0."
-                : "Points must be greater than zero.";
+                ? "Điểm từ 0,01 đến 999.999,99, tối đa hai chữ số thập phân."
+                : "Points must be 0.01–999999.99 with at most two decimal places.";
+            const productive = [
+              ExamQuestionKind.WRITTEN_RESPONSE,
+              ExamQuestionKind.SPOKEN_RESPONSE,
+            ].includes(
+              q.questionType as "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE",
+            );
+            if (productive) {
+              if (
+                q.questionType !==
+                (section.sectionType === "WRITING"
+                  ? ExamQuestionKind.WRITTEN_RESPONSE
+                  : section.sectionType === "SPEAKING"
+                    ? ExamQuestionKind.SPOKEN_RESPONSE
+                    : "")
+              )
+                errors[`${p}.questionType`] = isVi
+                  ? "Dạng câu không phù hợp kỹ năng."
+                  : "The answer type must match the section.";
+              if (
+                q.options.length ||
+                q.acceptedAnswers?.length ||
+                q.matchingLabels?.length
+              )
+                errors[`${p}.options`] = isVi
+                  ? "Câu tự luận/ghi âm không dùng đáp án chọn hoặc điền từ."
+                  : "Written and spoken responses cannot have answer keys.";
+              if (
+                q.minimumWords != null &&
+                (q.questionType !== ExamQuestionKind.WRITTEN_RESPONSE ||
+                  !Number.isInteger(q.minimumWords) ||
+                  q.minimumWords < 1 ||
+                  q.minimumWords > 1000)
+              )
+                errors[`${p}.minimumWords`] = isVi
+                  ? "Số từ tối thiểu của bài viết từ 1–1000."
+                  : "Written minimum words must be 1–1000.";
+              return;
+            }
+            if (["WRITING", "SPEAKING"].includes(section.sectionType))
+              errors[`${p}.questionType`] = isVi
+                ? "Chọn dạng bài viết hoặc ghi âm cho kỹ năng này."
+                : "Choose a written or spoken response for this section.";
             if (q.questionType === ExamQuestionKind.TEXT_ENTRY) {
               if (!(q.acceptedAnswers ?? []).some((a) => a.text.trim()))
                 errors[`${p}.acceptedAnswers`] = isVi

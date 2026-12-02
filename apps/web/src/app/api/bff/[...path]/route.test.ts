@@ -69,6 +69,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -118,7 +119,7 @@ describe("/api/bff/[...path]", () => {
 
   it.each([
     ["GET", `rest/admin/authoring/EXAM/${UUID}`, ""],
-    ["PUT", `rest/admin/authoring/EXAM/${UUID}/content`, ""],
+    ["PUT", `rest/admin/authoring/EXAM/${UUID}`, ""],
     ["POST", "rest/admin/dictation/import/validate", ""],
     ["POST", "rest/admin/subscriptions/revoke", ""],
     ["GET", "rest/account/subscription", ""],
@@ -192,6 +193,8 @@ describe("/api/bff/[...path]", () => {
   });
 
   it("lets the health probe through without the cross-site header", async () => {
+    // A stalled session refresh must not prevent the independent health probe.
+    getSession.mockReturnValue(new Promise(() => {}));
     fetchMock.mockResolvedValue(
       Response.json({ backend: "ready", ai: "ready" }),
     );
@@ -204,6 +207,31 @@ describe("/api/bff/[...path]", () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       "http://localhost:4000/system/status",
     );
+    expect(getSession).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls[0][1].headers.authorization).toBeUndefined();
+  });
+
+  it("bounds a stalled session refresh and never forwards the write after timeout", async () => {
+    const deadline = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    let finishSession!: (value: unknown) => void;
+    getSession.mockReturnValue(
+      new Promise((resolve) => {
+        finishSession = resolve;
+      }),
+    );
+    const pending = call("POST", "graphql", { body: "{}" });
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalledOnce());
+    deadline.abort(new DOMException("Deadline expired", "TimeoutError"));
+    const response = await pending;
+    expect(response.status).toBe(502);
+    expect((await response.json()).errors[0].extensions.code).toBe(
+      "BACKEND_UNAVAILABLE",
+    );
+    finishSession({ data: { session: { access_token: "late-token" } } });
+    await Promise.resolve();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(AbortSignal.timeout).toHaveBeenCalledExactlyOnceWith(12_000);
   });
 
   it("answers GraphQL in the shape Apollo reads when the BFF cannot be reached", async () => {
@@ -236,8 +264,11 @@ describe("/api/bff/[...path]", () => {
       signal: browserLeft.signal,
     });
 
-    expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
-    expect(fetchMock.mock.calls[1][1].signal.aborted).toBe(false);
+    // A cancelled read stops before session lookup or forwarding; a write
+    // still completes independently of the browser disconnecting.
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][1].method).toBe("POST");
+    expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(false);
   });
 
   describe("erasing an account", () => {

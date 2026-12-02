@@ -7,108 +7,114 @@ import {
   type ValidationContext,
 } from "graphql";
 
-/**
- * Bounds on the shape of a query, checked before anything runs.
- *
- * Every field here becomes one or more calls to the backend, so a document
- * that repeats a field under a hundred aliases, or nests as deep as the schema
- * allows, turns one HTTP request into a hundred backend requests. The rate
- * limiter counts the first and never sees the rest.
- *
- * The numbers sit well above what the web app sends (its deepest operation is
- * seven levels, with at most two root fields and no aliases), so they only
- * ever refuse a document nobody here wrote. A refusal is an ordinary
- * validation error (GRAPHQL_VALIDATION_FAILED), reported before any resolver
- * runs.
- */
-export const QUERY_LIMITS = { maxDepth: 12, maxRootFields: 10, maxAliases: 20 };
+export const QUERY_LIMITS = {
+  maxDepth: 12,
+  maxRootFields: 10,
+  maxAliases: 20,
+  maxExpandedFields: 5000,
+};
+type Shape = { depth: number; roots: number; aliases: number; fields: number };
 
-function depthOf(
-  selectionSet: SelectionSetNode | undefined,
-  fragments: Map<string, FragmentDefinitionNode>,
-  visiting: Set<string>,
-): number {
-  if (!selectionSet) return 0;
-  let deepest = 0;
-  for (const selection of selectionSet.selections) {
-    if (selection.kind === Kind.FIELD) {
-      const below = selection.selectionSet
-        ? depthOf(selection.selectionSet, fragments, visiting)
-        : 0;
-      deepest = Math.max(deepest, 1 + below);
-    } else if (selection.kind === Kind.INLINE_FRAGMENT) {
-      deepest = Math.max(
-        deepest,
-        depthOf(selection.selectionSet, fragments, visiting),
-      );
-    } else {
-      const name = selection.name.value;
-      // A fragment that spreads itself is rejected by the standard rules; this
-      // only has to avoid looping while it gets there.
-      if (visiting.has(name)) continue;
-      const fragment = fragments.get(name);
-      if (!fragment) continue;
-      visiting.add(name);
-      deepest = Math.max(
-        deepest,
-        depthOf(fragment.selectionSet, fragments, visiting),
-      );
-      visiting.delete(name);
-    }
-  }
-  return deepest;
-}
-
-export function queryLimitRule(limits = QUERY_LIMITS) {
+/** Memoized, saturating counts avoid exponential fragment expansion during validation. */
+export function queryLimitRule(
+  limits: Omit<typeof QUERY_LIMITS, "maxExpandedFields"> & {
+    maxExpandedFields?: number;
+  } = QUERY_LIMITS,
+) {
   return (context: ValidationContext): ASTVisitor => {
     const fragments = new Map<string, FragmentDefinitionNode>();
     for (const definition of context.getDocument().definitions) {
-      if (definition.kind === Kind.FRAGMENT_DEFINITION) {
+      if (definition.kind === Kind.FRAGMENT_DEFINITION)
         fragments.set(definition.name.value, definition);
-      }
     }
-    let aliases = 0;
+    const memo = new Map<string, Shape>();
+    const maxFields =
+      limits.maxExpandedFields ?? QUERY_LIMITS.maxExpandedFields;
+    const cap =
+      Math.max(
+        limits.maxDepth,
+        limits.maxRootFields,
+        limits.maxAliases,
+        maxFields,
+      ) + 1;
+    let work = 0;
+    let exhausted = false;
+    function measure(
+      set: SelectionSetNode | undefined,
+      visiting: Set<string>,
+      nesting = 0,
+    ): Shape {
+      const result: Shape = { depth: 0, roots: 0, aliases: 0, fields: 0 };
+      if (!set) return result;
+      if (++work > 20_000 || nesting > 128) {
+        exhausted = true;
+        return { depth: cap, roots: cap, aliases: cap, fields: cap };
+      }
+      for (const selection of set.selections) {
+        let part: Shape;
+        if (selection.kind === Kind.FIELD) {
+          const below = measure(selection.selectionSet, visiting, nesting + 1);
+          part = {
+            depth: below.depth + 1,
+            roots: 1,
+            aliases: below.aliases + (selection.alias ? 1 : 0),
+            fields: below.fields + 1,
+          };
+        } else if (selection.kind === Kind.INLINE_FRAGMENT) {
+          part = measure(selection.selectionSet, visiting, nesting + 1);
+        } else {
+          const name = selection.name.value;
+          if (visiting.has(name)) continue; // Standard rules reject fragment cycles.
+          const fragment = fragments.get(name);
+          if (!fragment) continue;
+          const cached = memo.get(name);
+          if (cached) part = cached;
+          else {
+            visiting.add(name);
+            part = measure(fragment.selectionSet, visiting, nesting + 1);
+            visiting.delete(name);
+            memo.set(name, part);
+          }
+        }
+        result.depth = Math.min(cap, Math.max(result.depth, part.depth));
+        result.roots = Math.min(cap, result.roots + part.roots);
+        result.aliases = Math.min(cap, result.aliases + part.aliases);
+        result.fields = Math.min(cap, result.fields + part.fields);
+      }
+      return result;
+    }
     return {
-      Field(node) {
-        if (node.alias && ++aliases === limits.maxAliases + 1) {
-          context.reportError(
-            new GraphQLError(
-              `Query uses more than ${limits.maxAliases} aliases.`,
-            ),
-          );
-        }
-      },
       OperationDefinition(node) {
-        // Introspection (`__schema`, `__type`) is a tool asking for the shape
-        // of the schema, and the standard introspection query is nested deeper
-        // than any real screen. It is switched off where it matters
-        // (introspection is off in production), so exempting it here only keeps
-        // code generation working against a local server.
-        if (
-          node.selectionSet.selections.every(
-            (selection) =>
-              selection.kind === Kind.FIELD &&
-              selection.name.value.startsWith("__"),
-          )
-        ) {
-          return;
-        }
-        if (node.selectionSet.selections.length > limits.maxRootFields) {
+        const shape = measure(node.selectionSet, new Set());
+        const introspection = node.selectionSet.selections.every(
+          (s) =>
+            s.kind === Kind.FIELD &&
+            ["__schema", "__type", "__typename"].includes(s.name.value),
+        );
+        if (shape.roots > limits.maxRootFields)
           context.reportError(
             new GraphQLError(
               `Query asks for more than ${limits.maxRootFields} root fields.`,
             ),
           );
-        }
-        if (
-          depthOf(node.selectionSet, fragments, new Set()) > limits.maxDepth
-        ) {
+        if (!introspection && shape.depth > limits.maxDepth)
           context.reportError(
             new GraphQLError(
               `Query is nested deeper than ${limits.maxDepth} levels.`,
             ),
           );
-        }
+        if (shape.aliases > limits.maxAliases)
+          context.reportError(
+            new GraphQLError(
+              `Query uses more than ${limits.maxAliases} aliases.`,
+            ),
+          );
+        if (exhausted || shape.fields > maxFields)
+          context.reportError(
+            new GraphQLError(
+              `Query expands to more than ${maxFields} fields or exceeds the validation budget.`,
+            ),
+          );
       },
     };
   };

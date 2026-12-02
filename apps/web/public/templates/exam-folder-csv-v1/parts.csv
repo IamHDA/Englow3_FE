@@ -1,0 +1,5 @@
+﻿section_type,part_no,title,instruction,content,audio_file,image_file,section_time_seconds
+LISTENING,1,Nghe âm thanh mẫu,Đoạn WAV chỉ chứa âm mẫu để minh họa cách liên kết file.,,,,120
+READING,1,Reading sample,,Lan studies English every evening. She reads books at home.,,,180
+WRITING,1,Writing sample,,,,,300
+SPEAKING,1,Speaking sample,,,,,180

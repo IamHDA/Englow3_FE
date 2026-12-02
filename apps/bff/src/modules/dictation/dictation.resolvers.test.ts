@@ -34,6 +34,29 @@ describe("Mutation.submitDictation", () => {
       ctx,
     );
 
-    expect(submitDictation).toHaveBeenCalledWith("s-1", "");
+    expect(submitDictation).toHaveBeenCalledWith("s-1", "", undefined);
+  });
+
+  it("forwards the optional idempotency key", async () => {
+    const submitDictation = vi
+      .fn()
+      .mockResolvedValue({ sentenceId: "s-1", accuracyPercent: 100 });
+    const ctx = makeContext({ apis: { dictationApi: { submitDictation } } });
+
+    await dictationResolvers.Mutation.submitDictation(
+      {},
+      {
+        sentenceId: "s-1",
+        response: "the cat sat",
+        submissionId: "4b12c2f8-3c8d-4c69-b830-7cc7b9c08f4d",
+      },
+      ctx,
+    );
+
+    expect(submitDictation).toHaveBeenCalledWith(
+      "s-1",
+      "the cat sat",
+      "4b12c2f8-3c8d-4c69-b830-7cc7b9c08f4d",
+    );
   });
 });

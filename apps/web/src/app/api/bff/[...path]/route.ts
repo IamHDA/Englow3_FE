@@ -110,6 +110,7 @@ async function handle(request: Request, { params }: Context) {
       body: hasBody ? request.body : undefined,
       contentType: request.headers.get("content-type"),
       timeoutMs: mount.timeoutMs,
+      authenticated: !mount.public,
       // A read (the tutor stream above all) stops when the browser leaves; a
       // write does not, so an accepted upload or erasure is not abandoned
       // halfway because a tab closed.

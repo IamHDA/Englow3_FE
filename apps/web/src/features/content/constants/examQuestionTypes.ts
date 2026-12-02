@@ -8,6 +8,8 @@ export const ExamQuestionKind = {
   MULTIPLE_CHOICE: "MULTIPLE_CHOICE",
   TEXT_ENTRY: "TEXT_ENTRY",
   MATCHING: "MATCHING",
+  WRITTEN_RESPONSE: "WRITTEN_RESPONSE",
+  SPOKEN_RESPONSE: "SPOKEN_RESPONSE",
 } as const;
 export type ExamQuestionKind =
   (typeof ExamQuestionKind)[keyof typeof ExamQuestionKind];

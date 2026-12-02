@@ -2,14 +2,16 @@ import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AuthoringMedia } from "./AuthoringMedia";
-const mocks = vi.hoisted(() => ({ upload: vi.fn() }));
+const mocks = vi.hoisted(() => ({ upload: vi.fn(), direct: vi.fn() }));
 vi.mock("../../api/authoring", () => ({ authoringRequest: mocks.upload }));
+vi.mock("../../api/examMedia", () => ({ uploadExamMedia: mocks.direct }));
 afterEach(() => {
   vi.restoreAllMocks();
   mocks.upload.mockReset();
+  mocks.direct.mockReset();
 });
 it("keeps the previous preview after a failed upload and releases the form lock", async () => {
-  mocks.upload.mockRejectedValueOnce(new Error("outage"));
+  mocks.direct.mockRejectedValueOnce(new Error("outage"));
   const busy = vi.fn(),
     uploaded = vi.fn();
   render(
@@ -25,7 +27,11 @@ it("keeps the previous preview after a failed upload and releases the form lock"
     </MantineProvider>,
   );
   fireEvent.change(document.querySelector('input[type="file"]')!, {
-    target: { files: [new File(["data"], "photo.png", { type: "image/png" })] },
+    target: {
+      files: [
+        new File([new Uint8Array(20)], "photo.png", { type: "image/png" }),
+      ],
+    },
   });
   await screen.findByText(/Không tải được file/);
   expect(screen.getByAltText("Ảnh trong đề")).toHaveAttribute(
@@ -34,6 +40,34 @@ it("keeps the previous preview after a failed upload and releases the form lock"
   );
   expect(busy.mock.calls).toEqual([[true], [false]]);
   expect(uploaded).not.toHaveBeenCalled();
+  expect(mocks.direct).toHaveBeenCalledOnce();
+});
+it("uses the direct-upload flow for exam media and passes its new preview back to the form", async () => {
+  mocks.direct.mockResolvedValueOnce({
+    objectKey: "exam/images/sealed.png",
+    mediaUrl: "https://storage/preview.png",
+  });
+  const uploaded = vi.fn();
+  render(
+    <MantineProvider>
+      <AuthoringMedia kind="EXAM" id="exam" image onUploaded={uploaded} />
+    </MantineProvider>,
+  );
+  fireEvent.change(document.querySelector('input[type="file"]')!, {
+    target: {
+      files: [
+        new File([new Uint8Array(20)], "photo.png", { type: "image/png" }),
+      ],
+    },
+  });
+  await waitFor(() =>
+    expect(uploaded).toHaveBeenCalledWith(
+      "exam/images/sealed.png",
+      "https://storage/preview.png",
+      undefined,
+    ),
+  );
+  expect(mocks.upload).not.toHaveBeenCalled();
 });
 it("does not open a request for a file exceeding the stated limit", async () => {
   const uploaded = vi.fn();

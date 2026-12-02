@@ -1,4 +1,6 @@
 import type { paths } from "../../generated/backend-openapi.js";
+export type DictationCatalogueResponse =
+  paths["/api/dictation/catalogue"]["get"]["responses"][200]["content"]["application/json"];
 
 // mirrors the dictation module's REST contract exactly as the backend returns it.
 
@@ -20,6 +22,16 @@ export type DictationSentenceResponse =
 // POST /api/dictation/sentences/{id}/attempts - the only shape carrying the transcript
 export type DictationSubmissionResponse =
   paths["/api/dictation/sentences/{id}/attempts"]["post"]["responses"][200]["content"]["application/json"];
+
+/**
+ * The generated OpenAPI snapshot predates the backend DTO's optional
+ * idempotency key. Keep the endpoint-local override here until it is safely
+ * regenerated from the backend's current OpenAPI document.
+ */
+export type DictationSubmissionRequest =
+  paths["/api/dictation/sentences/{id}/attempts"]["post"]["requestBody"]["content"]["application/json"] & {
+    submissionId?: string;
+  };
 
 // GET /api/dictation/stats
 export type DictationStatsResponse =

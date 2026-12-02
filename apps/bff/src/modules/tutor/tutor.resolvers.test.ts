@@ -3,31 +3,45 @@ import { describe, expect, it, vi } from "vitest";
 import { tutorResolvers } from "./tutor.resolvers.js";
 import { makeContext } from "../../test/makeContext.js";
 
-describe("Query.tutorConversations", () => {
+describe("Query.tutorHistory", () => {
   it("fails before calling the backend when there is no token", () => {
-    const getConversations = vi.fn();
+    const getHistory = vi.fn();
     const ctx = makeContext({
       token: null,
-      apis: { tutorApi: { getConversations } },
+      apis: { tutorApi: { getHistory } },
     });
 
-    expect(() => tutorResolvers.Query.tutorConversations({}, {}, ctx)).toThrow(
-      "Missing or invalid access token",
-    );
-    expect(getConversations).not.toHaveBeenCalled();
+    expect(() =>
+      tutorResolvers.Query.tutorHistory(
+        {},
+        { page: 0, size: 20, search: "", archived: false },
+        ctx,
+      ),
+    ).toThrow("Missing or invalid access token");
+    expect(getHistory).not.toHaveBeenCalled();
   });
 
   it("returns what the backend returned", async () => {
-    const threads = [{ id: "c1", title: "What is a gerund?" }];
+    const threads = {
+      items: [{ id: "c1", title: "What is a gerund?" }],
+      totalElements: 1,
+      totalPages: 1,
+    };
+    const getHistory = vi.fn().mockResolvedValue(threads);
     const ctx = makeContext({
       apis: {
-        tutorApi: { getConversations: vi.fn().mockResolvedValue(threads) },
+        tutorApi: { getHistory },
       },
     });
 
     await expect(
-      tutorResolvers.Query.tutorConversations({}, {}, ctx),
+      tutorResolvers.Query.tutorHistory(
+        {},
+        { page: 2, size: 10, search: "gerund", archived: true },
+        ctx,
+      ),
     ).resolves.toBe(threads);
+    expect(getHistory).toHaveBeenCalledWith(2, 10, "gerund", true);
   });
 });
 
