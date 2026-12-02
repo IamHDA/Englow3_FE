@@ -14,7 +14,7 @@ import {
   useSubmitContentForReviewMutation,
   useSubmitExamForReviewMutation,
 } from "@/lib/graphql/generated/hooks";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@/features/exam";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 import type { AuthoringKind } from "../../types/authoring";
