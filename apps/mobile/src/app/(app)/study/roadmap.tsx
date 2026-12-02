@@ -10,17 +10,18 @@ import {
   contentHref,
 } from "@/features/roadmap/roadmap";
 import { formatDate } from "@/features/shared/labels";
-import { errorMessage } from "@/lib/errors";
+import { backendCodeOf, errorMessage } from "@/lib/errors";
 import {
-  LevelCheckPurpose,
+  ExamAttemptMode,
   MilestoneKind,
+  RoadmapContentKind,
   MilestoneStatus,
   RoadmapStageStatus,
   RoadmapStatus,
   useAbandonRoadmapMutation,
   useCreateRoadmapMutation,
   useLearnerRoadmapQuery,
-  useStartLevelCheckMutation,
+  useStartExamAttemptMutation,
 } from "@/lib/graphql/generated";
 import {
   AppText,
@@ -42,7 +43,7 @@ export default function RoadmapScreen() {
   const roadmap = useLearnerRoadmapQuery({ fetchPolicy: "cache-and-network" });
   const [create, createState] = useCreateRoadmapMutation();
   const [abandon, abandonState] = useAbandonRoadmapMutation();
-  const [startLevelCheck, levelCheckState] = useStartLevelCheckMutation();
+  const [startPractice, practiceState] = useStartExamAttemptMutation();
   const plan = roadmap.data?.roadmap ?? null;
   const generating =
     plan?.status === RoadmapStatus.GENERATING || plan?.adjusting;
@@ -55,16 +56,53 @@ export default function RoadmapScreen() {
   }, [generating, startPolling, stopPolling]);
 
   const actionError =
-    createState.error ?? abandonState.error ?? levelCheckState.error;
+    createState.error ?? abandonState.error ?? practiceState.error;
 
-  async function takeLevelCheck(milestoneId: string) {
+  /**
+   * A part of an IELTS paper starts its one-part practice and opens it on the
+   * section screen. When another attempt at the paper is open, the paper's
+   * page offers to resume or replace it.
+   */
+  async function openItem(item: {
+    kind: RoadmapContentKind;
+    contentId: string;
+    skill?: string | null;
+    examId?: string | null;
+  }) {
+    const href = contentHref(
+      item.kind,
+      item.contentId,
+      item.skill,
+      item.examId,
+    );
+    if (item.kind !== RoadmapContentKind.EXAM_PART || !item.examId) {
+      router.push(href);
+      return;
+    }
     try {
-      await startLevelCheck({
-        variables: { purpose: LevelCheckPurpose.MILESTONE, milestoneId },
+      const { data } = await startPractice({
+        variables: {
+          examId: item.examId,
+          input: {
+            mode: ExamAttemptMode.PRACTICE,
+            partIds: [item.contentId],
+            timeLimitMinutes: null,
+          },
+        },
       });
-      router.push("/study/level-check");
-    } catch {
-      // levelCheckState.error renders above
+      const attempt = data?.startExamAttempt;
+      if (!attempt) return;
+      router.push(
+        attempt.deadlineAt
+          ? {
+              pathname: "/exams/sections/[attemptId]",
+              params: { attemptId: attempt.id },
+            }
+          : href,
+      );
+    } catch (failure) {
+      if (backendCodeOf(failure) === "ATTEMPT_IN_PROGRESS") router.push(href);
+      // any other failure renders above through practiceState.error
     }
   }
 
@@ -207,15 +245,7 @@ export default function RoadmapScreen() {
                             `${item.estimatedMinutes} phút`,
                             `${item.percentDone}%`,
                           ].join(" · ")}
-                          onPress={() =>
-                            router.push(
-                              contentHref(
-                                item.kind,
-                                item.contentId,
-                                item.skill,
-                              ),
-                            )
-                          }
+                          onPress={() => void openItem(item)}
                         />
                       ))
                     : null}
@@ -257,24 +287,17 @@ export default function RoadmapScreen() {
                       {current &&
                       milestone.status !== MilestoneStatus.PASSED ? (
                         milestone.kind === MilestoneKind.CERTIFICATE_MOCK &&
-                        (milestone.fullTestId || milestone.examId) ? (
+                        milestone.examId ? (
                           <Button
                             title="Làm đề thi thử"
                             variant={milestone.ready ? "accent" : "secondary"}
                             size="sm"
                             style={{ marginTop: spacing.sm }}
                             onPress={() =>
-                              router.push(
-                                milestone.fullTestId
-                                  ? {
-                                      pathname: "/exams/full-tests/[id]",
-                                      params: { id: milestone.fullTestId },
-                                    }
-                                  : {
-                                      pathname: "/exams/[id]",
-                                      params: { id: milestone.examId ?? "" },
-                                    },
-                              )
+                              router.push({
+                                pathname: "/exams/[id]",
+                                params: { id: milestone.examId ?? "" },
+                              })
                             }
                           />
                         ) : milestone.kind === MilestoneKind.LEVEL_CHECK ? (
@@ -282,9 +305,13 @@ export default function RoadmapScreen() {
                             title="Làm bài đo trình độ"
                             variant={milestone.ready ? "accent" : "secondary"}
                             size="sm"
-                            loading={levelCheckState.loading}
                             style={{ marginTop: spacing.sm }}
-                            onPress={() => void takeLevelCheck(milestone.id)}
+                            onPress={() =>
+                              router.push({
+                                pathname: "/study/level-check",
+                                params: { start: "1" },
+                              })
+                            }
                           />
                         ) : null
                       ) : null}

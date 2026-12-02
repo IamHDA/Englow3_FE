@@ -7,6 +7,7 @@ export function contentHref(
   kind: RoadmapContentKind,
   contentId: string,
   skill: string | null | undefined,
+  examId?: string | null,
 ): Href {
   switch (kind) {
     case RoadmapContentKind.FLASHCARD_SET:
@@ -29,6 +30,12 @@ export function contentHref(
         pathname: "/study/pronunciation/[lessonId]",
         params: { lessonId: contentId },
       };
+    case RoadmapContentKind.EXAM_PART:
+      // The paper's page lists its parts to practise; the roadmap screen starts
+      // the practice of this one part straight away and falls back to this page.
+      return examId
+        ? { pathname: "/exams/[id]", params: { id: examId } }
+        : "/exams";
     case RoadmapContentKind.ASSESSMENT_TASK:
       return skill === "WRITING"
         ? { pathname: "/study/writing/[id]", params: { id: contentId } }
@@ -41,6 +48,7 @@ export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, string> = {
   [RoadmapContentKind.DICTATION_LESSON]: "Nghe chép",
   [RoadmapContentKind.QUIZ]: "Trắc nghiệm",
   [RoadmapContentKind.SPEAKING_PROMPT]: "Phát âm",
+  [RoadmapContentKind.EXAM_PART]: "Viết / Nói IELTS",
   [RoadmapContentKind.ASSESSMENT_TASK]: "Viết / Nói",
 };
 
@@ -69,4 +77,8 @@ export const ROADMAP_ERRORS: Record<string, string> = {
   ROADMAP_GENERATING: "Lộ trình của bạn đang được tạo.",
   LEVEL_CHECK_PAPER_NOT_FOUND:
     "Bài đo trình độ chưa sẵn sàng. Vui lòng thử lại sau.",
+  LEVEL_CHECK_NOT_FOR_CERTIFICATE:
+    "Bài đo trình độ dành cho người học không luyện chứng chỉ. Trình độ của bạn được ghi từ đề thi của chứng chỉ.",
+  SECTION_NOT_SKIPPABLE:
+    "Không bỏ qua được phần Nói của bài này nữa. Bạn hãy làm tiếp phần Nói.",
 };
