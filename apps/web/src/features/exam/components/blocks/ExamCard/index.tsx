@@ -27,8 +27,6 @@ export function ExamCard({ exam }: ExamCardProps) {
   const skills: string[] = [];
   if (exam.certificateVariant === "LR") {
     skills.push("Listening", "Reading");
-  } else if (exam.certificateVariant === "SW") {
-    skills.push("Speaking", "Writing");
   } else if (exam.certificateType === "IELTS") {
     skills.push("Listening", "Reading", "Writing");
   } else {

@@ -749,7 +749,7 @@ function MetadataForm({
               <ChipRow>
                 {(m.certificateType === "IELTS"
                   ? ["ACADEMIC", "GENERAL"]
-                  : ["LR", "SW"]
+                  : ["LR"]
                 ).map((variant) => (
                   <Chip
                     key={variant}

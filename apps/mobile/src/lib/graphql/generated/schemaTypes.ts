@@ -723,8 +723,7 @@ export enum CertificateType {
 export enum CertificateVariant {
   ACADEMIC = 'ACADEMIC',
   GENERAL = 'GENERAL',
-  LR = 'LR',
-  SW = 'SW'
+  LR = 'LR'
 }
 
 export type ChatConversation = {

@@ -63,7 +63,7 @@ export function validateAuthoring(
       metadata.certificateType === "IELTS"
         ? ["ACADEMIC", "GENERAL"]
         : metadata.certificateType === "TOEIC"
-          ? ["LR", "SW"]
+          ? ["LR"]
           : [];
     if (
       metadata.certificateType &&

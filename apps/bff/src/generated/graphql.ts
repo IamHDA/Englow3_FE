@@ -708,8 +708,7 @@ export type CertificateType =
 export type CertificateVariant =
   | 'ACADEMIC'
   | 'GENERAL'
-  | 'LR'
-  | 'SW';
+  | 'LR';
 
 export type ChatConversation = {
   __typename?: 'ChatConversation';

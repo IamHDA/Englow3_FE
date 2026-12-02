@@ -30,7 +30,6 @@ export const examTypeDefs = /* GraphQL */ `
 
   enum CertificateVariant {
     LR
-    SW
     ACADEMIC
     GENERAL
   }
