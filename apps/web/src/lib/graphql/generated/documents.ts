@@ -5000,8 +5000,6 @@ export type GenerationRequestFieldsFragment = {
   requestedByName: string | null;
   title: string | null;
   examId: string | null;
-  taskIds: Array<string>;
-  fullTestId: string | null;
   failureCode: string | null;
   failureMessage: string | null;
   lastProblems: Array<string>;
@@ -5031,8 +5029,6 @@ export type AdminGenerationQuery = {
       requestedByName: string | null;
       title: string | null;
       examId: string | null;
-      taskIds: Array<string>;
-      fullTestId: string | null;
       failureCode: string | null;
       failureMessage: string | null;
       lastProblems: Array<string>;
@@ -5068,8 +5064,6 @@ export type RequestGenerationMutation = {
     requestedByName: string | null;
     title: string | null;
     examId: string | null;
-    taskIds: Array<string>;
-    fullTestId: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     lastProblems: Array<string>;
@@ -5097,8 +5091,6 @@ export type ResumeGenerationMutation = {
     requestedByName: string | null;
     title: string | null;
     examId: string | null;
-    taskIds: Array<string>;
-    fullTestId: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     lastProblems: Array<string>;
@@ -7896,8 +7888,6 @@ export const GenerationRequestFieldsFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -27318,8 +27308,6 @@ export const AdminGenerationDocument = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -27421,8 +27409,6 @@ export const RequestGenerationDocument = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -27505,8 +27491,6 @@ export const ResumeGenerationDocument = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },

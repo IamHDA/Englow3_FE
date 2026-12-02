@@ -5003,8 +5003,6 @@ export type GenerationRequestFieldsFragment = {
   requestedByName: string | null;
   title: string | null;
   examId: string | null;
-  taskIds: Array<string>;
-  fullTestId: string | null;
   failureCode: string | null;
   failureMessage: string | null;
   lastProblems: Array<string>;
@@ -5034,8 +5032,6 @@ export type AdminGenerationQuery = {
       requestedByName: string | null;
       title: string | null;
       examId: string | null;
-      taskIds: Array<string>;
-      fullTestId: string | null;
       failureCode: string | null;
       failureMessage: string | null;
       lastProblems: Array<string>;
@@ -5071,8 +5067,6 @@ export type RequestGenerationMutation = {
     requestedByName: string | null;
     title: string | null;
     examId: string | null;
-    taskIds: Array<string>;
-    fullTestId: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     lastProblems: Array<string>;
@@ -5100,8 +5094,6 @@ export type ResumeGenerationMutation = {
     requestedByName: string | null;
     title: string | null;
     examId: string | null;
-    taskIds: Array<string>;
-    fullTestId: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     lastProblems: Array<string>;
@@ -6842,8 +6834,6 @@ export const GenerationRequestFieldsFragmentDoc = gql`
     requestedByName
     title
     examId
-    taskIds
-    fullTestId
     failureCode
     failureMessage
     lastProblems

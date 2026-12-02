@@ -45,13 +45,13 @@ const STEP_LABELS: Record<string, string> = {
   "writing-1": "Viết Writing Task 1",
   "writing-2": "Viết Writing Task 2",
   speaking: "Viết đề Speaking",
-  assemble: "Dựng bộ đề và tạo bản nháp",
+  assemble: "Dựng đề thi và tạo bản nháp",
   chart: "Gắn biểu đồ Task 1",
   "audio-1": "Thu âm Listening Part 1",
   "audio-2": "Thu âm Listening Part 2",
   "audio-3": "Thu âm Listening Part 3",
   "audio-4": "Thu âm Listening Part 4",
-  finish: "Gửi duyệt và tạo full test",
+  finish: "Gửi duyệt đề thi",
 };
 
 const STATUS: Record<
@@ -80,14 +80,6 @@ const FAILURES: Record<string, string> = {
   AI_GENERATION_DISABLED:
     "Chưa cấu hình model tạo đề trên AI service (AI_SERVICE_GENERATION_*).",
 };
-
-const TASK_LABELS = [
-  "Writing Task 1",
-  "Writing Task 2",
-  "Speaking Part 1",
-  "Speaking Part 2",
-  "Speaking Part 3",
-];
 
 /** IELTS sets written by AI, as drafts for review. As the web's AdminGenerationView. */
 export default function AdminGenerationScreen() {
@@ -177,9 +169,9 @@ export default function AdminGenerationScreen() {
     >
       <Stack.Screen options={{ title: "Tạo đề bằng AI" }} />
       <AppText variant="caption" tone="muted">
-        AI viết một bộ full test IELTS Academic: đề Listening + Reading có
-        audio, 5 đề Writing/Speaking và full test nháp. Mọi thứ được gửi duyệt,
-        không có gì tự phát hành. Mỗi lượt mất vài phút.
+        AI viết một đề thi IELTS Academic gồm bốn phần Listening, Reading,
+        Writing và Speaking (Listening có audio). Đề được gửi duyệt, không có gì
+        tự phát hành. Mỗi lượt mất vài phút.
       </AppText>
       <Notice message={notice?.text} tone={notice?.tone} />
       <QueryView
@@ -368,7 +360,7 @@ function RequestCard({
         <Row wrap gap={spacing.xs} style={{ marginTop: spacing.sm }}>
           {request.examId ? (
             <Button
-              title="Đề Listening + Reading"
+              title="Mở đề thi IELTS để duyệt"
               size="sm"
               variant="ghost"
               onPress={() =>
@@ -377,28 +369,6 @@ function RequestCard({
                   params: { kind: "EXAM", id: request.examId ?? "" },
                 })
               }
-            />
-          ) : null}
-          {request.taskIds.map((taskId, index) => (
-            <Button
-              key={taskId}
-              title={TASK_LABELS[index] ?? `Task ${index + 1}`}
-              size="sm"
-              variant="ghost"
-              onPress={() =>
-                router.push({
-                  pathname: "/admin/assessments/tasks/[id]",
-                  params: { id: taskId },
-                })
-              }
-            />
-          ))}
-          {request.fullTestId ? (
-            <Button
-              title="Full test nháp"
-              size="sm"
-              variant="ghost"
-              onPress={() => router.push("/admin/full-tests")}
             />
           ) : null}
         </Row>
