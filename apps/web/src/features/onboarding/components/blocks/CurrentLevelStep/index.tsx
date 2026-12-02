@@ -92,8 +92,8 @@ export function CurrentLevelStep({
               )
             : levelCheck
               ? tr(
-                  "Làm bài đo trình độ gồm từ vựng và ngữ pháp, nghe, và một câu trả lời nói ngắn. Hệ thống ghép ba phần thành trình độ của bạn. Bạn cũng có thể tự chọn mức bên dưới.",
-                  "Take the level test: vocabulary and grammar, listening, and a short spoken answer, combined into your level. Or choose a level below yourself.",
+                  "Làm bài đo trình độ gồm từ vựng và ngữ pháp, nghe, và phần nói (bạn chọn có làm hay không trước khi bắt đầu). Hệ thống ghép các phần thành trình độ của bạn. Bạn cũng có thể tự chọn mức bên dưới.",
+                  "Take the level test: vocabulary and grammar, listening, and a speaking part you choose to do or skip before you start. The parts combine into your level. Or choose a level below yourself.",
                 )
               : tr(
                   "Làm bài kiểm tra đầu vào để hệ thống ghi nhận trình độ từ kết quả. Bạn cũng có thể tự chọn mức bên dưới.",

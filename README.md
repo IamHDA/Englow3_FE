@@ -67,8 +67,8 @@ của web: đăng nhập (email, Google, Facebook), onboarding, lộ trình hằ
 nghiệm, nghe chép, phát âm, dịch, bài Nói/Viết có chấm AI, đề thi và IELTS Full Test, gia
 sư AI, blog, chat, bạn bè, hồ sơ. Khu quản trị cũng đủ như web: soạn và duyệt nội dung học,
 đề thi (kèm audio/ảnh), đề Nói/Viết, IELTS Full Test, tạo đề bằng AI, gia sư AI (báo cáo,
-kho kiến thức, điều khiển), chấm bài và phân công chấm, blog, người dùng, gói Pro, trọng số
-kiểm tra trình độ, bảng quy đổi điểm TOEIC.
+kho kiến thức, điều khiển), chấm bài và phân công chấm, blog, người dùng, gói Pro, bảng
+quy đổi điểm TOEIC.
 
 ```bash
 cp apps/mobile/.env.local.example apps/mobile/.env.local   # điền Supabase, BFF, web URL

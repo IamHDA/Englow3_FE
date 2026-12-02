@@ -73,110 +73,6 @@ export type AdminOverviewQuery = {
   };
 };
 
-export type LevelCheckWeightChangeFieldsFragment = {
-  id: string;
-  purposeCode: string;
-  vocabulary: number;
-  listening: number;
-  speaking: number;
-  priority: number;
-  effectiveFrom: string;
-  changedBy: string | null;
-};
-
-export type LevelCheckWeightsFieldsFragment = {
-  purposes: Array<{
-    purposeCode: string;
-    displayName: string | null;
-    inForce: {
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    } | null;
-  }>;
-  history: Array<{
-    id: string;
-    purposeCode: string;
-    vocabulary: number;
-    listening: number;
-    speaking: number;
-    priority: number;
-    effectiveFrom: string;
-    changedBy: string | null;
-  }>;
-};
-
-export type AdminLevelCheckWeightsQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type AdminLevelCheckWeightsQuery = {
-  levelCheckWeights: {
-    purposes: Array<{
-      purposeCode: string;
-      displayName: string | null;
-      inForce: {
-        id: string;
-        purposeCode: string;
-        vocabulary: number;
-        listening: number;
-        speaking: number;
-        priority: number;
-        effectiveFrom: string;
-        changedBy: string | null;
-      } | null;
-    }>;
-    history: Array<{
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    }>;
-  };
-};
-
-export type SetLevelCheckWeightMutationVariables = Exact<{
-  input: Types.LevelCheckWeightInput;
-}>;
-
-export type SetLevelCheckWeightMutation = {
-  setLevelCheckWeight: {
-    purposes: Array<{
-      purposeCode: string;
-      displayName: string | null;
-      inForce: {
-        id: string;
-        purposeCode: string;
-        vocabulary: number;
-        listening: number;
-        speaking: number;
-        priority: number;
-        effectiveFrom: string;
-        changedBy: string | null;
-      } | null;
-    }>;
-    history: Array<{
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    }>;
-  };
-};
-
 export type TutorMessageFieldsFragment = {
   id: string;
   orderNo: number;
@@ -5679,6 +5575,7 @@ export type RoadmapFieldsFragment = {
       id: string;
       kind: Types.RoadmapContentKind;
       contentId: string;
+      examId: string | null;
       title: string;
       skill: string | null;
       required: boolean;
@@ -5692,7 +5589,6 @@ export type RoadmapFieldsFragment = {
       id: string;
       kind: Types.MilestoneKind;
       examId: string | null;
-      fullTestId: string | null;
       requiredScore: number | null;
       requiredLevel: Types.CefrLevel | null;
       status: Types.MilestoneStatus;
@@ -5707,23 +5603,17 @@ export type RoadmapFieldsFragment = {
 };
 
 export type LevelCheckFieldsFragment = {
-  id: string;
-  purpose: Types.LevelCheckPurpose;
-  status: Types.LevelCheckStatus;
-  milestoneId: string | null;
+  examAttemptId: string;
   examId: string;
-  speakingTaskId: string | null;
-  examAttemptId: string | null;
-  speakingAttemptId: string | null;
+  status: Types.LevelCheckStatus;
   speakingSkipped: boolean;
-  speakingFailed: boolean;
   vocabLevel: Types.CefrLevel | null;
   listeningLevel: Types.CefrLevel | null;
   speakingLevel: Types.CefrLevel | null;
-  resultLevel: Types.CefrLevel | null;
   provisionalLevel: Types.CefrLevel | null;
-  createdAt: string;
-  completedAt: string | null;
+  resultLevel: Types.CefrLevel | null;
+  startedAt: string;
+  scoredAt: string | null;
 };
 
 export type LearnerRoadmapQueryVariables = Exact<{ [key: string]: never }>;
@@ -5762,6 +5652,7 @@ export type LearnerRoadmapQuery = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5775,7 +5666,6 @@ export type LearnerRoadmapQuery = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5826,6 +5716,7 @@ export type CreateRoadmapMutation = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5839,7 +5730,6 @@ export type CreateRoadmapMutation = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5897,6 +5787,7 @@ export type RecordMilestoneSittingMutation = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5910,7 +5801,6 @@ export type RecordMilestoneSittingMutation = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5929,77 +5819,24 @@ export type LatestLevelCheckQueryVariables = Exact<{ [key: string]: never }>;
 
 export type LatestLevelCheckQuery = {
   latestLevelCheck: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
+    examAttemptId: string;
     examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
+    status: Types.LevelCheckStatus;
     speakingSkipped: boolean;
-    speakingFailed: boolean;
     vocabLevel: Types.CefrLevel | null;
     listeningLevel: Types.CefrLevel | null;
     speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
     provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
+    resultLevel: Types.CefrLevel | null;
+    startedAt: string;
+    scoredAt: string | null;
   } | null;
 };
 
-export type StartLevelCheckMutationVariables = Exact<{
-  purpose: Types.LevelCheckPurpose;
-  milestoneId?: string | number | null | undefined;
-}>;
+export type StartLevelCheckMutationVariables = Exact<{ [key: string]: never }>;
 
 export type StartLevelCheckMutation = {
-  startLevelCheck: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
-    examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
-    speakingSkipped: boolean;
-    speakingFailed: boolean;
-    vocabLevel: Types.CefrLevel | null;
-    listeningLevel: Types.CefrLevel | null;
-    speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
-    provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
-  };
-};
-
-export type SkipLevelCheckSpeakingMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type SkipLevelCheckSpeakingMutation = {
-  skipLevelCheckSpeaking: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
-    examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
-    speakingSkipped: boolean;
-    speakingFailed: boolean;
-    vocabLevel: Types.CefrLevel | null;
-    listeningLevel: Types.CefrLevel | null;
-    speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
-    provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
-  };
+  startLevelCheck: { examAttemptId: string; examId: string; resumed: boolean };
 };
 
 export type MyTourStatusQueryVariables = Exact<{ [key: string]: never }>;
@@ -6213,111 +6050,6 @@ export type CurrentUserQuery = {
   };
 };
 
-export const LevelCheckWeightChangeFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<LevelCheckWeightChangeFieldsFragment, unknown>;
-export const LevelCheckWeightsFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightsFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeights" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "purposes" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "inForce" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "LevelCheckWeightChangeFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<LevelCheckWeightsFieldsFragment, unknown>;
 export const TutorMessageFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -8199,6 +7931,10 @@ export const RoadmapFieldsFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -8236,10 +7972,6 @@ export const RoadmapFieldsFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -8305,23 +8037,17 @@ export const LevelCheckFieldsFragmentDoc = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
+          { kind: "Field", name: { kind: "Name", value: "examId" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
           { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
           { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
           { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
           { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
+          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "scoredAt" } },
         ],
       },
     },
@@ -8696,242 +8422,6 @@ export const AdminOverviewDocument = {
     },
   ],
 } as unknown as DocumentNode<AdminOverviewQuery, AdminOverviewQueryVariables>;
-export const AdminLevelCheckWeightsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AdminLevelCheckWeights" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "levelCheckWeights" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightsFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightsFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeights" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "purposes" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "inForce" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "LevelCheckWeightChangeFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AdminLevelCheckWeightsQuery,
-  AdminLevelCheckWeightsQueryVariables
->;
-export const SetLevelCheckWeightDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SetLevelCheckWeight" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LevelCheckWeightInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "setLevelCheckWeight" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightsFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightsFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeights" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "purposes" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "inForce" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "LevelCheckWeightChangeFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SetLevelCheckWeightMutation,
-  SetLevelCheckWeightMutationVariables
->;
 export const TutorConversationDocument = {
   kind: "Document",
   definitions: [
@@ -29422,6 +28912,10 @@ export const LearnerRoadmapDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -29459,10 +28953,6 @@ export const LearnerRoadmapDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -29599,6 +29089,10 @@ export const CreateRoadmapDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -29636,10 +29130,6 @@ export const CreateRoadmapDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -29840,6 +29330,10 @@ export const RecordMilestoneSittingDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -29877,10 +29371,6 @@ export const RecordMilestoneSittingDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -29972,23 +29462,17 @@ export const LatestLevelCheckDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
+          { kind: "Field", name: { kind: "Name", value: "examId" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
           { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
           { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
           { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
           { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
+          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "scoredAt" } },
         ],
       },
     },
@@ -30004,94 +29488,24 @@ export const StartLevelCheckDocument = {
       kind: "OperationDefinition",
       operation: "mutation",
       name: { kind: "Name", value: "StartLevelCheck" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "purpose" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LevelCheckPurpose" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "milestoneId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "startLevelCheck" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "purpose" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "purpose" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "milestoneId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "milestoneId" },
-                },
-              },
-            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckFields" },
+                  kind: "Field",
+                  name: { kind: "Name", value: "examAttemptId" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "examId" } },
+                { kind: "Field", name: { kind: "Name", value: "resumed" } },
               ],
             },
           },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheck" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
         ],
       },
     },
@@ -30099,87 +29513,6 @@ export const StartLevelCheckDocument = {
 } as unknown as DocumentNode<
   StartLevelCheckMutation,
   StartLevelCheckMutationVariables
->;
-export const SkipLevelCheckSpeakingDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SkipLevelCheckSpeaking" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "skipLevelCheckSpeaking" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheck" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SkipLevelCheckSpeakingMutation,
-  SkipLevelCheckSpeakingMutationVariables
 >;
 export const MyTourStatusDocument = {
   kind: "Document",

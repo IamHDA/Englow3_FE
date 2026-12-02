@@ -1,65 +1,71 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Stack, router } from "expo-router";
-import { useEffect } from "react";
+import { Stack, router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { ROADMAP_ERRORS } from "@/features/roadmap/roadmap";
+import { useStartLevelCheck } from "@/features/roadmap/useStartLevelCheck";
 import { CEFR_LABELS } from "@/features/shared/labels";
 import { errorMessage } from "@/lib/errors";
 import {
-  LevelCheckPurpose,
   LevelCheckStatus,
+  OnboardingStep,
   useLatestLevelCheckQuery,
-  useSkipLevelCheckSpeakingMutation,
-  useStartLevelCheckMutation,
 } from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
   Button,
   Card,
-  EmptyState,
+  Choice,
+  ErrorState,
   LoadingState,
   Notice,
   Row,
   Screen,
+  Spacer,
 } from "@/ui/components";
 import { colors, spacing } from "@/ui/theme";
 
+/** How often to look again while the spoken answer is being graded. */
+const POLL_MS = 8000;
+
 /**
- * The three-part level check: vocabulary and grammar plus listening as one
- * paper, then one spoken answer. Each part is taken on its ordinary screen;
- * this page shows progress and, while speech is being graded, polls for it.
+ * The level check is one attempt of the level check paper (reading, listening,
+ * speaking), sat on the section screen. This page starts it, after the learner
+ * chooses whether to do Speaking, and shows where it stands: open, waiting on
+ * Speaking marks with the provisional level, or the final level.
  */
 export default function LevelCheckScreen() {
-  const { refetchMe } = useAuth();
+  const { start } = useLocalSearchParams<{ start?: string }>();
+  const { me, refetchMe } = useAuth();
   const latest = useLatestLevelCheckQuery({ fetchPolicy: "network-only" });
-  const [skipSpeaking, skipState] = useSkipLevelCheckSpeakingMutation();
-  const [start, startState] = useStartLevelCheckMutation();
+  const [choosing, setChoosing] = useState(start === "1");
+  const [includeSpeaking, setIncludeSpeaking] = useState(true);
+  const starter = useStartLevelCheck();
   const check = latest.data?.latestLevelCheck ?? null;
   const { startPolling, stopPolling } = latest;
 
-  const gradingSpeech =
-    check != null &&
-    check.status !== LevelCheckStatus.COMPLETED &&
-    check.speakingAttemptId != null &&
-    check.speakingLevel == null &&
-    !check.speakingFailed &&
-    !check.speakingSkipped;
-
+  const awaitingGrades = check?.status === LevelCheckStatus.AWAITING_GRADES;
   useEffect(() => {
-    if (gradingSpeech) startPolling(4000);
+    if (awaitingGrades) startPolling(POLL_MS);
     else stopPolling();
-  }, [gradingSpeech, startPolling, stopPolling]);
+    return () => stopPolling();
+  }, [awaitingGrades, startPolling, stopPolling]);
 
-  // A finished onboarding check moves the learner's onboarding on.
+  // A scored check moves the learner's onboarding on.
   useEffect(() => {
-    if (check?.status === LevelCheckStatus.COMPLETED) void refetchMe();
+    if (check?.status === LevelCheckStatus.SCORED) void refetchMe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [check?.status]);
 
-  const actionError = skipState.error ?? startState.error;
+  const isOpen =
+    check != null &&
+    (check.status === LevelCheckStatus.IN_PROGRESS ||
+      check.status === LevelCheckStatus.AWAITING_GRADES);
+  const showStart = !isOpen && (check == null || choosing);
+  const settingUp =
+    me != null && me.onboardingStep !== OnboardingStep.COMPLETED;
 
   return (
     <Screen
@@ -67,34 +73,101 @@ export default function LevelCheckScreen() {
       onRefresh={() => void latest.refetch()}
     >
       <Stack.Screen options={{ title: "Kiểm tra trình độ" }} />
-      <Notice
-        message={actionError ? errorMessage(actionError, ROADMAP_ERRORS) : null}
-      />
       {latest.loading && !latest.data ? (
         <LoadingState />
-      ) : !check ? (
-        <EmptyState
-          icon="ribbon-outline"
-          title="Bạn chưa làm bài kiểm tra trình độ"
-          message="Bài gồm từ vựng - ngữ pháp, nghe và một câu trả lời nói. Kết quả giúp Englow3 xếp lộ trình đúng sức bạn."
-          action={
-            <Button
-              title="Bắt đầu kiểm tra"
-              loading={startState.loading}
-              onPress={() =>
-                void start({
-                  variables: { purpose: LevelCheckPurpose.ONBOARDING },
-                })
-                  .then(() => latest.refetch())
-                  .catch(() => undefined)
-              }
-            />
-          }
+      ) : latest.error && !latest.data ? (
+        <ErrorState
+          message={errorMessage(latest.error)}
+          onRetry={() => void latest.refetch()}
         />
-      ) : (
+      ) : showStart ? (
         <>
-          {check.status === LevelCheckStatus.COMPLETED ? (
-            <Card style={{ alignItems: "center", marginBottom: spacing.lg }}>
+          <AppText tone="muted" style={{ marginBottom: spacing.md }}>
+            Bài gồm từ vựng - ngữ pháp, nghe và nói. Bạn làm từng phần trên màn
+            thi, mỗi phần có đồng hồ riêng.
+          </AppText>
+          <AppText variant="label" style={{ marginBottom: spacing.sm }}>
+            Bạn có muốn làm phần Nói không?
+          </AppText>
+          <Choice
+            label="Có, làm phần Nói. Cần micro; kết quả chính thức có sau vài phút khi bài nói được chấm."
+            selected={includeSpeaking}
+            onPress={() => setIncludeSpeaking(true)}
+          />
+          <Choice
+            label="Không, bỏ qua phần Nói. Trình độ được tính ngay từ từ vựng, ngữ pháp và nghe."
+            selected={!includeSpeaking}
+            onPress={() => setIncludeSpeaking(false)}
+          />
+          <Spacer />
+          <Notice message={starter.error} />
+          <Button
+            title="Bắt đầu bài đo"
+            loading={starter.pending}
+            onPress={() => void starter.begin(includeSpeaking)}
+          />
+        </>
+      ) : check ? (
+        <>
+          <Card style={{ marginBottom: spacing.md }}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <AppText variant="label">Kết quả từng phần</AppText>
+              <Badge
+                label={statusLabel(check.status)}
+                tone={
+                  check.status === LevelCheckStatus.SCORED
+                    ? "success"
+                    : "neutral"
+                }
+              />
+            </Row>
+            <AppText>Từ vựng và ngữ pháp: {check.vocabLevel ?? "—"}</AppText>
+            <AppText>Nghe: {check.listeningLevel ?? "—"}</AppText>
+            <AppText>
+              Nói:{" "}
+              {check.speakingLevel ??
+                (check.speakingSkipped
+                  ? "Đã bỏ qua"
+                  : awaitingGrades
+                    ? "Đang chờ chấm"
+                    : "—")}
+            </AppText>
+          </Card>
+
+          {check.status === LevelCheckStatus.IN_PROGRESS ? (
+            <>
+              <AppText tone="muted" style={{ marginBottom: spacing.sm }}>
+                Bạn đang làm dở bài đo. Làm tiếp và nộp từng phần để có kết quả.
+              </AppText>
+              <Button
+                title="Làm tiếp"
+                onPress={() => openAttempt(check.examAttemptId)}
+              />
+            </>
+          ) : null}
+
+          {check.status === LevelCheckStatus.AWAITING_GRADES ? (
+            <>
+              {check.provisionalLevel ? (
+                <Notice
+                  tone="info"
+                  message={`Trình độ tạm tính: ${check.provisionalLevel}.`}
+                />
+              ) : null}
+              <AppText tone="muted" style={{ marginBottom: spacing.sm }}>
+                Bài nói đang được chấm, thường mất vài phút. Kết quả chính thức
+                hiện ở đây khi chấm xong.
+              </AppText>
+              <Button
+                title="Xem bài làm"
+                variant="secondary"
+                onPress={() => openAttempt(check.examAttemptId)}
+              />
+            </>
+          ) : null}
+
+          {check.status === LevelCheckStatus.SCORED ? (
+            <Card style={{ alignItems: "center" }}>
               <Ionicons name="ribbon" size={40} color={colors.accent} />
               <AppText variant="title">{check.resultLevel ?? "—"}</AppText>
               {check.resultLevel ? (
@@ -102,135 +175,57 @@ export default function LevelCheckScreen() {
                   {CEFR_LABELS[check.resultLevel].label}
                 </AppText>
               ) : null}
-              <Button
-                title="Xem lộ trình"
-                style={{ marginTop: spacing.md }}
-                onPress={() => router.replace("/study/roadmap")}
-              />
+              <View style={{ marginTop: spacing.md, alignSelf: "stretch" }}>
+                <Button
+                  title={settingUp ? "Tiếp tục đặt mục tiêu" : "Xem lộ trình"}
+                  onPress={() =>
+                    router.replace(settingUp ? "/onboarding" : "/study/roadmap")
+                  }
+                />
+                <Spacer size={spacing.sm} />
+                <Button
+                  title="Làm lại bài đo"
+                  variant="ghost"
+                  onPress={() => setChoosing(true)}
+                />
+              </View>
             </Card>
-          ) : check.provisionalLevel ? (
-            <Notice
-              tone="info"
-              message={`Trình độ tạm tính: ${check.provisionalLevel}. Hoàn tất phần nói để có kết quả cuối.`}
-            />
           ) : null}
 
-          <Part
-            step={1}
-            title="Từ vựng, ngữ pháp và nghe"
-            done={
-              check.examAttemptId != null &&
-              (check.vocabLevel != null || check.listeningLevel != null)
-            }
-            result={[
-              check.vocabLevel && `Từ vựng ${check.vocabLevel}`,
-              check.listeningLevel && `Nghe ${check.listeningLevel}`,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          >
-            {check.status === LevelCheckStatus.IN_PROGRESS && check.examId ? (
+          {check.status === LevelCheckStatus.EXPIRED ? (
+            <>
+              <AppText tone="muted" style={{ marginBottom: spacing.sm }}>
+                Lượt làm này đã hết hạn nên không có kết quả. Bạn có thể làm
+                lại.
+              </AppText>
               <Button
-                title={check.examAttemptId ? "Tiếp tục bài làm" : "Làm bài"}
-                size="sm"
-                onPress={() =>
-                  router.push({
-                    pathname: "/exams/[id]",
-                    params: { id: check.examId ?? "" },
-                  })
-                }
+                title="Làm lại bài đo"
+                onPress={() => setChoosing(true)}
               />
-            ) : null}
-          </Part>
-
-          <Part
-            step={2}
-            title="Nói"
-            done={check.speakingLevel != null || check.speakingSkipped}
-            result={
-              check.speakingLevel
-                ? `Nói ${check.speakingLevel}`
-                : check.speakingSkipped
-                  ? "Đã bỏ qua"
-                  : check.speakingFailed
-                    ? "Chưa chấm được"
-                    : gradingSpeech
-                      ? "Đang chấm…"
-                      : ""
-            }
-          >
-            {check.status === LevelCheckStatus.AWAITING_SPEAKING &&
-            check.speakingTaskId != null &&
-            !gradingSpeech &&
-            check.speakingLevel == null &&
-            !check.speakingSkipped ? (
-              <Row gap={spacing.sm}>
-                <Button
-                  title={check.speakingFailed ? "Nói lại" : "Trả lời phần nói"}
-                  size="sm"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/study/speaking/[id]",
-                      params: { id: check.speakingTaskId ?? "" },
-                    })
-                  }
-                />
-                <Button
-                  title="Bỏ qua"
-                  size="sm"
-                  variant="ghost"
-                  loading={skipState.loading}
-                  onPress={() =>
-                    void skipSpeaking({ variables: { id: check.id } }).catch(
-                      () => undefined,
-                    )
-                  }
-                />
-              </Row>
-            ) : null}
-          </Part>
+            </>
+          ) : null}
         </>
-      )}
+      ) : null}
     </Screen>
   );
 }
 
-function Part({
-  step,
-  title,
-  done,
-  result,
-  children,
-}: {
-  step: number;
-  title: string;
-  done: boolean;
-  result: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <Card style={{ marginBottom: spacing.md }}>
-      <Row>
-        <Ionicons
-          name={done ? "checkmark-circle" : "ellipse-outline"}
-          size={22}
-          color={done ? colors.success : colors.textFaint}
-        />
-        <View style={{ flex: 1 }}>
-          <AppText variant="label">
-            Phần {step}: {title}
-          </AppText>
-          {result ? (
-            <AppText variant="caption" tone="muted">
-              {result}
-            </AppText>
-          ) : null}
-        </View>
-        {done ? <Badge label="Xong" tone="success" /> : null}
-      </Row>
-      {children ? (
-        <View style={{ marginTop: spacing.sm }}>{children}</View>
-      ) : null}
-    </Card>
-  );
+function openAttempt(attemptId: string) {
+  router.push({
+    pathname: "/exams/sections/[attemptId]",
+    params: { attemptId },
+  });
+}
+
+function statusLabel(status: LevelCheckStatus): string {
+  switch (status) {
+    case LevelCheckStatus.IN_PROGRESS:
+      return "Đang làm";
+    case LevelCheckStatus.AWAITING_GRADES:
+      return "Đang chờ chấm";
+    case LevelCheckStatus.SCORED:
+      return "Đã có kết quả";
+    case LevelCheckStatus.EXPIRED:
+      return "Đã hết hạn";
+  }
 }
