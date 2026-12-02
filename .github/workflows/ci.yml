@@ -37,6 +37,23 @@ permissions:
   contents: read
 
 jobs:
+  deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check deployment scripts and failure handling
+        run: |
+          for script in deploy/vps/*.sh; do bash -n "$script"; done
+          bash deploy/vps/deploy.test.sh
+      - name: Validate VPS Compose with placeholder configuration
+        run: |
+          export ENGLOW_ENV_DIR="$RUNNER_TEMP/englow-env"
+          mkdir -p "$ENGLOW_ENV_DIR"
+          cp deploy/vps/web.env.example "$ENGLOW_ENV_DIR/web.env"
+          cp deploy/vps/bff.env.example "$ENGLOW_ENV_DIR/bff.env"
+          WEB_IMAGE=ghcr.io/example/web:test BFF_IMAGE=ghcr.io/example/bff:test \
+            docker compose -f deploy/vps/compose.yaml config --quiet
+
   format:
     # Prettier covers the whole repo in one pass, unlike quality-gate which is
     # scoped per app - running it inside the matrix below would just repeat
