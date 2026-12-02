@@ -12,11 +12,11 @@ interface QuizPageProps {
  * metadata chạy phía server trước khi biết người dùng là ai.
  */
 export const metadata: Metadata = {
-  title: "Bài kiểm tra | Englow3",
+  title: "Kiểm tra kiến thức | Englow3",
   description: "Làm bài kiểm tra từ vựng, ngữ pháp và đọc hiểu trên Englow3.",
 };
 
 export default async function QuizSittingPage({ params }: QuizPageProps) {
   const { quizId } = await params;
-  return <QuizSittingView quizId={quizId} />;
+  return <QuizSittingView key={quizId} quizId={quizId} />;
 }

@@ -3229,8 +3229,12 @@ export type Query = {
   placementExam: LearnerExamItem;
   /** The scored attempt. Carries the answer key, so only worth reading once scored. */
   quizAttempt: QuizAttempt;
+  /** Scored attempts owned by the current learner, newest first. */
+  quizAttemptHistory: QuizAttemptHistoryPage;
   /** The paper to sit, reachable only through an open attempt. */
   quizPaper: QuizPaper;
+  /** Published quiz metadata, safe to show before creating an attempt. */
+  quizSummary: Quiz;
   quizzes: QuizPage;
   relationship: Relationship;
   /**
@@ -3606,8 +3610,20 @@ export type QueryQuizAttemptArgs = {
 };
 
 
+export type QueryQuizAttemptHistoryArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  quizId: Scalars['ID']['input'];
+  size?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
 export type QueryQuizPaperArgs = {
   attemptId: Scalars['ID']['input'];
+};
+
+
+export type QueryQuizSummaryArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -3821,6 +3837,27 @@ export type QuizAttempt = {
   startedAt: Scalars['DateTime']['output'];
   status: QuizAttemptStatus;
   submittedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type QuizAttemptHistoryItem = {
+  __typename?: 'QuizAttemptHistoryItem';
+  correctAnswerCount: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  passed: Scalars['Boolean']['output'];
+  questionCount: Scalars['Int']['output'];
+  quizId: Scalars['ID']['output'];
+  scorePercentage: Scalars['Float']['output'];
+  startedAt: Scalars['DateTime']['output'];
+  submittedAt: Scalars['DateTime']['output'];
+};
+
+export type QuizAttemptHistoryPage = {
+  __typename?: 'QuizAttemptHistoryPage';
+  items: Array<QuizAttemptHistoryItem>;
+  page: Scalars['Int']['output'];
+  size: Scalars['Int']['output'];
+  totalItems: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
 };
 
 export type QuizAttemptStatus =
@@ -4941,6 +4978,8 @@ export type ResolversTypes = ResolversObject<{
   Quiz: ResolverTypeWrapper<Quiz>;
   QuizAnswerInput: QuizAnswerInput;
   QuizAttempt: ResolverTypeWrapper<QuizAttempt>;
+  QuizAttemptHistoryItem: ResolverTypeWrapper<QuizAttemptHistoryItem>;
+  QuizAttemptHistoryPage: ResolverTypeWrapper<QuizAttemptHistoryPage>;
   QuizAttemptStatus: QuizAttemptStatus;
   QuizOption: ResolverTypeWrapper<QuizOption>;
   QuizPage: ResolverTypeWrapper<QuizPage>;
@@ -5162,6 +5201,8 @@ export type ResolversParentTypes = ResolversObject<{
   Quiz: Quiz;
   QuizAnswerInput: QuizAnswerInput;
   QuizAttempt: QuizAttempt;
+  QuizAttemptHistoryItem: QuizAttemptHistoryItem;
+  QuizAttemptHistoryPage: QuizAttemptHistoryPage;
   QuizOption: QuizOption;
   QuizPage: QuizPage;
   QuizPaper: QuizPaper;
@@ -6619,7 +6660,9 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   outgoingFriendRequests?: Resolver<ResolversTypes['FriendRequestPage'], ParentType, ContextType, Partial<QueryOutgoingFriendRequestsArgs>>;
   placementExam?: Resolver<ResolversTypes['LearnerExamItem'], ParentType, ContextType>;
   quizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<QueryQuizAttemptArgs, 'id'>>;
+  quizAttemptHistory?: Resolver<ResolversTypes['QuizAttemptHistoryPage'], ParentType, ContextType, RequireFields<QueryQuizAttemptHistoryArgs, 'page' | 'quizId' | 'size'>>;
   quizPaper?: Resolver<ResolversTypes['QuizPaper'], ParentType, ContextType, RequireFields<QueryQuizPaperArgs, 'attemptId'>>;
+  quizSummary?: Resolver<ResolversTypes['Quiz'], ParentType, ContextType, RequireFields<QueryQuizSummaryArgs, 'id'>>;
   quizzes?: Resolver<ResolversTypes['QuizPage'], ParentType, ContextType, RequireFields<QueryQuizzesArgs, 'page' | 'size'>>;
   relationship?: Resolver<ResolversTypes['Relationship'], ParentType, ContextType, RequireFields<QueryRelationshipArgs, 'userId'>>;
   roadmap?: Resolver<Maybe<ResolversTypes['Roadmap']>, ParentType, ContextType>;
@@ -6694,6 +6737,25 @@ export type QuizAttemptResolvers<ContextType = GraphQLContext, ParentType extend
   startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['QuizAttemptStatus'], ParentType, ContextType>;
   submittedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+}>;
+
+export type QuizAttemptHistoryItemResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizAttemptHistoryItem'] = ResolversParentTypes['QuizAttemptHistoryItem']> = ResolversObject<{
+  correctAnswerCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  passed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  questionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  quizId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  scorePercentage?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  submittedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+}>;
+
+export type QuizAttemptHistoryPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizAttemptHistoryPage'] = ResolversParentTypes['QuizAttemptHistoryPage']> = ResolversObject<{
+  items?: Resolver<Array<ResolversTypes['QuizAttemptHistoryItem']>, ParentType, ContextType>;
+  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
 export type QuizOptionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizOption'] = ResolversParentTypes['QuizOption']> = ResolversObject<{
@@ -7304,6 +7366,8 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   QuestionSetOption?: QuestionSetOptionResolvers<ContextType>;
   Quiz?: QuizResolvers<ContextType>;
   QuizAttempt?: QuizAttemptResolvers<ContextType>;
+  QuizAttemptHistoryItem?: QuizAttemptHistoryItemResolvers<ContextType>;
+  QuizAttemptHistoryPage?: QuizAttemptHistoryPageResolvers<ContextType>;
   QuizOption?: QuizOptionResolvers<ContextType>;
   QuizPage?: QuizPageResolvers<ContextType>;
   QuizPaper?: QuizPaperResolvers<ContextType>;

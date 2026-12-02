@@ -5,7 +5,14 @@ import type { paths } from "../../generated/backend-openapi.js";
 // GET /api/quizzes
 export type QuizPageResponse =
   paths["/api/quizzes"]["get"]["responses"][200]["content"]["application/json"];
-export type QuizSummaryResponse = QuizPageResponse["items"][number];
+export type QuizSummaryResponse =
+  paths["/api/quizzes/{id}"]["get"]["responses"][200]["content"]["application/json"];
+
+// GET /api/quizzes/{id}/attempts
+export type QuizAttemptHistoryPageResponse =
+  paths["/api/quizzes/{id}/attempts"]["get"]["responses"][200]["content"]["application/json"];
+export type QuizAttemptHistoryItemResponse =
+  QuizAttemptHistoryPageResponse["items"][number];
 
 // GET /api/quiz-attempts/{id}/paper
 export type QuizPaperResponse =

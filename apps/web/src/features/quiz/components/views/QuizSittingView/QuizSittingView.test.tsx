@@ -4,11 +4,20 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QuizSittingView } from "./index";
 
-const start = vi.fn();
-const submit = vi.fn();
-const reset = vi.fn();
-const paper = {
+const { start, submit, reset, apollo, router, quizId } = vi.hoisted(() => ({
+  start: vi.fn(),
+  submit: vi.fn(),
+  reset: vi.fn(),
+  apollo: {
+    query: vi.fn(),
+    refetchQueries: vi.fn(),
+    getObservableQueries: vi.fn(),
+  },
+  router: { replace: vi.fn(), push: vi.fn() },
   quizId: "11111111-1111-1111-1111-111111111111",
+}));
+const paper = {
+  quizId,
   title: "Grammar",
   timeLimitSeconds: 600,
   questions: [
@@ -28,6 +37,36 @@ const paper = {
 };
 
 vi.mock("@/lib/graphql/generated/hooks", () => ({
+  useQuizSummaryQuery: () => ({
+    data: {
+      quizSummary: {
+        id: quizId,
+        slug: "grammar",
+        title: "Grammar",
+        description: "A grammar quiz.",
+        category: "GRAMMAR",
+        targetLevel: "B1",
+        timeLimitSeconds: 600,
+        passingScorePercent: 70,
+        questionCount: 1,
+        bestScorePercent: null,
+        attemptCount: 0,
+      },
+    },
+    loading: false,
+  }),
+  useQuizAttemptHistoryQuery: () => ({
+    data: {
+      quizAttemptHistory: {
+        items: [],
+        page: 0,
+        size: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
+    },
+    loading: false,
+  }),
   useStartQuizAttemptMutation: () => [start, { loading: false }],
   useSubmitQuizAttemptMutation: () => [submit, { loading: false, reset }],
   useQuizPaperQuery: ({
@@ -44,6 +83,10 @@ vi.mock("@/lib/graphql/generated/hooks", () => ({
     refetch: vi.fn(),
   }),
 }));
+vi.mock("@apollo/client/react", () => ({
+  useApolloClient: () => apollo,
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/shared/hooks/useLanguage", async () => {
   const { en } = await vi.importActual<
     typeof import("@/shared/constants/translations/en")
@@ -88,11 +131,16 @@ vi.mock("../../blocks/QuizTimerPalette", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
+  apollo.query.mockResolvedValue({ data: {} });
+  apollo.refetchQueries.mockResolvedValue([]);
+  apollo.getObservableQueries.mockReturnValue(new Map());
   start.mockResolvedValue({
     data: {
       startQuizAttempt: {
         id: "attempt",
         expiresAt: new Date(Date.now() + 600_000).toISOString(),
+        resumed: false,
       },
     },
   });
@@ -100,6 +148,7 @@ beforeEach(() => {
     data: {
       submitQuizAttempt: {
         quizId: paper.quizId,
+        id: "attempt",
         quizTitle: "Grammar",
         score: 1,
         maxScore: 1,
@@ -113,9 +162,9 @@ beforeEach(() => {
 });
 
 function show() {
-  render(
+  return render(
     <MantineProvider>
-      <QuizSittingView quizId={paper.quizId} />
+      <QuizSittingView quizId={quizId} />
     </MantineProvider>,
   );
 }
@@ -125,6 +174,7 @@ describe("quiz attempt UX", () => {
     const user = userEvent.setup();
     show();
     await user.click(screen.getByRole("button", { name: "Start" }));
+    await screen.findByTestId("time");
     expect(Number(screen.getByTestId("time").textContent)).toBeGreaterThan(590);
     await user.click(screen.getByRole("button", { name: "Choose A" }));
     await user.click(screen.getByRole("button", { name: "Submit test" }));
@@ -147,7 +197,7 @@ describe("quiz attempt UX", () => {
     const user = userEvent.setup();
     show();
     await user.click(screen.getByRole("button", { name: "Start" }));
-    await user.click(screen.getByRole("button", { name: "Choose A" }));
+    await user.click(await screen.findByRole("button", { name: "Choose A" }));
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(1), {
       timeout: 4000,
     });
@@ -186,8 +236,10 @@ describe("quiz attempt UX", () => {
     const user = userEvent.setup();
     show();
     await user.click(screen.getByRole("button", { name: "Start" }));
-    await user.click(screen.getByRole("button", { name: "Choose A" }));
-    await user.click(screen.getByRole("button", { name: "Submit test" }));
+    await user.click(await screen.findByRole("button", { name: "Choose A" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Submit test" }),
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Submission failed",
     );
@@ -199,5 +251,75 @@ describe("quiz attempt UX", () => {
     expect(submit.mock.calls[1][0].variables.answers).toEqual([
       { questionId: "q1", response: "a" },
     ]);
+  });
+
+  it("restores the saved answer after reload when the server resumes the attempt", async () => {
+    const user = userEvent.setup();
+    const firstRun = show();
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Choose A" }));
+    await waitFor(() =>
+      expect(sessionStorage.getItem("englow3:quiz-progress:attempt")).toContain(
+        '"q1":"a"',
+      ),
+    );
+    firstRun.unmount();
+
+    start.mockResolvedValueOnce({
+      data: {
+        startQuizAttempt: {
+          id: "attempt",
+          expiresAt: new Date(Date.now() + 500_000).toISOString(),
+          resumed: true,
+        },
+      },
+    });
+    show();
+    await user.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Selected A" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Your in-progress attempt was restored",
+    );
+  });
+
+  it("keeps submit successful when catalogue and progress refreshes fail", async () => {
+    apollo.query.mockRejectedValue(new Error("refresh failed"));
+    apollo.refetchQueries.mockRejectedValue(new Error("refresh failed"));
+    apollo.getObservableQueries.mockReturnValue(
+      new Map([
+        ["quizzes:page2", { queryName: "Quizzes" }],
+        ["history:page3", { queryName: "QuizAttemptHistory" }],
+      ]),
+    );
+    const user = userEvent.setup();
+    show();
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Submit test" }),
+    );
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(
+        "/study/quiz/results/attempt",
+      ),
+    );
+    expect(submit).toHaveBeenCalledOnce();
+    expect(apollo.query).toHaveBeenCalledTimes(3);
+    const refreshOptions = apollo.refetchQueries.mock.calls[0][0];
+    expect(refreshOptions.include).toEqual([
+      "Quizzes",
+      "QuizSummary",
+      "QuizAttemptHistory",
+      "DailyPath",
+      "LearnerRoadmap",
+    ]);
+    expect(refreshOptions.onQueryUpdated({ queryName: "Quizzes" })).toBe(true);
+    expect(refreshOptions.onQueryUpdated({ queryName: "Unrelated" })).toBe(
+      false,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
