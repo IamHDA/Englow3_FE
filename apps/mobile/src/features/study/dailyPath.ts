@@ -24,7 +24,21 @@ export const TASK_KIND_ICONS: Record<DailyTaskKind, IconName> = {
   [DailyTaskKind.MILESTONE]: "flag-outline",
 };
 
-export function taskHref(kind: DailyTaskKind, targetId: string): Href {
+/**
+ * What identifies a task's destination. Two Writing or Speaking tasks can be
+ * parts of the same paper, so `targetId` alone does not tell them apart.
+ */
+export type TaskTarget = {
+  kind: DailyTaskKind;
+  targetId: string;
+  partId?: string | null;
+};
+
+/** A stable list key: kind, target and part together. */
+export const taskKey = ({ kind, targetId, partId }: TaskTarget) =>
+  `${kind}:${targetId}:${partId ?? ""}`;
+
+export function taskHref({ kind, targetId, partId }: TaskTarget): Href {
   switch (kind) {
     case DailyTaskKind.FLASHCARD_REVIEW:
       return {
@@ -38,10 +52,14 @@ export function taskHref(kind: DailyTaskKind, targetId: string): Href {
       };
     case DailyTaskKind.QUIZ:
       return { pathname: "/study/quiz/[quizId]", params: { quizId: targetId } };
+    // Writing and Speaking are parts of an IELTS paper: `targetId` is the paper
+    // and `partId` the part. The paper screen opens in practice mode with that
+    // part chosen; starting it sits the part on /exams/sections/[attemptId].
     case DailyTaskKind.WRITING:
-      return { pathname: "/study/writing/[id]", params: { id: targetId } };
     case DailyTaskKind.SPEAKING:
-      return { pathname: "/study/speaking/[id]", params: { id: targetId } };
+      return partId
+        ? { pathname: "/exams/[id]", params: { id: targetId, part: partId } }
+        : { pathname: "/exams/[id]", params: { id: targetId } };
     case DailyTaskKind.PRONUNCIATION:
       return {
         pathname: "/study/pronunciation/[lessonId]",

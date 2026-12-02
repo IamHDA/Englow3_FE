@@ -9,6 +9,7 @@ query DailyPath {
       kind
       status
       targetId
+      partId
       title
       order
       unitsRemaining

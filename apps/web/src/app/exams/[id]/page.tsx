@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { ExamSittingView, FULL_TEST_SITTING_PARAM } from "@/features/exam";
 import {
+  PRACTICE_PART_PARAM,
+  readPracticePart,
+} from "@/shared/constants/examNavigation";
+import {
   FULL_TEST_PARAM,
   readFullTest,
 } from "@/shared/constants/fullTestNavigation";
@@ -33,6 +37,7 @@ export default async function MockTestDetailPage({
       examId={id}
       fullTestSittingId={fullTestSittingId}
       fullTestId={readFullTest(query[FULL_TEST_PARAM])}
+      practicePartId={readPracticePart(query[PRACTICE_PART_PARAM])}
     />
   );
 }

@@ -5466,6 +5466,7 @@ export type DailyPathQuery = {
       kind: Types.DailyTaskKind;
       status: Types.DailyTaskStatus;
       targetId: string;
+      partId: string | null;
       title: string;
       order: number;
       unitsRemaining: number;
@@ -22534,6 +22535,7 @@ export const DailyPathDocument = gql`
         kind
         status
         targetId
+        partId
         title
         order
         unitsRemaining

@@ -96,6 +96,8 @@ interface ExamSittingViewProps {
   fullTestSittingId?: string | null;
   /** Set when a full test's practice tab sent the learner here. */
   fullTestId?: string | null;
+  /** Set when the daily path sent the learner to practise one part. */
+  practicePartId?: string | null;
 }
 
 type StoredProgress = {
@@ -141,6 +143,7 @@ export function ExamSittingView({
   examId,
   fullTestSittingId = null,
   fullTestId = null,
+  practicePartId = null,
 }: ExamSittingViewProps) {
   const router = useRouter();
   const client = useApolloClient();
@@ -821,6 +824,7 @@ export function ExamSittingView({
           outlineLoading={outlineLoading && !outlineData}
           outlineFailed={!!outlineError && !outlineData}
           onRetryOutline={() => void refetchOutline().catch(() => undefined)}
+          practicePartId={practicePartId}
           starting={starting || openingDraft}
           onStart={(choice, onOpen) => void handleStart(choice, onOpen)}
           fullTestBack={fullTestBack}

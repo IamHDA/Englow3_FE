@@ -25,7 +25,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { OVERVIEW_KINDS } from "@/features/admin/constants/contentKinds";
+import {
+  OVERVIEW_KINDS,
+  overviewKindHref,
+} from "@/features/admin/constants/contentKinds";
 // Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
 // hooks để Server Component không kéo theo "@apollo/client/react".
 import { useAdminOverviewQuery } from "@/lib/graphql/generated/hooks";
@@ -221,10 +224,7 @@ export function AdminOverviewView() {
                 <Stack gap="xs">
                   {waiting.map((row) => {
                     const kind = OVERVIEW_KINDS[row.kind];
-                    const href =
-                      row.kind === "EXAM"
-                        ? kind.href
-                        : `${kind.href}&status=PENDING_REVIEW`;
+                    const href = overviewKindHref(row.kind, "PENDING_REVIEW");
                     return (
                       <TodoLink
                         key={`pending-${row.kind}`}
@@ -242,10 +242,7 @@ export function AdminOverviewView() {
                       gửi duyệt hoặc phát hành - việc của chính trang này. */}
                   {withDrafts.map((row) => {
                     const kind = OVERVIEW_KINDS[row.kind];
-                    const href =
-                      row.kind === "EXAM"
-                        ? kind.href
-                        : `${kind.href}&status=DRAFT`;
+                    const href = overviewKindHref(row.kind, "DRAFT");
                     return (
                       <TodoLink
                         key={`draft-${row.kind}`}

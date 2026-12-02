@@ -7542,6 +7542,8 @@ export interface components {
             status: "COMPLETED" | "CURRENT" | "UPCOMING";
             /** Format: uuid */
             targetId: string;
+            /** Format: uuid */
+            partId: string | null;
             title: string;
             /** Format: int32 */
             order: number;
