@@ -135,8 +135,8 @@ export function AdminGenerationView() {
         <PageHeader title={tr("Tạo đề bằng AI", "Generate with AI")} />
         <Text size="sm" c="dimmed">
           {tr(
-            "AI viết một bộ full test IELTS Academic: đề Listening + Reading có audio, 5 đề Writing/Speaking và full test nháp. Mọi thứ được gửi duyệt, không có gì tự phát hành. Mỗi lượt mất vài phút.",
-            "The model writes an IELTS Academic full test: a Listening + Reading paper with audio, five Writing and Speaking tasks and a draft full test. Everything goes for review; nothing is published by itself. Each request takes a few minutes.",
+            "AI viết một đề thi IELTS Academic gồm bốn phần Listening, Reading, Writing và Speaking (Listening có audio). Đề được gửi duyệt, không có gì tự phát hành. Mỗi lượt mất vài phút.",
+            "The model writes one IELTS Academic paper with four sections: Listening (with audio), Reading, Writing and Speaking. The paper goes for review; nothing is published by itself. Each request takes a few minutes.",
           )}
         </Text>
         {error && !data ? (

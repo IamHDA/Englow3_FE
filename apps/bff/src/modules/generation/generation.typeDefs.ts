@@ -1,13 +1,13 @@
 export const generationTypeDefs = /* GraphQL */ `
   enum GenerationKind {
-    "A Listening + Reading paper, five Writing and Speaking tasks, a draft full test."
+    "One four-section IELTS Academic paper: Listening, Reading, Writing and Speaking."
     IELTS_FULL_TEST
   }
 
   enum GenerationStatus {
     QUEUED
     RUNNING
-    "The drafts are waiting for review."
+    "The exam paper is waiting for review."
     COMPLETED
     "Stopped at a step; failureCode and failureMessage say why."
     FAILED
@@ -16,7 +16,8 @@ export const generationTypeDefs = /* GraphQL */ `
   """
   One press of "generate". The backend runs it step by step - plan, Listening
   parts, Reading passages, Writing, Speaking, assemble, chart, recordings,
-  finish - and a screen follows it by asking again.
+  finish - and a screen follows it by asking again. It makes one exam paper
+  (examId), left as a draft for review.
   """
   type GenerationRequest {
     id: ID!
@@ -32,9 +33,8 @@ export const generationTypeDefs = /* GraphQL */ `
     requestedByName: String
     "The set's title once the plan is written."
     title: String
+    "The draft paper, set when the assemble step builds it."
     examId: ID
-    taskIds: [ID!]!
-    fullTestId: ID
     failureCode: String
     failureMessage: String
     "What the model got wrong on its last attempt at the current step."
