@@ -12,8 +12,10 @@ import {
   blankPart,
   blankQuestion,
   changeQuestionType,
+  changeSectionSkill,
   newSection,
   normalizeExam,
+  withSubmissionWindowDefault,
 } from "../exam";
 import { parseReport } from "../importApi";
 import type { ExamSection } from "../types";
@@ -137,6 +139,76 @@ describe("exam tree", () => {
     const reading = newSection([]);
     expect(reading.sectionType).toBe("READING");
     expect(newSection([reading]).sectionType).toBe("LISTENING");
+  });
+
+  it("adds Writing and Speaking on their own clock, each once", () => {
+    const reading = newSection([]);
+    const listening = newSection([reading]);
+    const writing = newSection([reading, listening]);
+    expect(writing.sectionType).toBe("WRITING");
+    expect(writing.timeLimitSeconds).toBe(3600);
+    expect(writing.scoredByCriteria).toBe(true);
+    const speaking = newSection([reading, listening, writing]);
+    expect(speaking.sectionType).toBe("SPEAKING");
+    expect(speaking.timeLimitSeconds).toBe(720);
+    expect(reading.timeLimitSeconds).toBeNull();
+  });
+
+  it("starts a Writing question as a written response on Task 1", () => {
+    const question = blankQuestion("WRITING");
+    expect(question.questionType).toBe("WRITTEN_RESPONSE");
+    expect(question.taskType).toBe("TASK_1");
+    expect(question.options).toEqual([]);
+    expect(blankQuestion("SPEAKING").taskType).toBe("PART_1");
+    expect(blankQuestion("READING").taskType).toBeNull();
+  });
+
+  it("moves a section's questions with its skill", () => {
+    const writing: ExamSection = {
+      ...newSection([newSection([]), newSection([newSection([])])]),
+      parts: [
+        {
+          ...blankPart(),
+          questionSets: [
+            {
+              ...blankPart().questionSets[0]!,
+              questions: [{ ...blankQuestion("WRITING"), taskType: "TASK_2" }],
+            },
+          ],
+        },
+      ],
+    };
+    const speaking = changeSectionSkill(writing, "SPEAKING");
+    const question = speaking.parts[0]?.questionSets[0]?.questions[0];
+    expect(speaking.timeLimitSeconds).toBe(720);
+    expect(question?.questionType).toBe("SPOKEN_RESPONSE");
+    expect(question?.taskType).toBe("PART_1");
+    expect(question?.skillType).toBe("SPEAKING");
+    const reading = changeSectionSkill(speaking, "READING");
+    expect(reading.timeLimitSeconds).toBeNull();
+    expect(reading.scoredByCriteria).toBe(false);
+    const gap = reading.parts[0]?.questionSets[0]?.questions[0];
+    expect(gap?.questionType).toBe("SINGLE_CHOICE");
+    expect(gap?.taskType).toBeNull();
+    expect(gap?.options).toHaveLength(2);
+  });
+
+  it("starts a mock with a 7-day submission window once it has Writing or Speaking", () => {
+    const reading = newSection([]);
+    const writing = newSection([reading, newSection([reading])]);
+    expect(
+      withSubmissionWindowDefault({ examType: "MOCK" }, [reading]),
+    ).toEqual({ examType: "MOCK" });
+    expect(
+      withSubmissionWindowDefault({ examType: "MOCK" }, [reading, writing])
+        .submissionWindowSeconds,
+    ).toBe(7 * 24 * 3600);
+    const chosen = { examType: "MOCK", submissionWindowSeconds: 86400 };
+    expect(withSubmissionWindowDefault(chosen, [writing])).toBe(chosen);
+    expect(
+      withSubmissionWindowDefault({ examType: "PLACEMENT" }, [writing])
+        .submissionWindowSeconds,
+    ).toBeUndefined();
   });
 
   it("drops what a new answer type cannot hold", () => {

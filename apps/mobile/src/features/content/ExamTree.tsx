@@ -18,6 +18,7 @@ import {
   blankQuestion,
   blankSet,
   changeQuestionType,
+  changeSectionSkill,
   isProductive,
   newSection,
   normalizeExam,
@@ -25,8 +26,11 @@ import {
 import {
   ExamQuestionKind,
   hasOwnOptions,
+  isProductiveQuestionType,
   MAX_ACCEPTED_ANSWER_LENGTH,
   MAX_SET_OPTION_LABEL_LENGTH,
+  RESPONSE_TASK_LABELS,
+  TASK_TYPES_BY_QUESTION_TYPE,
 } from "./examQuestionTypes";
 import { MediaUpload } from "./MediaUpload";
 import type {
@@ -37,11 +41,37 @@ import type {
 } from "./types";
 
 const ANSWER_TYPES: [string, string][] = [
+  [ExamQuestionKind.WRITTEN_RESPONSE, "Bài viết tự luận"],
+  [ExamQuestionKind.SPOKEN_RESPONSE, "Trả lời bằng ghi âm"],
   [ExamQuestionKind.SINGLE_CHOICE, "Một đáp án đúng"],
   [ExamQuestionKind.MULTIPLE_CHOICE, "Nhiều đáp án đúng"],
   [ExamQuestionKind.TEXT_ENTRY, "Điền từ"],
   [ExamQuestionKind.MATCHING, "Ghép với danh sách của nhóm"],
 ];
+
+/** Only the answer types a section can hold: Writing and Speaking are answered by a response, the rest by a key. */
+const answerTypesFor = (sectionType: string) =>
+  ANSWER_TYPES.filter(([value]) =>
+    sectionType === "WRITING"
+      ? value === ExamQuestionKind.WRITTEN_RESPONSE
+      : sectionType === "SPEAKING"
+        ? value === ExamQuestionKind.SPOKEN_RESPONSE
+        : !isProductiveQuestionType(value),
+  );
+
+/** Validation errors that belong to a section itself rather than to a part in it. */
+export function sectionErrors(
+  errors: Record<string, string>,
+  sectionIndex: number,
+): string[] {
+  const prefix = `content.sections[${sectionIndex}]`;
+  return Object.keys(errors)
+    .filter(
+      (field) =>
+        field.startsWith(`${prefix}.`) && !field.startsWith(`${prefix}.parts[`),
+    )
+    .map((field) => errors[field]!);
+}
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -104,6 +134,9 @@ export function ExamTree({
                 <AppText variant="label" style={{ flex: 1 }}>
                   {si + 1}. {section.sectionType} · {section.parts.length} phần
                   · {section.maxRawScore} điểm
+                  {sectionErrors(errors, si).length ? (
+                    <AppText tone="danger"> · cần sửa</AppText>
+                  ) : null}
                 </AppText>
                 <AppText tone="primary">{expanded ? "Thu gọn" : "Mở"}</AppText>
               </Row>
@@ -112,32 +145,69 @@ export function ExamTree({
               <View style={{ marginTop: spacing.sm }}>
                 <AppText variant="label">Kỹ năng</AppText>
                 <ChipRow>
-                  {(isProductive(section.sectionType)
-                    ? ["LISTENING", "READING", section.sectionType]
-                    : ["LISTENING", "READING"]
-                  ).map((type) => (
-                    <Chip
-                      key={type}
-                      label={type}
-                      selected={section.sectionType === type}
-                      onPress={() =>
-                        !disabled &&
-                        mutate((draft) => {
-                          draft[si]!.sectionType = type;
-                        })
-                      }
-                    />
-                  ))}
+                  {["LISTENING", "READING", "WRITING", "SPEAKING"].map(
+                    (type) => (
+                      <Chip
+                        key={type}
+                        label={type}
+                        selected={section.sectionType === type}
+                        onPress={() => {
+                          if (
+                            disabled ||
+                            section.sectionType === type ||
+                            sections.some(
+                              (other, i) =>
+                                i !== si && other.sectionType === type,
+                            )
+                          )
+                            return;
+                          const converts =
+                            isProductive(section.sectionType) ||
+                            isProductive(type);
+                          const hasQuestions = section.parts.some((part) =>
+                            part.questionSets.some(
+                              (set) => set.questions.length,
+                            ),
+                          );
+                          const apply = () =>
+                            mutate((draft) => {
+                              draft[si] = changeSectionSkill(draft[si]!, type);
+                            });
+                          if (converts && hasQuestions)
+                            Alert.alert(
+                              "Đổi kỹ năng?",
+                              "Dạng trả lời và đáp án trong phần này sẽ đổi theo kỹ năng mới. Nội dung câu hỏi được giữ lại.",
+                              [
+                                { text: "Huỷ", style: "cancel" },
+                                {
+                                  text: "Đổi kỹ năng",
+                                  style: "destructive",
+                                  onPress: apply,
+                                },
+                              ],
+                            );
+                          else apply();
+                        }}
+                      />
+                    ),
+                  )}
                 </ChipRow>
-                {isProductive(section.sectionType) ? (
+                {errors[`content.sections[${si}].sectionType`] ? (
                   <AppText variant="caption" tone="danger">
-                    Đề thi thử chỉ chấm câu trắc nghiệm. Soạn Writing/Speaking ở
-                    Quản trị → Đề Nói & Viết, rồi đổi phần này sang Listening
-                    hoặc Reading.
+                    {errors[`content.sections[${si}].sectionType`]}
                   </AppText>
                 ) : null}
                 <TextField
-                  label="Thời gian riêng (giây, tùy chọn)"
+                  label={
+                    isProductive(section.sectionType)
+                      ? "Thời gian riêng (giây) *"
+                      : "Thời gian riêng (giây, tùy chọn)"
+                  }
+                  hint={
+                    isProductive(section.sectionType)
+                      ? "Bắt buộc với Writing/Speaking. IELTS thi thử: Writing 3600, Speaking 660-840."
+                      : undefined
+                  }
                   value={
                     section.timeLimitSeconds == null
                       ? ""
@@ -145,6 +215,7 @@ export function ExamTree({
                   }
                   keyboardType="number-pad"
                   editable={!disabled}
+                  error={errors[`content.sections[${si}].timeLimitSeconds`]}
                   onChangeText={(text) => {
                     const digits = text.replace(/\D/g, "");
                     mutate((draft) => {
@@ -154,6 +225,11 @@ export function ExamTree({
                     });
                   }}
                 />
+                {errors[`content.sections[${si}].taskTypes`] ? (
+                  <AppText variant="caption" tone="danger">
+                    {errors[`content.sections[${si}].taskTypes`]}
+                  </AppText>
+                ) : null}
 
                 {section.parts.map((part, pi) => {
                   const partPath = `content.sections[${si}].parts[${pi}]`;
@@ -481,7 +557,7 @@ function QuestionEditor({
       />
       <AppText variant="label">Dạng đáp án</AppText>
       <ChipRow>
-        {ANSWER_TYPES.map(([value, label]) => (
+        {answerTypesFor(sectionType).map(([value, label]) => (
           <Chip
             key={value}
             label={label}
@@ -492,6 +568,11 @@ function QuestionEditor({
           />
         ))}
       </ChipRow>
+      {errors[`${prefix}.questionType`] ? (
+        <AppText variant="caption" tone="danger">
+          {errors[`${prefix}.questionType`]}
+        </AppText>
+      ) : null}
       <AppText variant="label">Độ khó</AppText>
       <ChipRow>
         {["EASY", "MEDIUM", "HARD"].map((level) => (
@@ -544,6 +625,70 @@ function QuestionEditor({
           />
         </View>
       </Row>
+
+      {isProductiveQuestionType(question.questionType) ? (
+        <View style={{ marginBottom: spacing.sm }}>
+          <AppText variant="label">Loại bài *</AppText>
+          <AppText variant="caption" tone="muted">
+            Bắt buộc: người chấm dựa vào đây để biết bài được chấm như bài nào.
+          </AppText>
+          <ChipRow>
+            {(TASK_TYPES_BY_QUESTION_TYPE[question.questionType] ?? []).map(
+              (value) => (
+                <Chip
+                  key={value}
+                  label={RESPONSE_TASK_LABELS[value]}
+                  selected={question.taskType === value}
+                  onPress={() =>
+                    !disabled && update({ ...question, taskType: value })
+                  }
+                />
+              ),
+            )}
+          </ChipRow>
+          {errors[`${prefix}.taskType`] ? (
+            <AppText variant="caption" tone="danger">
+              {errors[`${prefix}.taskType`]}
+            </AppText>
+          ) : null}
+          <TextField
+            label="Hướng dẫn chấm (chỉ người chấm thấy)"
+            value={question.rubricNotes ?? ""}
+            multiline
+            editable={!disabled}
+            onChangeText={(rubricNotes) => update({ ...question, rubricNotes })}
+          />
+          <TextField
+            label="Bài mẫu (chỉ người chấm thấy)"
+            value={question.sampleAnswer ?? ""}
+            multiline
+            editable={!disabled}
+            onChangeText={(sampleAnswer) =>
+              update({ ...question, sampleAnswer })
+            }
+          />
+          {question.questionType === ExamQuestionKind.WRITTEN_RESPONSE ? (
+            <TextField
+              label="Số từ tối thiểu (tùy chọn, 1–1000)"
+              value={
+                question.minimumWords == null
+                  ? ""
+                  : String(question.minimumWords)
+              }
+              keyboardType="number-pad"
+              editable={!disabled}
+              error={errors[`${prefix}.minimumWords`]}
+              onChangeText={(text) => {
+                const digits = text.replace(/\D/g, "");
+                update({
+                  ...question,
+                  minimumWords: digits ? Number(digits) : null,
+                });
+              }}
+            />
+          ) : null}
+        </View>
+      ) : null}
 
       {question.questionType === ExamQuestionKind.TEXT_ENTRY ? (
         <AcceptedAnswersEditor

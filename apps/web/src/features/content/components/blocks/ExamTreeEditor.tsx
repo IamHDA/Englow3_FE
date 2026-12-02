@@ -3,6 +3,7 @@ import { normalizeExam } from "../../examDocument";
 export { normalizeExam } from "../../examDocument";
 import {
   Accordion,
+  Alert,
   Button,
   Card,
   Group,
@@ -28,9 +29,15 @@ import { AuthoringMedia } from "./AuthoringMedia";
 import { AcceptedAnswersEditor } from "./AcceptedAnswersEditor";
 import { SetOptionsEditor } from "./SetOptionsEditor";
 import {
+  defaultTaskType,
   ExamQuestionKind,
   hasOwnOptions,
+  isProductiveQuestionType,
+  RESPONSE_TASK_LABELS,
+  TASK_TYPES_BY_QUESTION_TYPE,
+  taskTypeFits,
 } from "../../constants/examQuestionTypes";
+import { DEFAULT_SECTION_SECONDS } from "../../constants/examSubmissionWindow";
 const blankSet = (): ExamSet => ({
   title: "",
   content: "",
@@ -53,6 +60,14 @@ const blankQuestion = (skill: string): ExamQuestion => ({
       : skill === "SPEAKING"
         ? "SPOKEN_RESPONSE"
         : "SINGLE_CHOICE",
+  // The backend refuses a written or spoken question saved without one.
+  taskType: defaultTaskType(
+    skill === "WRITING"
+      ? "WRITTEN_RESPONSE"
+      : skill === "SPEAKING"
+        ? "SPOKEN_RESPONSE"
+        : "",
+  ),
   difficultyLevel: "MEDIUM",
   skillType: skill,
   orderNo: 1,
@@ -88,6 +103,11 @@ export function changeQuestionType(
       : null,
     minimumWords:
       questionType === "WRITTEN_RESPONSE" ? question.minimumWords : null,
+    // Kept while it still fits the new type (Task 2 stays Task 2); otherwise
+    // the new type's first one, since a productive question must carry one.
+    taskType: taskTypeFits(questionType, question.taskType)
+      ? question.taskType
+      : defaultTaskType(questionType),
     options: own
       ? question.options.length
         ? question.options
@@ -108,6 +128,18 @@ export function changeQuestionType(
 /** Sections answered by writing or recording, without an objective answer key. */
 function isProductive(sectionType: string): boolean {
   return sectionType === "WRITING" || sectionType === "SPEAKING";
+}
+
+/** Validation errors that belong to a section itself rather than to a part in it. */
+export function sectionErrorCount(
+  errors: Record<string, string>,
+  sectionIndex: number,
+): number {
+  const prefix = `content.sections[${sectionIndex}]`;
+  return Object.keys(errors).filter(
+    (field) =>
+      field.startsWith(`${prefix}.`) && !field.startsWith(`${prefix}.parts[`),
+  ).length;
 }
 
 /** The accordion value of a part: its section and position. */
@@ -198,6 +230,11 @@ export function ExamTreeEditor({
       const section = a[index];
       section.sectionType = skill;
       section.scoredByCriteria = isProductive(skill);
+      // A Writing/Speaking section must have a clock of its own; Listening and
+      // Reading keep whatever the author chose, and drop a leftover productive one.
+      if (isProductive(skill))
+        section.timeLimitSeconds = DEFAULT_SECTION_SECONDS[skill];
+      else if (isProductive(old.sectionType)) section.timeLimitSeconds = null;
       for (const part of section.parts)
         for (const group of part.questionSets)
           for (const q of group.questions) {
@@ -250,6 +287,12 @@ export function ExamTreeEditor({
             <Accordion.Control>
               {si + 1}. {s.sectionType} · {s.parts.length} {t("phần", "parts")}{" "}
               · {s.maxRawScore} {t("điểm", "points")}
+              {sectionErrorCount(errors, si) > 0 && (
+                <Text c="red" size="sm" span>
+                  {" "}
+                  · {t("cần sửa", "needs attention")}
+                </Text>
+              )}
             </Accordion.Control>
             <Accordion.Panel>
               <Stack>
@@ -268,18 +311,34 @@ export function ExamTreeEditor({
                     value={s.sectionType}
                     disabled={disabled}
                     allowDeselect={false}
+                    error={errors[`content.sections[${si}].sectionType`]}
                     onChange={(v) => {
                       if (v) void changeSkill(si, v);
                     }}
                   />
                   <NumberInput
-                    label={t(
-                      "Thời gian riêng (giây, tùy chọn)",
-                      "Section time (seconds, optional)",
-                    )}
+                    label={
+                      isProductive(s.sectionType)
+                        ? t("Thời gian riêng (giây)", "Section time (seconds)")
+                        : t(
+                            "Thời gian riêng (giây, tùy chọn)",
+                            "Section time (seconds, optional)",
+                          )
+                    }
+                    description={
+                      isProductive(s.sectionType)
+                        ? t(
+                            "Bắt buộc với Writing/Speaking. IELTS thi thử: Writing 3600, Speaking 660-840.",
+                            "Required for Writing/Speaking. IELTS mock: Writing 3600, Speaking 660-840.",
+                          )
+                        : undefined
+                    }
+                    required={isProductive(s.sectionType)}
                     value={s.timeLimitSeconds ?? ""}
                     min={1}
+                    allowDecimal={false}
                     disabled={disabled}
+                    error={errors[`content.sections[${si}].timeLimitSeconds`]}
                     onChange={(v) =>
                       mutate((a) => {
                         a[si].timeLimitSeconds = v === "" ? null : Number(v);
@@ -287,6 +346,11 @@ export function ExamTreeEditor({
                     }
                   />
                 </Group>
+                {errors[`content.sections[${si}].taskTypes`] && (
+                  <Alert color="red" variant="light">
+                    {errors[`content.sections[${si}].taskTypes`]}
+                  </Alert>
+                )}
                 <Accordion
                   multiple
                   variant="separated"
@@ -746,11 +810,38 @@ export function ExamTreeEditor({
                                             }
                                           />
                                         </Group>
-                                        {[
-                                          "WRITTEN_RESPONSE",
-                                          "SPOKEN_RESPONSE",
-                                        ].includes(q.questionType) && (
+                                        {isProductiveQuestionType(
+                                          q.questionType,
+                                        ) && (
                                           <Stack gap="sm">
+                                            <Select
+                                              label={t("Loại bài", "Task type")}
+                                              description={t(
+                                                "Bắt buộc: người chấm dựa vào đây để biết bài đang được chấm theo tiêu chí nào.",
+                                                "Required: tells the grader which task this answer is marked as.",
+                                              )}
+                                              required
+                                              allowDeselect={false}
+                                              data={(
+                                                TASK_TYPES_BY_QUESTION_TYPE[
+                                                  q.questionType
+                                                ] ?? []
+                                              ).map((value) => ({
+                                                value,
+                                                label:
+                                                  RESPONSE_TASK_LABELS[value][
+                                                    isVi ? 0 : 1
+                                                  ],
+                                              }))}
+                                              value={q.taskType ?? null}
+                                              disabled={disabled}
+                                              error={
+                                                errors[`${prefix}.taskType`]
+                                              }
+                                              onChange={(v) =>
+                                                update({ ...q, taskType: v })
+                                              }
+                                            />
                                             <Textarea
                                               label={t(
                                                 "Hướng dẫn chấm (chỉ người chấm thấy)",
@@ -1013,20 +1104,23 @@ export function ExamTreeEditor({
         variant="light"
         disabled={disabled || sections.length >= 4}
         onClick={() =>
-          mutate((a) =>
+          mutate((a) => {
+            const sectionType =
+              ["READING", "LISTENING", "WRITING", "SPEAKING"].find(
+                (skill) => !a.some((s) => s.sectionType === skill),
+              ) ?? "READING";
             a.push({
-              sectionType:
-                ["READING", "LISTENING", "WRITING", "SPEAKING"].find(
-                  (skill) => !a.some((s) => s.sectionType === skill),
-                ) ?? "READING",
+              sectionType,
               orderNo: a.length + 1,
               maxRawScore: 0,
-              scoredByCriteria: ["READING", "LISTENING"].every((skill) =>
-                a.some((s) => s.sectionType === skill),
-              ),
+              scoredByCriteria: isProductive(sectionType),
+              // A Writing/Speaking section needs its own clock to be published.
+              timeLimitSeconds: isProductive(sectionType)
+                ? DEFAULT_SECTION_SECONDS[sectionType]
+                : null,
               parts: [blankPart()],
-            }),
-          )
+            });
+          })
         }
       >
         {t("Thêm kỹ năng", "Add section")}

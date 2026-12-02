@@ -1,3 +1,4 @@
+import { MAX_SUBMISSION_WINDOW_SECONDS } from "@/features/content/constants/examSubmissionWindow";
 import { ExamFolderError } from "./examImportError";
 import {
   checkXlsxWorkbook,
@@ -257,6 +258,8 @@ export function buildExamTables(tables: Tables) {
         "section_time_seconds",
         "thời gian của một kỹ năng phải nhất quán ở mọi phần / section time must agree on every part",
       );
+    // Section-level problems (clock, task mix) point at the section's first part row.
+    locations[`content.sections[${si}]`] = rows[0].source;
     return {
       sectionType,
       timeLimitSeconds: rows[0].cells.section_time_seconds
@@ -370,6 +373,7 @@ export function buildExamTables(tables: Tables) {
                   minimumWords: c.minimum_words
                     ? integer(q, "minimum_words", undefined, 1000)
                     : undefined,
+                  taskType: c.task_type?.toUpperCase() || undefined,
                 };
               }),
             };
@@ -389,6 +393,14 @@ export function buildExamTables(tables: Tables) {
         certificateVariant: m.certificate_variant?.toUpperCase() || null,
         targetLevel: m.target_level?.toUpperCase() || null,
         durationSeconds: integer(meta, "duration_seconds", undefined, 86400),
+        submissionWindowSeconds: m.submission_window_seconds
+          ? integer(
+              meta,
+              "submission_window_seconds",
+              undefined,
+              MAX_SUBMISSION_WINDOW_SECONDS,
+            )
+          : null,
         passScore: m.pass_score
           ? /^\d+(\.\d+)?$/.test(m.pass_score)
             ? Number(m.pass_score)
