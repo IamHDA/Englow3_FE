@@ -1,6 +1,6 @@
-﻿section_type,part_no,group_no,question_no,question_type,content,difficulty,points,option_a,option_b,option_c,option_d,option_e,option_f,option_g,option_h,correct_answers,accepted_answers,case_sensitive,matching_answers,explanation,rubric_notes,sample_answer,minimum_words
-LISTENING,1,1,1,SINGLE_CHOICE,What do you hear in the sample?,MEDIUM,1,A tone,A conversation,,,,,,,A,,false,,,,,
-READING,1,1,1,MATCHING,Where does Lan read books?,MEDIUM,1,,,,,,,,,,,false,A,,,,
-READING,1,2,2,TEXT_ENTRY,Lan studies English every _____.,MEDIUM,1,,,,,,,,,,evening,false,,,,,
-WRITING,1,1,1,WRITTEN_RESPONSE,Write about your daily routine in at least 20 words.,MEDIUM,9,,,,,,,,,,,false,,,"Consider task response, coherence, vocabulary and grammar.",I wake up early and have breakfast. Then I go to school. In the evening I read a book and study English.,20
-SPEAKING,1,1,1,SPOKEN_RESPONSE,Describe a hobby you enjoy. Explain when and why you do it.,MEDIUM,9,,,,,,,,,,,false,,,"Consider fluency, vocabulary, grammar and pronunciation.",,
+﻿section_type,part_no,group_no,question_no,question_type,content,difficulty,points,option_a,option_b,option_c,option_d,option_e,option_f,option_g,option_h,correct_answers,accepted_answers,case_sensitive,matching_answers,explanation,rubric_notes,sample_answer,minimum_words,task_type
+LISTENING,1,1,1,SINGLE_CHOICE,What do you hear in the sample?,MEDIUM,1,A tone,A conversation,,,,,,,A,,false,,,,,,
+READING,1,1,1,MATCHING,Where does Lan read books?,MEDIUM,1,,,,,,,,,,,false,A,,,,,
+READING,1,2,2,TEXT_ENTRY,Lan studies English every _____.,MEDIUM,1,,,,,,,,,,evening,false,,,,,,
+WRITING,1,1,1,WRITTEN_RESPONSE,Write about your daily routine in at least 20 words.,MEDIUM,9,,,,,,,,,,,false,,,"Consider task response, coherence, vocabulary and grammar.",I wake up early and have breakfast. Then I go to school. In the evening I read a book and study English.,20,TASK_2
+SPEAKING,1,1,1,SPOKEN_RESPONSE,Describe a hobby you enjoy. Explain when and why you do it.,MEDIUM,9,,,,,,,,,,,false,,,"Consider fluency, vocabulary, grammar and pronunciation.",,,PART_1

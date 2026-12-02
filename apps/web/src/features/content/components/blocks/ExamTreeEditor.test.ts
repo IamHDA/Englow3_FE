@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { ExamPart } from "../../types/authoring";
-import { partKey, partsWithErrors, questionCount } from "./ExamTreeEditor";
+import {
+  partKey,
+  partsWithErrors,
+  questionCount,
+  sectionErrorCount,
+} from "./ExamTreeEditor";
 
 describe("folded parts in the exam editor", () => {
   it("keeps open every part that holds a validation error, once each", () => {
@@ -21,5 +26,27 @@ describe("folded parts in the exam editor", () => {
       questionSets: [{ questions: [{}, {}, {}] }, { questions: [{}] }],
     } as unknown as ExamPart;
     expect(questionCount(part)).toBe(4);
+  });
+});
+
+describe("errors that belong to a section itself", () => {
+  const errors = {
+    "content.sections[1].timeLimitSeconds": "Needs a clock",
+    "content.sections[1].taskTypes": "Needs Task 1 and Task 2",
+    "content.sections[1].parts[0].title": "Required",
+    "content.sections[2].sectionType": "TOEIC",
+    "metadata.submissionWindowSeconds": "Required",
+  };
+
+  it("counts the section's own fields, not its parts' or another section's", () => {
+    expect(sectionErrorCount(errors, 0)).toBe(0);
+    expect(sectionErrorCount(errors, 1)).toBe(2);
+    expect(sectionErrorCount(errors, 2)).toBe(1);
+  });
+
+  it("does not mistake section 1 for section 10", () => {
+    expect(
+      sectionErrorCount({ "content.sections[10].timeLimitSeconds": "x" }, 1),
+    ).toBe(0);
   });
 });

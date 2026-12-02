@@ -1,5 +1,21 @@
-import { ExamQuestionKind, hasOwnOptions } from "./examQuestionTypes";
-import type { ExamPart, ExamQuestion, ExamSection, ExamSet } from "./types";
+import {
+  defaultTaskType,
+  ExamQuestionKind,
+  hasOwnOptions,
+  isProductiveQuestionType,
+  taskTypeFits,
+} from "./examQuestionTypes";
+import {
+  DEFAULT_SECTION_SECONDS,
+  DEFAULT_SUBMISSION_WINDOW_SECONDS,
+} from "./examSubmissionWindow";
+import type {
+  ExamPart,
+  ExamQuestion,
+  ExamSection,
+  ExamSet,
+  Metadata,
+} from "./types";
 
 /** The exam tree's building blocks and rules, as the web's ExamTreeEditor keeps them. */
 export const blankSet = (): ExamSet => ({
@@ -18,19 +34,35 @@ export const blankPart = (): ExamPart => ({
   questionSets: [blankSet()],
 });
 
-export const blankQuestion = (skill: string): ExamQuestion => ({
-  content: "",
-  questionType: "SINGLE_CHOICE",
-  difficultyLevel: "MEDIUM",
-  skillType: skill,
-  orderNo: 1,
-  maxRawScore: 1,
-  explanation: "",
-  options: [
-    { label: "A", content: "", correct: false, orderNo: 1 },
-    { label: "B", content: "", correct: false, orderNo: 2 },
-  ],
-});
+/** The answer type a section's questions have by default. */
+export const questionTypeOf = (skill: string) =>
+  skill === "WRITING"
+    ? ExamQuestionKind.WRITTEN_RESPONSE
+    : skill === "SPEAKING"
+      ? ExamQuestionKind.SPOKEN_RESPONSE
+      : ExamQuestionKind.SINGLE_CHOICE;
+
+export const blankQuestion = (skill: string): ExamQuestion => {
+  const questionType = questionTypeOf(skill);
+  const productive = isProductiveQuestionType(questionType);
+  return {
+    content: "",
+    questionType,
+    // The backend refuses a written or spoken question saved without one.
+    taskType: defaultTaskType(questionType),
+    difficultyLevel: "MEDIUM",
+    skillType: skill,
+    orderNo: 1,
+    maxRawScore: productive ? 9 : 1,
+    explanation: "",
+    options: productive
+      ? []
+      : [
+          { label: "A", content: "", correct: false, orderNo: 1 },
+          { label: "B", content: "", correct: false, orderNo: 2 },
+        ],
+  };
+};
 
 const blankOptions = () => blankQuestion("").options;
 
@@ -44,9 +76,21 @@ export function changeQuestionType(
   questionType: string,
 ): ExamQuestion {
   const own = hasOwnOptions(questionType);
+  const productive = isProductiveQuestionType(questionType);
   return {
     ...question,
     questionType,
+    rubricNotes: productive ? question.rubricNotes : null,
+    sampleAnswer: productive ? question.sampleAnswer : null,
+    minimumWords:
+      questionType === ExamQuestionKind.WRITTEN_RESPONSE
+        ? question.minimumWords
+        : null,
+    // Kept while it still fits the new type (Task 2 stays Task 2); otherwise
+    // the new type's first one, since a productive question must carry one.
+    taskType: taskTypeFits(questionType, question.taskType)
+      ? question.taskType
+      : defaultTaskType(questionType),
     options: own
       ? question.options.length
         ? question.options
@@ -65,9 +109,72 @@ export function changeQuestionType(
   };
 }
 
-/** Sections a mock exam cannot score. */
+/** Sections answered by writing or recording: a grader marks them after hand-in. */
 export function isProductive(sectionType: string): boolean {
   return sectionType === "WRITING" || sectionType === "SPEAKING";
+}
+
+export const hasProductiveSection = (sections: ExamSection[]) =>
+  sections.some((section) => isProductive(section.sectionType));
+
+/**
+ * A mock that gains its first Writing or Speaking section starts with the usual
+ * 7-day submission window, so the author is not left on a required field they
+ * have never seen. A window already chosen is never replaced.
+ */
+export function withSubmissionWindowDefault(
+  metadata: Metadata,
+  sections: ExamSection[],
+): Metadata {
+  if (
+    metadata.submissionWindowSeconds != null ||
+    metadata.examType !== "MOCK" ||
+    !hasProductiveSection(sections)
+  )
+    return metadata;
+  return {
+    ...metadata,
+    submissionWindowSeconds: DEFAULT_SUBMISSION_WINDOW_SECONDS,
+  };
+}
+
+/**
+ * Give a section another skill. Its questions follow (answer type, task type,
+ * skill), a Writing/Speaking section starts on its default clock, and a
+ * leftover Writing/Speaking clock goes when it becomes Listening or Reading.
+ */
+export function changeSectionSkill(
+  section: ExamSection,
+  skill: string,
+): ExamSection {
+  const was = section.sectionType;
+  if (was === skill) return section;
+  const converts = isProductive(was) || isProductive(skill);
+  return {
+    ...section,
+    sectionType: skill,
+    scoredByCriteria: isProductive(skill),
+    timeLimitSeconds: isProductive(skill)
+      ? (DEFAULT_SECTION_SECONDS[skill] ?? null)
+      : isProductive(was)
+        ? null
+        : section.timeLimitSeconds,
+    parts: section.parts.map((part) => ({
+      ...part,
+      questionSets: part.questionSets.map((set) => ({
+        ...set,
+        questions: set.questions.map((question) => ({
+          ...(converts
+            ? {
+                ...changeQuestionType(question, questionTypeOf(skill)),
+                minimumWords: null,
+              }
+            : question),
+          skillType: skill,
+        })),
+      })),
+    })),
+  };
 }
 
 /** Renumbers every level and totals each section's points from its questions. */
@@ -108,12 +215,20 @@ export function normalizeExam(sections: ExamSection[]): ExamSection[] {
   });
 }
 
-export const newSection = (sections: ExamSection[]): ExamSection => ({
-  sectionType: sections.some((s) => s.sectionType === "READING")
-    ? "LISTENING"
-    : "READING",
-  orderNo: sections.length + 1,
-  maxRawScore: 0,
-  scoredByCriteria: false,
-  parts: [blankPart()],
-});
+export const newSection = (sections: ExamSection[]): ExamSection => {
+  const sectionType =
+    ["READING", "LISTENING", "WRITING", "SPEAKING"].find(
+      (skill) => !sections.some((s) => s.sectionType === skill),
+    ) ?? "READING";
+  return {
+    sectionType,
+    orderNo: sections.length + 1,
+    maxRawScore: 0,
+    scoredByCriteria: isProductive(sectionType),
+    // A Writing/Speaking section needs its own clock to be published.
+    timeLimitSeconds: isProductive(sectionType)
+      ? (DEFAULT_SECTION_SECONDS[sectionType] ?? null)
+      : null,
+    parts: [blankPart()],
+  };
+};

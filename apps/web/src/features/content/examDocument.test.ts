@@ -1,5 +1,9 @@
-import { expect, it } from "vitest";
-import { normalizeExam, sumExamScores } from "./examDocument";
+import { describe, expect, it } from "vitest";
+import {
+  normalizeExam,
+  sumExamScores,
+  withSubmissionWindowDefault,
+} from "./examDocument";
 import { changeQuestionType } from "./components/blocks/ExamTreeEditor";
 import type { ExamSection, ExamQuestion } from "./types/authoring";
 function section(skill: string, parts: number): ExamSection {
@@ -82,4 +86,37 @@ it("drops private grading fields when a written response becomes a choice questi
   expect(next.minimumWords).toBeNull();
   expect(next.options).toHaveLength(2);
   expect(next.content).toBe(question.content);
+});
+
+describe("the submission window a mock starts with", () => {
+  const sectionOf = (sectionType: string) =>
+    ({ sectionType }) as unknown as ExamSection;
+
+  it("is 7 days once a Writing or Speaking section is added", () => {
+    for (const skill of ["WRITING", "SPEAKING"])
+      expect(
+        withSubmissionWindowDefault({ examType: "MOCK" }, [
+          sectionOf("LISTENING"),
+          sectionOf(skill),
+        ]).submissionWindowSeconds,
+      ).toBe(7 * 24 * 3600);
+  });
+
+  it("never replaces a window the author chose", () => {
+    const metadata = { examType: "MOCK", submissionWindowSeconds: 86400 };
+    expect(withSubmissionWindowDefault(metadata, [sectionOf("WRITING")])).toBe(
+      metadata,
+    );
+  });
+
+  it("leaves a paper without Writing or Speaking, or a placement test, alone", () => {
+    const mock = { examType: "MOCK" };
+    expect(withSubmissionWindowDefault(mock, [sectionOf("READING")])).toBe(
+      mock,
+    );
+    const placement = { examType: "PLACEMENT" };
+    expect(withSubmissionWindowDefault(placement, [sectionOf("WRITING")])).toBe(
+      placement,
+    );
+  });
 });

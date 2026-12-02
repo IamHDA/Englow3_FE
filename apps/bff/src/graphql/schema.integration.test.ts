@@ -163,6 +163,44 @@ describe("publishExam mutation - schema wiring and error mapping", () => {
     expect(publishAsAdmin).toHaveBeenCalledWith("exam-1");
   });
 
+  it("carries the submission window of a Writing/Speaking paper", async () => {
+    const publishAsAdmin = vi.fn().mockResolvedValue({
+      id: "exam-2",
+      title: "IELTS Mock 1",
+      description: "desc",
+      examType: "MOCK",
+      certificateType: "IELTS",
+      certificateVariant: "ACADEMIC",
+      targetLevel: null,
+      durationSeconds: 14400,
+      maxRawScore: 100,
+      passScore: null,
+      status: "PUBLISHED",
+      versionNumber: 1,
+      createdByUserId: "admin-1",
+      publishedAt: "2026-09-06T00:00:00Z",
+      submissionWindowSeconds: 604800,
+    });
+    const ctx = makeContext({
+      apis: { examApi: { publishAsAdmin, archiveAsAdmin: vi.fn() } },
+    });
+
+    const response = await server.executeOperation(
+      {
+        query:
+          'mutation { publishExam(id: "exam-2") { id submissionWindowSeconds } }',
+      },
+      { contextValue: ctx },
+    );
+    if (response.body.kind !== "single")
+      throw new Error("expected single result");
+
+    expect(response.body.singleResult.errors).toBeUndefined();
+    expect(response.body.singleResult.data).toEqual({
+      publishExam: { id: "exam-2", submissionWindowSeconds: 604800 },
+    });
+  });
+
   it("surfaces the backend's domain code when publish is refused", async () => {
     const publishAsAdmin = vi
       .fn()

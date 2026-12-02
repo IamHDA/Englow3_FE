@@ -1,5 +1,5 @@
 "use client";
-import { Alert, Button, Group, Stack, Textarea } from "@mantine/core";
+import { Alert, Button, Group, Stack, Text, Textarea } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useRef, useState } from "react";
 import { ContentKind, Role } from "@/lib/graphql/generated";
@@ -14,7 +14,9 @@ import {
   useSubmitContentForReviewMutation,
   useSubmitExamForReviewMutation,
 } from "@/lib/graphql/generated/hooks";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@/features/exam";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { backendCodeOf } from "@/shared/network/loadError";
 import type { AuthoringKind } from "../../types/authoring";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
@@ -46,7 +48,9 @@ export function AuthoringReviewActions({
   const [archiveExam] = useArchiveExamMutation();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  // The backend's own refusal code when it sent one (e.g. a Writing/Speaking
+  // paper missing its submission window), so the author is told what to fix.
+  const [error, setError] = useState<{ code: string | null } | null>(null);
   const pending = useRef(false);
   async function act(action: "submit" | "approve" | "reject" | "archive") {
     if (pending.current || dirty) return;
@@ -65,7 +69,7 @@ export function AuthoringReviewActions({
       return;
     pending.current = true;
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
       const result =
         kind === "EXAM"
@@ -104,8 +108,8 @@ export function AuthoringReviewActions({
           ),
         }),
       );
-    } catch {
-      setError(true);
+    } catch (failure) {
+      setError({ code: backendCodeOf(failure) });
     } finally {
       pending.current = false;
       setBusy(false);
@@ -124,9 +128,24 @@ export function AuthoringReviewActions({
       )}
       {error && (
         <Alert color="orange">
-          {t(
-            "Chưa cập nhật được. Kiểm tra nội dung, trạng thái và quyền rồi thử lại.",
-            "Could not update. Check the content, status and permissions, then retry.",
+          {(() => {
+            const words =
+              kind === "EXAM" && error.code
+                ? ADMIN_EXAM_ERROR_MESSAGES[error.code]
+                : undefined;
+            if (words) return isVi ? words.vi : words.en;
+            return t(
+              "Chưa cập nhật được. Kiểm tra nội dung, trạng thái và quyền rồi thử lại.",
+              "Could not update. Check the content, status and permissions, then retry.",
+            );
+          })()}
+          {error.code && (
+            <>
+              {" "}
+              <Text span size="xs" c="dimmed">
+                ({error.code})
+              </Text>
+            </>
           )}
         </Alert>
       )}
