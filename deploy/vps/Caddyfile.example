@@ -1,0 +1,14 @@
+# Add this site to the existing /etc/caddy/Caddyfile; keep the other sites.
+englow3.duckdns.org {
+    encode zstd gzip
+
+    handle /ws/chat* {
+        reverse_proxy 127.0.0.1:18080
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:3200 {
+            flush_interval -1
+        }
+    }
+}

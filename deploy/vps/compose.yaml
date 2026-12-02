@@ -1,0 +1,81 @@
+name: englow3-testing-frontend
+
+x-runtime: &runtime
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  web:
+    <<: *runtime
+    image: ${WEB_IMAGE:?WEB_IMAGE must be set}
+    env_file:
+      - path: ${ENGLOW_ENV_DIR:-/opt/englow3-testing}/web.env
+        format: raw
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      BFF_GRAPHQL_URL: http://bff:4000/graphql
+      SERVICE_WARMUP_ENABLED: "false"
+      NODE_OPTIONS: --max-old-space-size=512
+    ports:
+      - "127.0.0.1:3200:3000"
+    mem_limit: 768m
+    cpus: 0.75
+    networks:
+      - frontend
+    depends_on:
+      bff:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/', {signal: AbortSignal.timeout(5000)}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 7s
+      retries: 5
+      start_period: 30s
+
+  bff:
+    <<: *runtime
+    image: ${BFF_IMAGE:?BFF_IMAGE must be set}
+    env_file:
+      - path: ${ENGLOW_ENV_DIR:-/opt/englow3-testing}/bff.env
+        format: raw
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      BACKEND_URL: http://englow3-testing-backend:8080
+      AI_HEALTH_URL: http://englow3-testing-ai:8000/health/ready
+      NODE_OPTIONS: --max-old-space-size=160
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - frontend
+      - services
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/graphql', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({query:'{ health }'}), signal:AbortSignal.timeout(5000)}).then(async r => process.exit(r.ok && (await r.json()).data?.health === 'ok' ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 7s
+      retries: 5
+      start_period: 15s
+
+networks:
+  frontend:
+  services:
+    external: true
+    name: englow3-testing
