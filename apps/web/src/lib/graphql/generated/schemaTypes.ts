@@ -3170,8 +3170,12 @@ export type Query = {
   placementExam: LearnerExamItem;
   /** The scored attempt. Carries the answer key, so only worth reading once scored. */
   quizAttempt: QuizAttempt;
+  /** Scored attempts owned by the current learner, newest first. */
+  quizAttemptHistory: QuizAttemptHistoryPage;
   /** The paper to sit, reachable only through an open attempt. */
   quizPaper: QuizPaper;
+  /** Published quiz metadata, safe to show before creating an attempt. */
+  quizSummary: Quiz;
   quizzes: QuizPage;
   relationship: Relationship;
   /**
@@ -3494,8 +3498,18 @@ export type QueryQuizAttemptArgs = {
   id: Scalars["ID"]["input"];
 };
 
+export type QueryQuizAttemptHistoryArgs = {
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  quizId: Scalars["ID"]["input"];
+  size?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
 export type QueryQuizPaperArgs = {
   attemptId: Scalars["ID"]["input"];
+};
+
+export type QueryQuizSummaryArgs = {
+  id: Scalars["ID"]["input"];
 };
 
 export type QueryQuizzesArgs = {
@@ -3685,6 +3699,27 @@ export type QuizAttempt = {
   startedAt: Scalars["DateTime"]["output"];
   status: QuizAttemptStatus;
   submittedAt?: Maybe<Scalars["DateTime"]["output"]>;
+};
+
+export type QuizAttemptHistoryItem = {
+  __typename?: "QuizAttemptHistoryItem";
+  correctAnswerCount: Scalars["Int"]["output"];
+  id: Scalars["ID"]["output"];
+  passed: Scalars["Boolean"]["output"];
+  questionCount: Scalars["Int"]["output"];
+  quizId: Scalars["ID"]["output"];
+  scorePercentage: Scalars["Float"]["output"];
+  startedAt: Scalars["DateTime"]["output"];
+  submittedAt: Scalars["DateTime"]["output"];
+};
+
+export type QuizAttemptHistoryPage = {
+  __typename?: "QuizAttemptHistoryPage";
+  items: Array<QuizAttemptHistoryItem>;
+  page: Scalars["Int"]["output"];
+  size: Scalars["Int"]["output"];
+  totalItems: Scalars["Int"]["output"];
+  totalPages: Scalars["Int"]["output"];
 };
 
 export enum QuizAttemptStatus {

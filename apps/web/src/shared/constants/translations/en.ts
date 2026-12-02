@@ -467,7 +467,7 @@ export const en: AppTranslations = {
     subtitle:
       "Intelligent daily lesson progression that dynamically scales in difficulty based on your mastery.",
     roadmapTab: "Today",
-    quizCatalogueTab: "Quiz Challenges",
+    quizCatalogueTab: "Knowledge Checks",
     streakTitle: "Day Streak",
     streakSubtitle: "Practice daily to keep your learning momentum active!",
     dailyQuestsTitle: "Daily Quests",
@@ -537,11 +537,12 @@ export const en: AppTranslations = {
       "You have answered all questions. Would you like to submit and view your detailed results now?",
     keepWorkingButton: "Keep Working",
     confirmSubmitButton: "Confirm Submit",
-    catalogueTitle: "Quiz Challenge Library",
+    catalogueTitle: "Knowledge Check Library",
     allCategoriesSegment: "All Categories",
     noQuizzesPublished: "No quizzes have been published yet. Check back soon.",
     questionsCountSuffix: "questions",
     bestScoreLabel: "Best score",
+    attemptCountLabel: "submitted attempts",
     minutesUnitShort: "min",
     passedBadge: "PASSED",
     needsRetakeBadge: "NEEDS RETAKE",
@@ -566,6 +567,8 @@ export const en: AppTranslations = {
     readyToStartTitle: "Ready to start?",
     startExplanation:
       "The clock starts when you press. Pressing again returns to the same attempt rather than opening a new one.",
+    resumedAttemptNote:
+      "Your in-progress attempt was restored with its saved answers and position.",
     exitQuizButton: "Exit Quiz",
     questionPositionLabel: "Question {current} of {total}",
   },

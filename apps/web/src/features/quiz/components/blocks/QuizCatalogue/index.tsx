@@ -8,30 +8,32 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { IconClock, IconHelpCircle } from "@tabler/icons-react";
-import React, { useMemo, useState } from "react";
+import {
+  IconClock,
+  IconHelpCircle,
+  IconHistory,
+} from "@tabler/icons-react";
+import React from "react";
 import type { QuizSummary } from "../../../types";
 import { LibraryCard } from "@/shared/components/LibraryCard";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { categoryLabel } from "@/shared/constants/contentCategories";
+import {
+  categoryLabel,
+  QUIZ_CATEGORY_OPTIONS,
+} from "@/shared/constants/contentCategories";
 
 interface QuizCatalogueProps {
   quizzes: QuizSummary[];
+  category: string;
+  onCategoryChange: (category: string) => void;
 }
 
-export function QuizCatalogue({ quizzes }: QuizCatalogueProps) {
+export function QuizCatalogue({
+  quizzes,
+  category,
+  onCategoryChange,
+}: QuizCatalogueProps) {
   const { t, isVi } = useLanguage();
-  const [selectedCategory, setSelectedCategory] = useState("ALL");
-
-  const categories = useMemo(() => {
-    const cats = Array.from(new Set(quizzes.map((q) => q.category)));
-    return ["ALL", ...cats];
-  }, [quizzes]);
-
-  const filteredQuizzes = useMemo(() => {
-    if (selectedCategory === "ALL") return quizzes;
-    return quizzes.filter((q) => q.category === selectedCategory);
-  }, [quizzes, selectedCategory]);
 
   return (
     <Stack gap="md">
@@ -40,25 +42,21 @@ export function QuizCatalogue({ quizzes }: QuizCatalogueProps) {
           {t.quiz.catalogueTitle}
         </Text>
 
-        {/* One option is no choice: only offer the filter when there are
-            categories to pick between. */}
-        {categories.length > 2 && (
-          <SegmentedControl
-            size="xs"
-            value={selectedCategory}
-            onChange={setSelectedCategory}
-            data={categories.map((c) => ({
-              value: c,
-              label:
-                c === "ALL"
-                  ? t.quiz.allCategoriesSegment
-                  : categoryLabel(c, isVi),
-            }))}
-          />
-        )}
+        <SegmentedControl
+          size="xs"
+          value={category}
+          onChange={onCategoryChange}
+          data={[
+            { value: "ALL", label: t.quiz.allCategoriesSegment },
+            ...QUIZ_CATEGORY_OPTIONS.map((option) => ({
+              value: option.value,
+              label: isVi ? option.vi : option.en,
+            })),
+          ]}
+        />
       </Group>
 
-      {filteredQuizzes.length === 0 && (
+      {quizzes.length === 0 && (
         <Card withBorder radius="md" p="xl">
           <Text ta="center" c="dimmed" fz="sm">
             {t.quiz.noQuizzesPublished}
@@ -67,7 +65,7 @@ export function QuizCatalogue({ quizzes }: QuizCatalogueProps) {
       )}
 
       <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
-        {filteredQuizzes.map((quiz) => (
+        {quizzes.map((quiz) => (
           <LibraryCard
             key={quiz.id}
             eyebrow={categoryLabel(quiz.category, isVi)}
@@ -81,6 +79,10 @@ export function QuizCatalogue({ quizzes }: QuizCatalogueProps) {
               {
                 icon: <IconClock size={15} />,
                 label: `${Math.round(quiz.timeLimitSeconds / 60)} ${t.quiz.minutesUnitShort}`,
+              },
+              {
+                icon: <IconHistory size={15} />,
+                label: `${quiz.attemptCount} ${t.quiz.attemptCountLabel}`,
               },
             ]}
             progress={

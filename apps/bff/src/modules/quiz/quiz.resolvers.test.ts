@@ -14,6 +14,64 @@ describe("Query.quizzes", () => {
   });
 });
 
+describe("Query.quizSummary", () => {
+  it("requires authentication before reading a published summary", () => {
+    const getQuizSummary = vi.fn();
+    const ctx = makeContext({
+      token: null,
+      apis: { quizApi: { getQuizSummary } },
+    });
+
+    expect(() =>
+      quizResolvers.Query.quizSummary({}, { id: "quiz-1" }, ctx),
+    ).toThrow("Missing or invalid access token");
+    expect(getQuizSummary).not.toHaveBeenCalled();
+  });
+
+  it("passes the quiz id through unchanged", async () => {
+    const summary = { id: "quiz-1", title: "Review" };
+    const getQuizSummary = vi.fn().mockResolvedValue(summary);
+    const ctx = makeContext({ apis: { quizApi: { getQuizSummary } } });
+
+    await expect(
+      quizResolvers.Query.quizSummary({}, { id: "quiz-1" }, ctx),
+    ).resolves.toBe(summary);
+    expect(getQuizSummary).toHaveBeenCalledWith("quiz-1");
+  });
+});
+
+describe("Query.quizAttemptHistory", () => {
+  it("requires authentication and caps pages at 50 rows", async () => {
+    const getQuizAttemptHistory = vi.fn().mockResolvedValue({ items: [] });
+    const ctx = makeContext({ apis: { quizApi: { getQuizAttemptHistory } } });
+
+    await quizResolvers.Query.quizAttemptHistory(
+      {},
+      { quizId: "quiz-1", page: -2, size: 500 },
+      ctx,
+    );
+
+    expect(getQuizAttemptHistory).toHaveBeenCalledWith("quiz-1", 0, 50);
+  });
+
+  it("rejects a missing token before calling the backend", () => {
+    const getQuizAttemptHistory = vi.fn();
+    const ctx = makeContext({
+      token: null,
+      apis: { quizApi: { getQuizAttemptHistory } },
+    });
+
+    expect(() =>
+      quizResolvers.Query.quizAttemptHistory(
+        {},
+        { quizId: "quiz-1", page: 0, size: 10 },
+        ctx,
+      ),
+    ).toThrow("Missing or invalid access token");
+    expect(getQuizAttemptHistory).not.toHaveBeenCalled();
+  });
+});
+
 describe("Query.quizPaper", () => {
   it("fails before calling the backend when there is no token", () => {
     const getQuizPaper = vi.fn();

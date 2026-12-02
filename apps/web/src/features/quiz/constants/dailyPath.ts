@@ -17,7 +17,10 @@ export const TASK_KIND_LABELS: Record<
 > = {
   [DailyTaskKind.FLASHCARD_REVIEW]: { vi: "Ôn thẻ từ", en: "Review" },
   [DailyTaskKind.DICTATION]: { vi: "Nghe chép", en: "Dictation" },
-  [DailyTaskKind.QUIZ]: { vi: "Trắc nghiệm", en: "Quiz" },
+  [DailyTaskKind.QUIZ]: {
+    vi: "Kiểm tra kiến thức",
+    en: "Knowledge check",
+  },
   [DailyTaskKind.WRITING]: { vi: "Luyện viết", en: "Writing" },
   [DailyTaskKind.SPEAKING]: { vi: "Luyện nói", en: "Speaking" },
   [DailyTaskKind.PRONUNCIATION]: { vi: "Phát âm", en: "Pronunciation" },

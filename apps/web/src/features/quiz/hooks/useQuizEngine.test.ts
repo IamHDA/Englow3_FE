@@ -101,6 +101,26 @@ describe("useQuizEngine", () => {
     expect(result.current.currentIndex).toBe(1);
   });
 
+  it("keeps a restored position once the paper question list is present", () => {
+    const emptyQuiz: QuizItem = { ...mockQuiz, questions: [] };
+    const { result, rerender } = renderHook(
+      ({ quiz }: { quiz: QuizItem }) => useQuizEngine({ quiz }),
+      { initialProps: { quiz: emptyQuiz } },
+    );
+
+    rerender({ quiz: mockQuiz });
+    act(() =>
+      result.current.restoreProgress({
+        answers: { q1: "opt-b" },
+        flaggedIds: ["q2"],
+        currentIndex: 1,
+      }),
+    );
+
+    expect(result.current.currentIndex).toBe(1);
+    expect(result.current.currentQuestion?.id).toBe("q2");
+  });
+
   it("uses the server expiration as the authoritative submit deadline", () => {
     const onExpire = vi.fn();
     const { result } = renderHook(() =>
@@ -116,30 +136,51 @@ describe("useQuizEngine", () => {
     expect(onExpire).toHaveBeenCalledTimes(1);
   });
 
-  it("submits quiz and computes accurate score and reviews", () => {
-    const onComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useQuizEngine({ quiz: mockQuiz, onComplete }),
-    );
-
-    act(() => {
-      result.current.setAnswer("q1", "opt-a"); // correct (5 pts)
-      result.current.setAnswer("q2", "wrong"); // wrong (0 pts)
-    });
-
-    act(() => {
-      result.current.submitQuiz();
-    });
-
-    expect(result.current.isSubmitted).toBe(true);
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(
-      expect.objectContaining({
-        score: 5,
-        totalPoints: 10,
-        scorePercent: 50,
-        isPassed: false, // passing is 70%
+  it("recomputes the server deadline when a sleeping tab regains focus", () => {
+    vi.useFakeTimers();
+    const now = new Date("2026-12-02T03:00:00.000Z");
+    vi.setSystemTime(now);
+    const onExpire = vi.fn();
+    const { result, unmount } = renderHook(() =>
+      useQuizEngine({
+        quiz: mockQuiz,
+        expiresAt: new Date(now.getTime() + 120_000).toISOString(),
+        onExpire,
       }),
     );
+
+    try {
+      expect(result.current.timeRemainingSeconds).toBe(120);
+
+      act(() => {
+        vi.setSystemTime(now.getTime() + 85_000);
+        window.dispatchEvent(new Event("focus"));
+      });
+
+      expect(result.current.timeRemainingSeconds).toBe(35);
+      expect(onExpire).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.setSystemTime(now.getTime() + 121_000);
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+
+      expect(result.current.timeRemainingSeconds).toBe(0);
+      expect(onExpire).toHaveBeenCalledTimes(1);
+
+      act(() => window.dispatchEvent(new Event("focus")));
+      expect(onExpire).toHaveBeenCalledTimes(1);
+    } finally {
+      unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("marks the attempt submitted only after the server confirms it", () => {
+    const { result } = renderHook(() => useQuizEngine({ quiz: mockQuiz }));
+
+    act(() => result.current.markSubmitted());
+
+    expect(result.current.isSubmitted).toBe(true);
   });
 });

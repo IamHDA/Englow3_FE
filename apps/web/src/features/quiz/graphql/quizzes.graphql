@@ -53,6 +53,31 @@ query Quizzes($category: String, $title: String, $page: Int, $size: Int) {
   }
 }
 
+query QuizSummary($id: ID!) {
+  quizSummary(id: $id) {
+    ...QuizFields
+  }
+}
+
+query QuizAttemptHistory($quizId: ID!, $page: Int!, $size: Int!) {
+  quizAttemptHistory(quizId: $quizId, page: $page, size: $size) {
+    items {
+      id
+      quizId
+      startedAt
+      submittedAt
+      scorePercentage
+      correctAnswerCount
+      questionCount
+      passed
+    }
+    page
+    size
+    totalItems
+    totalPages
+  }
+}
+
 mutation StartQuizAttempt($quizId: ID!) {
   startQuizAttempt(quizId: $quizId) {
     ...QuizAttemptFields
@@ -88,6 +113,15 @@ query QuizPaper($attemptId: ID!) {
       scrambledWords
       leftTexts
       rightTexts
+    }
+  }
+}
+
+query QuizAttemptResult($id: ID!) {
+  quizAttempt(id: $id) {
+    ...QuizAttemptFields
+    reviews {
+      ...QuizReviewFields
     }
   }
 }
