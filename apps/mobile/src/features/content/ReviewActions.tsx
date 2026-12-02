@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Alert, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
 import { errorMessage } from "@/lib/errors";
 import {
   ContentKind,
@@ -96,7 +97,10 @@ export function ReviewActions({
       );
     } catch (failure) {
       setNotice({
-        text: errorMessage(failure, CONTENT_ERRORS),
+        text: errorMessage(
+          failure,
+          kind === "EXAM" ? EXAM_ADMIN_ERRORS : CONTENT_ERRORS,
+        ),
         tone: "danger",
       });
     } finally {

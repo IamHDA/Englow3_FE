@@ -89,6 +89,7 @@ export function initialDocument(kind: AuthoringKind): AuthoringDocument {
     durationSeconds: 1800,
     maxRawScore: 1,
     passScore: null,
+    submissionWindowSeconds: null,
   };
   return {
     version: 0,

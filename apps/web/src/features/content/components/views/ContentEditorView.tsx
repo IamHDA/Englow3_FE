@@ -19,6 +19,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@/features/exam";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";
@@ -40,7 +41,13 @@ import {
 import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
 import { ExamTreeEditor } from "../blocks/ExamTreeEditor";
-import { normalizeExam, sumExamScores } from "../../examDocument";
+import { SubmissionWindowInput } from "../blocks/SubmissionWindowInput";
+import {
+  hasProductiveSection,
+  normalizeExam,
+  sumExamScores,
+  withSubmissionWindowDefault,
+} from "../../examDocument";
 import {
   PROMPT_CATEGORY_OPTIONS,
   QUIZ_CATEGORY_OPTIONS,
@@ -115,6 +122,7 @@ function initialDocument(kind: AuthoringKind): AuthoringDocument {
     durationSeconds: 1800,
     maxRawScore: 1,
     passScore: null,
+    submissionWindowSeconds: null,
   };
   return {
     version: 0,
@@ -376,15 +384,17 @@ function Editor({
                 "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ; tải bản mới trước khi lưu lại.",
                 "This item changed in another session. Your draft is retained; reload before saving again.",
               )
-            : e.code === "UNAUTHENTICATED"
-              ? t(
-                  "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
-                  "Your session expired. Sign in and reopen the draft.",
-                )
-              : t(
-                  "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
-                  "Save failed. Check the fields and connection, then retry.",
-                ),
+            : kind === "EXAM" && ADMIN_EXAM_ERROR_MESSAGES[e.code]
+              ? ADMIN_EXAM_ERROR_MESSAGES[e.code][isVi ? "vi" : "en"]
+              : e.code === "UNAUTHENTICATED"
+                ? t(
+                    "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
+                    "Your session expired. Sign in and reopen the draft.",
+                  )
+                : t(
+                    "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+                    "Save failed. Check the fields and connection, then retry.",
+                  ),
         );
       } else
         setFailure(t("Chưa lưu được nội dung.", "Could not save content."));
@@ -745,6 +755,20 @@ function Editor({
                           }
                         />
                       </Group>
+                      {(hasProductiveSection(doc.content?.sections ?? []) ||
+                        doc.metadata.submissionWindowSeconds != null) && (
+                        <SubmissionWindowInput
+                          seconds={doc.metadata.submissionWindowSeconds}
+                          required={hasProductiveSection(
+                            doc.content?.sections ?? [],
+                          )}
+                          disabled={disabled}
+                          error={errors["metadata.submissionWindowSeconds"]}
+                          onChange={(seconds) =>
+                            meta("submissionWindowSeconds", seconds)
+                          }
+                        />
+                      )}
                       <Text>
                         {t("Tổng điểm từ câu hỏi:", "Total question points:")}{" "}
                         {doc.content?.sections?.reduce(
@@ -824,7 +848,14 @@ function Editor({
                   certificateType={doc.metadata.certificateType}
                   errors={errors}
                   change={(sections) =>
-                    draft.setValue((v) => ({ ...v, content: { sections } }))
+                    draft.setValue((v) => ({
+                      ...v,
+                      metadata: withSubmissionWindowDefault(
+                        v.metadata,
+                        sections,
+                      ),
+                      content: { sections },
+                    }))
                   }
                 />
               ) : (

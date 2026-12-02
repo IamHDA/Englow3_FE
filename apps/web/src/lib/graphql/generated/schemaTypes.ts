@@ -1122,6 +1122,12 @@ export type Exam = {
   reviewedAt?: Maybe<Scalars["DateTime"]["output"]>;
   reviewedByUserId?: Maybe<Scalars["ID"]["output"]>;
   status: ExamStatus;
+  /**
+   * Seconds a learner has, from starting, to hand in every section (3600 to
+   * 2592000). Null is a single sitting. A paper with a Writing or Speaking
+   * section cannot be published without one (EXAM_PRODUCTIVE_NEEDS_WINDOW).
+   */
+  submissionWindowSeconds?: Maybe<Scalars["Int"]["output"]>;
   submittedForReviewAt?: Maybe<Scalars["DateTime"]["output"]>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars["String"]["output"];
@@ -2075,7 +2081,12 @@ export type Mutation = {
    * DRAFT -> PUBLISHED. The backend refuses a paper that is not a draft, has
    * no section or question, whose section scores do not total maxRawScore, or
    * that has an ungradeable question - the reason arrives as
-   * extensions.backendCode on the error (e.g. EXAM_SCORE_MISMATCH).
+   * extensions.backendCode on the error (e.g. EXAM_SCORE_MISMATCH). A Writing
+   * or Speaking section adds its own refusals: EXAM_SECTION_TIME_REQUIRED (no
+   * clock of its own), EXAM_PRODUCTIVE_NEEDS_WINDOW (no submissionWindowSeconds),
+   * EXAM_HAS_INCOMPLETE_QUESTION (a written or spoken question without a task
+   * type), EXAM_BLUEPRINT_INVALID (an IELTS mock off its blueprint) and
+   * EXAM_TOEIC_LISTENING_READING_ONLY (a TOEIC paper carries neither).
    */
   publishExam: Exam;
   /**
@@ -2248,7 +2259,8 @@ export type Mutation = {
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators may
    * call it. Held to the publication rules at this end too, so a reviewer is
    * never handed a paper with no questions: the refusal arrives as
-   * extensions.backendCode (e.g. EXAM_HAS_NO_QUESTION).
+   * extensions.backendCode (e.g. EXAM_HAS_NO_QUESTION), with the same
+   * Writing/Speaking refusals as publishExam.
    */
   submitExamForReview: Exam;
   /**

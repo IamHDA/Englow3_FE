@@ -5115,6 +5115,8 @@ export interface components {
             durationSeconds?: number;
             maxRawScore: number;
             passScore?: number;
+            /** Format: int32 */
+            submissionWindowSeconds?: number;
         };
         "com.englow3.exam.dto.request.SaveAuthoringRequest": {
             /** Format: int64 */
@@ -5178,6 +5180,11 @@ export interface components {
              * @description WRITTEN_RESPONSE only, 1 to 1000; omit for no minimum
              */
             minimumWords?: number;
+            /**
+             * @description Required on WRITTEN_RESPONSE (TASK_1 or TASK_2) and SPOKEN_RESPONSE (PART_1, PART_2 or PART_3); omit on any other question
+             * @enum {string}
+             */
+            taskType?: "TASK_1" | "TASK_2" | "PART_1" | "PART_2" | "PART_3";
         };
         "com.englow3.exam.dto.request.UpdateExamContentRequest.QuestionSetRequest": {
             title?: string;
@@ -5226,6 +5233,8 @@ export interface components {
             durationSeconds: number;
             maxRawScore: number;
             passScore: number;
+            /** Format: int32 */
+            submissionWindowSeconds: number;
         };
         "com.englow3.exam.dto.command.UpdateExamContentCommand": {
             /** Format: uuid */
@@ -5277,6 +5286,8 @@ export interface components {
             sampleAnswer: string;
             /** Format: int32 */
             minimumWords: number;
+            /** @enum {string} */
+            taskType: "TASK_1" | "TASK_2" | "PART_1" | "PART_2" | "PART_3";
         };
         "com.englow3.exam.dto.command.UpdateExamContentCommand.QuestionSetCommand": {
             title: string;
@@ -6404,6 +6415,11 @@ export interface components {
             /** Format: date-time */
             reviewedAt: string | null;
             reviewNote: string | null;
+            /**
+             * Format: int32
+             * @description Seconds a learner has, from starting, to hand in every section; null is a single sitting
+             */
+            submissionWindowSeconds: number | null;
         };
         "com.englow3.exam.dto.response.ExamMediaResponse": {
             objectKey: string;
@@ -7685,6 +7701,8 @@ export interface components {
             sampleAnswer: string | null;
             /** Format: int32 */
             minimumWords: number | null;
+            /** @enum {string|null} */
+            taskType: "TASK_1" | "TASK_2" | "PART_1" | "PART_2" | "PART_3" | null;
         };
         /** @description TEXT_ENTRY: every accepted spelling; empty otherwise */
         "com.englow3.exam.dto.response.QuestionBankItemResponse.AcceptedAnswerResponse": {
