@@ -22,6 +22,7 @@ Khi tiếp tục những việc còn dở thì sử dụng subagent luna 6.0 xhi
 - Fixture hiện có 100 câu / 400 lựa chọn / 100 giải thích. Importer hỗ trợ Supabase login qua frontend env file; chỉ chạy apply khi có tài khoản Staff/Admin hợp lệ và nội dung đã được review. Không ghi credential hay token vào repo.
 - Không sửa schema/migration trong đợt này. Browser end-to-end, production build, mobile và live fixture import chưa được kiểm tra.
 - Các thư mục/file untracked cá nhân `.idea/.name`, `.pnpm-store/`, `output/` vẫn ngoài phạm vi; không stage.
+
 ## Workspace
 
 - FE/BFF/mobile: `C:\Users\huadu\.codex\worktrees\33c6\Englow3_FE`.
@@ -137,9 +138,10 @@ Mẫu cho từng đầu việc:
 - **Kiểm tra đã chạy:** backend formatter + `mvn clean verify` (1620 tests, 0 failures/errors, 3 skipped; Testcontainers caveat) + 29 Node tests; FE BFF 455 tests, web 1148 tests, typecheck, focused ESLint, codegen, Prettier và `git diff --check` đạt.
 - **Blocker đã xác nhận:** không có blocker cho code đã push. Live import chưa chạy vì chưa có credential đăng nhập; Docker/Testcontainers không khả dụng.
 - **Bước tiếp theo:** nếu cần import thật, dùng CLI login command trong mục tổng kết cuối sau khi có tài khoản Staff/Admin và review nội dung; không cần rerun tests cho docs-only commit.
-Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, quyết định contract, lệnh kiểm tra và kết quả, việc chưa xong, blocker cụ thể, cùng bước tiếp theo có thể thực hiện ngay. Đánh dấu checkbox chỉ khi đã có bằng chứng hoàn thành.
+  Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, quyết định contract, lệnh kiểm tra và kết quả, việc chưa xong, blocker cụ thể, cùng bước tiếp theo có thể thực hiện ngay. Đánh dấu checkbox chỉ khi đã có bằng chứng hoàn thành.
 
 ### Subagent `quiz_backend` — Backend quiz — HOÀN THÀNH
+
 - Đang xử lý: đã hoàn thành implementation và parent đã review contract/diff; không còn phần backend quiz đang thực hiện trong đầu việc này.
 - Bước tiếp theo: BFF dùng contract GET quiz summary và lịch sử mới; chạy kiểm tra tích hợp toàn luồng khi FE/BFF hoàn thiện.
 - File đã đổi: `QuizAttemptRepository.java`, `QuizService.java`, `QuizServiceImpl.java`, `QuizAttemptService.java`, `QuizAttemptServiceImpl.java`, `QuizController.java`, `QuizAttemptHistoryResult.java`, `QuizAttemptHistoryResponse.java`, `QuizServiceTest.java`, `QuizAttemptServiceTest.java`, `QuizControllerTest.java`, `QuizAttemptReadRepositoryIntegrationTest.java`, `docs/quiz-improvement-handoff.md` (chỉ mục này).
@@ -148,13 +150,16 @@ Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, q
 - Còn dở / blocker: chờ parent review; chưa ghi nhận blocker kỹ thuật.
 
 ### Subagent `quiz_backend` — Nối BFF và web quiz — CÒN DỞ
+
 - Đang xử lý: đã bổ sung phân trang history UI cho các lượt cũ; backend/BFF vẫn giới hạn kết quả theo chủ sở hữu hiện tại.
 - Bước tiếp theo: parent review thay đổi; khi registry/dependencies khả dụng thì chạy codegen, formatter, test và typecheck đã liệt kê bên dưới.
 - File đã đổi: BFF `apps/bff/src/modules/quiz/quiz.api.ts`, `quiz.api.test.ts`, `quiz.resolvers.test.ts`, `quiz.resolvers.ts`, `quiz.typeDefs.ts`, `quiz.types.ts`; Web `apps/web/src/app/study/quiz/[quizId]/page.tsx`, `apps/web/src/app/study/quiz/results/[attemptId]/page.tsx`, `loading.tsx`, `apps/web/src/features/quiz/components/blocks/QuizCatalogue/index.tsx`, `QuizResultSummary/index.tsx`, `apps/web/src/features/quiz/components/views/DailyPathView/index.tsx`, `QuizResultView/index.tsx`, `QuizSittingView/index.tsx`, `apps/web/src/features/quiz/constants/dailyPath.ts`, `apps/web/src/features/quiz/graphql/quizzes.graphql`, `apps/web/src/features/quiz/hooks/useQuizEngine.test.ts`, `useQuizEngine.ts`, `apps/web/src/shared/constants/translations/en.ts`, `vi.ts`, `index.ts`, `apps/web/src/features/roadmap/constants/roadmap.ts`; và mục nhật ký này.
 - Đã hoàn thành: BFF GET summary gọi backend `GET /api/quizzes/{id}`; GET history gọi `/api/quizzes/{id}/attempts?page&size`, yêu cầu xác thực, ép page không âm và size tối đa 50. Kiểu DTO history/page tạm bám chính xác `QuizAttemptHistoryResponse` và `shared.page.PageResponse` từ mã Java; không sửa file OpenAPI sinh sẵn. Web trước khi start tải summary an toàn và lịch sử của người dùng hiện tại; history có nút phân trang theo `totalPages`, mỗi trang 10 lượt; đổi `quizId` quay về trang đầu và khi chuyển trang chỉ hiển thị dữ liệu đúng page. Trang kết quả truy vấn `quizAttempt(id)` từ server, có `loading.tsx`; nộp thành công chuyển route sang `/study/quiz/results/{attemptId}`. Khi resume, tải paper rồi mới restore câu trả lời/cờ/vị trí; chỉ bật timer sau khi restore, tránh nộp rỗng khi attempt hết hạn. Bỏ chấm điểm client; `markSubmitted` chỉ chạy sau response thành công của server. Catalogue đổi nhãn thành “Kiểm tra kiến thức”, lọc category phía server trước phân trang, hiển thị best score và lượt SCORED. Review có bộ lọc tất cả/sai/chưa trả lời, giữ số thứ tự ban đầu và chỉ render 20 câu mỗi trang.
 - Kiểm tra đã chạy và kết quả: xác nhận `QuizController`, `QuizSummaryResponse`, `QuizAttemptHistoryResponse`, `PageResponse` Java làm nguồn contract; `git diff --check` PASS và file `QuizSittingView/index.tsx` không có trailing whitespace. `pnpm --filter bff run test` trước đó chưa tới Vitest: pnpm bắt đầu tải 1594 package của workspace nhưng registry npm trả `EACCES`; đã hủy lệnh đang retry. Không sửa tay các file OpenAPI/GraphQL sinh sẵn.
 - Còn dở / blocker: chưa chạy formatter/test/typecheck/codegen FE/BFF/mobile vì thiếu `node_modules` và registry trả `EACCES`; `pnpm --filter bff run generate:backend` trước đó cũng bị chặn, không có `BACKEND_URL`/backend local. Query Apollo mới và response types tạm được khai báo tại component; BFF history type lấy trực tiếp từ DTO Java. Cần sinh lại `backend-openapi.ts`, BFF resolver types, web docs/hooks/schemaTypes và kiểu operation mobile khi có môi trường. Việc làm mới catalogue/roadmap sau submit dựa trên các query sẵn có `cache-and-network` lúc mở lại view; chưa xác minh runtime.
+
 ### Subagent `quiz_mock_data` — Bộ dữ liệu mock 100 câu — HOÀN THÀNH ARTIFACT
+
 - Đang xử lý: parent đã review cấu trúc fixture, importer, README và kiểm tra API giả lập; phần tạo artifact đã hoàn tất.
 - Bước tiếp theo: import thật khi có API base URL và bearer token Staff/Admin hợp lệ; người duyệt nội dung cần kiểm tra ngữ nghĩa đáp án trước khi Admin approve/publish.
 - File đã đổi: `D:\FinalAssignment\Englow3_BE\data_pipeline\quiz_mock\quiz-100-v1.json`, `validate_quiz_fixture.mjs`, `import_quiz_fixture.mjs`, `README.md`, `tests/quiz_fixture.test.mjs`, `tests/quiz_import.test.mjs`, `tests/quiz_import_api.test.mjs`; riêng mục nhật ký này trong handoff. Không sửa `tools/` untracked, backend quiz service/controller/repository/DTO, schema/Flyway hay FE/BFF.
@@ -164,6 +169,7 @@ Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, q
 - Bước tiếp theo dự kiến: parent review artifact và các lệnh test; xử lý review, rồi chốt trạng thái.
 
 ### Subagent `env_codegen` — Dependency, backend OpenAPI, BFF codegen and checks — HOÀN THÀNH
+
 - Đang xử lý: đã khôi phục dependency worktree, xuất OpenAPI backend bằng test DB throwaway, regenerate types và hoàn tất BFF codegen/tests/typecheck; chờ parent review trước khi đóng mục.
 - Bước tiếp theo: parent review các generated outputs và resolver typing; sửa nếu có finding, sau đó cập nhật trạng thái HOÀN THÀNH.
 - File đã đổi: FE `apps/bff/src/generated/backend-openapi.ts`, `apps/bff/src/generated/graphql.ts`, `apps/bff/src/modules/quiz/quiz.types.ts`, `apps/bff/src/modules/quiz/quiz.resolvers.ts`; dependency links/.bin shims nằm dưới FE worktree (ignored); mục nhật ký này. Backend chỉ ghi `target/openapi.json` (ignored); không sửa Java source, schema hay migration.
@@ -171,7 +177,9 @@ Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, q
 - OpenAPI: `ApiSurfaceIntegrationTest` export fresh spec tại backend `target/openapi.json` sau khi Flyway chạy toàn bộ migrations trên PostgreSQL 16 Testcontainers disposable. Không có database URL override và không chạm shared DB. Lần chạy sandbox thường bị `AccessDeniedException` Docker pipe; test chỉ export được khi bật escalation đúng lệnh integration test. Maven dùng `MAVEN_OPTS=-Duser.home=C:\Users\huadu` để đọc local cache đã có vì default sandbox `.m2` trống.
 - Kiểm tra đã chạy và kết quả: `ApiSurfaceIntegrationTest` PASS (1 test, 0 failures/errors/skips); `openapi-typescript 7.13.0` generate PASS từ file thật; BFF `graphql-codegen` PASS; `vitest run` PASS 42 files/452 tests; `tsc --noEmit` PASS; `eslint` cho `quiz.resolvers.ts`/`quiz.types.ts` PASS; Prettier `--check` hai files PASS; `git diff --check` các BFF files PASS. Direct smoke xác nhận BFF Vitest 4.1.12/Codegen 7.4.6, web TypeScript 5.9.3/Codegen 7.4.6 và Prettier 3.9.6. `pnpm` không dùng vì cố resolve 1594 package và registry EACCES.
 - Còn dở / blocker: không còn blocker kỹ thuật trong phần env/codegen; parent đã review output và chấp nhận phần này ngày 02/12/2026.
+
 ### Subagent `web_finish` — Hoàn thiện web quiz — HOÀN THÀNH (2026-12-02)
+
 - Đang xử lý: đã hoàn tất phần web quiz được giao; parent review diff/final checks.
 - Bước tiếp theo: parent có thể nhận phần web này. Không còn blocker web.
 - File đã đổi: `apps/web/src/app/study/quiz/[quizId]/page.tsx`; `apps/web/src/features/quiz/components/views/QuizSittingView/index.tsx` và `QuizSittingView.test.tsx`; `apps/web/src/features/quiz/components/views/QuizResultView/index.tsx`; `apps/web/src/features/quiz/hooks/useQuizEngine.ts` và `.test.ts`; `apps/web/src/lib/graphql/generated/schemaTypes.ts`, `documents.ts`, `hooks.ts`; `apps/web/src/shared/constants/translations/en.ts`, `vi.ts`, `index.ts`; riêng mục nhật ký này.
@@ -180,17 +188,21 @@ Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, q
 - Còn dở / blocker: không có blocker web. Một lần thử `pnpm --filter web exec tsc --version` kích hoạt auto-resolve của workspace và registry npm trả `EACCES`; các lệnh còn lại chạy trực tiếp binary cài sẵn, không đổi manifests/lock/dependencies.
 
 ### Subagent `push_quiz_be` — Tích hợp backend quiz vào testing — ĐÃ PUSH
+
 - Trạng thái: source commit `920c406` đã được tích hợp, parent review và push thành công lên `origin/testing` tại `08e4a54` (parent `f820595`). Local branch `testing` đã fast-forward và khớp remote. Source worktree vẫn giữ `.claude/settings.local.json`, `docs/database/`, `tools/` là untracked.
 - File đã lên nhánh: đúng 19 file quiz: 9 file Java sửa, 3 file Java mới, 7 file `data_pipeline/quiz_mock/`; không gồm exam/flashcard history, schema/migration hay file ngoài phạm vi.
 - Kiểm tra: `git diff --check` PASS; `mvn formatter:validate` PASS (1300 file); `mvn --batch-mode clean verify` PASS (1620 tests, 0 failures/errors, 3 skipped); fixture validator PASS (100 câu, 400 lựa chọn, 100 giải thích; distribution 40/40/20); Node pipeline tests PASS 18/18.
 - Giới hạn kiểm tra: Docker environment không khả dụng kể cả khi chạy elevated; Testcontainers không khởi động. Chạy riêng `QuizAttemptReadRepositoryIntegrationTest` BUILD SUCCESS nhưng 0 tests thực thi; full verify vẫn hoàn tất.
+
 ### Subagent `push_quiz_be` — Đăng nhập Supabase cho quiz importer — ĐÃ PUSH
+
 - Trạng thái: parent review/approval xong; follow-up commit `74118ce` đã push thành công lên `origin/testing`. Local branch `testing` fast-forward và khớp remote `74118ce`; checkpoint trước đó là `08e4a54`.
 - File đã lên nhánh: `data_pipeline/quiz_mock/import_quiz_fixture.mjs`, `data_pipeline/quiz_mock/README.md`, `data_pipeline/quiz_mock/tests/quiz_import_login.test.mjs`; không thay đổi schema/backend Java.
 - Đã làm: `--login --auth-env <frontend .env.local> --apply [--submit-for-review]`; prompt email bình thường/password ẩn, khôi phục raw/paused state và reject EOF/close; Supabase Auth `POST /auth/v1/token?grant_type=password` dùng publishable/legacy anon key, từ chối service-role/secret; access token chỉ ở memory, không in/lưu credential, session hay token. Auth lỗi dừng trước mọi backend read/write.
 - Kiểm tra: Node fixture/import/login tests PASS 29/29; `node --check` hai JS files, fixture validator (100 câu/400 lựa chọn/100 giải thích), CLI `--dry-run`, `--help`, `git diff --check` đều PASS.
 - Command trong PowerShell: `$authEnv = "<path-to-Englow3_FE/apps/web/.env.local>"`, sau đó `node data_pipeline/quiz_mock/import_quiz_fixture.mjs --login --auth-env $authEnv --apply --submit-for-review`. File cần `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` hoặc legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 - Giới hạn: không chạy live sign-in/import thật vì không có credential người dùng trong lượt này; các flow được kiểm tra với fake Auth/backend. File `.env.local` chưa có trong những vị trí FE phổ biến của worktree hiện tại; user cần trỏ tới file local thực tế. Supabase skill/changelog/Auth docs đã được đối chiếu.
+
 ## Nhật ký riêng push_quiz_fe
 
 - **Trạng thái:** HOÀN THÀNH — FE core và docs-only handoff đã được push sau khi BE auth follow-up hoàn tất.
@@ -207,6 +219,7 @@ Khi cập nhật nhật ký, ghi thêm: agent/phần việc, file đã đổi, q
 - **Kiểm tra cuối:** BFF 43 file / 455 test đạt; web 162 file / 1148 test đạt; `tsc --noEmit` cả BFF/web đạt; ESLint tập trung đạt; BFF/web codegen trên schema gộp Dictation+Quiz đạt; Prettier generated outputs và `git diff --check` đạt. Web suite có warning act/jsdom, không fail.
 - **Còn dở / blocker:** không có blocker code FE. BE core/login follow-up đã hoàn tất; handoff đồng bộ từ base và commit riêng docs-only. File untracked cá nhân `.idea/.name`, `.pnpm-store/`, `output/` không stage/push.
 - **Bước tiếp theo:** không còn code/test work FE; live import/review fixture chỉ khi có auth hợp lệ và người duyệt nội dung.
+
 ## Tổng kết cuối — FE và BE quiz trên testing (02/12/2026)
 
 - FE core đã được parent review và push lên FE `origin/testing`: `56aab03f8df7cd983d0aa7209ad5efc94980339e` (`feat(quiz): improve learner flow and results`). BE quiz core và importer login follow-up đã được parent review, push lên BE `origin/testing`: `08e4a54` và `74118ce70253061c22274a07b990dcaa1e3f1f02`.

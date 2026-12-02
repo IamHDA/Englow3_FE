@@ -8,11 +8,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import {
-  IconClock,
-  IconHelpCircle,
-  IconHistory,
-} from "@tabler/icons-react";
+import { IconClock, IconHelpCircle, IconHistory } from "@tabler/icons-react";
 import React from "react";
 import type { QuizSummary } from "../../../types";
 import { LibraryCard } from "@/shared/components/LibraryCard";
