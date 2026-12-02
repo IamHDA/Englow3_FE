@@ -19,6 +19,7 @@ import {
   CreditCard,
   FileStack,
   Layers,
+  LifeBuoy,
   LayoutDashboard,
   LogOut,
   Scale,
@@ -111,6 +112,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
       href: "/admin/blog",
       label: t.blog.admin.menu,
       icon: ShieldCheck,
+    },
+    {
+      href: "/admin/support",
+      label: isVi ? "Ticket hỗ trợ" : "Support tickets",
+      icon: LifeBuoy,
     },
     // Changing a plan is the administrator's alone.
     ...(admin

@@ -167,3 +167,11 @@ song song với GitHub Actions. Đừng bật lại.
   với chỗ nào khác nữa.
 - Không PR nào (kể cả từ fork) trigger deploy — `deploy.yml` không còn nghe
   `pull_request`, PR chỉ chạy `CI`.
+
+### Ticket hỗ trợ / Báo lỗi
+
+- Web: menu tài khoản → **Hỗ trợ / Báo lỗi** (`/support`); gửi tiêu đề, mô tả, một ảnh PNG/JPEG/WebP tùy chọn (tối đa 5 MB), xem trạng thái và phản hồi.
+- Staff/Admin: **Ticket hỗ trợ** (`/admin/support`); lọc trạng thái, phản hồi người gửi và cập nhật xử lý. Đánh dấu đã giải quyết cần có phản hồi; cập nhật đồng thời yêu cầu tải lại dữ liệu.
+- Cần triển khai backend cùng migration `V111__support_tickets.sql` trước khi dùng hai màn hình. Browser gọi GraphQL BFF; ảnh tải trực tiếp bằng URL được backend ký.
+- Tạo bucket **private** `englow3-support` (hoặc đặt `STORAGE_SUPPORT_BUCKET` trên backend), cho phép PUT từ origin web bằng CORS và đặt lifecycle xóa `incoming/` sau một ngày. Docker Compose backend đã khai báo bucket/lifecycle local. Ảnh ticket được đọc qua URL có hạn mười phút; tải lại danh sách để lấy URL mới.
+- Sinh lại contract riêng từ controller thật mà không kết nối database: trong repo BE chạy `mvn -Dtest=SupportOpenApiTest test`; tại `apps/bff` chạy `pnpm exec openapi-typescript ../../../Englow3_BE/target/support-openapi.json -o src/generated/support-openapi.ts`. Sau khi đổi SDL/operation, chạy codegen BFF, web (`GRAPHQL_SCHEMA_SOURCE=local`) và mobile như bình thường.

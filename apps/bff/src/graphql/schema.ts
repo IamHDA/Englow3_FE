@@ -1,3 +1,5 @@
+import { supportTypeDefs } from "../modules/support/support.typeDefs.js";
+import { supportResolvers } from "../modules/support/support.resolvers.js";
 import { dateScalar, dateTimeScalar } from "./scalars.js";
 import { assessmentResolvers } from "../modules/assessment/assessment.resolvers.js";
 import { assessmentTypeDefs } from "../modules/assessment/assessment.typeDefs.js";
@@ -51,6 +53,7 @@ const rootTypeDefs = /* GraphQL */ `
 
 export const typeDefs = [
   rootTypeDefs,
+  supportTypeDefs,
   assessmentTypeDefs,
   // Declares UserWall, which userTypeDefs extends with the profile.
   friendshipTypeDefs,
@@ -78,6 +81,7 @@ export const resolvers = {
   DateTime: dateTimeScalar,
   Query: {
     health: () => "ok",
+    ...supportResolvers.Query,
     ...assessmentResolvers.Query,
     ...userResolvers.Query,
     ...friendshipResolvers.Query,
@@ -98,6 +102,7 @@ export const resolvers = {
     ...tutorResolvers.Query,
   },
   Mutation: {
+    ...supportResolvers.Mutation,
     ...assessmentResolvers.Mutation,
     ...userResolvers.Mutation,
     ...friendshipResolvers.Mutation,
