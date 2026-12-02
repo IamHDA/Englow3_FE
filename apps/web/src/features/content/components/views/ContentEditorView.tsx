@@ -696,7 +696,7 @@ function Editor({
                             doc.metadata.certificateType === "IELTS"
                               ? ["ACADEMIC", "GENERAL"]
                               : doc.metadata.certificateType === "TOEIC"
-                                ? ["LR", "SW"]
+                                ? ["LR"]
                                 : []
                           }
                           value={doc.metadata.certificateVariant ?? null}
