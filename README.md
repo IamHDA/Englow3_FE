@@ -6,11 +6,11 @@ Dự án Frontend cho hệ thống học tiếng Anh **Englow3**, được quả
 
 ## 🌐 Live Environments & Deployment Links
 
-| Environment    | Branch    | Web App (Next.js)                                                          | BFF GraphQL Server                                                                         |
-| -------------- | --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Production** | `main`    | [https://englow3-web.vercel.app](https://englow3-web.vercel.app)           | [https://englow3-bff.vercel.app/graphql](https://englow3-bff.vercel.app/graphql)           |
-| **Staging**    | `dev`     | [https://englow3-web-dev.vercel.app](https://englow3-web-dev.vercel.app)   | [https://englow3-bff-dev.vercel.app/graphql](https://englow3-bff-dev.vercel.app/graphql)   |
-| **Testing**    | `testing` | [https://englow3-web-test.vercel.app](https://englow3-web-test.vercel.app) | [https://englow3-bff-test.vercel.app/graphql](https://englow3-bff-test.vercel.app/graphql) |
+| Environment    | Branch    | Web App (Next.js)                                                        | BFF GraphQL Server                                                                       |
+| -------------- | --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| **Production** | `main`    | [https://englow3-web.vercel.app](https://englow3-web.vercel.app)         | [https://englow3-bff.vercel.app/graphql](https://englow3-bff.vercel.app/graphql)         |
+| **Staging**    | `dev`     | [https://englow3-web-dev.vercel.app](https://englow3-web-dev.vercel.app) | [https://englow3-bff-dev.vercel.app/graphql](https://englow3-bff-dev.vercel.app/graphql) |
+| **Testing**    | `testing` | [https://englow3.duckdns.org](https://englow3.duckdns.org)               | BFF nội bộ Docker, truy cập qua web                                                      |
 
 ---
 
@@ -99,76 +99,35 @@ pnpm --filter mobile codegen                               # sinh lại hooks Gr
 
 ## 🚀 CI/CD
 
-Hai workflow **độc lập**, không cái nào chờ cái nào:
+Nhánh `testing` triển khai Docker lên VPS sau khi CI đạt; `dev` và `main` vẫn
+dùng Vercel. Database, Auth và storage dùng Supabase. Xem
+[hướng dẫn thiết lập VPS](deploy/vps/README.md) để cấu hình hostname, secrets và
+Repository secrets/variables trước lần push đầu tiên.
 
-| Workflow   | File                                                           | Chạy khi                                      | Nhiệm vụ                  |
-| ---------- | -------------------------------------------------------------- | --------------------------------------------- | ------------------------- |
-| **CI**     | [`.github/workflows/ci.yml`](.github/workflows/ci.yml)         | `pull_request` **và** `push` vào `main`/`dev` | lint + typecheck + test   |
-| **Deploy** | [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) | `push`, `workflow_dispatch`                   | build & deploy lên Vercel |
+CI xác thực code trước deploy. PR chạy CI nhưng không deploy; khi push lên branch,
+`deploy.yml` gọi CI và chỉ tiếp tục nếu CI xanh.
 
-```text
-ci.yml:      quality (matrix: web | bff | mobile, chạy song song)
+| Branch / sự kiện     | Nơi deploy            | Địa chỉ                                           |
+| -------------------- | --------------------- | ------------------------------------------------- |
+| `push` vào `main`    | Vercel production     | domain production                                 |
+| `push` vào `dev`     | Vercel preview        | `englow3-web-dev.vercel.app` và BFF tương ứng     |
+| `push` vào `testing` | Docker trên VPS       | `https://englow3.duckdns.org`                     |
+| `workflow_dispatch`  | theo branch được chọn | VPS nếu branch là `testing`, nếu không thì Vercel |
 
-deploy.yml:  setup ─┬─> deploy-web
-                    └─> deploy-bff
-```
+Vercel giữ hai môi trường `main`/`dev`; testing dùng Supabase và VPS theo
+[hướng dẫn deploy](deploy/vps/README.md). Các cấu hình testing được đọc từ
+Repository secrets/variables, không cần tạo GitHub Environment.
 
-`Deploy` **không có trigger `pull_request`**: PR vào `main`/`dev` chỉ chạy `CI`, không
-deploy — tránh việc mỗi PR sinh ra một domain ngẫu nhiên mà web/BFF không thể biết
-domain của nhau để kết nối. Deploy chỉ chạy khi `push` (tức là sau khi merge/push thẳng)
-hoặc qua `workflow_dispatch` thủ công.
+### Env vars cho Vercel `dev`
 
-CI chạy **cả sau khi merge**, không chỉ trên PR. Lý do: một lượt CI trên PR chỉ
-chứng minh bản merge thử tại thời điểm đó là xanh. Hai PR độc lập cùng xanh vẫn
-có thể làm hỏng `dev` khi cả hai cùng vào — và nếu CI không chạy trên `push` thì
-không ai phát hiện. Bật "Require branches to be up to date before merging" thu hẹp
-khe hở này, nhưng đó là setting của repo, không phải thứ được đảm bảo trong code.
+Đặt `NEXT_PUBLIC_BFF_GRAPHQL_URL` trong Vercel Preview và scope theo branch `dev`:
+`https://englow3-bff-dev.vercel.app/graphql`. Testing không đọc cấu hình Preview
+của Vercel; xem danh sách `TESTING_*` trong tài liệu VPS.
 
-Có **3 môi trường độc lập**, mỗi cái một branch, một domain cố định:
+Vercel deploy Web và BFF ở hai job riêng để mỗi project có thư mục `.vercel/`
+độc lập. Deploy testing build cả hai Docker image rồi cập nhật Compose trên VPS.
 
-| Sự kiện              | Target             | URL                                            |
-| -------------------- | ------------------ | ---------------------------------------------- |
-| `push` vào `main`    | `production`       | domain production (do `--prod` tự gán)         |
-| `push` vào `dev`     | `preview`          | alias sang `englow3-{web,bff}-dev.vercel.app`  |
-| `push` vào `testing` | `preview`          | alias sang `englow3-{web,bff}-test.vercel.app` |
-| `workflow_dispatch`  | do người chạy chọn | —                                              |
-
-`testing` **không có branch protection, không đi qua PR** — push hoặc merge thẳng vào
-đó để lấy domain cố định test nhanh, tách biệt với `dev`. Vì không qua PR, code lên
-`testing` không được `ci.yml` gate trước khi deploy (branch protection là cổng chặn duy
-nhất, và `testing` không bật nó) — đánh đổi có chủ ý để `testing` nhanh, không phải sơ suất.
-
-Alias khai báo ở block `env` đầu file workflow (`DEV_ALIAS_WEB`, `DEV_ALIAS_BFF`,
-`TEST_ALIAS_WEB`, `TEST_ALIAS_BFF`, `VERCEL_SCOPE`) — đổi domain staging/testing thì sửa
-ở đúng một chỗ đó. Domain `englow3-{web,bff}-test.vercel.app` **không cần tạo trước**
-trong Vercel dashboard: đây là subdomain `*.vercel.app` (không phải domain ngoài), nên
-`vercel alias set` tự claim ngay ở lần chạy đầu tiên — giống hệt cách
-`englow3-{web,bff}-dev.vercel.app` đã có, không ai add tay trong dashboard cả.
-
-### Env vars cho `dev` vs `testing`
-
-Vercel chỉ có 3 environment: Production, Preview, Development — và **Development
-không deploy được**, nó chỉ dùng cho `vercel dev` / `vercel env pull` ở máy local.
-Nên `dev` và `testing` đều là `preview`, và mặc định chúng **dùng chung một bộ env
-vars**.
-
-Để tách ra, khai báo biến trong Vercel dashboard với Environment = **Preview** và
-chọn **branch cụ thể**:
-
-| Key                           | Branch    | Value                                         |
-| ----------------------------- | --------- | --------------------------------------------- |
-| `NEXT_PUBLIC_BFF_GRAPHQL_URL` | `dev`     | `https://englow3-bff-dev.vercel.app/graphql`  |
-| `NEXT_PUBLIC_BFF_GRAPHQL_URL` | `testing` | `https://englow3-bff-test.vercel.app/graphql` |
-
-Biến Preview **không** gắn branch vẫn là fallback, nên chỉ cần override đúng những
-key khác nhau giữa hai môi trường. `vercel pull` chỉ trả về bộ đã scope khi được
-truyền `--git-branch` — flag đó nằm trong `.github/actions/vercel-deploy/action.yml`,
-đừng bỏ đi.
-
-Web và BFF deploy ở **hai job riêng trên hai runner riêng**, để mỗi project có thư
-mục `.vercel/` độc lập. Không gộp chung lại.
-
-### Secrets bắt buộc
+### Secrets Vercel cho `main` và `dev`
 
 | Secret                  | Bắt buộc | Ghi chú                                                                  |
 | ----------------------- | -------- | ------------------------------------------------------------------------ |
@@ -208,3 +167,11 @@ song song với GitHub Actions. Đừng bật lại.
   với chỗ nào khác nữa.
 - Không PR nào (kể cả từ fork) trigger deploy — `deploy.yml` không còn nghe
   `pull_request`, PR chỉ chạy `CI`.
+
+### Ticket hỗ trợ / Báo lỗi
+
+- Web: menu tài khoản → **Hỗ trợ / Báo lỗi** (`/support`); gửi tiêu đề, mô tả, một ảnh PNG/JPEG/WebP tùy chọn (tối đa 5 MB), xem trạng thái và phản hồi.
+- Staff/Admin: **Ticket hỗ trợ** (`/admin/support`); lọc trạng thái, phản hồi người gửi và cập nhật xử lý. Đánh dấu đã giải quyết cần có phản hồi; cập nhật đồng thời yêu cầu tải lại dữ liệu.
+- Cần triển khai backend cùng migration `V111__support_tickets.sql` trước khi dùng hai màn hình. Browser gọi GraphQL BFF; ảnh tải trực tiếp bằng URL được backend ký.
+- Tạo bucket **private** `englow3-support` (hoặc đặt `STORAGE_SUPPORT_BUCKET` trên backend), cho phép PUT từ origin web bằng CORS và đặt lifecycle xóa `incoming/` sau một ngày. Docker Compose backend đã khai báo bucket/lifecycle local. Ảnh ticket được đọc qua URL có hạn mười phút; tải lại danh sách để lấy URL mới.
+- Sinh lại contract riêng từ controller thật mà không kết nối database: trong repo BE chạy `mvn -Dtest=SupportOpenApiTest test`; tại `apps/bff` chạy `pnpm exec openapi-typescript ../../../Englow3_BE/target/support-openapi.json -o src/generated/support-openapi.ts`. Sau khi đổi SDL/operation, chạy codegen BFF, web (`GRAPHQL_SCHEMA_SOURCE=local`) và mobile như bình thường.

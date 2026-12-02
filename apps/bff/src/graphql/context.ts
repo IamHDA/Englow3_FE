@@ -1,3 +1,4 @@
+import { SupportApi } from "../modules/support/support.api.js";
 import type { ExpressContextFunctionArgument } from "@as-integrations/express4";
 import { GraphQLError } from "graphql";
 import { AssessmentApi } from "../modules/assessment/assessment.api.js";
@@ -28,6 +29,7 @@ export type GraphQLContext = {
   /** Fails unauthenticated callers early. Not the authorization boundary - the backend still verifies. */
   requireToken: () => string;
   apis: {
+    supportApi: SupportApi;
     assessmentApi: AssessmentApi;
     userApi: UserApi;
     onboardingApi: OnboardingApi;
@@ -70,6 +72,7 @@ export async function createContext({
       return token;
     },
     apis: {
+      supportApi: new SupportApi(client),
       assessmentApi: new AssessmentApi(client),
       userApi: new UserApi(client),
       onboardingApi: new OnboardingApi(client),

@@ -6,18 +6,22 @@ import {
   Box,
   Button,
   Card,
+  Divider,
   Grid,
   Group,
+  Pagination,
   Stack,
   Text,
   Title,
 } from "@mantine/core";
+import { useApolloClient } from "@apollo/client/react";
 import {
   IconArrowLeft,
   IconChevronLeft,
   IconChevronRight,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuizEngine } from "../../../hooks/useQuizEngine";
@@ -26,10 +30,19 @@ import { encodeAnswer, toQuizQuestion } from "./answerEncoding";
 // Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
 // hooks để Server Component không kéo theo "@apollo/client/react".
 import {
+  useQuizAttemptHistoryQuery,
   useQuizPaperQuery,
+  useQuizSummaryQuery,
   useStartQuizAttemptMutation,
   useSubmitQuizAttemptMutation,
 } from "@/lib/graphql/generated/hooks";
+import {
+  DailyPathDocument,
+  LearnerRoadmapDocument,
+  QuizAttemptHistoryDocument,
+  QuizSummaryDocument,
+  QuizzesDocument,
+} from "@/lib/graphql/generated/documents";
 import type { SubmitQuizAttemptMutation } from "@/lib/graphql/generated/documents";
 import { QuizSittingSkeleton } from "../../blocks/QuizSittingSkeleton";
 import { FillBlankQuestion } from "../../blocks/FillBlankQuestion";
@@ -45,12 +58,21 @@ import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { Page } from "@/shared/components/Page";
 import { isWellFormedId } from "@/shared/network/loadError";
 import { categoryLabel } from "@/shared/constants/contentCategories";
+import { paginationControlProps } from "@/shared/a11y/paginationControls";
 
 interface QuizSittingViewProps {
   quizId: string;
 }
 
 type ScoredAttempt = SubmitQuizAttemptMutation["submitQuizAttempt"];
+const QUIZ_PROGRESS_QUERY_NAMES = [
+  "Quizzes",
+  "QuizSummary",
+  "QuizAttemptHistory",
+  "DailyPath",
+  "LearnerRoadmap",
+] as const;
+
 type StoredQuizProgress = {
   answers: Record<string, unknown>;
   flaggedIds: string[];
@@ -86,9 +108,22 @@ function readProgress(attemptId: string): StoredQuizProgress | null {
 
 export function QuizSittingView({ quizId }: QuizSittingViewProps) {
   const { isVi, t } = useLanguage();
+  const router = useRouter();
+  const client = useApolloClient();
+  const [historyPageState, setHistoryPageState] = useState({
+    quizId,
+    page: 1,
+  });
+  // A page belongs to its quiz. A route change must request the new quiz's first page.
+  const historyPage =
+    historyPageState.quizId === quizId ? historyPageState.page : 1;
 
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [attemptExpiresAt, setAttemptExpiresAt] = useState<string | null>(null);
+  const [resumedAttempt, setResumedAttempt] = useState(false);
+  const [restoredAttemptId, setRestoredAttemptId] = useState<string | null>(
+    null,
+  );
   const [scored, setScored] = useState<ScoredAttempt | null>(null);
   const [sendFailed, setSendFailed] = useState(false);
   const pending = useRef(false);
@@ -99,6 +134,23 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     submitAttempt,
     { loading: submitting, error: submitError, reset: resetSubmit },
   ] = useSubmitQuizAttemptMutation();
+
+  const validQuizId = isWellFormedId(quizId);
+  const summaryQuery = useQuizSummaryQuery({
+    variables: { id: quizId },
+    skip: !validQuizId || attemptId !== null,
+    fetchPolicy: "cache-and-network",
+  });
+  const summary = summaryQuery.data?.quizSummary;
+  const historyQuery = useQuizAttemptHistoryQuery({
+    variables: { quizId, page: historyPage - 1, size: 10 },
+    skip: !summary || attemptId !== null,
+    fetchPolicy: "cache-and-network",
+  });
+  const history = historyQuery.data?.quizAttemptHistory;
+  const historyPageLoading =
+    historyQuery.loading && (!history || history.page !== historyPage - 1);
+  const historyItems = history?.page === historyPage - 1 ? history.items : [];
 
   const {
     data: paperData,
@@ -150,19 +202,49 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     nextQuestion,
     prevQuestion,
     jumpToQuestion,
-    submitQuiz,
+    markSubmitted,
     restartQuiz,
   } = useQuizEngine({
     quiz,
-    isActive: attemptId !== null && paper !== undefined,
+    isActive:
+      attemptId !== null &&
+      paper !== undefined &&
+      restoredAttemptId === attemptId,
     expiresAt: paper?.expiresAt ?? attemptExpiresAt,
     // Hết giờ thì bài tự nộp: quiz không có bản nháp trên máy chủ, nên không
     // nộp là mất hết đáp án. Máy chủ còn nhận trong ít giây sau giờ kết thúc.
     onExpire: () => void submitAnswers(true),
   });
 
+  // Restore only after the server paper has loaded. Until then the question
+  // list is empty and the saved position would be clamped to zero.
   useEffect(() => {
-    if (attemptId === null || paper === undefined || isSubmitted) return;
+    if (
+      attemptId === null ||
+      paper === undefined ||
+      restoredAttemptId === attemptId
+    ) {
+      return;
+    }
+    restoreProgress(
+      readProgress(attemptId) ?? {
+        answers: {},
+        flaggedIds: [],
+        currentIndex: 0,
+      },
+    );
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore is gated on the server paper, which defines valid question bounds.
+    setRestoredAttemptId(attemptId);
+  }, [attemptId, paper, restoreProgress, restoredAttemptId]);
+
+  useEffect(() => {
+    if (
+      attemptId === null ||
+      paper === undefined ||
+      restoredAttemptId !== attemptId ||
+      isSubmitted
+    )
+      return;
     try {
       sessionStorage.setItem(
         progressKey(attemptId),
@@ -171,10 +253,19 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     } catch {
       // Session storage can be unavailable in restricted browser contexts.
     }
-  }, [attemptId, paper, isSubmitted, answers, flaggedIds, currentIndex]);
+  }, [
+    attemptId,
+    paper,
+    restoredAttemptId,
+    isSubmitted,
+    answers,
+    flaggedIds,
+    currentIndex,
+  ]);
 
   const expired =
     attemptId !== null &&
+    restoredAttemptId === attemptId &&
     (paper?.expiresAt ?? attemptExpiresAt) !== null &&
     timeRemainingSeconds === 0 &&
     scored === null;
@@ -208,16 +299,86 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     if (response?.data) {
       resetSubmit();
       setScored(response.data.submitQuizAttempt);
-      submitQuiz();
+      markSubmitted();
       try {
         sessionStorage.removeItem(progressKey(attemptId));
       } catch {
         // Ignore unavailable session storage.
       }
+      void refreshQuizProgress();
+      router.replace(
+        `/study/quiz/results/${response.data.submitQuizAttempt.id}`,
+      );
     } else {
       setSendFailed(true);
     }
     pending.current = false;
+  }
+
+  async function refreshQuizProgress() {
+    // Submit is already committed by this point. Refresh failures belong to
+    // the affected views and must never make the learner think it was lost.
+    try {
+      const activeQueryNames = new Set(
+        Array.from(client.getObservableQueries("active").values()).map(
+          (query) => query.queryName,
+        ),
+      );
+      const activeRefresh = client.refetchQueries({
+        include: [...QUIZ_PROGRESS_QUERY_NAMES],
+        onQueryUpdated: (query) =>
+          QUIZ_PROGRESS_QUERY_NAMES.includes(
+            query.queryName as (typeof QUIZ_PROGRESS_QUERY_NAMES)[number],
+          ),
+      });
+      const inactiveRefreshes = [];
+      if (!activeQueryNames.has("Quizzes")) {
+        inactiveRefreshes.push(
+          client.query({
+            query: QuizzesDocument,
+            variables: { page: 0, size: 12 },
+            fetchPolicy: "network-only",
+          }),
+        );
+      }
+      if (!activeQueryNames.has("QuizSummary")) {
+        inactiveRefreshes.push(
+          client.query({
+            query: QuizSummaryDocument,
+            variables: { id: quizId },
+            fetchPolicy: "network-only",
+          }),
+        );
+      }
+      if (!activeQueryNames.has("QuizAttemptHistory")) {
+        inactiveRefreshes.push(
+          client.query({
+            query: QuizAttemptHistoryDocument,
+            variables: { quizId, page: 0, size: 10 },
+            fetchPolicy: "network-only",
+          }),
+        );
+      }
+      if (!activeQueryNames.has("DailyPath")) {
+        inactiveRefreshes.push(
+          client.query({
+            query: DailyPathDocument,
+            fetchPolicy: "network-only",
+          }),
+        );
+      }
+      if (!activeQueryNames.has("LearnerRoadmap")) {
+        inactiveRefreshes.push(
+          client.query({
+            query: LearnerRoadmapDocument,
+            fetchPolicy: "network-only",
+          }),
+        );
+      }
+      await Promise.allSettled([activeRefresh, ...inactiveRefreshes]);
+    } catch {
+      // A synchronous cache/client failure is still only a refresh failure.
+    }
   }
 
   const handleSubmit = () => void submitAnswers(false);
@@ -230,11 +391,8 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     );
     if (response?.data) {
       const attempt = response.data.startQuizAttempt;
-      const restored = readProgress(attempt.id);
-      restoreProgress(
-        restored ?? { answers: {}, flaggedIds: [], currentIndex: 0 },
-      );
       setAttemptExpiresAt(attempt.expiresAt);
+      setResumedAttempt(attempt.resumed);
       setAttemptId(attempt.id);
     }
     pending.current = false;
@@ -251,6 +409,8 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     }
     setAttemptId(null);
     setAttemptExpiresAt(null);
+    setResumedAttempt(false);
+    setRestoredAttemptId(null);
     setScored(null);
     setSendFailed(false);
     resetSubmit();
@@ -258,12 +418,12 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
     await handleStart();
   }
 
-  const error = startError ?? (paper === undefined ? paperError : undefined);
+  const error =
+    startError ??
+    (attemptId !== null && paper === undefined ? paperError : undefined);
 
-  // Nothing is fetched before Start, so an id that cannot name a quiz is
-  // caught here; one that is well formed but missing comes back from Start as
-  // NOT_FOUND and lands in the same state.
-  const malformedId = !isWellFormedId(quizId);
+  // Read the safe summary before Start; starting an attempt remains explicit.
+  const malformedId = !validQuizId;
 
   if (error || malformedId) {
     return (
@@ -289,26 +449,110 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
   // Bắt đầu bằng một thao tác rõ ràng chứ không tự chạy khi mở trang: mở lượt
   // là lúc backend bắt đầu tính giờ, nên người học phải là người bấm.
   if (attemptId === null) {
+    if (summaryQuery.loading && !summary) return <QuizSittingSkeleton />;
+    if (summaryQuery.error || !summary) {
+      return (
+        <Page width="focus">
+          <LoadErrorState
+            error={summaryQuery.error}
+            kind={!summaryQuery.error ? "not-found" : undefined}
+            thing={{ vi: "bài kiểm tra", en: "quiz" }}
+            back={{
+              href: "/study/daily-path?tab=quizzes",
+              label: t.quiz.backToQuizzesButton,
+            }}
+            onRetry={() => void summaryQuery.refetch().catch(() => undefined)}
+          />
+        </Page>
+      );
+    }
     return (
       <Page width="focus">
         <Card withBorder padding="xl" radius="md">
           <Stack gap="md" align="center">
             <Title order={2} fz="h3" ta="center">
-              {t.quiz.readyToStartTitle}
+              {summary.title}
             </Title>
-            <Text fz="sm" c="dimmed" ta="center">
-              {t.quiz.startExplanation}
+            <Badge variant="light" color="indigo">
+              {categoryLabel(summary.category, isVi)}
+              {summary.targetLevel ? ` · ${summary.targetLevel}` : ""}
+            </Badge>
+            <Text fz="sm" c="dimmed" ta="center" maw={600}>
+              {summary.description || t.quiz.startExplanation}
             </Text>
+            <Group justify="center" gap="lg">
+              <Text fz="sm">
+                {summary.questionCount} {isVi ? "câu hỏi" : "questions"}
+              </Text>
+              <Text fz="sm">
+                {Math.ceil(summary.timeLimitSeconds / 60)}{" "}
+                {isVi ? "phút" : "minutes"}
+              </Text>
+              <Text fz="sm">
+                {isVi ? "Đạt từ" : "Pass from"} {summary.passingScorePercent}%
+              </Text>
+            </Group>
             <Button onClick={handleStart} loading={starting} size="md">
               {t.common.start}
             </Button>
+            <Divider w="100%" />
+            <Stack gap="xs" w="100%">
+              <Text fw={600} fz="sm">
+                {isVi ? "Lịch sử đã nộp" : "Submitted attempts"}
+              </Text>
+              {historyPageLoading && (
+                <Text fz="sm" c="dimmed">
+                  {isVi ? "Đang tải lịch sử…" : "Loading history…"}
+                </Text>
+              )}
+              {historyQuery.error && (
+                <Text fz="sm" c="dimmed">
+                  {isVi
+                    ? "Không tải được lịch sử. Bạn vẫn có thể bắt đầu bài."
+                    : "History could not be loaded. You can still start the quiz."}
+                </Text>
+              )}
+              {historyItems.map((item) => (
+                <Button
+                  key={item.id}
+                  component={Link}
+                  href={`/study/quiz/results/${item.id}`}
+                  variant="subtle"
+                  px="xs"
+                >
+                  {new Date(item.submittedAt).toLocaleString(
+                    isVi ? "vi-VN" : "en-US",
+                  )}{" "}
+                  · {Math.round(item.scorePercentage)}% ·{" "}
+                  {item.correctAnswerCount}/{item.questionCount}
+                </Button>
+              ))}
+              {history && history.totalItems === 0 && (
+                <Text fz="sm" c="dimmed">
+                  {isVi
+                    ? "Chưa có lượt nào được chấm."
+                    : "No scored attempts yet."}
+                </Text>
+              )}
+              {history && history.totalPages > 1 && (
+                <Pagination
+                  getControlProps={paginationControlProps(isVi)}
+                  value={historyPage}
+                  onChange={(page) => setHistoryPageState({ quizId, page })}
+                  total={history.totalPages}
+                />
+              )}
+            </Stack>
           </Stack>
         </Card>
       </Page>
     );
   }
 
-  if (paperLoading && paper === undefined) {
+  if (
+    (paperLoading && paper === undefined) ||
+    (paper !== undefined && restoredAttemptId !== attemptId)
+  ) {
     return <QuizSittingSkeleton />;
   }
 
@@ -376,6 +620,11 @@ export function QuizSittingView({ quizId }: QuizSittingViewProps) {
   return (
     <Page>
       <Stack gap="lg">
+        {resumedAttempt && (
+          <Alert color="blue" role="status">
+            {t.quiz.resumedAttemptNote}
+          </Alert>
+        )}
         {(sendFailed || submitError) && !expired && (
           <Alert color="red" role="alert">
             {isVi

@@ -212,7 +212,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/exam-attempts/{id}/sections/{type}/draft": {
+    "/api/exam-attempts/{id}/sections/{sectionType}/draft": {
         parameters: {
             query?: never;
             header?: never;
@@ -220,7 +220,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["save"];
+        put: operations["saveSectionDraft"];
         post?: never;
         delete?: never;
         options?: never;
@@ -316,7 +316,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["save_1"];
+        put: operations["save"];
         post?: never;
         delete?: never;
         options?: never;
@@ -381,6 +381,22 @@ export interface paths {
         };
         get: operations["authoring"];
         put: operations["updateAuthoring"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["handle"];
         post?: never;
         delete?: never;
         options?: never;
@@ -724,6 +740,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets/image-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/speaking/prompts/{id}/attempts": {
         parameters: {
             query?: never;
@@ -763,9 +811,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["current_1"];
+        get: operations["current"];
         put?: never;
-        post: operations["create"];
+        post: operations["create_1"];
         delete: operations["abandon"];
         options?: never;
         head?: never;
@@ -811,7 +859,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["attemptHistory_1"];
         put?: never;
         post: operations["startAttempt_1"];
         delete?: never;
@@ -957,7 +1005,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1028,7 +1076,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/exam-attempts/{id}/sections/{type}/submit": {
+    "/api/exam-attempts/{id}/sections/{sectionType}/submit": {
         parameters: {
             query?: never;
             header?: never;
@@ -1037,14 +1085,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["submit_3"];
+        post: operations["submitSection"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/exam-attempts/{id}/sections/{type}/skip": {
+    "/api/exam-attempts/{id}/sections/{sectionType}/skip": {
         parameters: {
             query?: never;
             header?: never;
@@ -1053,14 +1101,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["skip"];
+        post: operations["skipSection"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/exam-attempts/{id}/sections/{type}/open": {
+    "/api/exam-attempts/{id}/sections/{sectionType}/open": {
         parameters: {
             query?: never;
             header?: never;
@@ -1069,7 +1117,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["open"];
+        post: operations["openSection"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1085,7 +1133,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["upload_1"];
+        post: operations["recordingTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1101,7 +1149,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["seal"];
+        post: operations["sealRecording"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1133,7 +1181,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["submit_4"];
+        post: operations["submit_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1181,7 +1229,7 @@ export interface paths {
         };
         get: operations["conversations"];
         put?: never;
-        post: operations["open_1"];
+        post: operations["open"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1245,7 +1293,7 @@ export interface paths {
         };
         get: operations["list"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1277,7 +1325,7 @@ export interface paths {
         };
         get: operations["list_1"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1373,7 +1421,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["submit_5"];
+        post: operations["submit_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1421,7 +1469,7 @@ export interface paths {
         };
         get: operations["resources"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1885,7 +1933,7 @@ export interface paths {
         };
         get: operations["list_3"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2493,7 +2541,7 @@ export interface paths {
         };
         get: operations["tasks"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2509,7 +2557,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["submit_6"];
+        post: operations["submit_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2619,7 +2667,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["mine"];
+        get: operations["mine_1"];
         put?: never;
         post: operations["start_3"];
         delete?: never;
@@ -2667,7 +2715,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["mine_1"];
+        get: operations["mine_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2699,7 +2747,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["current_2"];
+        get: operations["current_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2923,7 +2971,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["set_1"];
+        get: operations["set"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3044,6 +3092,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quizzes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publishedQuiz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quiz-attempts/{id}/result": {
         parameters: {
             query?: never;
@@ -3131,7 +3195,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["mine_2"];
+        get: operations["mine_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3483,7 +3547,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["inspect"];
+        get: operations["sitting"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3908,6 +3972,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/speaking/prompts": {
         parameters: {
             query?: never;
@@ -4123,7 +4203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["queue"];
+        get: operations["queue_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4387,39 +4467,6 @@ export interface components {
             /** Format: uuid */
             examQuestionId: string | null;
         };
-        "com.englow3.roadmap.dto.request.AttemptLinkRequest": {
-            /** Format: uuid */
-            attemptId: string;
-        };
-        "com.englow3.roadmap.dto.response.LevelCheckResponse": {
-            /** Format: uuid */
-            examAttemptId: string;
-            /** Format: uuid */
-            examId: string;
-            status: string;
-            speakingSkipped: boolean;
-            /** @enum {string} */
-            vocabLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** @enum {string} */
-            listeningLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** @enum {string} */
-            speakingLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** @enum {string} */
-            provisionalLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** @enum {string} */
-            resultLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** Format: date-time */
-            startedAt: string;
-            /** Format: date-time */
-            scoredAt: string;
-        };
-        "com.englow3.roadmap.dto.response.StartedLevelCheckResponse": {
-            /** Format: uuid */
-            examAttemptId: string;
-            /** Format: uuid */
-            examId: string;
-            resumed: boolean;
-        };
         "com.englow3.user.dto.request.SelectTargetSkillsRequest": {
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING" | "GRAMMAR" | "VOCABULARY" | "PRONUNCIATION")[];
         };
@@ -4535,21 +4582,14 @@ export interface components {
             /** Format: uuid */
             audioUploadId?: string;
         };
-        "com.englow3.exam.dto.command.SubmitExamAttemptCommand.SubmittedAnswer": {
-            /** Format: uuid */
-            questionId: string;
-            selectedOptionIds: string[];
-            textAnswer: string;
-            /** Format: uuid */
-            audioUploadId: string;
-        };
-        "com.englow3.exam.dto.result.SectionSittingResult": {
+        "com.englow3.exam.dto.response.SectionSittingResponse": {
             /** Format: uuid */
             attemptId: string;
             /** Format: uuid */
             examId: string;
             title: string;
-            status: string;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED";
             sectioned: boolean;
             /** Format: date-time */
             deadlineAt: string;
@@ -4557,26 +4597,37 @@ export interface components {
             gradingDeadlineAt: string;
             /** Format: int64 */
             draftVersion: number;
-            draftAnswers: components["schemas"]["com.englow3.exam.dto.command.SubmitExamAttemptCommand.SubmittedAnswer"][];
-            sections: components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult.SectionState"][];
-            answers: components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult.AnswerResult"][];
+            draftAnswers: components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse.DraftAnswer"][];
+            sections: components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse.SectionState"][];
+            answers: components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse.AnswerResult"][];
             overallBand: number;
             estimated: boolean;
         };
-        "com.englow3.exam.dto.result.SectionSittingResult.AnswerResult": {
+        "com.englow3.exam.dto.response.SectionSittingResponse.AnswerResult": {
             /** Format: uuid */
             questionId: string;
-            gradingStatus: string;
+            /** @enum {string} */
+            gradingStatus: "GRADED" | "AWAITING_MARKS";
             textAnswer: string;
             audioUrl: string;
             report: string;
             rawScore: number;
         };
-        "com.englow3.exam.dto.result.SectionSittingResult.SectionState": {
+        "com.englow3.exam.dto.response.SectionSittingResponse.DraftAnswer": {
+            /** Format: uuid */
+            questionId: string;
+            selectedOptionIds: string[];
+            textAnswer: string;
+            /** Format: uuid */
+            audioUploadId: string;
+        };
+        "com.englow3.exam.dto.response.SectionSittingResponse.SectionState": {
             /** Format: uuid */
             id: string;
-            type: string;
-            status: string;
+            /** @enum {string} */
+            type: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+            /** @enum {string} */
+            status: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | "SKIPPED";
             /** Format: date-time */
             startedAt: string;
             /** Format: date-time */
@@ -4834,6 +4885,33 @@ export interface components {
             reviewNote: string;
             metadata: components["schemas"]["com.englow3.translation.dto.command.SaveTranslationSetCommand.Metadata"];
             items: components["schemas"]["com.englow3.translation.dto.command.SaveTranslationSetCommand.Item"][];
+        };
+        "com.englow3.support.dto.request.HandleSupportTicketRequest": {
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+            response?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        "com.englow3.support.dto.response.SupportTicketResponse": {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reporterId: string;
+            title: string;
+            description: string;
+            imageUrl: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+            response: string | null;
+            /** Format: uuid */
+            handledBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
         };
         "com.englow3.subscription.controller.SubscriptionController.GrantRequest": {
             /** Format: email */
@@ -5572,6 +5650,23 @@ export interface components {
             /** Format: int32 */
             naturalness: number;
         };
+        "com.englow3.support.dto.request.CreateSupportTicketRequest": {
+            title: string;
+            description: string;
+            /** Format: uuid */
+            imageId?: string;
+        };
+        "com.englow3.support.dto.request.SupportImageUploadRequest": {
+            contentType: string;
+            /** Format: int64 */
+            contentLength?: number;
+        };
+        "com.englow3.support.dto.response.SupportImageUploadResponse": {
+            /** Format: uuid */
+            imageId: string;
+            uploadUrl: string;
+            contentType: string;
+        };
         "com.englow3.speaking.dto.request.StartSpeakingAttemptRequest": {
             contentType: string;
             /** Format: int64 */
@@ -5722,6 +5817,17 @@ export interface components {
             percentDone: number;
             items: components["schemas"]["com.englow3.roadmap.dto.response.RoadmapResponse.ItemResponse"][];
             milestone: components["schemas"]["com.englow3.roadmap.dto.response.RoadmapResponse.MilestoneResponse"];
+        };
+        "com.englow3.roadmap.dto.request.AttemptLinkRequest": {
+            /** Format: uuid */
+            attemptId: string;
+        };
+        "com.englow3.roadmap.dto.response.StartedLevelCheckResponse": {
+            /** Format: uuid */
+            examAttemptId: string;
+            /** Format: uuid */
+            examId: string;
+            resumed: boolean;
         };
         "com.englow3.quiz.dto.response.QuizAttemptResponse": {
             /** Format: uuid */
@@ -5875,9 +5981,9 @@ export interface components {
             timeLimitSeconds: number | null;
             /** @description Parts a practice covers; empty for a full attempt */
             parts: components["schemas"]["com.englow3.exam.dto.response.ExamAttemptResponse.AttemptPartResponse"][];
-            /** @description Each section's points and band; empty until scored */
+            /** @description Each section's status, clock, points and band. A single sitting lists them once scored; an attempt with a submission window, from the start */
             sections: components["schemas"]["com.englow3.exam.dto.response.ExamAttemptResponse.SectionScoreResponse"][];
-            /** @description Configured TOEIC Listening + Reading total; absent when no valid conversion applies */
+            /** @description Configured TOEIC Listening + Reading total, or the IELTS overall band of an attempt over several sittings; absent when no valid conversion applies */
             convertedScore: number | null;
             /** Format: date-time */
             deadlineAt: string | null;
@@ -5912,7 +6018,7 @@ export interface components {
             /** Format: int32 */
             numberTo: number;
         };
-        /** @description Each section's points and band; empty until scored */
+        /** @description Each section's status, clock, points and band. A single sitting lists them once scored; an attempt with a submission window, from the start */
         "com.englow3.exam.dto.response.ExamAttemptResponse.SectionScoreResponse": {
             /** @enum {string} */
             sectionType: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
@@ -5924,6 +6030,14 @@ export interface components {
             correctAnswerCount: number | null;
             /** Format: int32 */
             questionCount: number;
+            /** @enum {string} */
+            status: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | "SKIPPED";
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: date-time */
+            submittedAt: string | null;
         };
         "com.englow3.friendship.dto.request.SendFriendRequestRequest": {
             /** Format: uuid */
@@ -5990,13 +6104,13 @@ export interface components {
         "com.englow3.exam.dto.request.SubmitExamAttemptRequest": {
             answers: components["schemas"]["com.englow3.exam.dto.request.SubmitExamAttemptRequest.AnswerRequest"][];
         };
-        "com.englow3.exam.controller.ExamSectionController.UploadRequest": {
+        "com.englow3.exam.dto.request.RecordingTicketRequest": {
             /** Format: uuid */
             questionId: string;
             /** Format: int64 */
             contentLength?: number;
         };
-        "com.englow3.exam.service.ExamRecordingService.Upload": {
+        "com.englow3.exam.dto.response.RecordingTicketResponse": {
             /** Format: uuid */
             uploadId: string;
             uploadUrl: string;
@@ -6013,6 +6127,8 @@ export interface components {
         };
         "com.englow3.dictation.dto.request.SubmitDictationRequest": {
             response?: string;
+            /** Format: uuid */
+            submissionId?: string;
         };
         "com.englow3.dictation.dto.response.DictationSubmissionResponse": {
             /** Format: uuid */
@@ -6255,14 +6371,14 @@ export interface components {
         "com.englow3.quiz.dto.request.RejectContentRequest": {
             note: string;
         };
-        "com.englow3.grading.controller.GradingReviewController.Review": {
+        "com.englow3.grading.dto.request.ReviewGradingRequest": {
             /** Format: int32 */
             revision?: number;
             report: string;
             transcript?: string;
             note: string;
         };
-        "com.englow3.grading.dto.result.ReviewGradingResult": {
+        "com.englow3.grading.dto.response.ReviewGradingResponse": {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -6289,7 +6405,7 @@ export interface components {
             /** Format: date-time */
             gradedAt: string;
         };
-        "com.englow3.grading.controller.GradingReviewController.Assignment": {
+        "com.englow3.grading.dto.request.AssignGradingRequest": {
             /** Format: int32 */
             revision?: number;
             /** Format: uuid */
@@ -6747,6 +6863,17 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        "com.englow3.shared.page.PageResponseCom.englow3.support.dto.response.SupportTicketResponse": {
+            items: components["schemas"]["com.englow3.support.dto.response.SupportTicketResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         "com.englow3.shared.page.PageResponseCom.englow3.speaking.dto.response.SpeakingPromptResponse": {
             items: components["schemas"]["com.englow3.speaking.dto.response.SpeakingPromptResponse"][];
             /** Format: int32 */
@@ -6772,6 +6899,28 @@ export interface components {
             tips: string;
             bestScorePercent: number | null;
         };
+        "com.englow3.roadmap.dto.response.LevelCheckResponse": {
+            /** Format: uuid */
+            examAttemptId: string;
+            /** Format: uuid */
+            examId: string;
+            status: string;
+            speakingSkipped: boolean;
+            /** @enum {string} */
+            vocabLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** @enum {string} */
+            listeningLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** @enum {string} */
+            speakingLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** @enum {string} */
+            provisionalLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** @enum {string} */
+            resultLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            scoredAt: string;
+        };
         "com.englow3.quiz.dto.response.QuizSummaryResponse": {
             /** Format: uuid */
             id: string;
@@ -6792,6 +6941,33 @@ export interface components {
         };
         "com.englow3.shared.page.PageResponseCom.englow3.quiz.dto.response.QuizSummaryResponse": {
             items: components["schemas"]["com.englow3.quiz.dto.response.QuizSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        "com.englow3.quiz.dto.response.QuizAttemptHistoryResponse": {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            quizId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            submittedAt: string;
+            scorePercentage: number;
+            /** Format: int32 */
+            correctAnswerCount: number;
+            /** Format: int32 */
+            questionCount: number;
+            passed: boolean;
+        };
+        "com.englow3.shared.page.PageResponseCom.englow3.quiz.dto.response.QuizAttemptHistoryResponse": {
+            items: components["schemas"]["com.englow3.quiz.dto.response.QuizAttemptHistoryResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -7770,8 +7946,8 @@ export interface components {
             /** Format: int64 */
             published: number;
         };
-        "com.englow3.shared.page.PageResponseCom.englow3.grading.dto.result.ReviewGradingResult": {
-            items: components["schemas"]["com.englow3.grading.dto.result.ReviewGradingResult"][];
+        "com.englow3.shared.page.PageResponseCom.englow3.grading.dto.response.ReviewGradingResponse": {
+            items: components["schemas"]["com.englow3.grading.dto.response.ReviewGradingResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -7781,7 +7957,7 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        "com.englow3.grading.service.GradingReviewService.Reviewer": {
+        "com.englow3.grading.dto.response.ReviewerResponse": {
             /** Format: uuid */
             id: string;
             displayName: string;
@@ -9465,13 +9641,13 @@ export interface operations {
             };
         };
     };
-    save: {
+    saveSectionDraft: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
-                type: string;
+                sectionType: string;
             };
             cookie?: never;
         };
@@ -9487,7 +9663,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult"];
+                    "application/json": components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -10390,7 +10566,7 @@ export interface operations {
             };
         };
     };
-    save_1: {
+    save: {
         parameters: {
             query?: never;
             header?: never;
@@ -10956,6 +11132,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.translation.dto.response.TranslationAuthoringResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    handle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["com.englow3.support.dto.request.HandleSupportTicketRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.support.dto.response.SupportTicketResponse"];
                 };
             };
             /** @description Invalid request */
@@ -13363,6 +13619,239 @@ export interface operations {
             };
         };
     };
+    mine: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.support.dto.response.SupportTicketResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["com.englow3.support.dto.request.CreateSupportTicketRequest"];
+            };
+        };
+        responses: {
+            /** @description Ticket created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.support.dto.response.SupportTicketResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["com.englow3.support.dto.request.SupportImageUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.support.dto.response.SupportImageUploadResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
     attemptHistory: {
         parameters: {
             query?: never;
@@ -13595,7 +14084,7 @@ export interface operations {
             };
         };
     };
-    current_1: {
+    current: {
         parameters: {
             query?: never;
             header?: never;
@@ -13669,7 +14158,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13911,6 +14400,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.roadmap.dto.response.StartedLevelCheckResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    attemptHistory_1: {
+        parameters: {
+            query?: {
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.quiz.dto.response.QuizAttemptHistoryResponse"];
                 };
             };
             /** @description Invalid request */
@@ -14688,7 +15260,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -15095,13 +15667,13 @@ export interface operations {
             };
         };
     };
-    submit_3: {
+    submitSection: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
-                type: string;
+                sectionType: string;
             };
             cookie?: never;
         };
@@ -15117,7 +15689,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult"];
+                    "application/json": components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -15176,13 +15748,13 @@ export interface operations {
             };
         };
     };
-    skip: {
+    skipSection: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
-                type: string;
+                sectionType: string;
             };
             cookie?: never;
         };
@@ -15194,7 +15766,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult"];
+                    "application/json": components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -15253,13 +15825,13 @@ export interface operations {
             };
         };
     };
-    open: {
+    openSection: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
-                type: string;
+                sectionType: string;
             };
             cookie?: never;
         };
@@ -15271,7 +15843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult"];
+                    "application/json": components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -15330,7 +15902,7 @@ export interface operations {
             };
         };
     };
-    upload_1: {
+    recordingTicket: {
         parameters: {
             query?: never;
             header?: never;
@@ -15341,7 +15913,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.englow3.exam.controller.ExamSectionController.UploadRequest"];
+                "application/json": components["schemas"]["com.englow3.exam.dto.request.RecordingTicketRequest"];
             };
         };
         responses: {
@@ -15351,7 +15923,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.exam.service.ExamRecordingService.Upload"];
+                    "application/json": components["schemas"]["com.englow3.exam.dto.response.RecordingTicketResponse"];
                 };
             };
             /** @description Invalid request */
@@ -15410,7 +15982,7 @@ export interface operations {
             };
         };
     };
-    seal: {
+    sealRecording: {
         parameters: {
             query?: never;
             header?: never;
@@ -15561,7 +16133,7 @@ export interface operations {
             };
         };
     };
-    submit_4: {
+    submit_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -15872,7 +16444,7 @@ export interface operations {
             };
         };
     };
-    open_1: {
+    open: {
         parameters: {
             query?: never;
             header?: never;
@@ -16369,7 +16941,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -16619,7 +17191,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -17100,7 +17672,7 @@ export interface operations {
             };
         };
     };
-    submit_5: {
+    submit_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -17410,7 +17982,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -19273,7 +19845,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.englow3.grading.controller.GradingReviewController.Review"];
+                "application/json": components["schemas"]["com.englow3.grading.dto.request.ReviewGradingRequest"];
             };
         };
         responses: {
@@ -19283,7 +19855,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.grading.dto.result.ReviewGradingResult"];
+                    "application/json": components["schemas"]["com.englow3.grading.dto.response.ReviewGradingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -19353,7 +19925,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.englow3.grading.controller.GradingReviewController.Review"];
+                "application/json": components["schemas"]["com.englow3.grading.dto.request.ReviewGradingRequest"];
             };
         };
         responses: {
@@ -19363,7 +19935,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.grading.dto.result.ReviewGradingResult"];
+                    "application/json": components["schemas"]["com.englow3.grading.dto.response.ReviewGradingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -19433,7 +20005,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.englow3.grading.controller.GradingReviewController.Assignment"];
+                "application/json": components["schemas"]["com.englow3.grading.dto.request.AssignGradingRequest"];
             };
         };
         responses: {
@@ -19443,7 +20015,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.grading.dto.result.ReviewGradingResult"];
+                    "application/json": components["schemas"]["com.englow3.grading.dto.response.ReviewGradingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -19811,7 +20383,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -22934,7 +23506,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -23012,7 +23584,7 @@ export interface operations {
             };
         };
     };
-    submit_6: {
+    submit_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -23635,7 +24207,7 @@ export interface operations {
             };
         };
     };
-    mine: {
+    mine_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23937,7 +24509,7 @@ export interface operations {
             };
         };
     };
-    mine_1: {
+    mine_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -24087,7 +24659,7 @@ export interface operations {
             };
         };
     };
-    current_2: {
+    current_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -25322,7 +25894,7 @@ export interface operations {
             };
         };
     };
-    set_1: {
+    set: {
         parameters: {
             query?: never;
             header?: never;
@@ -25947,6 +26519,82 @@ export interface operations {
             };
         };
     };
+    publishedQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.quiz.dto.response.QuizSummaryResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
     result: {
         parameters: {
             query?: never;
@@ -26321,7 +26969,7 @@ export interface operations {
             };
         };
     };
-    mine_2: {
+    mine_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -28050,7 +28698,7 @@ export interface operations {
             };
         };
     };
-    inspect: {
+    sitting: {
         parameters: {
             query?: never;
             header?: never;
@@ -28067,7 +28715,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.exam.dto.result.SectionSittingResult"];
+                    "application/json": components["schemas"]["com.englow3.exam.dto.response.SectionSittingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -30141,6 +30789,84 @@ export interface operations {
             };
         };
     };
+    queue: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.support.dto.response.SupportTicketResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
     search_5: {
         parameters: {
             query?: {
@@ -30469,12 +31195,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: string;
-                /** @description Zero-based page index (0..N) */
                 page?: number;
-                /** @description The size of the page to be returned */
                 size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
             };
             header?: never;
             path?: never;
@@ -30488,7 +31210,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.grading.dto.result.ReviewGradingResult"];
+                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.grading.dto.response.ReviewGradingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -30564,7 +31286,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.grading.dto.result.ReviewGradingResult"];
+                    "application/json": components["schemas"]["com.englow3.grading.dto.response.ReviewGradingResponse"];
                 };
             };
             /** @description Invalid request */
@@ -30638,7 +31360,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.grading.service.GradingReviewService.Reviewer"][];
+                    "application/json": components["schemas"]["com.englow3.grading.dto.response.ReviewerResponse"][];
                 };
             };
             /** @description Invalid request */
@@ -31174,7 +31896,7 @@ export interface operations {
             };
         };
     };
-    queue: {
+    queue_1: {
         parameters: {
             query?: {
                 type?: "POST" | "COMMENT";

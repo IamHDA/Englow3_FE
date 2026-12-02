@@ -7,7 +7,9 @@ import {
   Card,
   Divider,
   Group,
+  Pagination,
   RingProgress,
+  SegmentedControl,
   Stack,
   Text,
   ThemeIcon,
@@ -22,9 +24,10 @@ import {
   IconTrophy,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import React from "react";
-import { QuizSessionResult } from "../../../types";
+import { useState } from "react";
+import type { QuizSessionResult } from "../../../types";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { paginationControlProps } from "@/shared/a11y/paginationControls";
 
 interface QuizResultSummaryProps {
   result: QuizSessionResult;
@@ -38,6 +41,10 @@ export function QuizResultSummary({
   attemptId,
 }: QuizResultSummaryProps) {
   const { t, isVi } = useLanguage();
+  const [reviewFilter, setReviewFilter] = useState<
+    "all" | "incorrect" | "unanswered"
+  >("all");
+  const [reviewPage, setReviewPage] = useState(1);
   const isPassed = result.isPassed;
   const statusColor = isPassed ? "teal" : "orange";
 
@@ -48,6 +55,22 @@ export function QuizResultSummary({
       .replace("{m}", String(m))
       .replace("{s}", String(s));
   };
+
+  const reviews = result.reviews
+    .map((review, index) => ({
+      review,
+      index,
+      unanswered: review.userAnswerText
+        .split("|")
+        .every((part) => part.trim().length === 0),
+    }))
+    .filter(({ review, unanswered }) => {
+      if (reviewFilter === "incorrect") return !review.isCorrect && !unanswered;
+      if (reviewFilter === "unanswered") return unanswered;
+      return true;
+    });
+  const reviewPageCount = Math.ceil(reviews.length / 20);
+  const visibleReviews = reviews.slice((reviewPage - 1) * 20, reviewPage * 20);
 
   return (
     <Stack gap="xl">
@@ -101,13 +124,6 @@ export function QuizResultSummary({
                   <b>{formatTime(result.timeSpentSeconds)}</b>
                 </Text>
               </Group>
-
-              <Group gap="xs">
-                <IconFlame size={18} color="var(--mantine-color-orange-6)" />
-                <Text fz="sm">
-                  {t.quiz.experienceLabel} <b>+{result.score * 10} XP</b>
-                </Text>
-              </Group>
             </Stack>
           </Group>
 
@@ -137,24 +153,53 @@ export function QuizResultSummary({
         <Text fw={700} fz="lg" c="dark.9">
           {t.quiz.detailedReviewTitle.replace(
             "{count}",
-            String(result.reviews.length),
+            String(reviews.length),
           )}
         </Text>
 
-        {result.reviews.map((rev, idx) => (
+        <SegmentedControl
+          value={reviewFilter}
+          onChange={(value) => {
+            setReviewFilter(value as "all" | "incorrect" | "unanswered");
+            setReviewPage(1);
+          }}
+          data={[
+            {
+              value: "all",
+              label: isVi
+                ? `Tất cả (${result.reviews.length})`
+                : `All (${result.reviews.length})`,
+            },
+            {
+              value: "incorrect",
+              label: isVi ? "Câu sai" : "Incorrect",
+            },
+            {
+              value: "unanswered",
+              label: isVi ? "Chưa trả lời" : "Unanswered",
+            },
+          ]}
+          fullWidth
+        />
+
+        {visibleReviews.map(({ review: rev, index, unanswered }) => (
           <Card key={rev.questionId} withBorder padding="lg" radius="md">
             <Stack gap="sm">
               <Group justify="space-between" align="flex-start">
                 <Group gap="xs">
                   <Badge
                     variant="filled"
-                    color={rev.isCorrect ? "teal" : "red"}
+                    color={unanswered ? "gray" : rev.isCorrect ? "teal" : "red"}
                     size="md"
                   >
-                    {t.quiz.questionPrefix.replace("{n}", String(idx + 1))}{" "}
-                    {rev.isCorrect
-                      ? t.quiz.correctLabel
-                      : t.quiz.incorrectLabel}{" "}
+                    {t.quiz.questionPrefix.replace("{n}", String(index + 1))}{" "}
+                    {unanswered
+                      ? isVi
+                        ? "Chưa trả lời"
+                        : "Unanswered"
+                      : rev.isCorrect
+                        ? t.quiz.correctLabel
+                        : t.quiz.incorrectLabel}{" "}
                     (+{rev.pointsEarned}/{rev.pointsPossible}{" "}
                     {t.quiz.pointsAbbrev})
                   </Badge>
@@ -183,10 +228,16 @@ export function QuizResultSummary({
                   <Text
                     fz="sm"
                     fw={600}
-                    c={rev.isCorrect ? "teal.8" : "red.8"}
+                    c={
+                      unanswered ? "dimmed" : rev.isCorrect ? "teal.8" : "red.8"
+                    }
                     style={{ whiteSpace: "pre-line" }}
                   >
-                    {rev.userAnswerText}
+                    {unanswered
+                      ? isVi
+                        ? "Chưa trả lời"
+                        : "Not answered"
+                      : rev.userAnswerText}
                   </Text>
                 </Box>
 
@@ -253,6 +304,21 @@ export function QuizResultSummary({
             </Stack>
           </Card>
         ))}
+        {reviews.length === 0 && (
+          <Text fz="sm" c="dimmed" ta="center" py="md">
+            {isVi
+              ? "Không có câu nào trong bộ lọc này."
+              : "No questions match this filter."}
+          </Text>
+        )}
+        {reviewPageCount > 1 && (
+          <Pagination
+            getControlProps={paginationControlProps(isVi)}
+            value={reviewPage}
+            onChange={setReviewPage}
+            total={reviewPageCount}
+          />
+        )}
       </Stack>
     </Stack>
   );

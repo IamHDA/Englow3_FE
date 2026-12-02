@@ -390,6 +390,7 @@ export interface QuizTranslations {
   noQuizzesPublished: string;
   questionsCountSuffix: string;
   bestScoreLabel: string;
+  attemptCountLabel: string;
   minutesUnitShort: string;
   passedBadge: string;
   needsRetakeBadge: string;
@@ -411,6 +412,7 @@ export interface QuizTranslations {
   backToQuizzesButton: string;
   readyToStartTitle: string;
   startExplanation: string;
+  resumedAttemptNote: string;
   exitQuizButton: string;
   questionPositionLabel: string;
 }

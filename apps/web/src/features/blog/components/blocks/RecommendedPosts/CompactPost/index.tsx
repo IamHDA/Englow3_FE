@@ -10,6 +10,7 @@ import { recommendationReason } from "../../../../constants/blogLabels";
 import type { BlogRecommendationData } from "../../../../types";
 import { TagBadges, tagLabel } from "../../../parts/TagBadges";
 import { SaveButton } from "../../SaveButton";
+import classes from "../../PostCard/PostCard.module.css";
 
 type CompactPostProps = {
   recommendation: BlogRecommendationData;
@@ -38,6 +39,7 @@ export function CompactPost({
       py={20}
       flex={1}
       miw={0}
+      className={classes.card}
     >
       <Stack gap={10} h="100%">
         <Group justify="space-between" align="flex-start" wrap="nowrap">
@@ -54,9 +56,9 @@ export function CompactPost({
           <Anchor
             component={Link}
             href={BLOG_ROUTES.post(post.id)}
-            c="navy.9"
             underline="never"
             inherit
+            className={classes.link}
           >
             {post.title}
           </Anchor>

@@ -6,8 +6,10 @@ import {
   useEffect,
   useRef,
   useState,
+  useTransition,
   type ReactNode,
 } from "react";
+import { Group, Loader, Modal, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { readStoredLanguage } from "@/shared/context/LanguageContext";
 import { authErrorMessage } from "./authErrorMessage";
@@ -42,6 +44,8 @@ export function AuthProvider({ initialSession, children }: AuthProviderProps) {
   const router = useRouter();
   const session = initialSession;
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isRedirecting, startTransition] = useTransition();
+  const signOutPending = isSigningOut || isRedirecting;
   const signingOut = useRef(false);
 
   /**
@@ -64,7 +68,7 @@ export function AuthProvider({ initialSession, children }: AuthProviderProps) {
 
   const signOut = useCallback(async () => {
     const isVi = readStoredLanguage() === "vi";
-    if (signingOut.current) return;
+    if (signingOut.current || isRedirecting) return;
     signingOut.current = true;
     setIsSigningOut(true);
     const id = notifications.show({
@@ -96,6 +100,11 @@ export function AuthProvider({ initialSession, children }: AuthProviderProps) {
         color: "teal",
         message: isVi ? "Đã đăng xuất" : "Signed out",
       });
+      announceSessionChange();
+      startTransition(() => {
+        router.replace("/auth/login");
+        router.refresh();
+      });
     } catch {
       notifications.update({
         id,
@@ -108,16 +117,35 @@ export function AuthProvider({ initialSession, children }: AuthProviderProps) {
     } finally {
       signingOut.current = false;
       setIsSigningOut(false);
-      announceSessionChange();
-      // Bắt root layout tính lại initialSession/initialProfile - thiếu nó thì
-      // lần điều hướng server tiếp theo dựng lại đúng trạng thái cũ.
-      router.refresh();
     }
-  }, [router]);
+  }, [router, isRedirecting]);
 
   return (
-    <AuthContext.Provider value={{ session, signOut, isSigningOut }}>
+    <AuthContext.Provider
+      value={{ session, signOut, isSigningOut: signOutPending }}
+    >
       {children}
+      <Modal
+        opened={signOutPending}
+        onClose={() => {}}
+        title={
+          readStoredLanguage() === "vi" ? "Đang đăng xuất…" : "Signing out…"
+        }
+        centered
+        size="sm"
+        withCloseButton={false}
+        closeOnClickOutside={false}
+        closeOnEscape={false}
+      >
+        <Group wrap="nowrap">
+          <Loader size="sm" aria-hidden="true" />
+          <Text size="sm" role="status">
+            {readStoredLanguage() === "vi"
+              ? "Vui lòng chờ, bạn sẽ được chuyển về trang đăng nhập."
+              : "Please wait. You’ll be taken to the sign-in page."}
+          </Text>
+        </Group>
+      </Modal>
     </AuthContext.Provider>
   );
 }

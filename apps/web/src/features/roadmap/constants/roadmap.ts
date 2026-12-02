@@ -36,7 +36,10 @@ export function contentHref(
 export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, Words> = {
   [RoadmapContentKind.FLASHCARD_SET]: { vi: "Thẻ từ", en: "Flashcards" },
   [RoadmapContentKind.DICTATION_LESSON]: { vi: "Nghe chép", en: "Dictation" },
-  [RoadmapContentKind.QUIZ]: { vi: "Trắc nghiệm", en: "Quiz" },
+  [RoadmapContentKind.QUIZ]: {
+    vi: "Kiểm tra kiến thức",
+    en: "Knowledge check",
+  },
   [RoadmapContentKind.SPEAKING_PROMPT]: { vi: "Phát âm", en: "Pronunciation" },
   [RoadmapContentKind.EXAM_PART]: {
     vi: "Viết / Nói IELTS",

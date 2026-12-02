@@ -3,8 +3,10 @@ import type { BackendClient } from "../../shared/http/backendClient.js";
 import { toQueryString } from "../../shared/http/queryParams.js";
 import type {
   QuizAttemptResponse,
+  QuizAttemptHistoryPageResponse,
   QuizPageResponse,
   QuizPaperResponse,
+  QuizSummaryResponse,
   SubmitQuizAttemptRequest,
 } from "./quiz.types.js";
 
@@ -23,6 +25,23 @@ export class QuizApi {
     });
 
     return this.client.get(`${QUIZ_BASE_PATH}?${query}`);
+  }
+
+  getQuizSummary(quizId: string): Promise<QuizSummaryResponse> {
+    return this.client.get<QuizSummaryResponse>(
+      `${QUIZ_BASE_PATH}/${encodeURIComponent(quizId)}`,
+    );
+  }
+
+  getQuizAttemptHistory(
+    quizId: string,
+    page: number,
+    size: number,
+  ): Promise<QuizAttemptHistoryPageResponse> {
+    const query = toQueryString({ page, size });
+    return this.client.get<QuizAttemptHistoryPageResponse>(
+      `${QUIZ_BASE_PATH}/${encodeURIComponent(quizId)}/attempts?${query}`,
+    );
   }
 
   /** Opens an attempt, or returns the one already open with resumed: true. */

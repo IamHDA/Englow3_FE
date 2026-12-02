@@ -10,6 +10,18 @@ export const quizResolvers = {
         size: clampPageSize(args.size),
       });
     },
+    quizSummary: (_, args, ctx) => {
+      ctx.requireToken();
+      return ctx.apis.quizApi.getQuizSummary(args.id);
+    },
+    quizAttemptHistory: (_, args, ctx) => {
+      ctx.requireToken();
+      return ctx.apis.quizApi.getQuizAttemptHistory(
+        args.quizId,
+        Math.max(0, args.page ?? 0),
+        clampPageSize(args.size, 10, 50),
+      );
+    },
     quizPaper: (_, args, ctx) => {
       ctx.requireToken();
       return ctx.apis.quizApi.getQuizPaper(args.attemptId);

@@ -3,7 +3,7 @@ import { Flex, Group, Skeleton, Stack } from "@mantine/core";
 /** A post row on its way: two tags, a title, two lines of excerpt, the byline and the bookmark. */
 export function PostRowSkeleton() {
   return (
-    <Flex gap="md" align="flex-start" py={24} aria-hidden="true">
+    <Flex gap="md" align="flex-start" py={24} px="md" aria-hidden="true">
       <Stack gap={10} flex={1} miw={0}>
         <Group gap={6}>
           <Skeleton height={20} width={64} radius="sm" />

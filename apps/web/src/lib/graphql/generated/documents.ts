@@ -5448,6 +5448,51 @@ export type QuizzesQuery = {
   };
 };
 
+export type QuizSummaryQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type QuizSummaryQuery = {
+  quizSummary: {
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+    category: string;
+    targetLevel: string | null;
+    timeLimitSeconds: number;
+    passingScorePercent: number;
+    questionCount: number;
+    bestScorePercent: number | null;
+    attemptCount: number;
+  };
+};
+
+export type QuizAttemptHistoryQueryVariables = Exact<{
+  quizId: string | number;
+  page: number;
+  size: number;
+}>;
+
+export type QuizAttemptHistoryQuery = {
+  quizAttemptHistory: {
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+    items: Array<{
+      id: string;
+      quizId: string;
+      startedAt: string;
+      submittedAt: string;
+      scorePercentage: number;
+      correctAnswerCount: number;
+      questionCount: number;
+      passed: boolean;
+    }>;
+  };
+};
+
 export type StartQuizAttemptMutationVariables = Exact<{
   quizId: string | number;
 }>;
@@ -5504,6 +5549,40 @@ export type QuizPaperQuery = {
         label: string;
         content: string;
       }>;
+    }>;
+  };
+};
+
+export type QuizAttemptResultQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type QuizAttemptResultQuery = {
+  quizAttempt: {
+    id: string;
+    quizId: string;
+    quizTitle: string;
+    status: Types.QuizAttemptStatus;
+    startedAt: string;
+    expiresAt: string;
+    submittedAt: string | null;
+    score: number | null;
+    maxScore: number;
+    scorePercentage: number | null;
+    correctAnswerCount: number | null;
+    questionCount: number;
+    passed: boolean | null;
+    resumed: boolean;
+    reviews: Array<{
+      questionId: string;
+      questionType: Types.QuizQuestionType;
+      prompt: string;
+      userAnswerText: string;
+      correctAnswerText: string;
+      correct: boolean;
+      pointsEarned: number;
+      pointsPossible: number;
+      explanation: string;
     }>;
   };
 };
@@ -5838,6 +5917,129 @@ export type StartLevelCheckMutationVariables = Exact<{ [key: string]: never }>;
 
 export type StartLevelCheckMutation = {
   startLevelCheck: { examAttemptId: string; examId: string; resumed: boolean };
+};
+
+export type SupportTicketFieldsFragment = {
+  id: string;
+  reporterId: string;
+  title: string;
+  description: string;
+  imageUrl: string | null;
+  status: Types.SupportTicketStatus;
+  response: string | null;
+  handledBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+};
+
+export type MySupportTicketsQueryVariables = Exact<{
+  page?: number | null | undefined;
+  size?: number | null | undefined;
+}>;
+
+export type MySupportTicketsQuery = {
+  mySupportTickets: {
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+    items: Array<{
+      id: string;
+      reporterId: string;
+      title: string;
+      description: string;
+      imageUrl: string | null;
+      status: Types.SupportTicketStatus;
+      response: string | null;
+      handledBy: string | null;
+      createdAt: string;
+      updatedAt: string;
+      version: number;
+    }>;
+  };
+};
+
+export type AdminSupportTicketsQueryVariables = Exact<{
+  status?: Types.SupportTicketStatus | null | undefined;
+  page?: number | null | undefined;
+  size?: number | null | undefined;
+}>;
+
+export type AdminSupportTicketsQuery = {
+  adminSupportTickets: {
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+    items: Array<{
+      id: string;
+      reporterId: string;
+      title: string;
+      description: string;
+      imageUrl: string | null;
+      status: Types.SupportTicketStatus;
+      response: string | null;
+      handledBy: string | null;
+      createdAt: string;
+      updatedAt: string;
+      version: number;
+    }>;
+  };
+};
+
+export type CreateSupportTicketMutationVariables = Exact<{
+  input: Types.CreateSupportTicketInput;
+}>;
+
+export type CreateSupportTicketMutation = {
+  createSupportTicket: {
+    id: string;
+    reporterId: string;
+    title: string;
+    description: string;
+    imageUrl: string | null;
+    status: Types.SupportTicketStatus;
+    response: string | null;
+    handledBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+    version: number;
+  };
+};
+
+export type StartSupportImageUploadMutationVariables = Exact<{
+  contentType: string;
+  contentLength: number;
+}>;
+
+export type StartSupportImageUploadMutation = {
+  startSupportImageUpload: {
+    imageId: string;
+    uploadUrl: string;
+    contentType: string;
+  };
+};
+
+export type HandleSupportTicketMutationVariables = Exact<{
+  id: string | number;
+  input: Types.HandleSupportTicketInput;
+}>;
+
+export type HandleSupportTicketMutation = {
+  handleSupportTicket: {
+    id: string;
+    reporterId: string;
+    title: string;
+    description: string;
+    imageUrl: string | null;
+    status: Types.SupportTicketStatus;
+    response: string | null;
+    handledBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+    version: number;
+  };
 };
 
 export type MyTourStatusQueryVariables = Exact<{ [key: string]: never }>;
@@ -8054,6 +8256,35 @@ export const LevelCheckFieldsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<LevelCheckFieldsFragment, unknown>;
+export const SupportTicketFieldsFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SupportTicketFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SupportTicket" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "reporterId" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "response" } },
+          { kind: "Field", name: { kind: "Name", value: "handledBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "version" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SupportTicketFieldsFragment, unknown>;
 export const TranslationSetFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -28462,6 +28693,205 @@ export const QuizzesDocument = {
     },
   ],
 } as unknown as DocumentNode<QuizzesQuery, QuizzesQueryVariables>;
+export const QuizSummaryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "QuizSummary" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "quizSummary" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "QuizFields" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "QuizFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Quiz" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "category" } },
+          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
+          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "passingScorePercent" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
+          { kind: "Field", name: { kind: "Name", value: "bestScorePercent" } },
+          { kind: "Field", name: { kind: "Name", value: "attemptCount" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<QuizSummaryQuery, QuizSummaryQueryVariables>;
+export const QuizAttemptHistoryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "QuizAttemptHistory" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "quizId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "size" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "quizAttemptHistory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "quizId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "quizId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "page" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "page" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "size" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "size" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "quizId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "startedAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "submittedAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "scorePercentage" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "correctAnswerCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "questionCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "passed" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "page" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
+                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
+                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  QuizAttemptHistoryQuery,
+  QuizAttemptHistoryQueryVariables
+>;
 export const StartQuizAttemptDocument = {
   kind: "Document",
   definitions: [
@@ -28686,6 +29116,122 @@ export const QuizPaperDocument = {
     },
   ],
 } as unknown as DocumentNode<QuizPaperQuery, QuizPaperQueryVariables>;
+export const QuizAttemptResultDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "QuizAttemptResult" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "quizAttempt" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "QuizAttemptFields" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "reviews" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "QuizReviewFields" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "QuizAttemptFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "QuizAttempt" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "quizId" } },
+          { kind: "Field", name: { kind: "Name", value: "quizTitle" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
+          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "score" } },
+          { kind: "Field", name: { kind: "Name", value: "maxScore" } },
+          { kind: "Field", name: { kind: "Name", value: "scorePercentage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "correctAnswerCount" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
+          { kind: "Field", name: { kind: "Name", value: "passed" } },
+          { kind: "Field", name: { kind: "Name", value: "resumed" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "QuizReviewFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "QuizQuestionReview" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "questionId" } },
+          { kind: "Field", name: { kind: "Name", value: "questionType" } },
+          { kind: "Field", name: { kind: "Name", value: "prompt" } },
+          { kind: "Field", name: { kind: "Name", value: "userAnswerText" } },
+          { kind: "Field", name: { kind: "Name", value: "correctAnswerText" } },
+          { kind: "Field", name: { kind: "Name", value: "correct" } },
+          { kind: "Field", name: { kind: "Name", value: "pointsEarned" } },
+          { kind: "Field", name: { kind: "Name", value: "pointsPossible" } },
+          { kind: "Field", name: { kind: "Name", value: "explanation" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  QuizAttemptResultQuery,
+  QuizAttemptResultQueryVariables
+>;
 export const SubmitQuizAttemptDocument = {
   kind: "Document",
   definitions: [
@@ -29518,6 +30064,474 @@ export const StartLevelCheckDocument = {
 } as unknown as DocumentNode<
   StartLevelCheckMutation,
   StartLevelCheckMutationVariables
+>;
+export const MySupportTicketsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MySupportTickets" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "size" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mySupportTickets" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "page" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "page" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "size" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "size" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "SupportTicketFields" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "page" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
+                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
+                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SupportTicketFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SupportTicket" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "reporterId" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "response" } },
+          { kind: "Field", name: { kind: "Name", value: "handledBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "version" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MySupportTicketsQuery,
+  MySupportTicketsQueryVariables
+>;
+export const AdminSupportTicketsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "AdminSupportTickets" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "status" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "SupportTicketStatus" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "size" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSupportTickets" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "status" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "status" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "page" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "page" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "size" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "size" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "SupportTicketFields" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "page" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
+                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
+                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SupportTicketFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SupportTicket" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "reporterId" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "response" } },
+          { kind: "Field", name: { kind: "Name", value: "handledBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "version" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AdminSupportTicketsQuery,
+  AdminSupportTicketsQueryVariables
+>;
+export const CreateSupportTicketDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateSupportTicket" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateSupportTicketInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createSupportTicket" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SupportTicketFields" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SupportTicketFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SupportTicket" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "reporterId" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "response" } },
+          { kind: "Field", name: { kind: "Name", value: "handledBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "version" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateSupportTicketMutation,
+  CreateSupportTicketMutationVariables
+>;
+export const StartSupportImageUploadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "StartSupportImageUpload" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "contentType" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "contentLength" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "startSupportImageUpload" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "contentType" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "contentType" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "contentLength" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "contentLength" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "imageId" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadUrl" } },
+                { kind: "Field", name: { kind: "Name", value: "contentType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  StartSupportImageUploadMutation,
+  StartSupportImageUploadMutationVariables
+>;
+export const HandleSupportTicketDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "HandleSupportTicket" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "HandleSupportTicketInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "handleSupportTicket" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SupportTicketFields" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SupportTicketFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SupportTicket" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "reporterId" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "response" } },
+          { kind: "Field", name: { kind: "Name", value: "handledBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "version" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  HandleSupportTicketMutation,
+  HandleSupportTicketMutationVariables
 >;
 export const MyTourStatusDocument = {
   kind: "Document",
