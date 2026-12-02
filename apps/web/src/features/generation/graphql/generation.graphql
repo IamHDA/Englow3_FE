@@ -10,8 +10,6 @@ fragment GenerationRequestFields on GenerationRequest {
   requestedByName
   title
   examId
-  taskIds
-  fullTestId
   failureCode
   failureMessage
   lastProblems

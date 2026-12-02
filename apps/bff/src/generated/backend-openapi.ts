@@ -6445,9 +6445,6 @@ export interface components {
             title: string | null;
             /** Format: uuid */
             examId: string | null;
-            taskIds: string[];
-            /** Format: uuid */
-            fullTestId: string | null;
             failureCode: string | null;
             failureMessage: string | null;
             lastProblems: string[];

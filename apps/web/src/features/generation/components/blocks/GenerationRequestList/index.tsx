@@ -22,14 +22,6 @@ import {
   STEP_COPY,
 } from "../../../constants/generation";
 
-const TASK_LABELS = [
-  "Writing Task 1",
-  "Writing Task 2",
-  "Speaking Part 1",
-  "Speaking Part 2",
-  "Speaking Part 3",
-];
-
 type GenerationRequestListProps = {
   requests: GenerationRequestFieldsFragment[];
   /** Picks a failed request up again at the step it stopped at. */
@@ -41,7 +33,7 @@ type GenerationRequestListProps = {
 };
 
 /**
- * Every request, newest first: where it is, what went wrong, and the drafts it
+ * Every request, newest first: where it is, what went wrong, and the paper it
  * made. A failed one can be picked up again at the step it stopped at, keeping
  * what the AI already wrote.
  */
@@ -189,36 +181,17 @@ export function GenerationRequestList({
                   )}
                 </Alert>
               )}
-              {done && (
-                <Group gap="md">
-                  {request.examId && (
-                    <Anchor
-                      component={Link}
-                      href={`/admin/content/editor/EXAM/${request.examId}`}
-                      size="sm"
-                    >
-                      {tr(
-                        "Đề Listening + Reading",
-                        "Listening + Reading paper",
-                      )}
-                    </Anchor>
+              {done && request.examId && (
+                <Anchor
+                  component={Link}
+                  href={`/admin/content/editor/EXAM/${request.examId}`}
+                  size="sm"
+                >
+                  {tr(
+                    "Mở đề thi IELTS để duyệt",
+                    "Open the IELTS paper to review",
                   )}
-                  {request.taskIds.map((taskId, i) => (
-                    <Anchor
-                      key={taskId}
-                      component={Link}
-                      href={`/admin/assessments/tasks/${taskId}/edit`}
-                      size="sm"
-                    >
-                      {TASK_LABELS[i] ?? `Task ${i + 1}`}
-                    </Anchor>
-                  ))}
-                  {request.fullTestId && (
-                    <Anchor component={Link} href="/admin/full-tests" size="sm">
-                      {tr("Full test nháp", "Draft full test")}
-                    </Anchor>
-                  )}
-                </Group>
+                </Anchor>
               )}
             </Stack>
           </Card>

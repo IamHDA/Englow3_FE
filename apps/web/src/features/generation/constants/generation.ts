@@ -43,8 +43,8 @@ export const STEP_COPY: Record<string, Copy> = {
   "writing-2": { vi: "Viết Writing Task 2", en: "Writing Task 2" },
   speaking: { vi: "Viết đề Speaking", en: "Writing the Speaking test" },
   assemble: {
-    vi: "Dựng bộ đề và tạo bản nháp",
-    en: "Building the set as drafts",
+    vi: "Dựng đề thi và tạo bản nháp",
+    en: "Building the paper as a draft",
   },
   chart: { vi: "Gắn biểu đồ Task 1", en: "Attaching the Task 1 chart" },
   "audio-1": {
@@ -63,7 +63,7 @@ export const STEP_COPY: Record<string, Copy> = {
     vi: "Thu âm Listening Part 4",
     en: "Recording Listening Part 4",
   },
-  finish: { vi: "Gửi duyệt và tạo full test", en: "Sending for review" },
+  finish: { vi: "Gửi duyệt đề thi", en: "Sending the paper for review" },
 };
 
 export const STATUS_COPY: Record<GenerationStatus, Copy & { color: string }> = {
