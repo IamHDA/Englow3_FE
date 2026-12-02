@@ -55,18 +55,6 @@ exams = [
         'sections': [('LISTENING', 40, 4.5), ('READING', 40, 4.5)]
     },
     {
-        'title': 'TOEIC Speaking & Writing Practice 01',
-        'description': 'Đề luyện kỹ năng Nói & Viết TOEIC với bài đọc to, miêu tả tranh, trả lời câu hỏi và viết luận thể hiện quan điểm.',
-        'exam_type': 'MOCK',
-        'certificate_type': 'TOEIC',
-        'certificate_variant': 'SW',
-        'target_level': 'B1',
-        'duration_seconds': 4800,
-        'max_raw_score': 400.0,
-        'pass_score': 200.0,
-        'sections': [('SPEAKING', 11, 200.0), ('WRITING', 8, 200.0)]
-    },
-    {
         'title': 'IELTS General Training Test 02',
         'description': 'Đề thi IELTS Tổng quát phù hợp cho mục đích định cư và làm việc quốc tế, tập trung tình huống giao tiếp đời sống.',
         'exam_type': 'MOCK',

@@ -106,7 +106,7 @@ const manifest = z.object({
     examType: z.enum(["MOCK", "PLACEMENT", "LEVEL_CHECK"]).default("MOCK"),
     certificateType: z.enum(["IELTS", "TOEIC"]).nullable().default(null),
     certificateVariant: z
-      .enum(["ACADEMIC", "GENERAL", "LR", "SW"])
+      .enum(["ACADEMIC", "GENERAL", "LR"])
       .nullable()
       .default(null),
     targetLevel: z

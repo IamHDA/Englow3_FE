@@ -5109,7 +5109,7 @@ export interface components {
              * @description ACADEMIC or GENERAL
              * @enum {string}
              */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL";
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL";
             /**
              * Format: uuid
              * @description The Listening + Reading mock paper
@@ -5134,7 +5134,7 @@ export interface components {
             title: string;
             description: string;
             /** @enum {string} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL";
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL";
             /** Format: uuid */
             examId: string;
             /** Format: uuid */
@@ -5229,7 +5229,7 @@ export interface components {
             /** @enum {string} */
             certificateType?: "IELTS" | "TOEIC";
             /** @enum {string} */
-            certificateVariant?: "LR" | "SW" | "ACADEMIC" | "GENERAL";
+            certificateVariant?: "LR" | "ACADEMIC" | "GENERAL";
             /** @enum {string} */
             targetLevel?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             /** Format: int32 */
@@ -5340,7 +5340,7 @@ export interface components {
             /** @enum {string} */
             certificateType: "IELTS" | "TOEIC";
             /** @enum {string} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL";
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL";
             /** @enum {string} */
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
             /** Format: int32 */
@@ -6515,7 +6515,7 @@ export interface components {
             /** @enum {string|null} */
             certificateType: "IELTS" | "TOEIC" | null;
             /** @enum {string|null} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL" | null;
             /** @enum {string|null} */
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             /** Format: int32 */
@@ -7201,7 +7201,7 @@ export interface components {
             /** @enum {string|null} */
             certificateType: "IELTS" | "TOEIC" | null;
             /** @enum {string|null} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL" | null;
             /** @enum {string|null} */
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             /** Format: int32 */
@@ -7272,7 +7272,7 @@ export interface components {
             /** @enum {string|null} */
             certificateType: "IELTS" | "TOEIC" | null;
             /** @enum {string|null} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL" | null;
             /** @enum {string|null} */
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             /** Format: int32 */
@@ -7939,7 +7939,7 @@ export interface components {
             /** @enum {string|null} */
             certificateType: "IELTS" | "TOEIC" | null;
             /** @enum {string|null} */
-            certificateVariant: "LR" | "SW" | "ACADEMIC" | "GENERAL" | null;
+            certificateVariant: "LR" | "ACADEMIC" | "GENERAL" | null;
             /** @enum {string|null} */
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             /** @enum {string} */
@@ -28164,7 +28164,7 @@ export interface operations {
             query?: {
                 examType?: "PLACEMENT" | "MOCK" | "LEVEL_CHECK";
                 certificateType?: "IELTS" | "TOEIC";
-                certificateVariant?: "LR" | "SW" | "ACADEMIC" | "GENERAL";
+                certificateVariant?: "LR" | "ACADEMIC" | "GENERAL";
                 targetLevel?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
                 title?: string;
                 sortBy?: "NEWEST" | "LEVEL_ASC" | "LEVEL_DESC" | "SCORE_DESC";
