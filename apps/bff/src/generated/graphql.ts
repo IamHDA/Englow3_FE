@@ -1711,13 +1711,14 @@ export type GenerationAllowance = {
 };
 
 export type GenerationKind =
-  /** A Listening + Reading paper, five Writing and Speaking tasks, a draft full test. */
+  /** One four-section IELTS Academic paper: Listening, Reading, Writing and Speaking. */
   | 'IELTS_FULL_TEST';
 
 /**
  * One press of "generate". The backend runs it step by step - plan, Listening
  * parts, Reading passages, Writing, Speaking, assemble, chart, recordings,
- * finish - and a screen follows it by asking again.
+ * finish - and a screen follows it by asking again. It makes one exam paper
+ * (examId), left as a draft for review.
  */
 export type GenerationRequest = {
   __typename?: 'GenerationRequest';
@@ -1726,10 +1727,10 @@ export type GenerationRequest = {
   brief?: Maybe<Scalars['String']['output']>;
   completedAt?: Maybe<Scalars['DateTime']['output']>;
   createdAt: Scalars['DateTime']['output'];
+  /** The draft paper, set when the assemble step builds it. */
   examId?: Maybe<Scalars['ID']['output']>;
   failureCode?: Maybe<Scalars['String']['output']>;
   failureMessage?: Maybe<Scalars['String']['output']>;
-  fullTestId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
   kind: GenerationKind;
   /** What the model got wrong on its last attempt at the current step. */
@@ -1744,7 +1745,6 @@ export type GenerationRequest = {
   step?: Maybe<Scalars['String']['output']>;
   stepIndex: Scalars['Int']['output'];
   stepsTotal: Scalars['Int']['output'];
-  taskIds: Array<Scalars['ID']['output']>;
   /** The set's title once the plan is written. */
   title?: Maybe<Scalars['String']['output']>;
 };
@@ -1758,7 +1758,7 @@ export type GenerationRequestPage = {
 };
 
 export type GenerationStatus =
-  /** The drafts are waiting for review. */
+  /** The exam paper is waiting for review. */
   | 'COMPLETED'
   /** Stopped at a step; failureCode and failureMessage say why. */
   | 'FAILED'
@@ -6235,7 +6235,6 @@ export type GenerationRequestResolvers<ContextType = GraphQLContext, ParentType 
   examId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   failureCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   failureMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  fullTestId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['GenerationKind'], ParentType, ContextType>;
   lastProblems?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
@@ -6246,7 +6245,6 @@ export type GenerationRequestResolvers<ContextType = GraphQLContext, ParentType 
   step?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   stepIndex?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   stepsTotal?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  taskIds?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
   title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
