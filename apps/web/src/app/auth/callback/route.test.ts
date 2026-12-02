@@ -2,6 +2,17 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const exchange = vi.fn();
 const verify = vi.fn();
+const returnCookie = vi.hoisted(() => ({
+  value: undefined as string | undefined,
+}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: () =>
+      returnCookie.value === undefined
+        ? undefined
+        : { value: returnCookie.value },
+  }),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({
     auth: { exchangeCodeForSession: exchange, verifyOtp: verify },
@@ -16,8 +27,29 @@ const request = (query: string) =>
   new Request("https://englow.example/auth/callback?" + query);
 beforeEach(() => {
   vi.resetAllMocks();
+  returnCookie.value = undefined;
   exchange.mockResolvedValue(success());
   verify.mockResolvedValue(success());
+});
+it("redirects a Docker callback through Caddy to the public site and consumes its return cookie", async () => {
+  returnCookie.value = "/study/daily-path";
+  const response = await GET(
+    new Request("http://0.0.0.0:3000/auth/callback?code=ok", {
+      headers: {
+        "x-forwarded-host": "englow3.duckdns.org",
+        "x-forwarded-proto": "https",
+      },
+    }),
+  );
+  expect(response.headers.get("location")).toBe(
+    "https://englow3.duckdns.org/study/daily-path",
+  );
+  expect(response.cookies.get("englow-oauth-return")?.value).toBe("");
+});
+it("rejects an external return path in a tampered cookie", async () => {
+  returnCookie.value = "//evil.example";
+  const response = await GET(request("code=ok"));
+  expect(response.headers.get("location")).toBe("https://englow.example/");
 });
 it.each([
   ["LEARNER", "/"],

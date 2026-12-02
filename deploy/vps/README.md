@@ -69,6 +69,11 @@ In Supabase Auth URL Configuration, add `https://englow3.duckdns.org/auth/callba
 for microphone recording and secure cookies. Chat uses the same site's
 `wss://HOST/ws/chat`; only this path is routed directly to Spring Boot.
 
+Use the deployed site as Supabase's Site URL rather than localhost when this
+project's default environment is testing. OAuth uses an exact `/auth/callback`
+redirect and a short-lived HttpOnly cookie for the post-login page. The callback
+uses Caddy's forwarded host/protocol so redirects never name the container.
+
 ## GitHub configuration
 
 In **both repositories**, open Settings → Secrets and variables → Actions and
