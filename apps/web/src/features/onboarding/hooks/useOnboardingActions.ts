@@ -22,7 +22,6 @@ import {
   usePlacementExamLazyQuery,
   usePlacementFullTestsLazyQuery,
   useCreateRoadmapMutation,
-  useStartLevelCheckMutation,
 } from "@/lib/graphql/generated/hooks";
 import { notifications } from "@mantine/notifications";
 
@@ -30,7 +29,7 @@ import { CertificateVariant, OnboardingStep } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
-import { LevelCheckPurpose } from "@/lib/graphql/generated";
+import { LEVEL_CHECK_START_HREF } from "@/shared/constants/levelCheck";
 import type {
   CefrLevel,
   LearningGoalInput,
@@ -81,7 +80,6 @@ export function useOnboardingActions() {
   const [loadFullTests, fullTestsState] = usePlacementFullTestsLazyQuery({
     fetchPolicy: "network-only",
   });
-  const [startLevelCheck, levelCheckState] = useStartLevelCheckMutation();
   const [createRoadmap] = useCreateRoadmapMutation();
 
   /**
@@ -109,14 +107,10 @@ export function useOnboardingActions() {
     completeState.loading ||
     placementState.loading ||
     fullTestsState.loading ||
-    levelCheckState.loading ||
     navigating;
   /** One of the "take a test instead" buttons is on its way. */
   const startingTest =
-    placementState.loading ||
-    fullTestsState.loading ||
-    levelCheckState.loading ||
-    navigating;
+    placementState.loading || fullTestsState.loading || navigating;
 
   /**
    * Chạy mutation rồi ghi trạng thái mới vào hồ sơ. Lỗi được giữ lại thành lời
@@ -314,19 +308,13 @@ export function useOnboardingActions() {
     ),
     /**
      * Người học không thi chứng chỉ đo trình độ bằng bài ba phần (từ vựng và
-     * ngữ pháp, nghe, nói). Trang bài đo dẫn họ qua từng phần; khi chấm xong,
-     * backend ghi trình độ và đẩy onboarding sang bước mục tiêu.
+     * ngữ pháp, nghe, nói). Trang bài đo hỏi họ có làm phần Nói không rồi mở
+     * lượt thi; khi chấm xong, backend ghi trình độ và đẩy onboarding sang
+     * bước mục tiêu.
      */
-    startLevelCheck: useCallback(async () => {
-      setErrorMessage(null);
-      try {
-        await startLevelCheck({
-          variables: { purpose: LevelCheckPurpose.ONBOARDING },
-        });
-        leaveFor("/study/level-check");
-      } catch (error) {
-        setErrorMessage(messageForError(error, isVi));
-      }
-    }, [startLevelCheck, leaveFor, isVi]),
+    startLevelCheck: useCallback(
+      () => leaveFor(LEVEL_CHECK_START_HREF),
+      [leaveFor],
+    ),
   };
 }

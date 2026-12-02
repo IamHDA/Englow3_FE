@@ -12,6 +12,14 @@ describe("scheduled speaking content", () => {
       contentHref(RoadmapContentKind.ASSESSMENT_TASK, "task-1", "SPEAKING"),
     ).toBe("/study/speaking/task-1");
   });
+  it("opens the paper of an IELTS Writing/Speaking part item", () => {
+    expect(
+      contentHref(RoadmapContentKind.EXAM_PART, "part-1", "WRITING", "exam-1"),
+    ).toBe("/exams/exam-1");
+    expect(
+      contentHref(RoadmapContentKind.EXAM_PART, "part-1", "WRITING", null),
+    ).toBe("/exams");
+  });
   it("makes the restored pronunciation library discoverable from the study menu", () => {
     expect(
       getStudyLinks().some((link) => link.href === "/study/pronunciation"),

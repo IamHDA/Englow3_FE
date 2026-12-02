@@ -2,7 +2,6 @@
 
 import {
   Alert,
-  Anchor,
   Badge,
   Button,
   Card,
@@ -15,13 +14,11 @@ import {
 } from "@mantine/core";
 import { Check, Flag, Lock } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAccountProfile } from "@/features/account";
 import { useOnboarding } from "@/features/onboarding";
 
 import {
-  LevelCheckPurpose,
   MilestoneKind,
   MilestoneStatus,
   RoadmapGoalType,
@@ -36,9 +33,9 @@ import {
   useAbandonRoadmapMutation,
   useCreateRoadmapMutation,
   useLearnerRoadmapQuery,
-  useStartLevelCheckMutation,
 } from "@/lib/graphql/generated/hooks";
 import { Page, PageHeader } from "@/shared/components/Page";
+import { LEVEL_CHECK_START_HREF } from "@/shared/constants/levelCheck";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
@@ -47,8 +44,8 @@ import {
   CONTENT_KIND_LABELS,
   GENERIC_ROADMAP_ERROR,
   ROADMAP_ERROR_MESSAGES,
-  contentHref,
-} from "../../constants/roadmap";
+} from "../../../constants/roadmap";
+import { RoadmapItemLink } from "../../blocks/RoadmapItemLink";
 
 type Stage = RoadmapFieldsFragment["stages"][number];
 
@@ -84,7 +81,6 @@ export function RoadmapView() {
         : !setup.targetLevel));
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data, loading, error, refetch, startPolling, stopPolling } =
@@ -94,7 +90,6 @@ export function RoadmapView() {
     });
   const [createRoadmap, createState] = useCreateRoadmapMutation();
   const [abandonRoadmap, abandonState] = useAbandonRoadmapMutation();
-  const [startLevelCheck, levelCheckState] = useStartLevelCheckMutation();
 
   const roadmap = data?.roadmap ?? null;
   const waiting =
@@ -138,18 +133,6 @@ export function RoadmapView() {
     try {
       await abandonRoadmap();
       await refetch();
-    } catch (failure) {
-      explain(failure);
-    }
-  }
-
-  async function handleLevelCheck(milestoneId: string) {
-    setErrorMessage(null);
-    try {
-      await startLevelCheck({
-        variables: { purpose: LevelCheckPurpose.MILESTONE, milestoneId },
-      });
-      router.push("/study/level-check");
     } catch (failure) {
       explain(failure);
     }
@@ -361,8 +344,6 @@ export function RoadmapView() {
             key={stage.id}
             stage={stage}
             isCurrent={stage.id === current?.id}
-            startingLevelCheck={levelCheckState.loading}
-            onLevelCheck={(milestoneId) => void handleLevelCheck(milestoneId)}
           />
         ))}
 
@@ -400,16 +381,9 @@ export function RoadmapView() {
 type StageCardProps = {
   stage: Stage;
   isCurrent: boolean;
-  startingLevelCheck: boolean;
-  onLevelCheck: (milestoneId: string) => void;
 };
 
-function StageCard({
-  stage,
-  isCurrent,
-  startingLevelCheck,
-  onLevelCheck,
-}: StageCardProps) {
+function StageCard({ stage, isCurrent }: StageCardProps) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const passed = stage.status === RoadmapStageStatus.PASSED;
@@ -481,14 +455,9 @@ function StageCard({
                       •
                     </Text>
                   )}
-                  <Anchor
-                    component={Link}
-                    href={contentHref(item.kind, item.contentId, item.skill)}
-                    size="sm"
-                    c={item.done ? "dimmed" : undefined}
-                  >
+                  <RoadmapItemLink item={item} as="anchor" done={item.done}>
                     {item.title}
-                  </Anchor>
+                  </RoadmapItemLink>
                   <Text size="xs" c="dimmed">
                     {isVi
                       ? CONTENT_KIND_LABELS[item.kind].vi
@@ -543,15 +512,10 @@ function StageCard({
               {isCurrent &&
                 milestone.status !== MilestoneStatus.PASSED &&
                 (milestone.kind === MilestoneKind.CERTIFICATE_MOCK &&
-                (milestone.fullTestId || milestone.examId) ? (
+                milestone.examId ? (
                   <Button
                     component={Link}
-                    href={
-                      // An IELTS mock is a four-skill full test; TOEIC's is a paper.
-                      milestone.fullTestId
-                        ? `/exams/full-tests/${milestone.fullTestId}`
-                        : `/exams/${milestone.examId}`
-                    }
+                    href={`/exams/${milestone.examId}`}
                     color={milestone.ready ? "orange" : undefined}
                     variant={milestone.ready ? "filled" : "light"}
                   >
@@ -559,10 +523,10 @@ function StageCard({
                   </Button>
                 ) : milestone.kind === MilestoneKind.LEVEL_CHECK ? (
                   <Button
+                    component={Link}
+                    href={LEVEL_CHECK_START_HREF}
                     color={milestone.ready ? "orange" : undefined}
                     variant={milestone.ready ? "filled" : "light"}
-                    loading={startingLevelCheck}
-                    onClick={() => onLevelCheck(milestone.id)}
                   >
                     {tr("Làm bài đo trình độ", "Take the level test")}
                   </Button>
@@ -573,17 +537,9 @@ function StageCard({
 
         {isCurrent && firstUndone && !milestone?.ready && (
           <Group>
-            <Button
-              component={Link}
-              href={contentHref(
-                firstUndone.kind,
-                firstUndone.contentId,
-                firstUndone.skill,
-              )}
-              color="orange"
-            >
+            <RoadmapItemLink item={firstUndone} as="button">
               {tr("Học tiếp", "Continue")}: {firstUndone.title}
-            </Button>
+            </RoadmapItemLink>
           </Group>
         )}
       </Stack>

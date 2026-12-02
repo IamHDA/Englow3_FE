@@ -76,110 +76,6 @@ export type AdminOverviewQuery = {
   };
 };
 
-export type LevelCheckWeightChangeFieldsFragment = {
-  id: string;
-  purposeCode: string;
-  vocabulary: number;
-  listening: number;
-  speaking: number;
-  priority: number;
-  effectiveFrom: string;
-  changedBy: string | null;
-};
-
-export type LevelCheckWeightsFieldsFragment = {
-  purposes: Array<{
-    purposeCode: string;
-    displayName: string | null;
-    inForce: {
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    } | null;
-  }>;
-  history: Array<{
-    id: string;
-    purposeCode: string;
-    vocabulary: number;
-    listening: number;
-    speaking: number;
-    priority: number;
-    effectiveFrom: string;
-    changedBy: string | null;
-  }>;
-};
-
-export type AdminLevelCheckWeightsQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type AdminLevelCheckWeightsQuery = {
-  levelCheckWeights: {
-    purposes: Array<{
-      purposeCode: string;
-      displayName: string | null;
-      inForce: {
-        id: string;
-        purposeCode: string;
-        vocabulary: number;
-        listening: number;
-        speaking: number;
-        priority: number;
-        effectiveFrom: string;
-        changedBy: string | null;
-      } | null;
-    }>;
-    history: Array<{
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    }>;
-  };
-};
-
-export type SetLevelCheckWeightMutationVariables = Exact<{
-  input: Types.LevelCheckWeightInput;
-}>;
-
-export type SetLevelCheckWeightMutation = {
-  setLevelCheckWeight: {
-    purposes: Array<{
-      purposeCode: string;
-      displayName: string | null;
-      inForce: {
-        id: string;
-        purposeCode: string;
-        vocabulary: number;
-        listening: number;
-        speaking: number;
-        priority: number;
-        effectiveFrom: string;
-        changedBy: string | null;
-      } | null;
-    }>;
-    history: Array<{
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    }>;
-  };
-};
-
 export type TutorMessageFieldsFragment = {
   id: string;
   orderNo: number;
@@ -5682,6 +5578,7 @@ export type RoadmapFieldsFragment = {
       id: string;
       kind: Types.RoadmapContentKind;
       contentId: string;
+      examId: string | null;
       title: string;
       skill: string | null;
       required: boolean;
@@ -5695,7 +5592,6 @@ export type RoadmapFieldsFragment = {
       id: string;
       kind: Types.MilestoneKind;
       examId: string | null;
-      fullTestId: string | null;
       requiredScore: number | null;
       requiredLevel: Types.CefrLevel | null;
       status: Types.MilestoneStatus;
@@ -5710,23 +5606,17 @@ export type RoadmapFieldsFragment = {
 };
 
 export type LevelCheckFieldsFragment = {
-  id: string;
-  purpose: Types.LevelCheckPurpose;
-  status: Types.LevelCheckStatus;
-  milestoneId: string | null;
+  examAttemptId: string;
   examId: string;
-  speakingTaskId: string | null;
-  examAttemptId: string | null;
-  speakingAttemptId: string | null;
+  status: Types.LevelCheckStatus;
   speakingSkipped: boolean;
-  speakingFailed: boolean;
   vocabLevel: Types.CefrLevel | null;
   listeningLevel: Types.CefrLevel | null;
   speakingLevel: Types.CefrLevel | null;
-  resultLevel: Types.CefrLevel | null;
   provisionalLevel: Types.CefrLevel | null;
-  createdAt: string;
-  completedAt: string | null;
+  resultLevel: Types.CefrLevel | null;
+  startedAt: string;
+  scoredAt: string | null;
 };
 
 export type LearnerRoadmapQueryVariables = Exact<{ [key: string]: never }>;
@@ -5765,6 +5655,7 @@ export type LearnerRoadmapQuery = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5778,7 +5669,6 @@ export type LearnerRoadmapQuery = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5829,6 +5719,7 @@ export type CreateRoadmapMutation = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5842,7 +5733,6 @@ export type CreateRoadmapMutation = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5900,6 +5790,7 @@ export type RecordMilestoneSittingMutation = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5913,7 +5804,6 @@ export type RecordMilestoneSittingMutation = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5932,77 +5822,24 @@ export type LatestLevelCheckQueryVariables = Exact<{ [key: string]: never }>;
 
 export type LatestLevelCheckQuery = {
   latestLevelCheck: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
+    examAttemptId: string;
     examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
+    status: Types.LevelCheckStatus;
     speakingSkipped: boolean;
-    speakingFailed: boolean;
     vocabLevel: Types.CefrLevel | null;
     listeningLevel: Types.CefrLevel | null;
     speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
     provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
+    resultLevel: Types.CefrLevel | null;
+    startedAt: string;
+    scoredAt: string | null;
   } | null;
 };
 
-export type StartLevelCheckMutationVariables = Exact<{
-  purpose: Types.LevelCheckPurpose;
-  milestoneId?: string | number | null | undefined;
-}>;
+export type StartLevelCheckMutationVariables = Exact<{ [key: string]: never }>;
 
 export type StartLevelCheckMutation = {
-  startLevelCheck: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
-    examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
-    speakingSkipped: boolean;
-    speakingFailed: boolean;
-    vocabLevel: Types.CefrLevel | null;
-    listeningLevel: Types.CefrLevel | null;
-    speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
-    provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
-  };
-};
-
-export type SkipLevelCheckSpeakingMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type SkipLevelCheckSpeakingMutation = {
-  skipLevelCheckSpeaking: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
-    examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
-    speakingSkipped: boolean;
-    speakingFailed: boolean;
-    vocabLevel: Types.CefrLevel | null;
-    listeningLevel: Types.CefrLevel | null;
-    speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
-    provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
-  };
+  startLevelCheck: { examAttemptId: string; examId: string; resumed: boolean };
 };
 
 export type MyTourStatusQueryVariables = Exact<{ [key: string]: never }>;
@@ -6216,33 +6053,6 @@ export type CurrentUserQuery = {
   };
 };
 
-export const LevelCheckWeightChangeFieldsFragmentDoc = gql`
-  fragment LevelCheckWeightChangeFields on LevelCheckWeightChange {
-    id
-    purposeCode
-    vocabulary
-    listening
-    speaking
-    priority
-    effectiveFrom
-    changedBy
-  }
-`;
-export const LevelCheckWeightsFieldsFragmentDoc = gql`
-  fragment LevelCheckWeightsFields on LevelCheckWeights {
-    purposes {
-      purposeCode
-      displayName
-      inForce {
-        ...LevelCheckWeightChangeFields
-      }
-    }
-    history {
-      ...LevelCheckWeightChangeFields
-    }
-  }
-  ${LevelCheckWeightChangeFieldsFragmentDoc}
-`;
 export const TutorMessageFieldsFragmentDoc = gql`
   fragment TutorMessageFields on TutorMessage {
     id
@@ -6984,6 +6794,7 @@ export const RoadmapFieldsFragmentDoc = gql`
         id
         kind
         contentId
+        examId
         title
         skill
         required
@@ -6997,7 +6808,6 @@ export const RoadmapFieldsFragmentDoc = gql`
         id
         kind
         examId
-        fullTestId
         requiredScore
         requiredLevel
         status
@@ -7016,23 +6826,17 @@ export const RoadmapFieldsFragmentDoc = gql`
 `;
 export const LevelCheckFieldsFragmentDoc = gql`
   fragment LevelCheckFields on LevelCheck {
-    id
-    purpose
-    status
-    milestoneId
-    examId
-    speakingTaskId
     examAttemptId
-    speakingAttemptId
+    examId
+    status
     speakingSkipped
-    speakingFailed
     vocabLevel
     listeningLevel
     speakingLevel
-    resultLevel
     provisionalLevel
-    createdAt
-    completedAt
+    resultLevel
+    startedAt
+    scoredAt
   }
 `;
 export const TranslationSetFieldsFragmentDoc = gql`
@@ -7415,159 +7219,6 @@ export type AdminOverviewQueryResult = ApolloReactCommon.QueryResult<
   AdminOverviewQuery,
   AdminOverviewQueryVariables
 >;
-export const AdminLevelCheckWeightsDocument = gql`
-  query AdminLevelCheckWeights {
-    levelCheckWeights {
-      ...LevelCheckWeightsFields
-    }
-  }
-  ${LevelCheckWeightsFieldsFragmentDoc}
-`;
-
-/**
- * __useAdminLevelCheckWeightsQuery__
- *
- * To run a query within a React component, call `useAdminLevelCheckWeightsQuery` and pass it any options that fit your needs.
- * When your component renders, `useAdminLevelCheckWeightsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useAdminLevelCheckWeightsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useAdminLevelCheckWeightsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    AdminLevelCheckWeightsQuery,
-    AdminLevelCheckWeightsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    AdminLevelCheckWeightsQuery,
-    AdminLevelCheckWeightsQueryVariables
-  >(AdminLevelCheckWeightsDocument, options);
-}
-export function useAdminLevelCheckWeightsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    AdminLevelCheckWeightsQuery,
-    AdminLevelCheckWeightsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    AdminLevelCheckWeightsQuery,
-    AdminLevelCheckWeightsQueryVariables
-  >(AdminLevelCheckWeightsDocument, options);
-}
-export function useAdminLevelCheckWeightsSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    AdminLevelCheckWeightsQuery,
-    AdminLevelCheckWeightsQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  AdminLevelCheckWeightsQuery,
-  AdminLevelCheckWeightsQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useAdminLevelCheckWeightsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        AdminLevelCheckWeightsQuery,
-        AdminLevelCheckWeightsQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  AdminLevelCheckWeightsQuery | undefined,
-  AdminLevelCheckWeightsQueryVariables
->;
-export function useAdminLevelCheckWeightsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        AdminLevelCheckWeightsQuery,
-        AdminLevelCheckWeightsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    AdminLevelCheckWeightsQuery,
-    AdminLevelCheckWeightsQueryVariables
-  >(AdminLevelCheckWeightsDocument, options as any);
-}
-export type AdminLevelCheckWeightsQueryHookResult = ReturnType<
-  typeof useAdminLevelCheckWeightsQuery
->;
-export type AdminLevelCheckWeightsLazyQueryHookResult = ReturnType<
-  typeof useAdminLevelCheckWeightsLazyQuery
->;
-export type AdminLevelCheckWeightsSuspenseQueryHookResult = ReturnType<
-  typeof useAdminLevelCheckWeightsSuspenseQuery
->;
-export type AdminLevelCheckWeightsQueryResult = ApolloReactCommon.QueryResult<
-  AdminLevelCheckWeightsQuery,
-  AdminLevelCheckWeightsQueryVariables
->;
-export const SetLevelCheckWeightDocument = gql`
-  mutation SetLevelCheckWeight($input: LevelCheckWeightInput!) {
-    setLevelCheckWeight(input: $input) {
-      ...LevelCheckWeightsFields
-    }
-  }
-  ${LevelCheckWeightsFieldsFragmentDoc}
-`;
-export type SetLevelCheckWeightMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    SetLevelCheckWeightMutation,
-    SetLevelCheckWeightMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useSetLevelCheckWeightMutation__
- *
- * To run a mutation, you first call `useSetLevelCheckWeightMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSetLevelCheckWeightMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [setLevelCheckWeightMutation, { data, loading, error }] = useSetLevelCheckWeightMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useSetLevelCheckWeightMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    SetLevelCheckWeightMutation,
-    SetLevelCheckWeightMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    SetLevelCheckWeightMutation,
-    SetLevelCheckWeightMutationVariables
-  >(SetLevelCheckWeightDocument, options);
-}
-export type SetLevelCheckWeightMutationHookResult = ReturnType<
-  typeof useSetLevelCheckWeightMutation
->;
-export type SetLevelCheckWeightMutationResult =
-  ApolloReactCommon.MutationResult<SetLevelCheckWeightMutation>;
-export type SetLevelCheckWeightMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    SetLevelCheckWeightMutation,
-    SetLevelCheckWeightMutationVariables
-  >;
 export const TutorConversationDocument = gql`
   query TutorConversation($id: ID!) {
     tutorConversation(id: $id) {
@@ -23342,12 +22993,13 @@ export type LatestLevelCheckQueryResult = ApolloReactCommon.QueryResult<
   LatestLevelCheckQueryVariables
 >;
 export const StartLevelCheckDocument = gql`
-  mutation StartLevelCheck($purpose: LevelCheckPurpose!, $milestoneId: ID) {
-    startLevelCheck(purpose: $purpose, milestoneId: $milestoneId) {
-      ...LevelCheckFields
+  mutation StartLevelCheck {
+    startLevelCheck {
+      examAttemptId
+      examId
+      resumed
     }
   }
-  ${LevelCheckFieldsFragmentDoc}
 `;
 export type StartLevelCheckMutationFn = (
   options?: ApolloReactCommon.MutationFunctionOptions<
@@ -23369,8 +23021,6 @@ export type StartLevelCheckMutationFn = (
  * @example
  * const [startLevelCheckMutation, { data, loading, error }] = useStartLevelCheckMutation({
  *   variables: {
- *      purpose: // value for 'purpose'
- *      milestoneId: // value for 'milestoneId'
  *   },
  * });
  */
@@ -23395,60 +23045,6 @@ export type StartLevelCheckMutationOptions =
   ApolloReactCommon.MutationHookOptions<
     StartLevelCheckMutation,
     StartLevelCheckMutationVariables
-  >;
-export const SkipLevelCheckSpeakingDocument = gql`
-  mutation SkipLevelCheckSpeaking($id: ID!) {
-    skipLevelCheckSpeaking(id: $id) {
-      ...LevelCheckFields
-    }
-  }
-  ${LevelCheckFieldsFragmentDoc}
-`;
-export type SkipLevelCheckSpeakingMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    SkipLevelCheckSpeakingMutation,
-    SkipLevelCheckSpeakingMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useSkipLevelCheckSpeakingMutation__
- *
- * To run a mutation, you first call `useSkipLevelCheckSpeakingMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSkipLevelCheckSpeakingMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [skipLevelCheckSpeakingMutation, { data, loading, error }] = useSkipLevelCheckSpeakingMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useSkipLevelCheckSpeakingMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    SkipLevelCheckSpeakingMutation,
-    SkipLevelCheckSpeakingMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    SkipLevelCheckSpeakingMutation,
-    SkipLevelCheckSpeakingMutationVariables
-  >(SkipLevelCheckSpeakingDocument, options);
-}
-export type SkipLevelCheckSpeakingMutationHookResult = ReturnType<
-  typeof useSkipLevelCheckSpeakingMutation
->;
-export type SkipLevelCheckSpeakingMutationResult =
-  ApolloReactCommon.MutationResult<SkipLevelCheckSpeakingMutation>;
-export type SkipLevelCheckSpeakingMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    SkipLevelCheckSpeakingMutation,
-    SkipLevelCheckSpeakingMutationVariables
   >;
 export const MyTourStatusDocument = gql`
   query MyTourStatus {

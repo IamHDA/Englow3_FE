@@ -27,20 +27,64 @@ describe("roadmap resolvers", () => {
     ).resolves.toBeNull();
   });
 
-  it("starts an onboarding level check without inventing a milestone", async () => {
-    const startLevelCheck = vi.fn().mockResolvedValue({ id: "check-1" });
+  /** An exam part is opened through its paper, so the item keeps both ids. */
+  it("hands on an exam part item with the paper it belongs to", async () => {
+    const roadmap = {
+      stages: [
+        {
+          items: [{ kind: "EXAM_PART", contentId: "part-1", examId: "exam-1" }],
+        },
+      ],
+    };
+    const getRoadmap = vi.fn().mockResolvedValue(roadmap);
+    const ctx = makeContext({ apis: { roadmapApi: { getRoadmap } } });
+
+    await expect(roadmapResolvers.Query.roadmap({}, {}, ctx)).resolves.toBe(
+      roadmap,
+    );
+  });
+
+  it("starts the level check without any argument", async () => {
+    const startLevelCheck = vi.fn().mockResolvedValue({
+      examAttemptId: "attempt-1",
+      examId: "exam-1",
+      resumed: false,
+    });
     const ctx = makeContext({ apis: { roadmapApi: { startLevelCheck } } });
 
-    await roadmapResolvers.Mutation.startLevelCheck(
-      {},
-      { purpose: "ONBOARDING", milestoneId: null },
-      ctx,
-    );
-
-    expect(startLevelCheck).toHaveBeenCalledWith({
-      purpose: "ONBOARDING",
-      milestoneId: undefined,
+    await expect(
+      roadmapResolvers.Mutation.startLevelCheck({}, {}, ctx),
+    ).resolves.toEqual({
+      examAttemptId: "attempt-1",
+      examId: "exam-1",
+      resumed: false,
     });
+
+    expect(startLevelCheck).toHaveBeenCalledWith();
+  });
+
+  it("fails before starting a level check when there is no token", () => {
+    const startLevelCheck = vi.fn();
+    const ctx = makeContext({
+      token: null,
+      apis: { roadmapApi: { startLevelCheck } },
+    });
+
+    expect(() =>
+      roadmapResolvers.Mutation.startLevelCheck({}, {}, ctx),
+    ).toThrow("Missing or invalid access token");
+    expect(startLevelCheck).not.toHaveBeenCalled();
+  });
+
+  it("passes on the absence of a level check as null", async () => {
+    const getLatestLevelCheck = vi.fn().mockResolvedValue(null);
+    const ctx = makeContext({
+      apis: { roadmapApi: { getLatestLevelCheck } },
+    });
+
+    await expect(
+      roadmapResolvers.Query.latestLevelCheck({}, {}, ctx),
+    ).resolves.toBeNull();
   });
 
   it("hands a mock sitting to the milestone it closes", async () => {
@@ -56,24 +100,5 @@ describe("roadmap resolvers", () => {
     );
 
     expect(recordMilestoneSitting).toHaveBeenCalledWith("m-1", "a-1");
-  });
-
-  it("passes new weights on as they were entered", async () => {
-    const setLevelCheckWeight = vi.fn().mockResolvedValue({
-      purposes: [],
-      history: [],
-    });
-    const ctx = makeContext({ apis: { roadmapApi: { setLevelCheckWeight } } });
-    const input = {
-      purposeCode: "WORK",
-      vocabulary: 40,
-      listening: 30,
-      speaking: 30,
-      priority: 5,
-    };
-
-    await roadmapResolvers.Mutation.setLevelCheckWeight({}, { input }, ctx);
-
-    expect(setLevelCheckWeight).toHaveBeenCalledWith(input);
   });
 });

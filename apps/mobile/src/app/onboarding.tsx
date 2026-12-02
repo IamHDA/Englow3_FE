@@ -14,7 +14,6 @@ import {
   CefrLevel,
   CertificateVariant,
   LearningSkill,
-  LevelCheckPurpose,
   OnboardingStep,
   TargetCertificate,
   useCompleteOnboardingMutation,
@@ -27,7 +26,6 @@ import {
   useSetCertificateTargetMutation,
   useSetCurrentLevelMutation,
   useSetLearningGoalMutation,
-  useStartLevelCheckMutation,
 } from "@/lib/graphql/generated";
 import {
   AppText,
@@ -84,7 +82,6 @@ export default function OnboardingScreen() {
   const [loadFullTests, fullTestsState] = usePlacementFullTestsLazyQuery({
     fetchPolicy: "network-only",
   });
-  const [startLevelCheck, levelCheckState] = useStartLevelCheckMutation();
 
   const pending =
     purposesState.loading ||
@@ -93,8 +90,7 @@ export default function OnboardingScreen() {
     goalState.loading ||
     skillsState.loading ||
     completeState.loading;
-  const startingTest =
-    placementState.loading || fullTestsState.loading || levelCheckState.loading;
+  const startingTest = placementState.loading || fullTestsState.loading;
 
   if (!me) return null;
   const step = me.onboardingStep;
@@ -159,10 +155,9 @@ export default function OnboardingScreen() {
         }
         return;
       }
-      await startLevelCheck({
-        variables: { purpose: LevelCheckPurpose.ONBOARDING },
-      });
-      leaveFor("/study/level-check");
+      // The level check screen asks whether to do Speaking, then opens the
+      // attempt on the section screen.
+      leaveFor({ pathname: "/study/level-check", params: { start: "1" } });
     } catch (failure) {
       setError(errorMessage(failure, ONBOARDING_ERRORS));
     }
