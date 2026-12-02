@@ -1,7 +1,13 @@
 import { z } from "zod";
+import { NextResponse } from "next/server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { authFailure, authSuccess, readAuthRequest } from "@/server/authRoute";
+import {
+  isHttps,
+  OAUTH_RETURN_COOKIE,
+  OAUTH_RETURN_MAX_AGE,
+} from "@/lib/supabase/cookies";
+import { authFailure, readAuthRequest } from "@/server/authRoute";
 import { requestOrigin } from "@/server/csrf";
 import { safeNext } from "@/features/auth/safeNext";
 
@@ -23,8 +29,6 @@ export async function POST(request: Request) {
 
   const supabase = await createSupabaseServerClient();
   const callback = new URL("/auth/callback", requestOrigin(request));
-  if (read.value.next)
-    callback.searchParams.set("next", safeNext(read.value.next));
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: read.value.provider,
     options: {
@@ -34,5 +38,18 @@ export async function POST(request: Request) {
   });
   if (error || !data.url) return authFailure(error);
 
-  return authSuccess({ url: data.url });
+  const response = NextResponse.json(
+    { url: data.url },
+    { headers: { "cache-control": "no-store" } },
+  );
+  // Supabase matches the query string too: ?next=... does not match an exact
+  // /auth/callback allowlist entry. Keep the return path on this origin instead.
+  response.cookies.set(OAUTH_RETURN_COOKIE, safeNext(read.value.next ?? null), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isHttps(request.headers, new URL(request.url).protocol),
+    path: "/",
+    maxAge: read.value.next ? OAUTH_RETURN_MAX_AGE : 0,
+  });
+  return response;
 }

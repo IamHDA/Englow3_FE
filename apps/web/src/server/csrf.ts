@@ -43,5 +43,17 @@ export function refuseCrossSite(request: Request): Response | null {
 
 /** The page origin the browser used, for links that come back to this site. */
 export function requestOrigin(request: Request): string {
-  return request.headers.get("origin") ?? new URL(request.url).origin;
+  const origin = request.headers.get("origin");
+  if (origin) return origin;
+  // OAuth callbacks are top-level GETs without Origin. Caddy/Vercel replace
+  // these headers with the public address; request.url may name the container.
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
+  const protocol = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    .trim();
+  if (host && (protocol === "https" || protocol === "http")) {
+    return new URL(`${protocol}://${host}`).origin;
+  }
+  return new URL(request.url).origin;
 }

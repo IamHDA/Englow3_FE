@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { safeNext } from "@/features/auth/safeNext";
 import { homeForRole, toAuthSession } from "@/features/auth/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { OAUTH_RETURN_COOKIE } from "@/lib/supabase/cookies";
+import { requestOrigin } from "@/server/csrf";
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = requestOrigin(request);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = z
@@ -19,7 +23,11 @@ export async function GET(request: Request) {
       "email_change",
     ])
     .safeParse(searchParams.get("type"));
-  const requested = searchParams.get("next");
+  const cookieStore = await cookies();
+  const requested =
+    searchParams.get("next") ??
+    (code ? cookieStore.get(OAUTH_RETURN_COOKIE)?.value : null) ??
+    null;
   const next =
     type.success && type.data === "recovery"
       ? "/auth/reset"
@@ -28,6 +36,7 @@ export async function GET(request: Request) {
     const response = NextResponse.redirect(`${origin}${path}`);
     response.headers.set("cache-control", "no-store");
     response.headers.set("referrer-policy", "no-referrer");
+    response.cookies.delete(OAUTH_RETURN_COOKIE);
     return response;
   };
 

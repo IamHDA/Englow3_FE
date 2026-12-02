@@ -76,6 +76,18 @@ describe("refuseCrossSite", () => {
 });
 
 describe("requestOrigin", () => {
+  it("uses the public proxy address for callback GETs without Origin", () => {
+    expect(
+      requestOrigin(
+        new Request("http://0.0.0.0:3000/auth/callback", {
+          headers: {
+            "x-forwarded-host": "englow3.duckdns.org",
+            "x-forwarded-proto": "https",
+          },
+        }),
+      ),
+    ).toBe("https://englow3.duckdns.org");
+  });
   it("prefers the page's own origin over the server's view of the URL", () => {
     expect(requestOrigin(request({ origin: "http://localhost:3000" }))).toBe(
       "http://localhost:3000",
