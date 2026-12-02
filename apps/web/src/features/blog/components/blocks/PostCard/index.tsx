@@ -60,8 +60,8 @@ export function PostCard({ post }: { post: BlogPostSummaryData }) {
           <Anchor
             component={Link}
             href={BLOG_ROUTES.post(post.id)}
-            c="navy.9"
             underline="never"
+            inherit
             className={classes.link}
           >
             {post.title}

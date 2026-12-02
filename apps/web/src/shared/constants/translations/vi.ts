@@ -458,7 +458,7 @@ export const vi: AppTranslations = {
     subtitle:
       "Hệ thống tự động điều chỉnh độ khó và bài học hàng ngày dựa trên tiến độ và khả năng hấp thu của bạn.",
     roadmapTab: "Việc hôm nay",
-    quizCatalogueTab: "Thử thách trắc nghiệm",
+    quizCatalogueTab: "Kiểm tra kiến thức",
     streakTitle: "Chuỗi ngày liên tiếp",
     streakSubtitle: "Học đều đặn mỗi ngày để duy trì ngọn lửa đam mê!",
     dailyQuestsTitle: "Nhiệm vụ trong ngày",
@@ -526,12 +526,13 @@ export const vi: AppTranslations = {
       "Bạn đã hoàn thành tất cả các câu hỏi! Bạn có muốn nộp bài để xem điểm và lời giải chi tiết ngay bây giờ không?",
     keepWorkingButton: "Tiếp tục làm bài",
     confirmSubmitButton: "Xác nhận nộp bài",
-    catalogueTitle: "Kho bài tập trắc nghiệm",
+    catalogueTitle: "Kho kiểm tra kiến thức",
     allCategoriesSegment: "Tất cả chủ đề",
     noQuizzesPublished:
       "Chưa có bài trắc nghiệm nào được phát hành. Quay lại sau nhé.",
     questionsCountSuffix: "câu hỏi",
     bestScoreLabel: "Điểm cao nhất",
+    attemptCountLabel: "lượt đã nộp",
     minutesUnitShort: "phút",
     passedBadge: "ĐẠT YÊU CẦU",
     needsRetakeBadge: "CHƯA ĐẠT",
@@ -556,6 +557,8 @@ export const vi: AppTranslations = {
     readyToStartTitle: "Sẵn sàng làm bài?",
     startExplanation:
       "Đồng hồ bắt đầu chạy ngay khi bạn bấm. Bấm lại lần nữa sẽ quay về đúng lượt đang dở, không tạo lượt mới.",
+    resumedAttemptNote:
+      "Đã khôi phục lượt đang làm cùng câu trả lời và vị trí đã lưu.",
     exitQuizButton: "Thoát bài kiểm tra",
     questionPositionLabel: "Câu hỏi {current} / {total}",
   },

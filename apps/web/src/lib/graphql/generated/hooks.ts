@@ -5451,6 +5451,51 @@ export type QuizzesQuery = {
   };
 };
 
+export type QuizSummaryQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type QuizSummaryQuery = {
+  quizSummary: {
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+    category: string;
+    targetLevel: string | null;
+    timeLimitSeconds: number;
+    passingScorePercent: number;
+    questionCount: number;
+    bestScorePercent: number | null;
+    attemptCount: number;
+  };
+};
+
+export type QuizAttemptHistoryQueryVariables = Exact<{
+  quizId: string | number;
+  page: number;
+  size: number;
+}>;
+
+export type QuizAttemptHistoryQuery = {
+  quizAttemptHistory: {
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+    items: Array<{
+      id: string;
+      quizId: string;
+      startedAt: string;
+      submittedAt: string;
+      scorePercentage: number;
+      correctAnswerCount: number;
+      questionCount: number;
+      passed: boolean;
+    }>;
+  };
+};
+
 export type StartQuizAttemptMutationVariables = Exact<{
   quizId: string | number;
 }>;
@@ -5507,6 +5552,40 @@ export type QuizPaperQuery = {
         label: string;
         content: string;
       }>;
+    }>;
+  };
+};
+
+export type QuizAttemptResultQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type QuizAttemptResultQuery = {
+  quizAttempt: {
+    id: string;
+    quizId: string;
+    quizTitle: string;
+    status: Types.QuizAttemptStatus;
+    startedAt: string;
+    expiresAt: string;
+    submittedAt: string | null;
+    score: number | null;
+    maxScore: number;
+    scorePercentage: number | null;
+    correctAnswerCount: number | null;
+    questionCount: number;
+    passed: boolean | null;
+    resumed: boolean;
+    reviews: Array<{
+      questionId: string;
+      questionType: Types.QuizQuestionType;
+      prompt: string;
+      userAnswerText: string;
+      correctAnswerText: string;
+      correct: boolean;
+      pointsEarned: number;
+      pointsPossible: number;
+      explanation: string;
     }>;
   };
 };
@@ -5841,6 +5920,129 @@ export type StartLevelCheckMutationVariables = Exact<{ [key: string]: never }>;
 
 export type StartLevelCheckMutation = {
   startLevelCheck: { examAttemptId: string; examId: string; resumed: boolean };
+};
+
+export type SupportTicketFieldsFragment = {
+  id: string;
+  reporterId: string;
+  title: string;
+  description: string;
+  imageUrl: string | null;
+  status: Types.SupportTicketStatus;
+  response: string | null;
+  handledBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+};
+
+export type MySupportTicketsQueryVariables = Exact<{
+  page?: number | null | undefined;
+  size?: number | null | undefined;
+}>;
+
+export type MySupportTicketsQuery = {
+  mySupportTickets: {
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+    items: Array<{
+      id: string;
+      reporterId: string;
+      title: string;
+      description: string;
+      imageUrl: string | null;
+      status: Types.SupportTicketStatus;
+      response: string | null;
+      handledBy: string | null;
+      createdAt: string;
+      updatedAt: string;
+      version: number;
+    }>;
+  };
+};
+
+export type AdminSupportTicketsQueryVariables = Exact<{
+  status?: Types.SupportTicketStatus | null | undefined;
+  page?: number | null | undefined;
+  size?: number | null | undefined;
+}>;
+
+export type AdminSupportTicketsQuery = {
+  adminSupportTickets: {
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+    items: Array<{
+      id: string;
+      reporterId: string;
+      title: string;
+      description: string;
+      imageUrl: string | null;
+      status: Types.SupportTicketStatus;
+      response: string | null;
+      handledBy: string | null;
+      createdAt: string;
+      updatedAt: string;
+      version: number;
+    }>;
+  };
+};
+
+export type CreateSupportTicketMutationVariables = Exact<{
+  input: Types.CreateSupportTicketInput;
+}>;
+
+export type CreateSupportTicketMutation = {
+  createSupportTicket: {
+    id: string;
+    reporterId: string;
+    title: string;
+    description: string;
+    imageUrl: string | null;
+    status: Types.SupportTicketStatus;
+    response: string | null;
+    handledBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+    version: number;
+  };
+};
+
+export type StartSupportImageUploadMutationVariables = Exact<{
+  contentType: string;
+  contentLength: number;
+}>;
+
+export type StartSupportImageUploadMutation = {
+  startSupportImageUpload: {
+    imageId: string;
+    uploadUrl: string;
+    contentType: string;
+  };
+};
+
+export type HandleSupportTicketMutationVariables = Exact<{
+  id: string | number;
+  input: Types.HandleSupportTicketInput;
+}>;
+
+export type HandleSupportTicketMutation = {
+  handleSupportTicket: {
+    id: string;
+    reporterId: string;
+    title: string;
+    description: string;
+    imageUrl: string | null;
+    status: Types.SupportTicketStatus;
+    response: string | null;
+    handledBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+    version: number;
+  };
 };
 
 export type MyTourStatusQueryVariables = Exact<{ [key: string]: never }>;
@@ -6838,6 +7040,21 @@ export const LevelCheckFieldsFragmentDoc = gql`
     resultLevel
     startedAt
     scoredAt
+  }
+`;
+export const SupportTicketFieldsFragmentDoc = gql`
+  fragment SupportTicketFields on SupportTicket {
+    id
+    reporterId
+    title
+    description
+    imageUrl
+    status
+    response
+    handledBy
+    createdAt
+    updatedAt
+    version
   }
 `;
 export const TranslationSetFieldsFragmentDoc = gql`
@@ -22395,6 +22612,226 @@ export type QuizzesQueryResult = ApolloReactCommon.QueryResult<
   QuizzesQuery,
   QuizzesQueryVariables
 >;
+export const QuizSummaryDocument = gql`
+  query QuizSummary($id: ID!) {
+    quizSummary(id: $id) {
+      ...QuizFields
+    }
+  }
+  ${QuizFieldsFragmentDoc}
+`;
+
+/**
+ * __useQuizSummaryQuery__
+ *
+ * To run a query within a React component, call `useQuizSummaryQuery` and pass it any options that fit your needs.
+ * When your component renders, `useQuizSummaryQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useQuizSummaryQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useQuizSummaryQuery(
+  baseOptions: ApolloReactHooks.QueryHookOptions<
+    QuizSummaryQuery,
+    QuizSummaryQueryVariables
+  > &
+    (
+      | { variables: QuizSummaryQueryVariables; skip?: boolean }
+      | { skip: boolean }
+    ),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<QuizSummaryQuery, QuizSummaryQueryVariables>(
+    QuizSummaryDocument,
+    options,
+  );
+}
+export function useQuizSummaryLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    QuizSummaryQuery,
+    QuizSummaryQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<
+    QuizSummaryQuery,
+    QuizSummaryQueryVariables
+  >(QuizSummaryDocument, options);
+}
+export function useQuizSummarySuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    QuizSummaryQuery,
+    QuizSummaryQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  QuizSummaryQuery,
+  QuizSummaryQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useQuizSummarySuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        QuizSummaryQuery,
+        QuizSummaryQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  QuizSummaryQuery | undefined,
+  QuizSummaryQueryVariables
+>;
+export function useQuizSummarySuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        QuizSummaryQuery,
+        QuizSummaryQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    QuizSummaryQuery,
+    QuizSummaryQueryVariables
+  >(QuizSummaryDocument, options as any);
+}
+export type QuizSummaryQueryHookResult = ReturnType<typeof useQuizSummaryQuery>;
+export type QuizSummaryLazyQueryHookResult = ReturnType<
+  typeof useQuizSummaryLazyQuery
+>;
+export type QuizSummarySuspenseQueryHookResult = ReturnType<
+  typeof useQuizSummarySuspenseQuery
+>;
+export type QuizSummaryQueryResult = ApolloReactCommon.QueryResult<
+  QuizSummaryQuery,
+  QuizSummaryQueryVariables
+>;
+export const QuizAttemptHistoryDocument = gql`
+  query QuizAttemptHistory($quizId: ID!, $page: Int!, $size: Int!) {
+    quizAttemptHistory(quizId: $quizId, page: $page, size: $size) {
+      items {
+        id
+        quizId
+        startedAt
+        submittedAt
+        scorePercentage
+        correctAnswerCount
+        questionCount
+        passed
+      }
+      page
+      size
+      totalItems
+      totalPages
+    }
+  }
+`;
+
+/**
+ * __useQuizAttemptHistoryQuery__
+ *
+ * To run a query within a React component, call `useQuizAttemptHistoryQuery` and pass it any options that fit your needs.
+ * When your component renders, `useQuizAttemptHistoryQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useQuizAttemptHistoryQuery({
+ *   variables: {
+ *      quizId: // value for 'quizId'
+ *      page: // value for 'page'
+ *      size: // value for 'size'
+ *   },
+ * });
+ */
+export function useQuizAttemptHistoryQuery(
+  baseOptions: ApolloReactHooks.QueryHookOptions<
+    QuizAttemptHistoryQuery,
+    QuizAttemptHistoryQueryVariables
+  > &
+    (
+      | { variables: QuizAttemptHistoryQueryVariables; skip?: boolean }
+      | { skip: boolean }
+    ),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<
+    QuizAttemptHistoryQuery,
+    QuizAttemptHistoryQueryVariables
+  >(QuizAttemptHistoryDocument, options);
+}
+export function useQuizAttemptHistoryLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    QuizAttemptHistoryQuery,
+    QuizAttemptHistoryQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<
+    QuizAttemptHistoryQuery,
+    QuizAttemptHistoryQueryVariables
+  >(QuizAttemptHistoryDocument, options);
+}
+export function useQuizAttemptHistorySuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    QuizAttemptHistoryQuery,
+    QuizAttemptHistoryQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  QuizAttemptHistoryQuery,
+  QuizAttemptHistoryQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useQuizAttemptHistorySuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        QuizAttemptHistoryQuery,
+        QuizAttemptHistoryQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  QuizAttemptHistoryQuery | undefined,
+  QuizAttemptHistoryQueryVariables
+>;
+export function useQuizAttemptHistorySuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        QuizAttemptHistoryQuery,
+        QuizAttemptHistoryQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    QuizAttemptHistoryQuery,
+    QuizAttemptHistoryQueryVariables
+  >(QuizAttemptHistoryDocument, options as any);
+}
+export type QuizAttemptHistoryQueryHookResult = ReturnType<
+  typeof useQuizAttemptHistoryQuery
+>;
+export type QuizAttemptHistoryLazyQueryHookResult = ReturnType<
+  typeof useQuizAttemptHistoryLazyQuery
+>;
+export type QuizAttemptHistorySuspenseQueryHookResult = ReturnType<
+  typeof useQuizAttemptHistorySuspenseQuery
+>;
+export type QuizAttemptHistoryQueryResult = ApolloReactCommon.QueryResult<
+  QuizAttemptHistoryQuery,
+  QuizAttemptHistoryQueryVariables
+>;
 export const StartQuizAttemptDocument = gql`
   mutation StartQuizAttempt($quizId: ID!) {
     startQuizAttempt(quizId: $quizId) {
@@ -22575,6 +23012,114 @@ export type QuizPaperSuspenseQueryHookResult = ReturnType<
 export type QuizPaperQueryResult = ApolloReactCommon.QueryResult<
   QuizPaperQuery,
   QuizPaperQueryVariables
+>;
+export const QuizAttemptResultDocument = gql`
+  query QuizAttemptResult($id: ID!) {
+    quizAttempt(id: $id) {
+      ...QuizAttemptFields
+      reviews {
+        ...QuizReviewFields
+      }
+    }
+  }
+  ${QuizAttemptFieldsFragmentDoc}
+  ${QuizReviewFieldsFragmentDoc}
+`;
+
+/**
+ * __useQuizAttemptResultQuery__
+ *
+ * To run a query within a React component, call `useQuizAttemptResultQuery` and pass it any options that fit your needs.
+ * When your component renders, `useQuizAttemptResultQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useQuizAttemptResultQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useQuizAttemptResultQuery(
+  baseOptions: ApolloReactHooks.QueryHookOptions<
+    QuizAttemptResultQuery,
+    QuizAttemptResultQueryVariables
+  > &
+    (
+      | { variables: QuizAttemptResultQueryVariables; skip?: boolean }
+      | { skip: boolean }
+    ),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<
+    QuizAttemptResultQuery,
+    QuizAttemptResultQueryVariables
+  >(QuizAttemptResultDocument, options);
+}
+export function useQuizAttemptResultLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    QuizAttemptResultQuery,
+    QuizAttemptResultQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<
+    QuizAttemptResultQuery,
+    QuizAttemptResultQueryVariables
+  >(QuizAttemptResultDocument, options);
+}
+export function useQuizAttemptResultSuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    QuizAttemptResultQuery,
+    QuizAttemptResultQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  QuizAttemptResultQuery,
+  QuizAttemptResultQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useQuizAttemptResultSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        QuizAttemptResultQuery,
+        QuizAttemptResultQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  QuizAttemptResultQuery | undefined,
+  QuizAttemptResultQueryVariables
+>;
+export function useQuizAttemptResultSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        QuizAttemptResultQuery,
+        QuizAttemptResultQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    QuizAttemptResultQuery,
+    QuizAttemptResultQueryVariables
+  >(QuizAttemptResultDocument, options as any);
+}
+export type QuizAttemptResultQueryHookResult = ReturnType<
+  typeof useQuizAttemptResultQuery
+>;
+export type QuizAttemptResultLazyQueryHookResult = ReturnType<
+  typeof useQuizAttemptResultLazyQuery
+>;
+export type QuizAttemptResultSuspenseQueryHookResult = ReturnType<
+  typeof useQuizAttemptResultSuspenseQuery
+>;
+export type QuizAttemptResultQueryResult = ApolloReactCommon.QueryResult<
+  QuizAttemptResultQuery,
+  QuizAttemptResultQueryVariables
 >;
 export const SubmitQuizAttemptDocument = gql`
   mutation SubmitQuizAttempt($attemptId: ID!, $answers: [QuizAnswerInput!]!) {
@@ -23047,6 +23592,396 @@ export type StartLevelCheckMutationOptions =
   ApolloReactCommon.MutationHookOptions<
     StartLevelCheckMutation,
     StartLevelCheckMutationVariables
+  >;
+export const MySupportTicketsDocument = gql`
+  query MySupportTickets($page: Int, $size: Int) {
+    mySupportTickets(page: $page, size: $size) {
+      items {
+        ...SupportTicketFields
+      }
+      page
+      size
+      totalItems
+      totalPages
+    }
+  }
+  ${SupportTicketFieldsFragmentDoc}
+`;
+
+/**
+ * __useMySupportTicketsQuery__
+ *
+ * To run a query within a React component, call `useMySupportTicketsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useMySupportTicketsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useMySupportTicketsQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      size: // value for 'size'
+ *   },
+ * });
+ */
+export function useMySupportTicketsQuery(
+  baseOptions?: ApolloReactHooks.QueryHookOptions<
+    MySupportTicketsQuery,
+    MySupportTicketsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<
+    MySupportTicketsQuery,
+    MySupportTicketsQueryVariables
+  >(MySupportTicketsDocument, options);
+}
+export function useMySupportTicketsLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    MySupportTicketsQuery,
+    MySupportTicketsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<
+    MySupportTicketsQuery,
+    MySupportTicketsQueryVariables
+  >(MySupportTicketsDocument, options);
+}
+export function useMySupportTicketsSuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    MySupportTicketsQuery,
+    MySupportTicketsQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  MySupportTicketsQuery,
+  MySupportTicketsQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useMySupportTicketsSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        MySupportTicketsQuery,
+        MySupportTicketsQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  MySupportTicketsQuery | undefined,
+  MySupportTicketsQueryVariables
+>;
+export function useMySupportTicketsSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        MySupportTicketsQuery,
+        MySupportTicketsQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    MySupportTicketsQuery,
+    MySupportTicketsQueryVariables
+  >(MySupportTicketsDocument, options as any);
+}
+export type MySupportTicketsQueryHookResult = ReturnType<
+  typeof useMySupportTicketsQuery
+>;
+export type MySupportTicketsLazyQueryHookResult = ReturnType<
+  typeof useMySupportTicketsLazyQuery
+>;
+export type MySupportTicketsSuspenseQueryHookResult = ReturnType<
+  typeof useMySupportTicketsSuspenseQuery
+>;
+export type MySupportTicketsQueryResult = ApolloReactCommon.QueryResult<
+  MySupportTicketsQuery,
+  MySupportTicketsQueryVariables
+>;
+export const AdminSupportTicketsDocument = gql`
+  query AdminSupportTickets(
+    $status: SupportTicketStatus
+    $page: Int
+    $size: Int
+  ) {
+    adminSupportTickets(status: $status, page: $page, size: $size) {
+      items {
+        ...SupportTicketFields
+      }
+      page
+      size
+      totalItems
+      totalPages
+    }
+  }
+  ${SupportTicketFieldsFragmentDoc}
+`;
+
+/**
+ * __useAdminSupportTicketsQuery__
+ *
+ * To run a query within a React component, call `useAdminSupportTicketsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAdminSupportTicketsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAdminSupportTicketsQuery({
+ *   variables: {
+ *      status: // value for 'status'
+ *      page: // value for 'page'
+ *      size: // value for 'size'
+ *   },
+ * });
+ */
+export function useAdminSupportTicketsQuery(
+  baseOptions?: ApolloReactHooks.QueryHookOptions<
+    AdminSupportTicketsQuery,
+    AdminSupportTicketsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<
+    AdminSupportTicketsQuery,
+    AdminSupportTicketsQueryVariables
+  >(AdminSupportTicketsDocument, options);
+}
+export function useAdminSupportTicketsLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    AdminSupportTicketsQuery,
+    AdminSupportTicketsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<
+    AdminSupportTicketsQuery,
+    AdminSupportTicketsQueryVariables
+  >(AdminSupportTicketsDocument, options);
+}
+export function useAdminSupportTicketsSuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    AdminSupportTicketsQuery,
+    AdminSupportTicketsQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  AdminSupportTicketsQuery,
+  AdminSupportTicketsQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useAdminSupportTicketsSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        AdminSupportTicketsQuery,
+        AdminSupportTicketsQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  AdminSupportTicketsQuery | undefined,
+  AdminSupportTicketsQueryVariables
+>;
+export function useAdminSupportTicketsSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        AdminSupportTicketsQuery,
+        AdminSupportTicketsQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    AdminSupportTicketsQuery,
+    AdminSupportTicketsQueryVariables
+  >(AdminSupportTicketsDocument, options as any);
+}
+export type AdminSupportTicketsQueryHookResult = ReturnType<
+  typeof useAdminSupportTicketsQuery
+>;
+export type AdminSupportTicketsLazyQueryHookResult = ReturnType<
+  typeof useAdminSupportTicketsLazyQuery
+>;
+export type AdminSupportTicketsSuspenseQueryHookResult = ReturnType<
+  typeof useAdminSupportTicketsSuspenseQuery
+>;
+export type AdminSupportTicketsQueryResult = ApolloReactCommon.QueryResult<
+  AdminSupportTicketsQuery,
+  AdminSupportTicketsQueryVariables
+>;
+export const CreateSupportTicketDocument = gql`
+  mutation CreateSupportTicket($input: CreateSupportTicketInput!) {
+    createSupportTicket(input: $input) {
+      ...SupportTicketFields
+    }
+  }
+  ${SupportTicketFieldsFragmentDoc}
+`;
+export type CreateSupportTicketMutationFn = (
+  options?: ApolloReactCommon.MutationFunctionOptions<
+    CreateSupportTicketMutation,
+    CreateSupportTicketMutationVariables
+  >,
+) => Promise<any>;
+
+/**
+ * __useCreateSupportTicketMutation__
+ *
+ * To run a mutation, you first call `useCreateSupportTicketMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateSupportTicketMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createSupportTicketMutation, { data, loading, error }] = useCreateSupportTicketMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateSupportTicketMutation(
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
+    CreateSupportTicketMutation,
+    CreateSupportTicketMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useMutation<
+    CreateSupportTicketMutation,
+    CreateSupportTicketMutationVariables
+  >(CreateSupportTicketDocument, options);
+}
+export type CreateSupportTicketMutationHookResult = ReturnType<
+  typeof useCreateSupportTicketMutation
+>;
+export type CreateSupportTicketMutationResult =
+  ApolloReactCommon.MutationResult<CreateSupportTicketMutation>;
+export type CreateSupportTicketMutationOptions =
+  ApolloReactCommon.MutationHookOptions<
+    CreateSupportTicketMutation,
+    CreateSupportTicketMutationVariables
+  >;
+export const StartSupportImageUploadDocument = gql`
+  mutation StartSupportImageUpload(
+    $contentType: String!
+    $contentLength: Int!
+  ) {
+    startSupportImageUpload(
+      contentType: $contentType
+      contentLength: $contentLength
+    ) {
+      imageId
+      uploadUrl
+      contentType
+    }
+  }
+`;
+export type StartSupportImageUploadMutationFn = (
+  options?: ApolloReactCommon.MutationFunctionOptions<
+    StartSupportImageUploadMutation,
+    StartSupportImageUploadMutationVariables
+  >,
+) => Promise<any>;
+
+/**
+ * __useStartSupportImageUploadMutation__
+ *
+ * To run a mutation, you first call `useStartSupportImageUploadMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useStartSupportImageUploadMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [startSupportImageUploadMutation, { data, loading, error }] = useStartSupportImageUploadMutation({
+ *   variables: {
+ *      contentType: // value for 'contentType'
+ *      contentLength: // value for 'contentLength'
+ *   },
+ * });
+ */
+export function useStartSupportImageUploadMutation(
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
+    StartSupportImageUploadMutation,
+    StartSupportImageUploadMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useMutation<
+    StartSupportImageUploadMutation,
+    StartSupportImageUploadMutationVariables
+  >(StartSupportImageUploadDocument, options);
+}
+export type StartSupportImageUploadMutationHookResult = ReturnType<
+  typeof useStartSupportImageUploadMutation
+>;
+export type StartSupportImageUploadMutationResult =
+  ApolloReactCommon.MutationResult<StartSupportImageUploadMutation>;
+export type StartSupportImageUploadMutationOptions =
+  ApolloReactCommon.MutationHookOptions<
+    StartSupportImageUploadMutation,
+    StartSupportImageUploadMutationVariables
+  >;
+export const HandleSupportTicketDocument = gql`
+  mutation HandleSupportTicket($id: ID!, $input: HandleSupportTicketInput!) {
+    handleSupportTicket(id: $id, input: $input) {
+      ...SupportTicketFields
+    }
+  }
+  ${SupportTicketFieldsFragmentDoc}
+`;
+export type HandleSupportTicketMutationFn = (
+  options?: ApolloReactCommon.MutationFunctionOptions<
+    HandleSupportTicketMutation,
+    HandleSupportTicketMutationVariables
+  >,
+) => Promise<any>;
+
+/**
+ * __useHandleSupportTicketMutation__
+ *
+ * To run a mutation, you first call `useHandleSupportTicketMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useHandleSupportTicketMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [handleSupportTicketMutation, { data, loading, error }] = useHandleSupportTicketMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useHandleSupportTicketMutation(
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
+    HandleSupportTicketMutation,
+    HandleSupportTicketMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useMutation<
+    HandleSupportTicketMutation,
+    HandleSupportTicketMutationVariables
+  >(HandleSupportTicketDocument, options);
+}
+export type HandleSupportTicketMutationHookResult = ReturnType<
+  typeof useHandleSupportTicketMutation
+>;
+export type HandleSupportTicketMutationResult =
+  ApolloReactCommon.MutationResult<HandleSupportTicketMutation>;
+export type HandleSupportTicketMutationOptions =
+  ApolloReactCommon.MutationHookOptions<
+    HandleSupportTicketMutation,
+    HandleSupportTicketMutationVariables
   >;
 export const MyTourStatusDocument = gql`
   query MyTourStatus {

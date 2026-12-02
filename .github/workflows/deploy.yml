@@ -11,9 +11,8 @@ name: Deploy
 #
 # No `pull_request` trigger: every run here is a `push` (or manual dispatch),
 # so a PR only ever runs `ci.yml` — no more random-domain previews that can't
-# reach each other. There are three fixed, independent environments, one per
-# branch: `main` (production), `dev` and `testing` (preview, each aliased to
-# its own fixed hostname below). `testing` has no branch protection — push or
+# reach each other. `main` and `dev` deploy to Vercel; `testing` deploys Docker
+# images to its own VPS Compose project. `testing` has no branch protection — push or
 # merge straight into it to get a stable domain to test against, without
 # touching `dev`.
 on:
@@ -43,18 +42,22 @@ permissions:
 env:
   # Vercel team slug, needed by `vercel alias set`.
   VERCEL_SCOPE: englow3
-  # Pushes to `dev`/`testing` are preview deploys, so they land on a random
+  # Pushes to `dev` are preview deploys, so they land on a random
   # URL. These aliases give each staging environment a fixed hostname. `main`
   # needs none: --prod claims the production domain by itself.
   DEV_ALIAS_WEB: englow3-web-dev.vercel.app
   DEV_ALIAS_BFF: englow3-bff-dev.vercel.app
-  TEST_ALIAS_WEB: englow3-web-test.vercel.app
-  TEST_ALIAS_BFF: englow3-bff-test.vercel.app
-  # testing runs against its own backend, built from Englow3_BE's testing
-  # branch; dev and main keep the project's BACKEND_URL.
-  TEST_BACKEND_URL: https://englow3-backend-testing.onrender.com
 
 jobs:
+  testing-vps:
+    needs: verify
+    if: github.ref == 'refs/heads/testing'
+    uses: ./.github/workflows/testing-vps.yml
+    permissions:
+      contents: read
+      packages: write
+    secrets: inherit
+
   # Every deploy is checked first, a manual one included: a manual run can
   # target production from any branch, so it needs the gate most.
   verify:
@@ -67,7 +70,7 @@ jobs:
   # here, once, and the rest of the workflow gates on these outputs.
   setup:
     needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && github.ref_name != 'testing' }}
     runs-on: ubuntu-latest
     outputs:
       target: ${{ steps.resolve.outputs.target }}
@@ -140,12 +143,8 @@ jobs:
           token: ${{ secrets.VERCEL_TOKEN }}
           target: ${{ needs.setup.outputs.target }}
           scope: ${{ env.VERCEL_SCOPE }}
-          runtime-env: |
-            ${{ github.ref_name == 'testing' && format('BFF_GRAPHQL_URL=https://{0}/graphql', env.TEST_ALIAS_BFF) || '' }}
-            ${{ github.ref_name == 'testing' && 'SERVICE_WARMUP_ENABLED=true' || '' }}
           alias: >-
             ${{ (github.event_name == 'push' && github.ref_name == 'dev' && env.DEV_ALIAS_WEB) ||
-                (github.event_name == 'push' && github.ref_name == 'testing' && env.TEST_ALIAS_WEB) ||
                 '' }}
 
       - name: Summary
@@ -182,12 +181,7 @@ jobs:
           scope: ${{ env.VERCEL_SCOPE }}
           alias: >-
             ${{ (github.event_name == 'push' && github.ref_name == 'dev' && env.DEV_ALIAS_BFF) ||
-                (github.event_name == 'push' && github.ref_name == 'testing' && env.TEST_ALIAS_BFF) ||
                 '' }}
-          runtime-env: |
-            ${{ github.ref_name == 'testing' && format('BACKEND_URL={0}', env.TEST_BACKEND_URL) || '' }}
-            ${{ github.ref_name == 'testing' && 'BACKEND_TIMEOUT_MS=10000' || '' }}
-            ${{ github.ref_name == 'testing' && vars.AI_TESTING_HEALTH_URL != '' && format('AI_HEALTH_URL={0}', vars.AI_TESTING_HEALTH_URL) || '' }}
 
       - name: Summary
         env:

@@ -41,6 +41,25 @@ export const quizTypeDefs = /* GraphQL */ `
     totalPages: Int!
   }
 
+  type QuizAttemptHistoryItem {
+    id: ID!
+    quizId: ID!
+    startedAt: DateTime!
+    submittedAt: DateTime!
+    scorePercentage: Float!
+    correctAnswerCount: Int!
+    questionCount: Int!
+    passed: Boolean!
+  }
+
+  type QuizAttemptHistoryPage {
+    items: [QuizAttemptHistoryItem!]!
+    page: Int!
+    size: Int!
+    totalItems: Int!
+    totalPages: Int!
+  }
+
   """
   An option as the learner sees it while sitting. There is no correctness flag
   on this type at all - the answer key is a different shape entirely, so there
@@ -143,6 +162,16 @@ export const quizTypeDefs = /* GraphQL */ `
       page: Int = 0
       size: Int = 20
     ): QuizPage!
+
+    """Published quiz metadata, safe to show before creating an attempt."""
+    quizSummary(id: ID!): Quiz!
+
+    """Scored attempts owned by the current learner, newest first."""
+    quizAttemptHistory(
+      quizId: ID!
+      page: Int = 0
+      size: Int = 10
+    ): QuizAttemptHistoryPage!
 
     """
     The paper to sit, reachable only through an open attempt.

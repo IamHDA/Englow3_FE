@@ -8,16 +8,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { useLanguage } from "@/shared/hooks/useLanguage";
-
-import { QuestionReview, QuizItem, QuizSessionResult } from "../types";
+import type { QuizItem } from "../types";
 
 export interface UseQuizEngineOptions {
   quiz: QuizItem;
   isActive?: boolean;
   expiresAt?: string | null;
   onExpire?: () => void;
-  onComplete?: (result: QuizSessionResult) => void;
 }
 
 function secondsUntil(deadlineMs: number): number {
@@ -29,9 +26,7 @@ export function useQuizEngine({
   isActive = true,
   expiresAt = null,
   onExpire,
-  onComplete,
 }: UseQuizEngineOptions) {
-  const { isVi } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [flaggedIds, setFlaggedIds] = useState<string[]>([]);
@@ -43,17 +38,6 @@ export function useQuizEngine({
   const deadlineMs = expiresAt === null ? null : Date.parse(expiresAt);
   const remainingSeconds =
     deadlineMs === null ? timeRemaining : secondsUntil(deadlineMs);
-
-  const answersRef = useRef(answers);
-  const timeRemainingRef = useRef(timeRemaining);
-
-  useEffect(() => {
-    answersRef.current = answers;
-  }, [answers]);
-
-  useEffect(() => {
-    timeRemainingRef.current = remainingSeconds;
-  }, [remainingSeconds]);
 
   const currentQuestion = useMemo(() => {
     return quiz.questions[currentIndex] || null;
@@ -89,139 +73,9 @@ export function useQuizEngine({
     [quiz.questions.length],
   );
 
-  const handleSubmit = useCallback(() => {
-    const tr = (vi: string, en: string) => (isVi ? vi : en);
-    const currentAnswers = answersRef.current;
-    const currentTimeRemaining = timeRemainingRef.current;
-    let totalScore = 0;
-    let maxPoints = 0;
-    const reviews: QuestionReview[] = [];
-
-    quiz.questions.forEach((q) => {
-      maxPoints += q.points;
-      const userAns = currentAnswers[q.id];
-      let isCorrect = false;
-      let userAnsText = "";
-      let correctAnsText = "";
-
-      switch (q.type) {
-        case "MULTIPLE_CHOICE": {
-          isCorrect = userAns === q.correctOptionId;
-          const chosen = q.mcOptions?.find((o) => o.id === userAns);
-          const right = q.mcOptions?.find((o) => o.id === q.correctOptionId);
-          userAnsText = chosen
-            ? `${chosen.label}. ${chosen.text}`
-            : tr("(Chưa chọn)", "(Not chosen)");
-          correctAnsText = right ? `${right.label}. ${right.text}` : "";
-          break;
-        }
-
-        case "FILL_BLANK": {
-          const cleanUser = String(userAns || "")
-            .trim()
-            .toLowerCase();
-          const matches = q.acceptedAnswers?.some(
-            (ans) => ans.trim().toLowerCase() === cleanUser,
-          );
-          isCorrect = !!matches;
-          userAnsText = userAns
-            ? String(userAns)
-            : tr("(Chưa điền)", "(Left blank)");
-          correctAnsText = q.acceptedAnswers?.join(" / ") || "";
-          break;
-        }
-
-        case "REWRITE": {
-          const userWords: string[] = Array.isArray(userAns)
-            ? (userAns as string[])
-            : [];
-          const correctWords = q.correctRewriteWords || [];
-          isCorrect =
-            userWords.length === correctWords.length &&
-            userWords.every(
-              (w, i) => w.toLowerCase() === correctWords[i]?.toLowerCase(),
-            );
-          userAnsText =
-            userWords.length > 0
-              ? userWords.join(" ")
-              : tr("(Chưa hoàn thành)", "(Not finished)");
-          correctAnsText = correctWords.join(" ");
-          break;
-        }
-
-        case "REORDER": {
-          const userWords: string[] = Array.isArray(userAns)
-            ? (userAns as string[])
-            : [];
-          const correctWords = q.correctOrderWords || [];
-          isCorrect =
-            userWords.length === correctWords.length &&
-            userWords.every(
-              (w, i) => w.toLowerCase() === correctWords[i]?.toLowerCase(),
-            );
-          userAnsText =
-            userWords.length > 0
-              ? userWords.join(" ")
-              : tr("(Chưa sắp xếp)", "(Not ordered)");
-          correctAnsText = correctWords.join(" ");
-          break;
-        }
-
-        case "MATCHING": {
-          const pairs = q.matchingPairs || [];
-          const userPairs = (userAns as Record<string, string>) || {};
-          let matchesCount = 0;
-          pairs.forEach((p) => {
-            if (userPairs[p.left] === p.right) {
-              matchesCount += 1;
-            }
-          });
-          isCorrect = matchesCount === pairs.length && pairs.length > 0;
-          userAnsText = tr(
-            `Đúng ${matchesCount}/${pairs.length} cặp`,
-            `${matchesCount}/${pairs.length} pairs right`,
-          );
-          correctAnsText = pairs
-            .map((p) => `${p.left} ➔ ${p.right}`)
-            .join("\n");
-          break;
-        }
-      }
-
-      const pointsEarned = isCorrect ? q.points : 0;
-      totalScore += pointsEarned;
-
-      reviews.push({
-        questionId: q.id,
-        type: q.type,
-        prompt: q.prompt,
-        userAnswerText: userAnsText,
-        correctAnswerText: correctAnsText,
-        isCorrect,
-        pointsEarned,
-        pointsPossible: q.points,
-        explanation: q.explanation,
-      });
-    });
-
-    const scorePercent = Math.round((totalScore / maxPoints) * 100) || 0;
-    const isPassed = scorePercent >= quiz.passingScorePercent;
-    const timeSpent = quiz.timeLimitMinutes * 60 - currentTimeRemaining;
-
-    const result: QuizSessionResult = {
-      quizId: quiz.id,
-      quizTitle: quiz.title,
-      score: totalScore,
-      totalPoints: maxPoints,
-      scorePercent,
-      isPassed,
-      timeSpentSeconds: Math.max(timeSpent, 0),
-      reviews,
-    };
-
+  const markSubmitted = useCallback(() => {
     setIsSubmitted(true);
-    onComplete?.(result);
-  }, [quiz, onComplete, isVi]);
+  }, []);
 
   // Countdown timer
   useEffect(() => {
@@ -234,14 +88,27 @@ export function useQuizEngine({
       setTimeRemaining((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          (onExpire ?? handleSubmit)();
+          onExpire?.();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [isActive, isSubmitted, handleSubmit, onExpire, deadlineMs]);
+  }, [isActive, isSubmitted, onExpire, deadlineMs]);
+
+  // A sleeping/background tab may not run its interval. Recompute from the
+  // server deadline as soon as the learner returns to the page.
+  useEffect(() => {
+    if (!isActive || isSubmitted || deadlineMs === null) return;
+    const refreshDeadline = () => tick();
+    window.addEventListener("focus", refreshDeadline);
+    document.addEventListener("visibilitychange", refreshDeadline);
+    return () => {
+      window.removeEventListener("focus", refreshDeadline);
+      document.removeEventListener("visibilitychange", refreshDeadline);
+    };
+  }, [isActive, isSubmitted, deadlineMs]);
 
   const expiredRef = useRef(false);
   useEffect(() => {
@@ -258,15 +125,8 @@ export function useQuizEngine({
       return;
     }
     expiredRef.current = true;
-    (onExpire ?? handleSubmit)();
-  }, [
-    isActive,
-    isSubmitted,
-    deadlineMs,
-    remainingSeconds,
-    handleSubmit,
-    onExpire,
-  ]);
+    onExpire?.();
+  }, [isActive, isSubmitted, deadlineMs, remainingSeconds, onExpire]);
 
   const restartQuiz = useCallback(() => {
     setCurrentIndex(0);
@@ -309,7 +169,7 @@ export function useQuizEngine({
       setCurrentIndex((prev) => Math.min(prev + 1, quiz.questions.length - 1)),
     prevQuestion: () => setCurrentIndex((prev) => Math.max(prev - 1, 0)),
     jumpToQuestion: (idx: number) => setCurrentIndex(idx),
-    submitQuiz: handleSubmit,
+    markSubmitted,
     restartQuiz,
   };
 }

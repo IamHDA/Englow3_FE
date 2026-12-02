@@ -1,11 +1,13 @@
 .card {
   position: relative;
+  isolation: isolate;
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
 }
 
-.card:hover {
+.card:hover,
+.card:focus-within {
   border-color: var(--mantine-color-brand-3);
   box-shadow: var(--mantine-shadow-sm);
 }
@@ -23,14 +25,19 @@
 }
 
 /* The whole card is the target: the link's own box is stretched over it. */
+.link {
+  color: var(--mantine-color-navy-9);
+}
+
 .link::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--mantine-radius-lg);
+  border-radius: var(--paper-radius, var(--mantine-radius-lg));
 }
 
-.link:hover {
+.card:hover .link,
+.link:focus-visible {
   color: var(--mantine-color-brand-7);
 }
 
@@ -43,8 +50,9 @@
   outline-offset: 2px;
 }
 
-/* The author's name is its own link and has to stay clickable above the stretched one. */
-.card a:not(.link) {
+/* Author links and save buttons keep their own targets above the post link. */
+.card a:not(.link),
+.card button {
   position: relative;
   z-index: 1;
 }

@@ -8,6 +8,10 @@ import type { CookieOptions } from "@supabase/ssr";
  */
 export const SESSION_ONLY_COOKIE = "englow-session-only";
 
+/** Keep OAuth's callback URL fixed so it exactly matches the provider allowlist. */
+export const OAUTH_RETURN_COOKIE = "englow-oauth-return";
+export const OAUTH_RETURN_MAX_AGE = 10 * 60;
+
 type Context = {
   /** The request arrived over HTTPS (directly or through a proxy). */
   secure: boolean;

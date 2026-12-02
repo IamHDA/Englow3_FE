@@ -1,8 +1,16 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 import { SECURITY_HEADERS } from "./src/config/securityHeaders";
 
 const nextConfig: NextConfig = {
+  // Keep Vercel's output unchanged; Docker needs a traced monorepo server.
+  ...(process.env.ENGLOW_DOCKER_BUILD === "true"
+    ? {
+        output: "standalone" as const,
+        outputFileTracingRoot: path.join(__dirname, "../.."),
+      }
+    : {}),
   devIndicators: false,
   // `next dev` otherwise writes an AGENTS.md into the app folder on first run.
   agentRules: false,

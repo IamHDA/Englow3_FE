@@ -39,6 +39,7 @@ interface DailyPathViewProps {
 export function DailyPathView({ initialTab = "roadmap" }: DailyPathViewProps) {
   const [activeTab, setActiveTab] = useState<"roadmap" | "quizzes">(initialTab);
   const [quizPage, setQuizPage] = useState(1);
+  const [quizCategory, setQuizCategory] = useState("ALL");
   const { t, isVi } = useLanguage();
 
   const {
@@ -47,7 +48,11 @@ export function DailyPathView({ initialTab = "roadmap" }: DailyPathViewProps) {
     error: quizzesError,
     refetch: refetchQuizzes,
   } = useQuizzesQuery({
-    variables: { size: QUIZ_PAGE_SIZE, page: quizPage - 1 },
+    variables: {
+      size: QUIZ_PAGE_SIZE,
+      page: quizPage - 1,
+      category: quizCategory === "ALL" ? undefined : quizCategory,
+    },
     skip: activeTab !== "quizzes",
     fetchPolicy: "cache-and-network",
   });
@@ -177,7 +182,14 @@ export function DailyPathView({ initialTab = "roadmap" }: DailyPathViewProps) {
                 </Button>
               </Alert>
             ) : (
-              <QuizCatalogue quizzes={data?.quizzes.items ?? []} />
+              <QuizCatalogue
+                quizzes={data?.quizzes.items ?? []}
+                category={quizCategory}
+                onCategoryChange={(category) => {
+                  setQuizCategory(category);
+                  setQuizPage(1);
+                }}
+              />
             )}
             {data && data.quizzes.totalPages > 1 && (
               <Pagination

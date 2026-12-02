@@ -23,6 +23,7 @@ import { AuthorChip } from "../../../parts/AuthorChip";
 import { TagBadges, tagLabel } from "../../../parts/TagBadges";
 import { Timestamp } from "../../../parts/Timestamp";
 import { SaveButton } from "../../SaveButton";
+import classes from "../../PostCard/PostCard.module.css";
 
 type FeaturedPostProps = {
   recommendation: BlogRecommendationData;
@@ -50,6 +51,7 @@ export function FeaturedPost({
       p={{ base: "lg", md: 32 }}
       flex="999 1 520px"
       miw={0}
+      className={classes.card}
     >
       <Stack gap="md" h="100%">
         <Group justify="space-between" align="flex-start" wrap="nowrap">
@@ -69,9 +71,9 @@ export function FeaturedPost({
           <Anchor
             component={Link}
             href={BLOG_ROUTES.post(post.id)}
-            c="navy.9"
             underline="never"
             inherit
+            className={classes.link}
           >
             {post.title}
           </Anchor>

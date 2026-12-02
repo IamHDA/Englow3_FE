@@ -1,0 +1,59 @@
+fragment SupportTicketFields on SupportTicket {
+  id
+  reporterId
+  title
+  description
+  imageUrl
+  status
+  response
+  handledBy
+  createdAt
+  updatedAt
+  version
+}
+query MySupportTickets($page: Int, $size: Int) {
+  mySupportTickets(page: $page, size: $size) {
+    items {
+      ...SupportTicketFields
+    }
+    page
+    size
+    totalItems
+    totalPages
+  }
+}
+query AdminSupportTickets(
+  $status: SupportTicketStatus
+  $page: Int
+  $size: Int
+) {
+  adminSupportTickets(status: $status, page: $page, size: $size) {
+    items {
+      ...SupportTicketFields
+    }
+    page
+    size
+    totalItems
+    totalPages
+  }
+}
+mutation CreateSupportTicket($input: CreateSupportTicketInput!) {
+  createSupportTicket(input: $input) {
+    ...SupportTicketFields
+  }
+}
+mutation StartSupportImageUpload($contentType: String!, $contentLength: Int!) {
+  startSupportImageUpload(
+    contentType: $contentType
+    contentLength: $contentLength
+  ) {
+    imageId
+    uploadUrl
+    contentType
+  }
+}
+mutation HandleSupportTicket($id: ID!, $input: HandleSupportTicketInput!) {
+  handleSupportTicket(id: $id, input: $input) {
+    ...SupportTicketFields
+  }
+}
