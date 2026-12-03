@@ -1306,6 +1306,12 @@ export type ExamQuestion = {
   questionCategory?: Maybe<Scalars['String']['output']>;
   questionType: ExamQuestionType;
   skillType: Scalars['String']['output'];
+  /**
+   * TASK_1 or TASK_2 on a WRITTEN_RESPONSE question, PART_1, PART_2 or PART_3 on
+   * a SPOKEN_RESPONSE question; null on any other. Labels the result screen's
+   * first Writing criterion (Task Achievement or Task Response).
+   */
+  taskType?: Maybe<ExamTaskType>;
 };
 
 export type ExamQuestionSet = {
@@ -1384,6 +1390,17 @@ export type ExamStatus =
   | 'PENDING_REVIEW'
   | 'PUBLISHED'
   | 'REJECTED';
+
+/**
+ * Which task a Writing or Speaking question is. Only the label: the rubric and
+ * the sample answer never reach the learner.
+ */
+export type ExamTaskType =
+  | 'PART_1'
+  | 'PART_2'
+  | 'PART_3'
+  | 'TASK_1'
+  | 'TASK_2';
 
 export type ExamType =
   /**
@@ -4726,6 +4743,7 @@ export type ResolversTypes = ResolversObject<{
   ExamSectionPart: ResolverTypeWrapper<ExamSectionPart>;
   ExamSortBy: ExamSortBy;
   ExamStatus: ExamStatus;
+  ExamTaskType: ExamTaskType;
   ExamType: ExamType;
   Flashcard: ResolverTypeWrapper<Flashcard>;
   FlashcardCatalogueInfo: ResolverTypeWrapper<FlashcardCatalogueInfo>;
@@ -5841,6 +5859,7 @@ export type ExamQuestionResolvers<ContextType = GraphQLContext, ParentType exten
   questionCategory?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   questionType?: Resolver<ResolversTypes['ExamQuestionType'], ParentType, ContextType>;
   skillType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  taskType?: Resolver<Maybe<ResolversTypes['ExamTaskType']>, ParentType, ContextType>;
 }>;
 
 export type ExamQuestionSetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamQuestionSet'] = ResolversParentTypes['ExamQuestionSet']> = ResolversObject<{

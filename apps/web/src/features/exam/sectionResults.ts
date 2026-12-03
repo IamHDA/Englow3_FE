@@ -10,7 +10,7 @@ export function awaitingLabel(answer: AwaitingAnswer, isVi: boolean): string {
   const { place } = answer;
   if (!place) return isVi ? "Bài làm" : "Answer";
   if (place.sectionType === WRITING)
-    return writingTaskOf(place.numberFrom) === "TASK_1"
+    return writingTaskOf(place) === "TASK_1"
       ? "Writing Task 1"
       : "Writing Task 2";
   return isVi

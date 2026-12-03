@@ -137,6 +137,7 @@ query AttemptPaper($attemptId: ID!) {
             numberFrom
             numberTo
             choiceLimit
+            taskType
             options {
               id
               content

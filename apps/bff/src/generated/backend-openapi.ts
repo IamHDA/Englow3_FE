@@ -7392,6 +7392,11 @@ export interface components {
              * @description How many options may be chosen; 0 on a TEXT_ENTRY question
              */
             choiceLimit: number;
+            /**
+             * @description TASK_1 or TASK_2 on a WRITTEN_RESPONSE question, PART_1, PART_2 or PART_3 on a SPOKEN_RESPONSE question; null on any other question
+             * @enum {string|null}
+             */
+            taskType: "TASK_1" | "TASK_2" | "PART_1" | "PART_2" | "PART_3" | null;
         };
         "com.englow3.exam.dto.response.LearnerExamPaperResponse.QuestionSetResponse": {
             /** Format: uuid */

@@ -133,13 +133,19 @@ export function answerBand(input: {
 }
 
 /**
- * Which Writing task a question is. The learner paper carries no task type, so this
- * reads the question's number, which the server assigns over the whole paper in paper
+ * Which Writing task a question is: the `taskType` the learner paper carries. Only a
+ * question without one (null or absent, e.g. a paper served by an older backend)
+ * falls back to its number, which the server assigns over the whole paper in paper
  * order and which restarts at 1 in each IELTS section (a practice of Task 2 alone
  * still shows 2). Task 1 comes first in every generated and authored IELTS paper.
  */
-export function writingTaskOf(numberFrom: number): WritingTask {
-  return numberFrom === FIRST_QUESTION_NUMBER ? "TASK_1" : "TASK_2";
+export function writingTaskOf(question: {
+  taskType?: string | null;
+  numberFrom: number;
+}): WritingTask {
+  if (question.taskType === "TASK_1" || question.taskType === "TASK_2")
+    return question.taskType;
+  return question.numberFrom === FIRST_QUESTION_NUMBER ? "TASK_1" : "TASK_2";
 }
 
 const CRITERION_LABELS: Record<string, Record<ReportLanguage, string>> = {
@@ -184,14 +190,24 @@ type PaperQuestions = {
   sections: {
     sectionType: string;
     parts: {
-      questionSets: { questions: { id: string; numberFrom: number }[] }[];
+      questionSets: {
+        questions: {
+          id: string;
+          numberFrom: number;
+          taskType?: string | null;
+        }[];
+      }[];
     }[];
   }[];
 };
 export type AwaitingAnswer = {
   questionId: string;
   /** Where the answer sits; null while the paper (which loads on its own) is not there yet. */
-  place: { sectionType: string; numberFrom: number } | null;
+  place: {
+    sectionType: string;
+    numberFrom: number;
+    taskType: string | null;
+  } | null;
 };
 
 /** The answers still waiting for marks, each with the section and number of its question. */
@@ -207,6 +223,7 @@ export function awaitingAnswers(
           places.set(question.id, {
             sectionType: section.sectionType,
             numberFrom: question.numberFrom,
+            taskType: question.taskType ?? null,
           });
   return answers
     .filter((answer) => answer.gradingStatus === AWAITING_MARKS_STATUS)

@@ -188,9 +188,15 @@ describe("criterionLabel", () => {
 });
 
 describe("writingTaskOf", () => {
-  it("reads the question numbered 1 as Task 1 and any later one as Task 2", () => {
-    expect(writingTaskOf(1)).toBe("TASK_1");
-    expect(writingTaskOf(2)).toBe("TASK_2");
+  it("reads the task type the paper carries, whatever the question number", () => {
+    expect(writingTaskOf({ taskType: "TASK_1", numberFrom: 2 })).toBe("TASK_1");
+    expect(writingTaskOf({ taskType: "TASK_2", numberFrom: 1 })).toBe("TASK_2");
+  });
+  it("falls back to the number only when the question has no task type", () => {
+    expect(writingTaskOf({ taskType: null, numberFrom: 1 })).toBe("TASK_1");
+    expect(writingTaskOf({ taskType: null, numberFrom: 2 })).toBe("TASK_2");
+    expect(writingTaskOf({ numberFrom: 1 })).toBe("TASK_1");
+    expect(writingTaskOf({ taskType: "PART_1", numberFrom: 2 })).toBe("TASK_2");
   });
 });
 

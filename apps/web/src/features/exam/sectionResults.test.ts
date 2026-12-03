@@ -10,15 +10,25 @@ const paper = {
       parts: [
         {
           questionSets: [
-            { questions: [{ id: "w1", numberFrom: 1 }] },
-            { questions: [{ id: "w2", numberFrom: 2 }] },
+            {
+              questions: [{ id: "w1", numberFrom: 1, taskType: "TASK_1" }],
+            },
+            {
+              questions: [{ id: "w2", numberFrom: 2, taskType: "TASK_2" }],
+            },
           ],
         },
       ],
     },
     {
       sectionType: "SPEAKING",
-      parts: [{ questionSets: [{ questions: [{ id: "s3", numberFrom: 3 }] }] }],
+      parts: [
+        {
+          questionSets: [
+            { questions: [{ id: "s3", numberFrom: 3, taskType: "PART_1" }] },
+          ],
+        },
+      ],
     },
   ],
 };
@@ -39,8 +49,14 @@ describe("awaitingAnswers", () => {
         paper,
       ),
     ).toEqual([
-      { questionId: "w1", place: { sectionType: "WRITING", numberFrom: 1 } },
-      { questionId: "s3", place: { sectionType: "SPEAKING", numberFrom: 3 } },
+      {
+        questionId: "w1",
+        place: { sectionType: "WRITING", numberFrom: 1, taskType: "TASK_1" },
+      },
+      {
+        questionId: "s3",
+        place: { sectionType: "SPEAKING", numberFrom: 3, taskType: "PART_1" },
+      },
     ]);
   });
 
@@ -63,6 +79,27 @@ describe("awaitingLabel", () => {
   it("names a Writing answer by its task, in either language", () => {
     expect(awaitingLabel(task1, false)).toBe("Writing Task 1");
     expect(awaitingLabel(task2, true)).toBe("Writing Task 2");
+  });
+  it("names a Writing answer by its task type, not by its number", () => {
+    const [practice] = awaitingAnswers([answer("only", "AWAITING_MARKS")], {
+      sections: [
+        {
+          sectionType: "WRITING",
+          parts: [
+            {
+              questionSets: [
+                {
+                  questions: [
+                    { id: "only", numberFrom: 1, taskType: "TASK_2" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(awaitingLabel(practice, false)).toBe("Writing Task 2");
   });
   it("names a Speaking answer by its question number", () => {
     expect(awaitingLabel(speaking, false)).toBe("Speaking question 3");

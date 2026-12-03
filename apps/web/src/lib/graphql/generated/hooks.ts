@@ -3542,6 +3542,7 @@ export type AttemptPaperQuery = {
             numberFrom: number;
             numberTo: number;
             choiceLimit: number;
+            taskType: Types.ExamTaskType | null;
             options: Array<{ id: string; content: string; orderNo: number }>;
           }>;
           setOptions: Array<{
@@ -16406,6 +16407,7 @@ export const AttemptPaperDocument = gql`
               numberFrom
               numberTo
               choiceLimit
+              taskType
               options {
                 id
                 content

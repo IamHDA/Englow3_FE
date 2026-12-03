@@ -525,7 +525,7 @@ function SectionEditor({
                           }
                           task={
                             q.questionType === ExamQuestionType.WRITTEN_RESPONSE
-                              ? writingTaskOf(q.numberFrom)
+                              ? writingTaskOf(q)
                               : null
                           }
                           result={result}
