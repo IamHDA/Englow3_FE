@@ -20,17 +20,18 @@ import {
   useSetCurrentLevelMutation,
   useSetLearningGoalMutation,
   usePlacementExamLazyQuery,
-  usePlacementFullTestsLazyQuery,
+  usePlacementIeltsPapersLazyQuery,
+  useStartExamAttemptMutation,
   useCreateRoadmapMutation,
-  useStartLevelCheckMutation,
 } from "@/lib/graphql/generated/hooks";
 import { notifications } from "@mantine/notifications";
 
-import { CertificateVariant, OnboardingStep } from "@/lib/graphql/generated";
+import { ExamAttemptMode, OnboardingStep } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
-import { LevelCheckPurpose } from "@/lib/graphql/generated";
+import { LEVEL_CHECK_START_HREF } from "@/shared/constants/levelCheck";
+import { pickIeltsMockPaper } from "../ieltsMockPaper";
 import type {
   CefrLevel,
   LearningGoalInput,
@@ -78,10 +79,10 @@ export function useOnboardingActions() {
   const [selectSkills, skillsState] = useSelectTargetSkillsMutation();
   const [complete, completeState] = useCompleteOnboardingMutation();
   const [loadPlacementExam, placementState] = usePlacementExamLazyQuery();
-  const [loadFullTests, fullTestsState] = usePlacementFullTestsLazyQuery({
+  const [loadIeltsPapers, ieltsPapersState] = usePlacementIeltsPapersLazyQuery({
     fetchPolicy: "network-only",
   });
-  const [startLevelCheck, levelCheckState] = useStartLevelCheckMutation();
+  const [startExamAttempt, examStartState] = useStartExamAttemptMutation();
   const [createRoadmap] = useCreateRoadmapMutation();
 
   /**
@@ -108,14 +109,14 @@ export function useOnboardingActions() {
     skillsState.loading ||
     completeState.loading ||
     placementState.loading ||
-    fullTestsState.loading ||
-    levelCheckState.loading ||
+    ieltsPapersState.loading ||
+    examStartState.loading ||
     navigating;
   /** One of the "take a test instead" buttons is on its way. */
   const startingTest =
     placementState.loading ||
-    fullTestsState.loading ||
-    levelCheckState.loading ||
+    ieltsPapersState.loading ||
+    examStartState.loading ||
     navigating;
 
   /**
@@ -238,27 +239,26 @@ export function useOnboardingActions() {
      */
     startPlacementTest,
     /**
-     * An IELTS learner's level comes from the IELTS full test (D-IELTS-10):
-     * once Listening and Reading are scored, the provisional band is recorded
-     * and the backend moves onboarding on. Academic first (D-IELTS-2). With no
-     * full test published yet, the general placement test stands in, so the
-     * step never leads nowhere.
+     * An IELTS learner's level comes from an IELTS mock test (D-EXAM-1): one
+     * four-section paper sat section by section. Once Listening and Reading
+     * are scored the provisional band is recorded and the backend moves
+     * onboarding on; Writing and Speaking follow within the submission window.
+     * The paper is one the learner has not sat, else the newest, and a FULL
+     * attempt opens on the section sitting screen. With no IELTS paper
+     * published yet, the general placement test stands in, so the step never
+     * leads nowhere.
      */
-    startFullTest: useCallback(async () => {
+    startIeltsMock: useCallback(async () => {
       setErrorMessage(null);
       try {
-        const { data, error } = await loadFullTests();
+        const { data, error } = await loadIeltsPapers();
         if (error) {
           setErrorMessage(messageForError(error, isVi));
           return;
         }
-        const tests = data?.fullTests ?? [];
-        const chosen =
-          tests.find(
-            (test) => test.certificateVariant === CertificateVariant.ACADEMIC,
-          ) ?? tests[0];
+        const chosen = pickIeltsMockPaper(data?.exams.items ?? []);
         if (!chosen) {
-          // No full test yet: the general placement test stands in, if there is one.
+          // No IELTS paper yet: the general placement test stands in, if there is one.
           const placement = await loadPlacementExam();
           if (placement.data) {
             leaveFor(`/exams/${placement.data.placementExam.id}`);
@@ -273,11 +273,25 @@ export function useOnboardingActions() {
           );
           return;
         }
-        leaveFor(`/exams/full-tests/${chosen.id}`);
+        const { data: started } = await startExamAttempt({
+          variables: {
+            examId: chosen.id,
+            input: { mode: ExamAttemptMode.FULL },
+          },
+        });
+        const attempt = started?.startExamAttempt;
+        if (!attempt) return;
+        // A paper with a submission window is sat section by section; the
+        // paper's own page is the way in for anything else.
+        leaveFor(
+          attempt.deadlineAt
+            ? `/exams/sections/${attempt.id}`
+            : `/exams/${chosen.id}`,
+        );
       } catch (error) {
         setErrorMessage(messageForError(error, isVi));
       }
-    }, [loadFullTests, loadPlacementExam, leaveFor, isVi]),
+    }, [loadIeltsPapers, loadPlacementExam, startExamAttempt, leaveFor, isVi]),
     submitTargetSkills: useCallback(
       (skills: LearningSkill[]) =>
         run(
@@ -314,19 +328,13 @@ export function useOnboardingActions() {
     ),
     /**
      * Người học không thi chứng chỉ đo trình độ bằng bài ba phần (từ vựng và
-     * ngữ pháp, nghe, nói). Trang bài đo dẫn họ qua từng phần; khi chấm xong,
-     * backend ghi trình độ và đẩy onboarding sang bước mục tiêu.
+     * ngữ pháp, nghe, nói). Trang bài đo hỏi họ có làm phần Nói không rồi mở
+     * lượt thi; khi chấm xong, backend ghi trình độ và đẩy onboarding sang
+     * bước mục tiêu.
      */
-    startLevelCheck: useCallback(async () => {
-      setErrorMessage(null);
-      try {
-        await startLevelCheck({
-          variables: { purpose: LevelCheckPurpose.ONBOARDING },
-        });
-        leaveFor("/study/level-check");
-      } catch (error) {
-        setErrorMessage(messageForError(error, isVi));
-      }
-    }, [startLevelCheck, leaveFor, isVi]),
+    startLevelCheck: useCallback(
+      () => leaveFor(LEVEL_CHECK_START_HREF),
+      [leaveFor],
+    ),
   };
 }

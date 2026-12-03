@@ -30,11 +30,12 @@ export const roadmapTypeDefs = /* GraphQL */ `
     DICTATION_LESSON
     QUIZ
     SPEAKING_PROMPT
-    ASSESSMENT_TASK
+    "A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper."
+    EXAM_PART
   }
 
   enum MilestoneKind {
-    "Sit examId (or, for IELTS, the full test fullTestId) and reach requiredScore on the certificate scale."
+    "Sit the mock paper examId and reach requiredScore on the certificate scale."
     CERTIFICATE_MOCK
     "Take a level check and reach requiredLevel."
     LEVEL_CHECK
@@ -62,29 +63,27 @@ export const roadmapTypeDefs = /* GraphQL */ `
     LEVEL_REASSESSED
   }
 
-  enum LevelCheckPurpose {
-    "The starting level of a learner without a certificate goal."
-    ONBOARDING
-    "The test closing a stage of a level roadmap."
-    MILESTONE
-  }
-
   enum LevelCheckStatus {
-    "The paper is not scored yet."
+    "Some section is not submitted yet."
     IN_PROGRESS
-    "The paper is scored; the spoken answer is not graded yet, or not given."
-    AWAITING_SPEAKING
-    COMPLETED
+    "Every section is submitted; the spoken answer is not graded yet."
+    AWAITING_GRADES
+    "Scored: resultLevel is the learner's level."
+    SCORED
+    "The attempt ran out of time."
+    EXPIRED
   }
 
   type RoadmapItem {
     id: ID!
     kind: RoadmapContentKind!
     """
-    The set, lesson, quiz, prompt or task to open; the link is built from this
-    and the kind (and skill, for a writing or speaking task).
+    The set, lesson, quiz, prompt, task or exam part to open; the link is built
+    from this and the kind.
     """
     contentId: ID!
+    "The paper an EXAM_PART item belongs to; null for every other kind."
+    examId: ID
     title: String!
     skill: String
     required: Boolean!
@@ -99,9 +98,8 @@ export const roadmapTypeDefs = /* GraphQL */ `
   type RoadmapMilestone {
     id: ID!
     kind: MilestoneKind!
+    "The mock paper to sit on a certificate milestone."
     examId: ID
-    "Set instead of examId on an IELTS mock: the full test to sit, passed on its overall band."
-    fullTestId: ID
     requiredScore: Float
     requiredLevel: CefrLevel
     status: MilestoneStatus!
@@ -157,74 +155,36 @@ export const roadmapTypeDefs = /* GraphQL */ `
     adjustments: [RoadmapAdjustment!]!
   }
 
+  """
+  The learner's level check: one attempt of the level check paper (reading,
+  listening, speaking), sat on the section screens.
+  """
   type LevelCheck {
-    id: ID!
-    purpose: LevelCheckPurpose!
-    status: LevelCheckStatus!
-    milestoneId: ID
-    "The paper to sit (vocabulary/grammar and listening), through the exam screens."
+    "The exam attempt that is being or was sat; open /exams/sections/{examAttemptId}."
+    examAttemptId: ID!
     examId: ID!
-    "The spoken task to answer; null when none is published."
-    speakingTaskId: ID
-    examAttemptId: ID
-    speakingAttemptId: ID
+    status: LevelCheckStatus!
+    "The learner chose not to do the spoken part."
     speakingSkipped: Boolean!
-    "The spoken answer could not be graded; answer again or skip it."
-    speakingFailed: Boolean!
     vocabLevel: CefrLevel
     listeningLevel: CefrLevel
     speakingLevel: CefrLevel
-    resultLevel: CefrLevel
     "The band from the written parts alone while the spoken part is outstanding."
     provisionalLevel: CefrLevel
-    createdAt: DateTime!
-    completedAt: DateTime
+    "The learner's level; set once the attempt is scored."
+    resultLevel: CefrLevel
+    startedAt: DateTime!
+    scoredAt: DateTime
   }
 
-  type LevelCheckWeightChange {
-    id: ID!
-    purposeCode: String!
-    vocabulary: Int!
-    listening: Int!
-    speaking: Int!
-    priority: Int!
-    effectiveFrom: DateTime!
-    "Who set it; null for the seeded defaults."
-    changedBy: String
-  }
-
-  type LevelCheckWeightPurpose {
-    "DEFAULT, or a learning purpose code."
-    purposeCode: String!
-    "The purpose's name as learners see it; null for DEFAULT."
-    displayName: String
-    "The purpose's own weights in force now; null when it falls back to DEFAULT."
-    inForce: LevelCheckWeightChange
-  }
-
-  type LevelCheckWeights {
-    purposes: [LevelCheckWeightPurpose!]!
-    "The latest changes, newest first."
-    history: [LevelCheckWeightChange!]!
-  }
-
-  input LevelCheckWeightInput {
-    purposeCode: String!
-    vocabulary: Int!
-    listening: Int!
-    speaking: Int!
-    """
-    Among a learner's purposes, the highest priority decides. 0-100.
-    """
-    priority: Int!
+  type StartedLevelCheck {
+    examAttemptId: ID!
+    examId: ID!
+    "An attempt was already open, so this is it rather than a new one."
+    resumed: Boolean!
   }
 
   extend type Query {
-    """
-    How the level check's parts are weighted, by learning purpose.
-    Administrator only (FORBIDDEN otherwise).
-    """
-    levelCheckWeights: LevelCheckWeights!
     """
     The plan in play, else the newest one (failed or finished), else null.
     Reading it can start an automatic replan when the learner is a week behind.
@@ -232,18 +192,9 @@ export const roadmapTypeDefs = /* GraphQL */ `
     roadmap: Roadmap
     "The learner's most recent level check, or null."
     latestLevelCheck: LevelCheck
-    "Reading a check picks up any grade that arrived since the last look."
-    levelCheck(id: ID!): LevelCheck!
   }
 
   extend type Mutation {
-    """
-    New weights for one purpose, in force from now; checks already completed
-    keep theirs. Refuses with LEVEL_CHECK_WEIGHTS_INVALID unless the three add
-    up to 100 with something on the written side, and LEVEL_CHECK_PURPOSE_UNKNOWN
-    for a purpose that does not exist. Administrator only.
-    """
-    setLevelCheckWeight(input: LevelCheckWeightInput!): LevelCheckWeights!
     """
     A plan for the learner's current goal. The same goal returns the same plan;
     a changed score, level or date adjusts it; a different goal replaces it.
@@ -255,10 +206,12 @@ export const roadmapTypeDefs = /* GraphQL */ `
     abandonRoadmap: Boolean!
     "A finished sitting of the current stage's mock paper."
     recordMilestoneSitting(milestoneId: ID!, examAttemptId: ID!): Roadmap!
-    "Starts a check, or returns the one already open for the same purpose."
-    startLevelCheck(purpose: LevelCheckPurpose!, milestoneId: ID): LevelCheck!
-    attachLevelCheckExamAttempt(id: ID!, attemptId: ID!): LevelCheck!
-    attachLevelCheckSpeakingAttempt(id: ID!, attemptId: ID!): LevelCheck!
-    skipLevelCheckSpeaking(id: ID!): LevelCheck!
+    """
+    Opens the learner's attempt of the level check paper, or returns the one
+    already open. The sections are sat, and Speaking skipped, on the section
+    screens; the level is recorded when the attempt is scored. Refuses with
+    LEVEL_CHECK_NOT_FOR_CERTIFICATE for a learner with a certificate goal.
+    """
+    startLevelCheck: StartedLevelCheck!
   }
 `;

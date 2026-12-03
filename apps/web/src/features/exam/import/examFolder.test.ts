@@ -43,6 +43,45 @@ function replace(
     return next;
   });
 }
+/** Rewrite one CSV table of the selected files through its parsed rows, by column name. */
+async function editTable(
+  files: File[],
+  name: string,
+  change: (rows: Record<string, string>[], header: string[]) => string[],
+) {
+  return Promise.all(
+    files.map(async (file) => {
+      if (file.name !== name) return file;
+      const [header, ...body] = parseExamCsv(await file.text());
+      const objects = body.map((row) =>
+        Object.fromEntries(header.map((h, i) => [h, row[i] ?? ""])),
+      );
+      const columns = change(objects, header);
+      const csv = [
+        columns,
+        ...objects.map((o) => columns.map((c) => o[c] ?? "")),
+      ]
+        .map((row) =>
+          row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(","),
+        )
+        .join("\n");
+      const next = new File([csv], name);
+      Object.defineProperty(next, "webkitRelativePath", {
+        value: file.webkitRelativePath,
+      });
+      return next;
+    }),
+  );
+}
+const without = (column: string) => (_: unknown, header: string[]) =>
+  header.filter((h) => h !== column);
+const setColumn =
+  (column: string, value: (row: Record<string, string>) => string) =>
+  (rows: Record<string, string>[], header: string[]) => {
+    rows.forEach((row) => (row[column] = value(row)));
+    return header.includes(column) ? header : [...header, column];
+  };
+
 describe("exam folders from CSV and Excel", () => {
   it("rejects passing scores that storage would silently round", async () => {
     const files = replace(fixture("csv"), "exam.csv", (text) => {
@@ -72,11 +111,148 @@ describe("exam folders from CSV and Excel", () => {
         result.document.content!.sections![2].parts[0].questionSets[0]
           .questions[0];
       expect(writing.minimumWords).toBe(20);
+      expect(writing.taskType).toBe("TASK_2");
+      expect(
+        result.document.content!.sections![3].parts[0].questionSets[0]
+          .questions[0].taskType,
+      ).toBe("PART_1");
+      expect(result.document.metadata.submissionWindowSeconds).toBe(604800);
       expect(writing.rubricNotes).toContain("coherence");
       expect(result.document.id).toBeUndefined();
       expect(result.document.status).toBeUndefined();
     },
   );
+  it("asks a Writing/Speaking paper for its submission window", async () => {
+    const files = await editTable(
+      fixture("csv"),
+      "exam.csv",
+      without("submission_window_seconds"),
+    );
+    await expect(prepareExamFolder(files)).rejects.toThrow(
+      /exam\.csv dòng 2.*thời hạn nộp bài/,
+    );
+  });
+  it("leaves the window optional on a paper without Writing or Speaking", async () => {
+    let files = await editTable(
+      fixture("csv"),
+      "exam.csv",
+      without("submission_window_seconds"),
+    );
+    files = await editTable(files, "parts.csv", (rows) => {
+      rows.splice(2, 2);
+      return Object.keys(rows[0]);
+    });
+    files = await editTable(files, "groups.csv", (rows) => {
+      rows.splice(3, 2);
+      return Object.keys(rows[0]);
+    });
+    files = await editTable(files, "questions.csv", (rows) => {
+      rows.splice(3, 2);
+      return Object.keys(rows[0]);
+    });
+    const result = await prepareExamFolder(files);
+    expect(result.document.metadata.submissionWindowSeconds).toBeNull();
+  });
+  it.each(["3599", "2592001", "1.5", "abc"])(
+    "refuses the submission window %s",
+    async (value) => {
+      const files = await editTable(
+        fixture("csv"),
+        "exam.csv",
+        setColumn("submission_window_seconds", () => value),
+      );
+      await expect(prepareExamFolder(files)).rejects.toThrow(
+        /exam\.csv.*submission_window_seconds|submissionWindowSeconds/,
+      );
+    },
+  );
+  it("asks a written or spoken question for its task type", async () => {
+    const files = await editTable(
+      fixture("csv"),
+      "questions.csv",
+      without("task_type"),
+    );
+    await expect(prepareExamFolder(files)).rejects.toThrow(
+      /questions\.csv dòng \d.*(Task 1 hoặc Task 2|Part 1, 2 hoặc 3)/,
+    );
+  });
+  it("refuses a task type of the wrong kind for the question", async () => {
+    const files = await editTable(
+      fixture("csv"),
+      "questions.csv",
+      setColumn("task_type", (row) =>
+        row.question_type === "SPOKEN_RESPONSE"
+          ? "TASK_1"
+          : row.question_type === "WRITTEN_RESPONSE"
+            ? "TASK_2"
+            : "",
+      ),
+    );
+    await expect(prepareExamFolder(files)).rejects.toThrow(/Part 1, 2 hoặc 3/);
+  });
+  it("refuses a task type that does not exist or sits on another question", async () => {
+    await expect(
+      prepareExamFolder(
+        await editTable(
+          fixture("csv"),
+          "questions.csv",
+          setColumn("task_type", (row) =>
+            row.question_type === "WRITTEN_RESPONSE" ? "TASK_3" : row.task_type,
+          ),
+        ),
+      ),
+    ).rejects.toThrow(/taskType/);
+    await expect(
+      prepareExamFolder(
+        await editTable(
+          fixture("csv"),
+          "questions.csv",
+          setColumn("task_type", (row) =>
+            row.question_type === "SINGLE_CHOICE" ? "TASK_1" : row.task_type,
+          ),
+        ),
+      ),
+    ).rejects.toThrow(/Chỉ câu viết hoặc ghi âm/);
+  });
+  it("asks a Writing or Speaking section for its own time", async () => {
+    const files = await editTable(
+      fixture("csv"),
+      "parts.csv",
+      setColumn("section_time_seconds", (row) =>
+        row.section_type === "WRITING" ? "" : row.section_time_seconds,
+      ),
+    );
+    await expect(prepareExamFolder(files)).rejects.toThrow(
+      /parts\.csv dòng \d.*thời gian riêng/,
+    );
+  });
+  it("holds an IELTS mock to the Writing and Speaking blueprint", async () => {
+    const files = await editTable(
+      fixture("csv"),
+      "exam.csv",
+      setColumn("certificate_type", () => "IELTS"),
+    );
+    const academic = await editTable(
+      files,
+      "exam.csv",
+      setColumn("certificate_variant", () => "ACADEMIC"),
+    );
+    // The shipped sample has a 300 s Writing clock and one question per section.
+    await expect(prepareExamFolder(academic)).rejects.toThrow(/3600/);
+  });
+  it("keeps Writing and Speaking out of a TOEIC paper", async () => {
+    let files = await editTable(
+      fixture("csv"),
+      "exam.csv",
+      setColumn("certificate_type", () => "TOEIC"),
+    );
+    files = await editTable(
+      files,
+      "exam.csv",
+      setColumn("certificate_variant", () => "LR"),
+    );
+    await expect(prepareExamFolder(files)).rejects.toThrow(/TOEIC/);
+  });
   it("reports missing media before any request or draft creation", async () => {
     await expect(
       prepareExamFolder(fixture("csv").filter((f) => !f.name.endsWith(".wav"))),

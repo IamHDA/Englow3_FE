@@ -47,3 +47,21 @@ mutation CompleteOnboarding {
     ...OnboardingStateFields
   }
 }
+
+# The IELTS mock tests an IELTS learner's onboarding picks from: published
+# four-section papers (the catalogue lists no other IELTS paper), newest first.
+query PlacementIeltsPapers {
+  exams(
+    examType: MOCK
+    certificateType: IELTS
+    sortBy: NEWEST
+    page: 0
+    size: 20
+  ) {
+    items {
+      id
+      certificateVariant
+      attemptStatus
+    }
+  }
+}

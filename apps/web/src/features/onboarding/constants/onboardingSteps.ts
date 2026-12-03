@@ -207,10 +207,6 @@ export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Điểm mục tiêu phải cao hơn điểm hiện tại. Bạn có thể tiếp tục tự luyện nếu đã đạt mục tiêu.",
     en: "The target must be above your current score. You can keep practising if your goal is already reached.",
   },
-  LEVEL_CHECK_PAPER_NOT_FOUND: {
-    vi: "Bài đo trình độ chưa sẵn sàng. Bạn hãy tự chọn trình độ bên dưới.",
-    en: "The level test is not ready yet. Choose your level below instead.",
-  },
   TARGET_LEVEL_NOT_ABOVE_CURRENT: {
     vi: "Trình độ muốn đạt phải cao hơn trình độ hiện tại.",
     en: "The target level must be above your current level.",
@@ -266,13 +262,13 @@ export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
 };
 
 /**
- * An IELTS learner chose the full test, none is published, and the general
- * placement test that stands in is not published either. Said as it is,
- * rather than reporting only the missing placement test they never chose.
+ * An IELTS learner chose the IELTS mock test, none is published, and the
+ * general placement test that stands in is not published either. Said as it
+ * is, rather than reporting only the missing placement test they never chose.
  */
 export const NO_IELTS_PLACEMENT: Words = {
-  vi: "Chưa có IELTS full test nào được phát hành (và cũng chưa có bài kiểm tra đầu vào chung). Hãy tự chọn một mức bên dưới, hoặc quay lại sau.",
-  en: "No IELTS full test has been published yet (nor a general placement test). Pick a level below yourself, or come back later.",
+  vi: "Chưa có đề thi thử IELTS nào được phát hành (và cũng chưa có bài kiểm tra đầu vào chung). Hãy tự chọn một mức bên dưới, hoặc quay lại sau.",
+  en: "No IELTS mock test has been published yet (nor a general placement test). Pick a level below yourself, or come back later.",
 };
 
 export const ONBOARDING_GENERIC_ERROR: Words = {

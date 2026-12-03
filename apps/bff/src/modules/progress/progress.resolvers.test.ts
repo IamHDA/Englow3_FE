@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { ApolloServer } from "@apollo/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { progressResolvers } from "./progress.resolvers.js";
+import { resolvers, typeDefs } from "../../graphql/schema.js";
 import { makeContext } from "../../test/makeContext.js";
 
 describe("Query.dailyPath", () => {
@@ -31,5 +33,61 @@ describe("Query.dailyPath", () => {
 
     expect(getDailyPath).toHaveBeenCalledWith();
     expect(path).toEqual({ streakDays: 3, tasks: [], quests: [] });
+  });
+});
+
+/**
+ * A Writing or Speaking node is an exam paper (targetId) and one of its parts
+ * (partId); two nodes can share the paper. The BFF must hand both through, and
+ * leave partId null for every other kind.
+ */
+describe("DailyTask.partId - schema wiring", () => {
+  const server = new ApolloServer({ typeDefs, resolvers });
+  beforeAll(() => server.start());
+  afterAll(() => server.stop());
+
+  it("passes partId through for exam-part nodes and null for the rest", async () => {
+    const task = {
+      status: "CURRENT",
+      title: "t",
+      order: 1,
+      unitsRemaining: 1,
+      unitsDoneToday: 0,
+      completionPercent: null,
+      xpReward: 10,
+    };
+    const getDailyPath = vi.fn().mockResolvedValue({
+      streakDays: 0,
+      totalXp: 0,
+      level: 1,
+      xpIntoLevel: 0,
+      levelCostXp: 100,
+      roadmapStageTitle: null,
+      quests: [],
+      tasks: [
+        { ...task, kind: "WRITING", targetId: "paper", partId: "writing-1" },
+        { ...task, kind: "SPEAKING", targetId: "paper", partId: "speaking-2" },
+        { ...task, kind: "QUIZ", targetId: "quiz", partId: null },
+      ],
+    });
+    const ctx = makeContext({ apis: { progressApi: { getDailyPath } } });
+
+    const response = await server.executeOperation(
+      { query: "query { dailyPath { tasks { kind targetId partId } } }" },
+      { contextValue: ctx },
+    );
+    if (response.body.kind !== "single")
+      throw new Error("expected single result");
+
+    expect(response.body.singleResult.errors).toBeUndefined();
+    expect(response.body.singleResult.data).toEqual({
+      dailyPath: {
+        tasks: [
+          { kind: "WRITING", targetId: "paper", partId: "writing-1" },
+          { kind: "SPEAKING", targetId: "paper", partId: "speaking-2" },
+          { kind: "QUIZ", targetId: "quiz", partId: null },
+        ],
+      },
+    });
   });
 });

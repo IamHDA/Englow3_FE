@@ -154,24 +154,13 @@ export function AiTutorView() {
   const list = history.data?.tutorHistory;
   const quota = usage.data?.tutorUsage;
   const sendContext = conversationId ? undefined : selectedContext;
-  const assessmentContext = conversation
-    ? !!conversation.assessmentAttemptId
-    : !!selectedContext?.assessmentAttemptId;
   const examContext = conversation
     ? !!conversation.examAttemptId
     : !!selectedContext?.examAttemptId;
   const hasStudyContext = conversation
-    ? !!(
-        conversation.quizAttemptId ||
-        conversation.assessmentAttemptId ||
-        conversation.examAttemptId
-      )
+    ? !!(conversation.quizAttemptId || conversation.examAttemptId)
     : !!selectedContext;
-  const contextKind = assessmentContext
-    ? "ASSESSMENT"
-    : examContext
-      ? "EXAM"
-      : "QUIZ";
+  const contextKind = examContext ? "EXAM" : "QUIZ";
   const contextUnsupported =
     hasStudyContext &&
     (!quota || !quota.supportedContexts.includes(contextKind));
@@ -796,16 +785,12 @@ export function AiTutorView() {
                       <Stack gap="xs">
                         <Text size="sm" fw={600}>
                           {tr(
-                            assessmentContext
-                              ? "Ngữ cảnh: bài Viết/Nói đã chấm"
-                              : examContext
-                                ? "Ngữ cảnh: câu thi đã chấm"
-                                : "Ngữ cảnh: một câu Quiz đã nộp",
-                            assessmentContext
-                              ? "Context: an assessed Writing/Speaking submission"
-                              : examContext
-                                ? "Context: a scored exam question"
-                                : "Context: a submitted quiz question",
+                            examContext
+                              ? "Ngữ cảnh: câu thi đã chấm"
+                              : "Ngữ cảnh: một câu Quiz đã nộp",
+                            examContext
+                              ? "Context: a scored exam question"
+                              : "Context: a submitted quiz question",
                           )}
                         </Text>
                         <Text size="sm">
@@ -829,12 +814,8 @@ export function AiTutorView() {
                             onClick={() =>
                               void chat.send(
                                 tr(
-                                  assessmentContext
-                                    ? "Giải thích phản hồi cho bài đã chấm này và hướng dẫn tôi cải thiện."
-                                    : "Giải thích câu đã chấm này và lý do của đáp án.",
-                                  assessmentContext
-                                    ? "Explain the feedback for this assessed submission and help me improve."
-                                    : "Explain this completed question and the reason for its answer.",
+                                  "Giải thích câu đã chấm này và lý do của đáp án.",
+                                  "Explain this completed question and the reason for its answer.",
                                 ),
                                 mode,
                                 personalized,
@@ -842,14 +823,7 @@ export function AiTutorView() {
                               )
                             }
                           >
-                            {tr(
-                              assessmentContext
-                                ? "Giải thích phản hồi"
-                                : "Giải thích câu này",
-                              assessmentContext
-                                ? "Explain the feedback"
-                                : "Explain this question",
-                            )}
+                            {tr("Giải thích câu này", "Explain this question")}
                           </Button>
                         )}
                       </Stack>

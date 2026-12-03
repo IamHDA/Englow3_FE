@@ -40,9 +40,17 @@ export const progressTypeDefs = /* GraphQL */ `
     kind: DailyTaskKind!
     status: DailyTaskStatus!
     """
-    The set, lesson or quiz to open. The link is built from this and the kind.
+    The set, lesson, quiz or exam to open. The link is built from this and the
+    kind. For WRITING and SPEAKING it is the exam paper, and partId names the
+    part of it to practise.
     """
     targetId: ID!
+    """
+    WRITING and SPEAKING only: the part of the exam targetId to practise. Null
+    for every other kind. Two tasks can share a targetId, so a task is told apart
+    by kind, targetId and partId together.
+    """
+    partId: ID
     title: String!
     order: Int!
     """

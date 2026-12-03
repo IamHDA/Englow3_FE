@@ -1,2 +1,2 @@
-export { LevelCheckView } from "./components/LevelCheckView";
-export { RoadmapView } from "./components/RoadmapView";
+export { LevelCheckView } from "./components/views/LevelCheckView";
+export { RoadmapView } from "./components/views/RoadmapView";

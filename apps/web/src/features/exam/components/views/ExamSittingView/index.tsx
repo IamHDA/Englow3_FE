@@ -36,7 +36,6 @@ import {
   useExamDetailQuery,
   useExamOutlineQuery,
   useStartExamAttemptMutation,
-  useStartFullTestPaperMutation,
   useSubmitExamAttemptMutation,
 } from "@/lib/graphql/generated/hooks";
 import { useAccountProfile } from "@/features/account";
@@ -61,8 +60,6 @@ import {
   type ExamPartEntry,
 } from "../../../examParts";
 
-import { fullTestSittingPath } from "../../../constants/fullTestLink";
-import { fullTestPath } from "@/shared/constants/fullTestNavigation";
 import { ExamOverview } from "../../blocks/ExamOverview";
 import { ExamOverviewSkeleton } from "../../blocks/ExamOverview/ExamOverviewSkeleton";
 import { ExamSittingHeader } from "../../blocks/ExamSittingHeader";
@@ -92,10 +89,8 @@ import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
 
 interface ExamSittingViewProps {
   examId: string;
-  /** Set when an IELTS full test sitting sent the learner here. */
-  fullTestSittingId?: string | null;
-  /** Set when a full test's practice tab sent the learner here. */
-  fullTestId?: string | null;
+  /** Set when the daily path sent the learner to practise one part. */
+  practicePartId?: string | null;
 }
 
 type StoredProgress = {
@@ -139,8 +134,7 @@ function readProgress(attemptId: string): StoredProgress | null {
 
 export function ExamSittingView({
   examId,
-  fullTestSittingId = null,
-  fullTestId = null,
+  practicePartId = null,
 }: ExamSittingViewProps) {
   const router = useRouter();
   const client = useApolloClient();
@@ -148,19 +142,6 @@ export function ExamSittingView({
   const [draftLoadFailed, setDraftLoadFailed] = useState(false);
   const { t, isVi } = useLanguage();
   const { refresh: refreshProfile } = useAccountProfile();
-  const fullTestBack = fullTestSittingId
-    ? {
-        href: fullTestSittingPath(fullTestSittingId),
-        label: isVi ? "Về lượt full test" : "Back to the full test",
-      }
-    : null;
-  const fullTestHome =
-    !fullTestSittingId && fullTestId
-      ? {
-          href: fullTestPath(fullTestId),
-          label: isVi ? "Về đề full test" : "Back to the full test",
-        }
-      : null;
 
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -192,11 +173,8 @@ export function ExamSittingView({
 
   const [
     startAttempt,
-    { loading: startingNormal, error: startErrorNormal, reset: resetStart },
+    { loading: starting, error: startError, reset: resetStart },
   ] = useStartExamAttemptMutation();
-  const [startFullTestPaper, fullStart] = useStartFullTestPaperMutation();
-  const starting = startingNormal || fullStart.loading;
-  const startError = startErrorNormal ?? fullStart.error;
   const {
     data: outlineData,
     loading: outlineLoading,
@@ -475,31 +453,21 @@ export function ExamSittingView({
               timeLimitMinutes: choice.timeLimitMinutes,
               onOpen,
             };
-      const attempt = await (
-        fullTestSittingId
-          ? startFullTestPaper({
-              variables: { sittingId: fullTestSittingId, onOpen },
-            }).then((r) => r.data?.startFullTestPaper)
-          : startAttempt({ variables: { examId, input } }).then(
-              (r) => r.data?.startExamAttempt,
-            )
-      ).catch((failure: unknown) => {
-        // Đề đang có một lượt khác còn dở: hỏi người học thay vì báo lỗi cả trang.
-        if (backendCodeOf(failure) === "ATTEMPT_IN_PROGRESS") {
-          resetStart();
-          fullStart.reset();
-          setBlockedChoice(choice);
-        }
-        return null;
-      });
+      const attempt = await startAttempt({
+        variables: { examId, input },
+      })
+        .then((r) => r.data?.startExamAttempt)
+        .catch((failure: unknown) => {
+          // Đề đang có một lượt khác còn dở: hỏi người học thay vì báo lỗi cả trang.
+          if (backendCodeOf(failure) === "ATTEMPT_IN_PROGRESS") {
+            resetStart();
+            setBlockedChoice(choice);
+          }
+          return null;
+        });
 
       if (!attempt) {
         pending.current = false;
-        return;
-      }
-      if (fullTestSittingId && attempt.status === "SCORED") {
-        pending.current = false;
-        router.push(fullTestSittingPath(fullTestSittingId));
         return;
       }
       if (attempt.deadlineAt) {
@@ -573,17 +541,7 @@ export function ExamSittingView({
         setOpeningDraft(false);
       }
     },
-    [
-      examId,
-      startAttempt,
-      resetStart,
-      client,
-      autosave,
-      fullTestSittingId,
-      startFullTestPaper,
-      fullStart,
-      router,
-    ],
+    [examId, startAttempt, resetStart, client, autosave, router],
   );
 
   // Giữ bản nháp cục bộ để tải lại trang hay mất mạng không mất bài đang làm.
@@ -821,10 +779,9 @@ export function ExamSittingView({
           outlineLoading={outlineLoading && !outlineData}
           outlineFailed={!!outlineError && !outlineData}
           onRetryOutline={() => void refetchOutline().catch(() => undefined)}
+          practicePartId={practicePartId}
           starting={starting || openingDraft}
           onStart={(choice, onOpen) => void handleStart(choice, onOpen)}
-          fullTestBack={fullTestBack}
-          fullTestHome={fullTestHome}
         />
         <Modal
           opened={blockedChoice !== null}
@@ -847,7 +804,6 @@ export function ExamSittingView({
               </Button>
               <Button
                 variant="light"
-                disabled={!!fullTestSittingId}
                 loading={starting || openingDraft}
                 onClick={() =>
                   blockedChoice &&
@@ -881,7 +837,6 @@ export function ExamSittingView({
         questions={flatQuestions}
         attempt={result}
         onRetake={handleRetake}
-        fullTestBack={fullTestBack}
       />
     );
   }
@@ -914,7 +869,7 @@ export function ExamSittingView({
               window.confirm(
                 isVi
                   ? "Thoát khỏi bài thi thật sẽ nộp bài ngay với các đáp án hiện có và kết thúc lượt thi. Bạn sẽ không thể làm tiếp. Bạn có chắc không?"
-                  : "Leaving a full test submits your answers now and ends the attempt. You will not be able to continue. Are you sure?",
+                  : "Leaving a real exam submits your answers now and ends the attempt. You will not be able to continue. Are you sure?",
               )
             ) {
               void handleFinalSubmit();

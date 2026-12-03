@@ -11,20 +11,6 @@ const query = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/graphql/generated/hooks", () => ({
   useAdminOverviewQuery: () => query.result,
-  useAssessmentWorkloadQuery: () => ({
-    data: {
-      assessmentWorkload: {
-        drafts: 0,
-        rejected: 0,
-        pendingReview: 0,
-        published: 0,
-        needsReview: 0,
-        failed: 0,
-        completed: 0,
-      },
-    },
-    loading: false,
-  }),
 }));
 
 function overview(content: unknown[], pendingReviewTotal = 0) {
@@ -76,6 +62,47 @@ describe("AdminOverviewView", () => {
       "href",
       "/admin/content?kind=QUIZ&status=PENDING_REVIEW",
     );
+  });
+
+  // Writing and Speaking are questions inside exam papers now: the rows say so
+  // and lead to the exam list, which has no status in its address.
+  it("labels Writing and Speaking as exam-paper questions and links the exam list", () => {
+    query.result = {
+      loading: false,
+      data: overview(
+        [
+          {
+            kind: "WRITING_ASSESSMENT",
+            drafts: 1,
+            pendingReview: 2,
+            published: 3,
+          },
+          {
+            kind: "SPEAKING_ASSESSMENT",
+            drafts: 0,
+            pendingReview: 4,
+            published: 0,
+          },
+        ],
+        6,
+      ),
+    };
+    renderView();
+
+    const writing = screen
+      .getByText(/câu Writing trong đề thi đang chờ duyệt/)
+      .closest("a");
+    expect(writing).toHaveAttribute("href", "/admin/exams");
+    const speaking = screen
+      .getByText(/câu Speaking trong đề thi đang chờ duyệt/)
+      .closest("a");
+    expect(speaking).toHaveAttribute("href", "/admin/exams");
+    expect(
+      screen.getByText("Câu Writing trong đề thi").closest("a"),
+    ).toHaveAttribute("href", "/admin/exams");
+    expect(
+      screen.getByText("Câu Speaking trong đề thi").closest("a"),
+    ).toHaveAttribute("href", "/admin/exams");
   });
 
   // Imported content lands as drafts; an overview that said "nothing to do"

@@ -28,6 +28,7 @@ import {
   newFolderImportSession,
   type ImportProgress,
 } from "../../../import/importExamFolder";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { FolderPreview } from "./FolderPreview";
 
 export function ExamImportView() {
@@ -107,6 +108,14 @@ export function ExamImportView() {
                 "Chưa nhập xong. Các file đã tải và nháp hiện tại được giữ để bạn tiếp tục. Kiểm tra kết nối hoặc mở nháp để sửa.",
                 "Import is incomplete. Uploaded files and the current draft are retained so you can continue. Check the connection or open the draft to edit.",
               ),
+        // The backend's own refusal (a missing submission window, a question
+        // without its task type...), in words the author can act on.
+        ...(error instanceof AuthoringError &&
+        ADMIN_EXAM_ERROR_MESSAGES[error.code]
+          ? [
+              `${error.code}: ${ADMIN_EXAM_ERROR_MESSAGES[error.code][isVi ? "vi" : "en"]}`,
+            ]
+          : []),
         ...(error instanceof AuthoringError
           ? Object.entries(error.fields).map(
               ([field, message]) => `${field}: ${message}`,

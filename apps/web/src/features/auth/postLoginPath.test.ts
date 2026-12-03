@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { postLoginPath } from "./postLoginPath";
 it("restores the bookmarked path including the query", () => {
-  expect(
-    postLoginPath("LEARNER", "?next=%2Fexams%2Fone%3FfullTestSitting%3Done"),
-  ).toBe("/exams/one?fullTestSitting=one");
+  expect(postLoginPath("LEARNER", "?next=%2Fexams%2Fone%3Fpart%3Done")).toBe(
+    "/exams/one?part=one",
+  );
 });
 it.each([
   "https://evil.example",

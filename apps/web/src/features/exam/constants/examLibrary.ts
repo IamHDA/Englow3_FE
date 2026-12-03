@@ -9,11 +9,6 @@ export type ExamTypeTab = {
   name: string;
   certificateType?: CertificateType;
   certificateVariant?: CertificateVariant;
-  /**
-   * IELTS has no stand-alone papers: the tab lists full tests - four skills,
-   * one band - rather than the paper catalogue (D-IELTS-11).
-   */
-  fullTests?: boolean;
 };
 
 export const EXAM_TYPE_TABS: ExamTypeTab[] = [
@@ -29,28 +24,14 @@ export const EXAM_TYPE_TABS: ExamTypeTab[] = [
     name: "IELTS Academic",
     certificateType: "IELTS" as CertificateType,
     certificateVariant: "ACADEMIC" as CertificateVariant,
-    fullTests: true,
   },
   {
     id: "ielts_general",
     name: "IELTS General",
     certificateType: "IELTS" as CertificateType,
     certificateVariant: "GENERAL" as CertificateVariant,
-    fullTests: true,
   },
 ];
-
-/** The library tab holding a variant's IELTS full tests. */
-export function ieltsTabId(variant: CertificateVariant | string): string {
-  return variant === "GENERAL" ? "ielts_general" : "ielts_academic";
-}
-
-/** A tab id from the address bar, kept only when it names a real tab. */
-export function knownTabId(value: string | null | undefined): string {
-  return EXAM_TYPE_TABS.some((tab) => tab.id === value)
-    ? (value as string)
-    : "all";
-}
 
 export type FilterOption<T> = {
   value: T | "ALL";
@@ -84,12 +65,6 @@ export const STATUS_OPTIONS: FilterOption<string>[] = [
 
 export type SortKey = "NEWEST" | "LEVEL_ASC" | "LEVEL_DESC" | "SCORE_DESC";
 
-/**
- * How an IELTS tab orders its full tests. They carry no level and are not
- * paged by the server, so they have their own keys, applied in the browser.
- */
-export type FullTestSortKey = "NEWEST" | "TITLE_ASC" | "BAND_DESC";
-
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "NEWEST", label: "Mới nhất" },
   { value: "LEVEL_ASC", label: "Độ khó: Dễ → Khó" },
@@ -111,14 +86,12 @@ export function getExamTypeTabs(allExamsLabel?: string): ExamTypeTab[] {
       name: "IELTS Academic",
       certificateType: "IELTS" as CertificateType,
       certificateVariant: "ACADEMIC" as CertificateVariant,
-      fullTests: true,
     },
     {
       id: "ielts_general",
       name: "IELTS General",
       certificateType: "IELTS" as CertificateType,
       certificateVariant: "GENERAL" as CertificateVariant,
-      fullTests: true,
     },
   ];
 }
@@ -193,22 +166,5 @@ export function getSortOptions(
     { value: "LEVEL_ASC", label: levelAscLabel || "Độ khó: Dễ → Khó" },
     { value: "LEVEL_DESC", label: levelDescLabel || "Độ khó: Khó → Dễ" },
     { value: "SCORE_DESC", label: scoreDescLabel || "Điểm cao nhất" },
-  ];
-}
-
-export function getFullTestSortOptions(
-  isVi: boolean,
-  newestLabel?: string,
-): { value: FullTestSortKey; label: string }[] {
-  return [
-    { value: "NEWEST", label: newestLabel || (isVi ? "Mới nhất" : "Newest") },
-    {
-      value: "TITLE_ASC",
-      label: isVi ? "Tên: A → Z" : "Title: A → Z",
-    },
-    {
-      value: "BAND_DESC",
-      label: isVi ? "Band cao nhất" : "Highest band",
-    },
   ];
 }
