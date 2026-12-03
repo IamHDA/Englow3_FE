@@ -14,7 +14,6 @@ export type TutorConversationSummaryResponse =
     useLearningContext: boolean;
     quizAttemptId?: string | null;
     quizQuestionId?: string | null;
-    assessmentAttemptId?: string | null;
     examAttemptId?: string | null;
     examQuestionId?: string | null;
   };

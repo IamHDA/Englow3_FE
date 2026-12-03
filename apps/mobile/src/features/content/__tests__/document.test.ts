@@ -103,7 +103,7 @@ describe("authoring documents", () => {
 
   it("knows the authoring kinds", () => {
     expect(isAuthoringKind("EXAM")).toBe(true);
-    expect(isAuthoringKind("ASSESSMENT_TASK")).toBe(false);
+    expect(isAuthoringKind("UNKNOWN")).toBe(false);
   });
 });
 
