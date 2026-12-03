@@ -12,6 +12,9 @@ export const TIMER_CRITICAL_THRESHOLD_SECONDS = 60;
 /** Local storage prefix for saving exam attempts during sitting */
 export const EXAM_LOCAL_STORAGE_PREFIX = "englow3_exam_attempt_";
 
+/** How often the sitting asks for the result once the server has closed the attempt */
+export const RESULT_POLL_INTERVAL_MS = 3_000;
+
 export type PaletteQuestionStatus =
   "answered" | "flagged" | "unanswered" | "current";
 

@@ -5,6 +5,8 @@ import { backendCodeOf } from "@/shared/network/loadError";
 import { toAnswerInputs, type ExamAnswers } from "../examAnswers";
 
 type Answers = ExamAnswers;
+export type ExamAutosaveStatus =
+  "idle" | "saving" | "saved" | "error" | "conflict";
 type Active = {
   id: string;
   version: number;
@@ -16,9 +18,7 @@ type Active = {
 export function useExamAutosave(id: string | null, answers: Answers) {
   const [save] = useSaveExamDraftMutation();
   const active = useRef<Active | null>(null);
-  const [status, setStatus] = useState<
-    "idle" | "saving" | "saved" | "error" | "conflict"
-  >("idle");
+  const [status, setStatus] = useState<ExamAutosaveStatus>("idle");
   useEffect(
     () => () => {
       active.current = null;

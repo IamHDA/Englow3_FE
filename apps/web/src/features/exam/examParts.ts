@@ -1,7 +1,15 @@
 import type { FlatQuestionItem } from "./components/blocks/QuestionPalette";
 import { questionAnchorId, questionSetAnchorId } from "./constants/examSitting";
-import { isExamAnswerPresent, type ExamAnswers } from "./examAnswers";
-import type { ExamPaper, ExamPaperQuestionSet } from "./types";
+import {
+  isExamAnswerPresent,
+  questionNumberLabel,
+  type ExamAnswers,
+} from "./examAnswers";
+import type {
+  ExamPaper,
+  ExamPaperQuestion,
+  ExamPaperQuestionSet,
+} from "./types";
 
 /** One part of the paper, as the part tabs and the palette list it. */
 export type ExamPartEntry = {
@@ -15,6 +23,47 @@ export type ExamPartEntry = {
   firstIndex: number;
   questions: FlatQuestionItem[];
 };
+
+/** The paper's questions, flattened in paper order, with the two lookups on them. */
+export type FlatPaper = {
+  flatQuestions: FlatQuestionItem[];
+  questionById: Map<string, ExamPaperQuestion>;
+  /** Where a question sits in `flatQuestions`. */
+  indexByQuestionId: Map<string, number>;
+};
+
+/**
+ * Every question of the paper, section by section, part by part, set by set,
+ * numbered by its position in that order - the order the learner moves through
+ * it, and the one the palette lists.
+ */
+export function flattenPaper(paper: ExamPaper | null | undefined): FlatPaper {
+  const flatQuestions: FlatQuestionItem[] = [];
+  const questionById = new Map<string, ExamPaperQuestion>();
+  const indexByQuestionId = new Map<string, number>();
+  paper?.sections.forEach((section, sectionIndex) => {
+    section.parts.forEach((part, partIndex) => {
+      part.questionSets.forEach((set, questionSetIndex) => {
+        set.questions.forEach((question) => {
+          const globalIndex = flatQuestions.length;
+          flatQuestions.push({
+            globalIndex,
+            sectionIndex,
+            partIndex,
+            questionSetIndex,
+            questionId: question.id,
+            sectionType: section.sectionType,
+            partTitle: part.title,
+            label: questionNumberLabel(question),
+          });
+          questionById.set(question.id, question);
+          indexByQuestionId.set(question.id, globalIndex);
+        });
+      });
+    });
+  });
+  return { flatQuestions, questionById, indexByQuestionId };
+}
 
 /**
  * The paper's questions grouped by the part they belong to, in paper order. A
