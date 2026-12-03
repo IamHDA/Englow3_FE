@@ -46,6 +46,7 @@ import { ProductiveAnswerResult } from "../../blocks/ProductiveAnswerResult";
 import { SittingResultSummary } from "../../blocks/SittingResultSummary";
 import { SectionSittingSkeleton } from "./SectionSittingSkeleton";
 export function SectionSittingView({ attemptId }: { attemptId: string }) {
+  const { isVi } = useLanguage();
   const [initial, setInitial] = useState<SectionSitting | null>(null),
     [error, setError] = useState(false);
   useEffect(() => {
@@ -67,8 +68,10 @@ export function SectionSittingView({ attemptId }: { attemptId: string }) {
         <Loaded key={attemptId} initial={initial} />
       ) : error ? (
         <Alert color="red">
-          Không mở được lượt thi.{" "}
-          <Button onClick={() => window.location.reload()}>Thử lại</Button>
+          {isVi ? "Không mở được lượt thi." : "Could not open this attempt."}{" "}
+          <Button onClick={() => window.location.reload()}>
+            {isVi ? "Thử lại" : "Try again"}
+          </Button>
         </Alert>
       ) : (
         <SectionSittingSkeleton />

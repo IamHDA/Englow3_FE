@@ -131,3 +131,27 @@ describe("loading older messages", () => {
     expect(viewport.scrollTop).toBe(400);
   });
 });
+
+describe("for a learner who asked their system for less motion", () => {
+  it("jumps instead of scrolling smoothly, also when they ask to scroll down", () => {
+    const reduced = vi
+      .spyOn(window, "matchMedia")
+      .mockReturnValue({ matches: true } as MediaQueryList);
+    try {
+      const { rerender, scrollIntoView, nextFrame, result } = setup();
+      rerender({ messageCount: 2, waiting: false, id: "c1" });
+      nextFrame();
+      expect(scrollIntoView).toHaveBeenLastCalledWith({
+        behavior: "auto",
+        block: "nearest",
+      });
+      act(() => result.current.scrollToBottom());
+      expect(scrollIntoView).toHaveBeenLastCalledWith({
+        behavior: "auto",
+        block: "nearest",
+      });
+    } finally {
+      reduced.mockRestore();
+    }
+  });
+});
