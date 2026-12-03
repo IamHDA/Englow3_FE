@@ -39,7 +39,7 @@ const WRITING = "WRITING";
 export function awaitingLabel({ place }: AwaitingAnswer): string {
   if (!place) return "Bài làm";
   if (place.sectionType === WRITING)
-    return writingTaskOf(place.numberFrom) === "TASK_1"
+    return writingTaskOf(place) === "TASK_1"
       ? "Writing Task 1"
       : "Writing Task 2";
   return `Speaking câu ${place.numberFrom}`;

@@ -1329,6 +1329,12 @@ export type ExamQuestion = {
   questionCategory?: Maybe<Scalars['String']['output']>;
   questionType: ExamQuestionType;
   skillType: Scalars['String']['output'];
+  /**
+   * TASK_1 or TASK_2 on a WRITTEN_RESPONSE question, PART_1, PART_2 or PART_3 on
+   * a SPOKEN_RESPONSE question; null on any other. Labels the result screen's
+   * first Writing criterion (Task Achievement or Task Response).
+   */
+  taskType?: Maybe<ExamTaskType>;
 };
 
 export type ExamQuestionSet = {
@@ -1409,6 +1415,18 @@ export enum ExamStatus {
   PENDING_REVIEW = 'PENDING_REVIEW',
   PUBLISHED = 'PUBLISHED',
   REJECTED = 'REJECTED'
+}
+
+/**
+ * Which task a Writing or Speaking question is. Only the label: the rubric and
+ * the sample answer never reach the learner.
+ */
+export enum ExamTaskType {
+  PART_1 = 'PART_1',
+  PART_2 = 'PART_2',
+  PART_3 = 'PART_3',
+  TASK_1 = 'TASK_1',
+  TASK_2 = 'TASK_2'
 }
 
 export enum ExamType {

@@ -246,6 +246,18 @@ export const examTypeDefs = /* GraphQL */ `
     MATCHING
   }
 
+  """
+  Which task a Writing or Speaking question is. Only the label: the rubric and
+  the sample answer never reach the learner.
+  """
+  enum ExamTaskType {
+    TASK_1
+    TASK_2
+    PART_1
+    PART_2
+    PART_3
+  }
+
   type ExamQuestion {
     id: ID!
     questionType: ExamQuestionType!
@@ -275,6 +287,12 @@ export const examTypeDefs = /* GraphQL */ `
     choice or matching question, 0 on a TEXT_ENTRY question.
     """
     choiceLimit: Int!
+    """
+    TASK_1 or TASK_2 on a WRITTEN_RESPONSE question, PART_1, PART_2 or PART_3 on
+    a SPOKEN_RESPONSE question; null on any other. Labels the result screen's
+    first Writing criterion (Task Achievement or Task Response).
+    """
+    taskType: ExamTaskType
   }
 
   """

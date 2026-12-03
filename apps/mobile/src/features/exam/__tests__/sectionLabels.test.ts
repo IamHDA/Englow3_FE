@@ -11,8 +11,8 @@ const paper = {
           questionSets: [
             {
               questions: [
-                { id: "w1", numberFrom: 1 },
-                { id: "w2", numberFrom: 2 },
+                { id: "w1", numberFrom: 1, taskType: "TASK_1" },
+                { id: "w2", numberFrom: 2, taskType: "TASK_2" },
               ],
             },
           ],
@@ -21,7 +21,13 @@ const paper = {
     },
     {
       sectionType: "SPEAKING",
-      parts: [{ questionSets: [{ questions: [{ id: "s3", numberFrom: 3 }] }] }],
+      parts: [
+        {
+          questionSets: [
+            { questions: [{ id: "s3", numberFrom: 3, taskType: "PART_1" }] },
+          ],
+        },
+      ],
     },
   ],
 };
@@ -36,6 +42,31 @@ describe("awaitingLabel", () => {
       "Writing Task 1",
       "Writing Task 2",
       "Speaking câu 3",
+    ]);
+  });
+
+  it("names a Writing answer by its task type, not by its number", () => {
+    const practice = {
+      sections: [
+        {
+          sectionType: "WRITING",
+          parts: [
+            {
+              questionSets: [
+                {
+                  questions: [
+                    { id: "only", numberFrom: 1, taskType: "TASK_2" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const waiting = [{ questionId: "only", gradingStatus: "AWAITING_MARKS" }];
+    expect(awaitingAnswers(waiting, practice).map(awaitingLabel)).toEqual([
+      "Writing Task 2",
     ]);
   });
 
