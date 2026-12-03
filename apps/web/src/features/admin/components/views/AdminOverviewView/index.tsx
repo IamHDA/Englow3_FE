@@ -34,7 +34,6 @@ import {
 import { useAdminOverviewQuery } from "@/lib/graphql/generated/hooks";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { AssessmentWorkloadPanel } from "../StaffHomeView";
 
 type StatCardProps = {
   label: string;
@@ -154,8 +153,6 @@ export function AdminOverviewView() {
     <Page>
       <Stack gap="lg">
         <PageHeader title={tr("Tổng quan", "Overview")} />
-
-        <AssessmentWorkloadPanel />
 
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
           <StatCard

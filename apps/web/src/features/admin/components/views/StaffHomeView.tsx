@@ -1,128 +1,9 @@
 "use client";
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Group,
-  SimpleGrid,
-  Skeleton,
-  Stack,
-  Text,
-} from "@mantine/core";
+import { Badge, Button, Card, SimpleGrid, Stack, Text } from "@mantine/core";
 import Link from "next/link";
-import { useAssessmentWorkloadQuery } from "@/lib/graphql/generated/hooks";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { Page, PageHeader } from "@/shared/components/Page";
 
-export function AssessmentWorkloadPanel({
-  staff = false,
-}: {
-  staff?: boolean;
-}) {
-  const { isVi } = useLanguage();
-  const query = useAssessmentWorkloadQuery({
-    fetchPolicy: "cache-and-network",
-  });
-  const data = query.data?.assessmentWorkload;
-  if (!data)
-    return query.error ? (
-      <Alert color="orange">
-        <Stack>
-          <Text>
-            {isVi
-              ? "Chưa tải được công việc Writing/Speaking."
-              : "Could not load Writing/Speaking workload."}
-          </Text>
-          <Button
-            variant="light"
-            loading={query.loading}
-            onClick={() => void query.refetch().catch(() => {})}
-          >
-            {isVi ? "Thử lại" : "Retry"}
-          </Button>
-        </Stack>
-      </Alert>
-    ) : (
-      <Skeleton height={200} />
-    );
-  const items = [
-    {
-      label: isVi ? "Bài chờ chấm" : "Awaiting grading",
-      count: data.needsReview,
-      url: "tab=submissions&attemptStatus=NEEDS_REVIEW",
-    },
-    {
-      label: isVi ? "Bài xử lý lỗi" : "Failed assessments",
-      count: data.failed,
-      url: "tab=submissions&attemptStatus=FAILED",
-    },
-    staff
-      ? {
-          label: isVi ? "Đề cần chỉnh sửa" : "Changes requested",
-          count: data.rejected,
-          url: "taskStatus=REJECTED",
-        }
-      : {
-          label: isVi ? "Đề chờ duyệt" : "Tasks awaiting approval",
-          count: data.pendingReview,
-          url: "taskStatus=PENDING_REVIEW",
-        },
-    {
-      label: isVi ? "Nháp chưa gửi" : "Unsubmitted drafts",
-      count: data.drafts,
-      url: "taskStatus=DRAFT",
-    },
-  ];
-  return (
-    <Stack gap="md">
-      <Group justify="space-between">
-        <Text fw={700}>
-          Writing & Speaking ·{" "}
-          {staff
-            ? isVi
-              ? "Đề bạn phụ trách"
-              : "Your tasks"
-            : isVi
-              ? "Toàn hệ thống"
-              : "All authors"}
-        </Text>
-        <Button component={Link} href="/admin/assessments/new" variant="light">
-          {isVi ? "Soạn đề mới" : "Create task"}
-        </Button>
-      </Group>
-      {query.error && (
-        <Alert color="orange">
-          {isVi
-            ? "Đang hiển thị số liệu cũ; tải lại để kiểm tra."
-            : "Showing previous counts; refresh to verify."}
-        </Alert>
-      )}
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
-        {items.map((item) => (
-          <Card
-            key={item.url}
-            component={Link}
-            href={`/admin/assessments?${item.url}`}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <Stack gap="sm">
-              <Text size="sm" c="dimmed">
-                {item.label}
-              </Text>
-              <Text fz={30} fw={700} c="navy.9">
-                {item.count}
-              </Text>
-              <Text size="sm" c="navy.8">
-                {isVi ? "Mở danh sách →" : "Open queue →"}
-              </Text>
-            </Stack>
-          </Card>
-        ))}
-      </SimpleGrid>
-    </Stack>
-  );
-}
 export function StaffHomeView() {
   const { isVi } = useLanguage();
   return (
@@ -137,11 +18,10 @@ export function StaffHomeView() {
           title={isVi ? "Công việc của tôi" : "My work"}
           description={
             isVi
-              ? "Ưu tiên bài đang chờ chấm và đề cần sửa. Tiếp tục từ đúng nơi bạn đã dừng."
-              : "Start with waiting submissions and requested changes. Continue where you left off."
+              ? "Soạn nội dung và đề thi, rồi chấm bài Writing/Speaking đang chờ. Tiếp tục từ đúng nơi bạn đã dừng."
+              : "Author content and exams, then grade the Writing/Speaking answers waiting for you. Continue where you left off."
           }
         />
-        <AssessmentWorkloadPanel staff />
         <SimpleGrid cols={{ base: 1, md: 2 }}>
           <Card>
             <Stack>
@@ -168,6 +48,21 @@ export function StaffHomeView() {
               </Text>
               <Button component={Link} href="/admin/exams" variant="default">
                 {isVi ? "Mở đề thi" : "Open exams"}
+              </Button>
+            </Stack>
+          </Card>
+          <Card>
+            <Stack>
+              <Text fw={700}>
+                {isVi ? "Chấm bài Writing/Speaking" : "Grade Writing/Speaking"}
+              </Text>
+              <Text size="sm" c="dimmed">
+                {isVi
+                  ? "Bài làm trong đề thi đang chờ người chấm và kiểm tra điểm."
+                  : "Answers in exam papers waiting for a grader and score checks."}
+              </Text>
+              <Button component={Link} href="/admin/gradings" variant="default">
+                {isVi ? "Mở hàng chờ chấm" : "Open grading queue"}
               </Button>
             </Stack>
           </Card>

@@ -9,7 +9,6 @@ type Words = { vi: string; en: string };
 export function contentHref(
   kind: RoadmapContentKind,
   contentId: string,
-  skill: string | null | undefined,
   examId?: string | null,
 ): string {
   switch (kind) {
@@ -26,10 +25,6 @@ export function contentHref(
       // practice of this one part straight away (`RoadmapItemLink`) and falls
       // back to this page when it cannot.
       return examId ? `/exams/${examId}` : "/exams";
-    case RoadmapContentKind.ASSESSMENT_TASK:
-      return skill === "WRITING"
-        ? `/study/writing/${contentId}`
-        : `/study/speaking/${contentId}`;
   }
 }
 
@@ -44,10 +39,6 @@ export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, Words> = {
   [RoadmapContentKind.EXAM_PART]: {
     vi: "Viết / Nói IELTS",
     en: "IELTS Writing / Speaking",
-  },
-  [RoadmapContentKind.ASSESSMENT_TASK]: {
-    vi: "Viết / Nói",
-    en: "Writing / Speaking",
   },
 };
 

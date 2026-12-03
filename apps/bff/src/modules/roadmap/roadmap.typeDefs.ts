@@ -30,8 +30,6 @@ export const roadmapTypeDefs = /* GraphQL */ `
     DICTATION_LESSON
     QUIZ
     SPEAKING_PROMPT
-    "Legacy: only in plans made before Writing/Speaking became exam parts. Never offered now."
-    ASSESSMENT_TASK
     "A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper."
     EXAM_PART
   }

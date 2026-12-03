@@ -6,7 +6,6 @@ import { AdjustmentReason, RoadmapContentKind } from "@/lib/graphql/generated";
 export function contentHref(
   kind: RoadmapContentKind,
   contentId: string,
-  skill: string | null | undefined,
   examId?: string | null,
 ): Href {
   switch (kind) {
@@ -36,10 +35,6 @@ export function contentHref(
       return examId
         ? { pathname: "/exams/[id]", params: { id: examId } }
         : "/exams";
-    case RoadmapContentKind.ASSESSMENT_TASK:
-      return skill === "WRITING"
-        ? { pathname: "/study/writing/[id]", params: { id: contentId } }
-        : { pathname: "/study/speaking/[id]", params: { id: contentId } };
   }
 }
 
@@ -49,7 +44,6 @@ export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, string> = {
   [RoadmapContentKind.QUIZ]: "Trắc nghiệm",
   [RoadmapContentKind.SPEAKING_PROMPT]: "Phát âm",
   [RoadmapContentKind.EXAM_PART]: "Viết / Nói IELTS",
-  [RoadmapContentKind.ASSESSMENT_TASK]: "Viết / Nói",
 };
 
 export const ADJUSTMENT_LABELS: Record<AdjustmentReason, string> = {

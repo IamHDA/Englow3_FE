@@ -1,8 +1,6 @@
 import { supportTypeDefs } from "../modules/support/support.typeDefs.js";
 import { supportResolvers } from "../modules/support/support.resolvers.js";
 import { dateScalar, dateTimeScalar } from "./scalars.js";
-import { assessmentResolvers } from "../modules/assessment/assessment.resolvers.js";
-import { assessmentTypeDefs } from "../modules/assessment/assessment.typeDefs.js";
 import { blogResolvers } from "../modules/blog/blog.resolvers.js";
 import { blogTypeDefs } from "../modules/blog/blog.typeDefs.js";
 import { chatResolvers } from "../modules/chat/chat.resolvers.js";
@@ -52,7 +50,6 @@ const rootTypeDefs = /* GraphQL */ `
 export const typeDefs = [
   rootTypeDefs,
   supportTypeDefs,
-  assessmentTypeDefs,
   // Declares UserWall, which userTypeDefs extends with the profile.
   friendshipTypeDefs,
   // Extends UserWall with the owner's posts.
@@ -79,7 +76,6 @@ export const resolvers = {
   Query: {
     health: () => "ok",
     ...supportResolvers.Query,
-    ...assessmentResolvers.Query,
     ...userResolvers.Query,
     ...friendshipResolvers.Query,
     ...blogResolvers.Query,
@@ -99,7 +95,6 @@ export const resolvers = {
   },
   Mutation: {
     ...supportResolvers.Mutation,
-    ...assessmentResolvers.Mutation,
     ...userResolvers.Mutation,
     ...friendshipResolvers.Mutation,
     ...blogResolvers.Mutation,

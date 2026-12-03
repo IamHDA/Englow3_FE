@@ -476,14 +476,16 @@ it("treats an unassessed study context as a definite refusal and preserves the c
   );
   const { result } = renderHook(() => useTutorChat(undefined, "learner"));
   const id = "c60bcb3a-a40a-48db-9681-6a176d65cf0f";
+  const questionId = "5b0f7a7e-1d65-4a4f-8f0e-7a3b1f1b2c9d";
   await act(async () => {
     expect(
       await result.current.send("Explain my feedback", "GENERAL", false, {
-        assessmentAttemptId: id,
+        examAttemptId: id,
+        examQuestionId: questionId,
       }),
     ).toBe(false);
   });
-  expect(api.send.mock.calls[0][0].variables.assessmentAttemptId).toBe(id);
+  expect(api.send.mock.calls[0][0].variables.examAttemptId).toBe(id);
   expect(result.current.unconfirmed).toBe(false);
   expect(result.current.error).toContain("chưa có kết quả chấm");
 });

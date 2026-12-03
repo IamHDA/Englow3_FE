@@ -15,12 +15,8 @@ export interface NavTranslations {
   study: string;
   exams: string;
   aiTutor: string;
-  writingDesc: string;
-  speakingDesc: string;
   pronunciation: string;
   pronunciationDesc: string;
-  myWork: string;
-  myWorkDesc: string;
   flashcards: string;
   flashcardsDesc: string;
   dictation: string;

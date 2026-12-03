@@ -76,13 +76,9 @@ export const en: AppTranslations = {
     study: "Study",
     exams: "Mock Exams",
     aiTutor: "AI Tutor",
-    writingDesc: "Answer writing tasks and receive criterion feedback",
-    speakingDesc: "Answer speaking tasks and receive an assessment",
     pronunciation: "Pronunciation",
     pronunciationDesc:
       "Record a prompt, receive a score and practise individual sounds",
-    myWork: "My work",
-    myWorkDesc: "Resume drafts, track reviews and read results",
     flashcards: "Flashcards",
     flashcardsDesc: "3D cards tailored to your memory retention",
     dictation: "Dictation",

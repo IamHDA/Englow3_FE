@@ -33,7 +33,7 @@ export function RoadmapItemLink({
   children,
 }: RoadmapItemLinkProps) {
   const practice = useStartExamPartPractice();
-  const href = contentHref(item.kind, item.contentId, item.skill, item.examId);
+  const href = contentHref(item.kind, item.contentId, item.examId);
   const startsPractice =
     item.kind === RoadmapContentKind.EXAM_PART && item.examId != null;
   const examId = item.examId;

@@ -1,7 +1,6 @@
 import { SupportApi } from "../modules/support/support.api.js";
 import type { ExpressContextFunctionArgument } from "@as-integrations/express4";
 import { GraphQLError } from "graphql";
-import { AssessmentApi } from "../modules/assessment/assessment.api.js";
 
 import { BlogApi } from "../modules/blog/blog.api.js";
 import { ChatApi } from "../modules/chat/chat.api.js";
@@ -29,7 +28,6 @@ export type GraphQLContext = {
   requireToken: () => string;
   apis: {
     supportApi: SupportApi;
-    assessmentApi: AssessmentApi;
     userApi: UserApi;
     onboardingApi: OnboardingApi;
     examApi: ExamApi;
@@ -71,7 +69,6 @@ export async function createContext({
     },
     apis: {
       supportApi: new SupportApi(client),
-      assessmentApi: new AssessmentApi(client),
       userApi: new UserApi(client),
       onboardingApi: new OnboardingApi(client),
       examApi: new ExamApi(client),
