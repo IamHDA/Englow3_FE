@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { nextAudioSource, type HeldAudioSource } from "@englow3/contracts";
 import {
   AudioModule,
   setAudioModeAsync,
@@ -98,7 +99,11 @@ export function PlayButton({
   );
 }
 
-/** Play/pause with progress for a longer clip (dictation, listening sections). */
+/**
+ * Play/pause with progress for a longer clip (dictation, listening sections).
+ * A link signed again for the same recording (a sitting is re-read every 10 seconds)
+ * does not swap the player's source; see `nextAudioSource`.
+ */
 export function ClipPlayer({
   url,
   rates = [0.75, 1],
@@ -107,6 +112,7 @@ export function ClipPlayer({
   rates?: number[];
 }) {
   const audio = useAudio();
+  const held = useRef<HeldAudioSource | null>(null);
   const [rate, setRate] = useState(1);
   const { playing, currentTime, duration } = audio.status;
 
@@ -115,7 +121,11 @@ export function ClipPlayer({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={playing ? "Tạm dừng" : "Phát"}
-        onPress={() => (playing ? audio.pause() : void audio.play(url, rate))}
+        onPress={() => {
+          if (playing) return audio.pause();
+          held.current = nextAudioSource(held.current, url, Date.now(), false);
+          void audio.play(held.current?.url, rate);
+        }}
         style={styles.clipButton}
       >
         <Ionicons

@@ -8,7 +8,6 @@ import {
   Card,
   Checkbox,
   Group,
-  Loader,
   Select,
   Stack,
   Text,
@@ -18,28 +17,34 @@ import {
   Image,
 } from "@mantine/core";
 import {
-  gradingFeedback,
+  awaitingAnswers,
   createSectionDraftWriter,
   isSubmittedAnswers,
+  writingTaskOf,
   type RecordingTicket,
   type SectionSitting,
   type SectionType,
   type SubmittedAnswer,
 } from "@englow3/contracts";
 import { useAttemptPaperQuery } from "@/lib/graphql/generated/hooks";
+import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
 import { useAuth } from "@/features/auth";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAudioRecorder } from "@/shared/audio/useAudioRecorder";
-import { rest, RestError } from "@/shared/network/rest";
+import { rest } from "@/shared/network/rest";
 import { Page } from "@/shared/components/Page";
+import { StableAudio } from "@/shared/components/StableAudio";
+import {
+  SECTION_STATUS_LABELS,
+  SECTION_TYPE_LABELS,
+  SITTING_POLL_INTERVAL_MS,
+  SITTING_STATUS_LABELS,
+} from "../../../constants/sectionSitting";
 import { useExamTimer } from "../../../hooks/useExamTimer";
-
-const labels: Record<SectionType, string> = {
-  LISTENING: "Nghe",
-  READING: "Đọc",
-  WRITING: "Viết",
-  SPEAKING: "Nói",
-};
+import { sectionErrorMessage } from "../../../sectionErrors";
+import { ProductiveAnswerResult } from "../../blocks/ProductiveAnswerResult";
+import { SittingResultSummary } from "../../blocks/SittingResultSummary";
+import { SectionSittingSkeleton } from "./SectionSittingSkeleton";
 export function SectionSittingView({ attemptId }: { attemptId: string }) {
   const [initial, setInitial] = useState<SectionSitting | null>(null),
     [error, setError] = useState(false);
@@ -66,7 +71,7 @@ export function SectionSittingView({ attemptId }: { attemptId: string }) {
           <Button onClick={() => window.location.reload()}>Thử lại</Button>
         </Alert>
       ) : (
-        <Loader aria-label="Đang mở lượt thi" />
+        <SectionSittingSkeleton />
       )}
     </Page>
   );
@@ -78,7 +83,9 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const [data, setData] = useState(initial),
     [selected, setSelected] = useState<SectionType | null>(null),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState<string | null>(null);
+    [error, setError] = useState<{ message: string; save: boolean } | null>(
+      null,
+    );
   const pending = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefix = `/exam-attempts/${data.attemptId}`;
@@ -101,12 +108,13 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     isActive: current?.status === "IN_PROGRESS",
     onExpire: () => {
       void load().catch(() =>
-        setError(
-          tr(
+        setError({
+          message: tr(
             "Chưa cập nhật được trạng thái hết giờ. Thử tải lại.",
             "Could not refresh the expired section. Retry.",
           ),
-        ),
+          save: false,
+        }),
       );
     },
   });
@@ -120,7 +128,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         );
     },
     ["IN_PROGRESS", "AWAITING_GRADES"].includes(data.status),
-    10000,
+    SITTING_POLL_INTERVAL_MS,
   );
   useEffect(
     () => () => {
@@ -128,16 +136,12 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     },
     [],
   );
-  function explain(failure: unknown) {
-    return failure instanceof RestError && failure.code === "EXAM_DRAFT_CHANGED"
-      ? tr(
-          "Bản nháp đã thay đổi trên thiết bị khác. Tải lại rồi chọn bản cần khôi phục.",
-          "The draft changed on another device. Reload and choose which draft to restore.",
-        )
-      : tr(
-          "Chưa lưu được thay đổi. Nội dung vẫn được giữ trên máy nếu bộ nhớ khả dụng. Kiểm tra mạng rồi thử lại.",
-          "Changes could not be saved. Your device keeps a recovery copy when storage is available. Check the connection and retry.",
-        );
+  function explain(failure: unknown, context: "save" | "open" = "save") {
+    return {
+      message: sectionErrorMessage(failure, isVi, context),
+      // Only a failed save is helped by saving again.
+      save: context === "save",
+    };
   }
   async function flush() {
     if (timer.current) clearTimeout(timer.current);
@@ -188,7 +192,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setData(next);
       setSelected(type);
     } catch (failure) {
-      setError(explain(failure));
+      setError(explain(failure, action === "open" ? "open" : "save"));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -206,18 +210,16 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const section = paper.data?.attemptPaper.sections.find(
     (s) => s.sectionType === selected,
   );
+  const awaiting = awaitingAnswers(data.answers, paper.data?.attemptPaper);
   return (
     <Stack gap="lg">
       <Title order={1}>{data.title}</Title>
       <Group>
         <Badge>
-          {data.status === "AWAITING_GRADES"
-            ? tr("Đang chờ chấm", "Awaiting grades")
-            : data.status === "SCORED"
-              ? tr("Đã chấm", "Scored")
-              : data.status === "EXPIRED"
-                ? tr("Đã hết hạn", "Expired")
-                : tr("Đang làm bài", "In progress")}
+          {tr(
+            SITTING_STATUS_LABELS[data.status].vi,
+            SITTING_STATUS_LABELS[data.status].en,
+          )}
         </Badge>
         <Text size="sm">
           {tr("Hạn nộp", "Submission deadline")}:{" "}
@@ -232,27 +234,24 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           "Each section has its own clock. Leaving the page does not pause it. At expiry the last accepted draft is submitted.",
         )}
       </Text>
-      {data.overallBand != null ? (
-        <Alert>
-          {tr("Band ước tính", "Estimated band")}: {data.overallBand}{" "}
-          {data.status !== "SCORED"
-            ? tr(
-                "· tạm thời từ các phần đã có điểm",
-                "· provisional, from graded sections",
-              )
-            : ""}
-        </Alert>
-      ) : null}
+      <SittingResultSummary
+        overallBand={data.overallBand}
+        estimated={data.estimated}
+        gradingDeadlineAt={data.gradingDeadlineAt}
+        awaiting={awaiting}
+      />
       {error ? (
         <Alert color="red">
-          {error}
+          {error.message}
           <Group mt="sm">
-            <Button
-              variant="light"
-              onClick={() => void flush().catch((f) => setError(explain(f)))}
-            >
-              {tr("Lưu lại", "Retry save")}
-            </Button>
+            {error.save ? (
+              <Button
+                variant="light"
+                onClick={() => void flush().catch((f) => setError(explain(f)))}
+              >
+                {tr("Lưu lại", "Retry save")}
+              </Button>
+            ) : null}
             <Button variant="subtle" onClick={() => window.location.reload()}>
               {tr("Tải lại", "Reload")}
             </Button>
@@ -263,13 +262,26 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         {data.sections.map((s) => (
           <Card withBorder key={s.id}>
             <Stack gap="xs">
-              <Text fw={600}>{isVi ? labels[s.type] : s.type}</Text>
-              <Text size="sm">{s.status}</Text>
-              {s.band != null ? (
-                <Text>
-                  {tr("Điểm ước tính", "Estimated band")}: {s.band}
+              <Text fw={600}>
+                {tr(
+                  SECTION_TYPE_LABELS[s.type].vi,
+                  SECTION_TYPE_LABELS[s.type].en,
+                )}
+              </Text>
+              <Group gap="xs">
+                <Text size="sm">
+                  {tr(
+                    SECTION_STATUS_LABELS[s.status].vi,
+                    SECTION_STATUS_LABELS[s.status].en,
+                  )}
                 </Text>
-              ) : null}
+                {awaiting.some((a) => a.place?.sectionType === s.type) ? (
+                  <Badge variant="light" color="yellow">
+                    {tr("Đang chấm", "Marking")}
+                  </Badge>
+                ) : null}
+              </Group>
+              {s.band != null ? <Text>Band: {s.band.toFixed(1)}</Text> : null}
               <Button
                 disabled={busy}
                 variant={selected === s.type ? "filled" : "light"}
@@ -309,14 +321,6 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           onSubmit={(answers) => void act(current.type, "submit", answers)}
           onBusy={setBusy}
         />
-      ) : null}
-      {data.status === "AWAITING_GRADES" ? (
-        <Text>
-          {tr(
-            "Bài viết/nói đang chờ AI hoặc giáo viên chấm. Bạn có thể rời trang và quay lại xem kết quả.",
-            "Writing and speaking are awaiting AI or teacher review. You can leave and return for the results.",
-          )}
-        </Text>
       ) : null}
     </Stack>
   );
@@ -388,7 +392,8 @@ function SectionEditor({
     // One recovery read for this section; background polling never replaces a local edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  const locked = busy || state.status !== "IN_PROGRESS" || remaining <= 0;
+  const handedIn = state.status !== "IN_PROGRESS";
+  const locked = busy || handedIn || remaining <= 0;
   function update(next: SubmittedAnswer[]) {
     setAnswers(next);
     onChange(next);
@@ -422,7 +427,10 @@ function SectionEditor({
   return (
     <Stack>
       <Title order={2}>
-        {isVi ? labels[state.type] : state.type}
+        {tr(
+          SECTION_TYPE_LABELS[state.type].vi,
+          SECTION_TYPE_LABELS[state.type].en,
+        )}
         {state.status === "IN_PROGRESS"
           ? ` · ${Math.floor(Math.max(0, remaining) / 60)}:${String(Math.max(0, remaining) % 60).padStart(2, "0")}`
           : ""}
@@ -506,7 +514,25 @@ function SectionEditor({
                       <Text fw={500}>
                         {q.numberFrom}. {q.content}
                       </Text>
-                      {q.questionType === "WRITTEN_RESPONSE" ? (
+                      {handedIn &&
+                      (q.questionType === ExamQuestionType.WRITTEN_RESPONSE ||
+                        q.questionType === ExamQuestionType.SPOKEN_RESPONSE) ? (
+                        <ProductiveAnswerResult
+                          kind={
+                            q.questionType === ExamQuestionType.WRITTEN_RESPONSE
+                              ? "WRITING"
+                              : "SPEAKING"
+                          }
+                          task={
+                            q.questionType === ExamQuestionType.WRITTEN_RESPONSE
+                              ? writingTaskOf(q.numberFrom)
+                              : null
+                          }
+                          result={result}
+                          maxRawScore={q.maxRawScore}
+                        />
+                      ) : q.questionType ===
+                        ExamQuestionType.WRITTEN_RESPONSE ? (
                         <>
                           <Textarea
                             aria-label={tr("Bài viết", "Written answer")}
@@ -533,7 +559,8 @@ function SectionEditor({
                             {tr("từ", "words")}
                           </Text>
                         </>
-                      ) : q.questionType === "SPOKEN_RESPONSE" ? (
+                      ) : q.questionType ===
+                        ExamQuestionType.SPOKEN_RESPONSE ? (
                         <SectionRecorder
                           storageKey={`${key}:${q.id}`}
                           limit={part.orderNo === 2 ? 120 : 180}
@@ -555,7 +582,7 @@ function SectionEditor({
                           attemptId={attemptId}
                           questionId={q.id}
                         />
-                      ) : q.questionType === "TEXT_ENTRY" ? (
+                      ) : q.questionType === ExamQuestionType.TEXT_ENTRY ? (
                         <TextInput
                           aria-label={`${q.numberFrom}`}
                           maxLength={200}
@@ -565,7 +592,7 @@ function SectionEditor({
                             change(q.id, { textAnswer: e.currentTarget.value })
                           }
                         />
-                      ) : q.questionType === "MATCHING" ? (
+                      ) : q.questionType === ExamQuestionType.MATCHING ? (
                         <Select
                           label={tr("Chọn đáp án", "Answer")}
                           value={answer?.selectedOptionIds[0] ?? null}
@@ -592,7 +619,8 @@ function SectionEditor({
                               const chosen = answer?.selectedOptionIds ?? [];
                               change(q.id, {
                                 selectedOptionIds:
-                                  q.questionType === "SINGLE_CHOICE"
+                                  q.questionType ===
+                                  ExamQuestionType.SINGLE_CHOICE
                                     ? [option.id]
                                     : chosen.includes(option.id)
                                       ? chosen.filter((id) => id !== option.id)
@@ -604,9 +632,6 @@ function SectionEditor({
                           />
                         ))
                       )}
-                      {result?.report ? (
-                        <Feedback json={result.report} />
-                      ) : null}
                     </Stack>
                   );
                 })}
@@ -644,6 +669,8 @@ function SectionRecorder({
   attemptId: string;
   questionId: string;
 }) {
+  const { isVi } = useLanguage();
+  const tr = (vi: string, en: string) => (isVi ? vi : en);
   const audio = useAudioRecorder(storageKey, limit);
   const [error, setError] = useState<string | null>(null),
     [sending, setSending] = useState(false);
@@ -678,7 +705,10 @@ function SectionRecorder({
       onUploaded(ticket.uploadId);
     } catch {
       setError(
-        "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
+        tr(
+          "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
+          "The recording could not be saved. Check the connection and the time left, then retry.",
+        ),
       );
     } finally {
       flight.current = false;
@@ -688,14 +718,18 @@ function SectionRecorder({
   return (
     <Stack gap="xs">
       <Text size="sm">
-        Tối đa {limit} giây · {audio.seconds} giây{" "}
-        {accepted ? "· Đã lưu bản ghi" : ""}
+        {tr("Tối đa", "Up to")} {limit} {tr("giây", "seconds")} ·{" "}
+        {audio.seconds} {tr("giây", "seconds")}{" "}
+        {accepted ? `· ${tr("Đã lưu bản ghi", "Recording saved")}` : ""}
       </Text>
       {audio.error || error ? (
         <Alert color="red">{audio.error ?? error}</Alert>
       ) : null}
       {audio.url || audioUrl ? (
-        <audio controls src={audio.url ?? audioUrl ?? undefined} />
+        <StableAudio
+          src={audio.url ?? audioUrl}
+          label={tr("Bản ghi của bạn", "Your recording")}
+        />
       ) : null}
       <Group>
         <Button
@@ -704,30 +738,16 @@ function SectionRecorder({
           }
           onClick={() => (audio.recording ? audio.stop() : void audio.start())}
         >
-          {audio.recording ? "Dừng ghi" : "Ghi âm"}
+          {audio.recording ? tr("Dừng ghi", "Stop") : tr("Ghi âm", "Record")}
         </Button>
         <Button
           disabled={disabled || audio.recording || !audio.blob}
           loading={sending}
           onClick={() => void upload()}
         >
-          Lưu bản ghi
+          {tr("Lưu bản ghi", "Save recording")}
         </Button>
       </Group>
     </Stack>
-  );
-}
-function Feedback({ json }: { json: string }) {
-  const report = gradingFeedback(json);
-  if (!report) return null;
-  return (
-    <Alert color="teal">
-      <Text>{report.summary}</Text>
-      {report.criteria.map((c) => (
-        <Text key={c.key} size="sm">
-          {c.feedback}
-        </Text>
-      ))}
-    </Alert>
   );
 }
