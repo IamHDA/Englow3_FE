@@ -1,5 +1,7 @@
 /** REST contracts shared by web and native clients. No browser or framework imports. */
 export { createSectionDraftWriter, isSubmittedAnswers } from "./draftWriter";
+export * from "./gradingReport";
+export * from "./stableAudio";
 export type SubmittedAnswer = {
   questionId: string;
   selectedOptionIds: string[];
@@ -173,28 +175,4 @@ export function reviewPayload(form: ReviewForm, revision: number) {
       improvements: [],
     }),
   };
-}
-
-/** Parse stored feedback without letting malformed report values become React children. */
-export function gradingFeedback(
-  source: string,
-): { summary: string; criteria: { key: string; feedback: string }[] } | null {
-  try {
-    const report: unknown = JSON.parse(source);
-    if (!report || typeof report !== "object") return null;
-    const value = report as Record<string, unknown>;
-    if (typeof value.summary !== "string") return null;
-    const criteria = Array.isArray(value.criteria)
-      ? value.criteria.filter(
-          (c): c is { key: string; feedback: string } =>
-            !!c &&
-            typeof c === "object" &&
-            typeof c.key === "string" &&
-            typeof c.feedback === "string",
-        )
-      : [];
-    return { summary: value.summary, criteria };
-  } catch {
-    return null;
-  }
 }
