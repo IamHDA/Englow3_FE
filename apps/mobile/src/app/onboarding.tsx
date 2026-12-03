@@ -9,10 +9,11 @@ import {
   CERTIFICATE_SCORE_RANGE,
   SKILL_LABELS,
 } from "@/features/shared/labels";
+import { pickIeltsMockPaper } from "@/features/onboarding/ieltsMockPaper";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
 import {
   CefrLevel,
-  CertificateVariant,
+  ExamAttemptMode,
   LearningSkill,
   OnboardingStep,
   TargetCertificate,
@@ -20,12 +21,13 @@ import {
   useCreateRoadmapMutation,
   useLearningPurposesQuery,
   usePlacementExamLazyQuery,
-  usePlacementFullTestsLazyQuery,
+  usePlacementIeltsPapersLazyQuery,
   useSelectLearningPurposesMutation,
   useSelectTargetSkillsMutation,
   useSetCertificateTargetMutation,
   useSetCurrentLevelMutation,
   useSetLearningGoalMutation,
+  useStartExamAttemptMutation,
 } from "@/lib/graphql/generated";
 import {
   AppText,
@@ -79,9 +81,10 @@ export default function OnboardingScreen() {
   const [loadPlacement, placementState] = usePlacementExamLazyQuery({
     fetchPolicy: "network-only",
   });
-  const [loadFullTests, fullTestsState] = usePlacementFullTestsLazyQuery({
+  const [loadIeltsPapers, ieltsPapersState] = usePlacementIeltsPapersLazyQuery({
     fetchPolicy: "network-only",
   });
+  const [startExamAttempt, examStartState] = useStartExamAttemptMutation();
 
   const pending =
     purposesState.loading ||
@@ -90,7 +93,10 @@ export default function OnboardingScreen() {
     goalState.loading ||
     skillsState.loading ||
     completeState.loading;
-  const startingTest = placementState.loading || fullTestsState.loading;
+  const startingTest =
+    placementState.loading ||
+    ieltsPapersState.loading ||
+    examStartState.loading;
 
   if (!me) return null;
   const step = me.onboardingStep;
@@ -127,16 +133,27 @@ export default function OnboardingScreen() {
     setError(null);
     try {
       if (state?.targetCertificateType === TargetCertificate.IELTS) {
-        const tests = (await loadFullTests()).data?.fullTests ?? [];
-        const chosen =
-          tests.find(
-            (test) => test.certificateVariant === CertificateVariant.ACADEMIC,
-          ) ?? tests[0];
+        // An IELTS mock test: one four-section paper, sat section by section.
+        // With none published the general placement test stands in.
+        const papers = (await loadIeltsPapers()).data?.exams.items ?? [];
+        const chosen = pickIeltsMockPaper(papers);
         if (chosen) {
-          leaveFor({
-            pathname: "/exams/full-tests/[id]",
-            params: { id: chosen.id },
+          const { data } = await startExamAttempt({
+            variables: {
+              examId: chosen.id,
+              input: { mode: ExamAttemptMode.FULL },
+            },
           });
+          const attempt = data?.startExamAttempt;
+          if (!attempt) return;
+          leaveFor(
+            attempt.deadlineAt
+              ? {
+                  pathname: "/exams/sections/[attemptId]",
+                  params: { attemptId: attempt.id },
+                }
+              : { pathname: "/exams/[id]", params: { id: chosen.id } },
+          );
           return;
         }
       }
@@ -211,6 +228,9 @@ export default function OnboardingScreen() {
           pending={pending}
           startingTest={startingTest}
           certificateLearner={Boolean(state?.certificateLearner)}
+          ieltsLearner={
+            state?.targetCertificateType === TargetCertificate.IELTS
+          }
           onContinue={(level) => run(() => setLevel({ variables: { level } }))}
           onTakeTest={takePlacementTest}
         />
@@ -355,6 +375,7 @@ function CurrentLevelStep({
   pending,
   startingTest,
   certificateLearner,
+  ieltsLearner,
   onContinue,
   onTakeTest,
 }: {
@@ -362,6 +383,8 @@ function CurrentLevelStep({
   pending: boolean;
   startingTest: boolean;
   certificateLearner: boolean;
+  /** An IELTS learner is placed by an IELTS mock test instead of the placement test. */
+  ieltsLearner: boolean;
   onContinue: (level: CefrLevel) => void;
   onTakeTest: () => void;
 }) {
@@ -388,11 +411,25 @@ function CurrentLevelStep({
         onPress={() => selected && onContinue(selected)}
       />
       <Spacer size={spacing.sm} />
+      {ieltsLearner ? (
+        <AppText
+          variant="caption"
+          tone="muted"
+          style={{ marginBottom: spacing.sm }}
+        >
+          Đề thi thử IELTS gồm 4 kỹ năng (Listening, Reading, Writing,
+          Speaking), làm từng phần qua nhiều lượt trong thời hạn nộp bài. Xong
+          Listening và Reading là có band tạm; band chính thức có khi Writing và
+          Speaking được chấm.
+        </AppText>
+      ) : null}
       <Button
         title={
-          certificateLearner
-            ? "Làm bài kiểm tra xếp trình độ"
-            : "Làm bài kiểm tra trình độ"
+          ieltsLearner
+            ? "Làm đề thi thử IELTS"
+            : certificateLearner
+              ? "Làm bài kiểm tra xếp trình độ"
+              : "Làm bài kiểm tra trình độ"
         }
         variant="secondary"
         icon="clipboard-outline"

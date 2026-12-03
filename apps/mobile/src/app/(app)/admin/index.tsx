@@ -47,12 +47,6 @@ const ENTRIES: Entry[] = [
     href: "/admin/assessments/tasks",
   },
   {
-    title: "IELTS Full Test",
-    subtitle: "Ghép đề Listening + Reading với 5 đề Nói/Viết",
-    icon: "trophy-outline",
-    href: "/admin/full-tests",
-  },
-  {
     title: "Tạo đề bằng AI",
     subtitle: "Bộ IELTS full test nháp, chờ duyệt",
     icon: "flash-outline",

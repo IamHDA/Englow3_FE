@@ -47,8 +47,6 @@ export interface ExamResultViewProps {
   /** Lượt thi đã chấm. Điểm, đáp án đúng và giải thích đều lấy từ đây. */
   attempt: ExamAttemptResult;
   onRetake: () => void;
-  /** Sat for an IELTS full test: no retake, and the way back leads to the sitting. */
-  fullTestBack?: { href: string; label: string } | null;
 }
 
 /**
@@ -66,7 +64,6 @@ export function ExamResultView({
   questions,
   attempt,
   onRetake,
-  fullTestBack = null,
 }: ExamResultViewProps) {
   const { t, isVi } = useLanguage();
   const [filterTab, setFilterTab] = useState<string>("all");
@@ -260,25 +257,23 @@ export function ExamResultView({
 
               {/* Action buttons */}
               <Group gap="xs">
-                {!fullTestBack && (
-                  <Button
-                    variant="default"
-                    radius="xl"
-                    size="sm"
-                    leftSection={<RotateCcw size={16} />}
-                    onClick={onRetake}
-                  >
-                    {t.exam.retakeCTA}
-                  </Button>
-                )}
+                <Button
+                  variant="default"
+                  radius="xl"
+                  size="sm"
+                  leftSection={<RotateCcw size={16} />}
+                  onClick={onRetake}
+                >
+                  {t.exam.retakeCTA}
+                </Button>
                 <Button
                   component={Link}
-                  href={fullTestBack?.href ?? "/exams"}
+                  href="/exams"
                   radius="xl"
                   size="sm"
                   className={classes.libraryBtn}
                 >
-                  {fullTestBack?.label ?? t.exam.backToLibrary}
+                  {t.exam.backToLibrary}
                 </Button>
               </Group>
             </Group>

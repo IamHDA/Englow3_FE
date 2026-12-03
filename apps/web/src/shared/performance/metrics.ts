@@ -8,7 +8,6 @@ const families = new Set([
   "/welcome",
   "/profile",
   "/exams",
-  "/exams/full-tests",
   "/study/daily-path",
   "/study/roadmap",
   "/study/level-check",

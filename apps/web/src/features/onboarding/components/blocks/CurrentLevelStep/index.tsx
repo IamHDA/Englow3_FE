@@ -20,7 +20,7 @@ import type { CefrLevel } from "@/lib/graphql/generated";
 type CurrentLevelStepProps = {
   initialLevel: CefrLevel | null;
   pending: boolean;
-  /** A placement test, level check or full test is being opened. */
+  /** A placement test, level check or IELTS mock test is being opened. */
   startingTest?: boolean;
   errorMessage: string | null;
   onContinue: (level: CefrLevel) => void;
@@ -33,11 +33,12 @@ type CurrentLevelStepProps = {
   certificateLearner?: boolean;
   onTakeLevelCheck?: () => void;
   /**
-   * Người học IELTS xếp trình độ bằng IELTS full test: band tạm từ Listening
-   * và Reading đủ để đi tiếp onboarding, Writing và Speaking chấm sau.
+   * Người học IELTS xếp trình độ bằng một đề thi thử IELTS bốn kỹ năng: band
+   * tạm từ Listening và Reading đủ để đi tiếp onboarding, Writing và Speaking
+   * chấm sau.
    */
   ieltsLearner?: boolean;
-  onTakeFullTest?: () => void;
+  onTakeIeltsMock?: () => void;
 };
 
 /**
@@ -55,9 +56,10 @@ export function CurrentLevelStep({
   certificateLearner = true,
   onTakeLevelCheck,
   ieltsLearner = false,
-  onTakeFullTest,
+  onTakeIeltsMock,
 }: CurrentLevelStepProps) {
-  const fullTest = certificateLearner && ieltsLearner && onTakeFullTest != null;
+  const ieltsMock =
+    certificateLearner && ieltsLearner && onTakeIeltsMock != null;
   const levelCheck = !certificateLearner && onTakeLevelCheck != null;
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
@@ -85,10 +87,10 @@ export function CurrentLevelStep({
         title={tr("Chưa rõ trình độ của mình?", "Not sure of your level?")}
       >
         <Text size="sm" mb="sm">
-          {fullTest
+          {ieltsMock
             ? tr(
-                "Làm IELTS full test: Listening, Reading, Writing và Speaking. Xong Listening và Reading là có band tạm và bạn đi tiếp được; Writing và Speaking nộp trong 7 ngày, chấm xong sẽ có band tổng. Bạn cũng có thể tự chọn mức bên dưới.",
-                "Take the IELTS full test: Listening, Reading, Writing and Speaking. Listening and Reading give a provisional band and let you carry on; hand in Writing and Speaking within 7 days for your overall band. Or choose a level below yourself.",
+                "Làm đề thi thử IELTS: 4 kỹ năng Listening, Reading, Writing và Speaking, làm từng phần qua nhiều lượt trong thời hạn nộp bài. Xong Listening và Reading là có band tạm và bạn đi tiếp được; Writing và Speaking chấm xong sẽ có band chính thức. Bạn cũng có thể tự chọn mức bên dưới.",
+                "Take an IELTS mock test: four skills (Listening, Reading, Writing and Speaking), sat one section at a time over several sittings within the submission window. Listening and Reading give a provisional band and let you carry on; the final band follows once Writing and Speaking are marked. Or choose a level below yourself.",
               )
             : levelCheck
               ? tr(
@@ -103,8 +105,8 @@ export function CurrentLevelStep({
         <Button
           color="teal"
           onClick={
-            fullTest
-              ? onTakeFullTest
+            ieltsMock
+              ? onTakeIeltsMock
               : levelCheck
                 ? onTakeLevelCheck
                 : onTakePlacementTest
@@ -112,8 +114,8 @@ export function CurrentLevelStep({
           loading={startingTest}
           disabled={pending}
         >
-          {fullTest
-            ? tr("Làm IELTS full test", "Take the IELTS full test")
+          {ieltsMock
+            ? tr("Làm đề thi thử IELTS", "Take an IELTS mock test")
             : levelCheck
               ? tr("Làm bài đo trình độ", "Take the level test")
               : tr("Làm bài kiểm tra đầu vào", "Take the placement test")}

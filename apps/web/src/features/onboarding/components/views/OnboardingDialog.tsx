@@ -92,7 +92,7 @@ function renderOnboardingStep(
             toTargetCertificate(state?.targetCertificateType ?? null) ===
             TargetCertificate.IELTS
           }
-          onTakeFullTest={actions.startFullTest}
+          onTakeIeltsMock={actions.startIeltsMock}
         />
       );
     case OnboardingStep.LEARNING_GOAL:

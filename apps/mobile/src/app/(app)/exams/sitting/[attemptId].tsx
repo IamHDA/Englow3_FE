@@ -50,10 +50,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export default function ExamSittingScreen() {
-  const { attemptId, fullTestSitting } = useLocalSearchParams<{
-    attemptId: string;
-    fullTestSitting?: string;
-  }>();
+  const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const attempt = useExamAttemptResultQuery({
     variables: { id: attemptId },
     fetchPolicy: "network-only",
@@ -93,7 +90,6 @@ export default function ExamSittingScreen() {
     <Sitting
       key={attemptId}
       attemptId={attemptId}
-      fullTestSitting={fullTestSitting}
       paper={paper}
       info={info}
       initialAnswers={
@@ -125,14 +121,12 @@ export default function ExamSittingScreen() {
 /** The paper itself, mounted once the paper and the saved draft are both in hand. */
 function Sitting({
   attemptId,
-  fullTestSitting,
   paper,
   info,
   initialAnswers,
   draftVersion,
 }: {
   attemptId: string;
-  fullTestSitting?: string;
   paper: Paper;
   info: NonNullable<ExamAttemptResultQuery["examAttempt"]>;
   initialAnswers: ExamAnswers;
@@ -165,15 +159,10 @@ function Sitting({
         variables: { attemptId, answers: toSubmitInput(paper, answers) },
       });
       if (data) {
-        // A full test's paper goes back to its sitting, where all four skills come together.
-        router.replace(
-          fullTestSitting
-            ? {
-                pathname: "/exams/full-tests/sittings/[id]",
-                params: { id: fullTestSitting },
-              }
-            : { pathname: "/exams/result/[attemptId]", params: { attemptId } },
-        );
+        router.replace({
+          pathname: "/exams/result/[attemptId]",
+          params: { attemptId },
+        });
       } else setSendFailed(true);
     } catch {
       setSendFailed(true);

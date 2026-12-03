@@ -13,8 +13,6 @@ import { dictationResolvers } from "../modules/dictation/dictation.resolvers.js"
 import { dictationTypeDefs } from "../modules/dictation/dictation.typeDefs.js";
 import { examResolvers } from "../modules/exam/exam.resolvers.js";
 import { examTypeDefs } from "../modules/exam/exam.typeDefs.js";
-import { fullTestResolvers } from "../modules/fullTest/fullTest.resolvers.js";
-import { fullTestTypeDefs } from "../modules/fullTest/fullTest.typeDefs.js";
 import { generationResolvers } from "../modules/generation/generation.resolvers.js";
 import { generationTypeDefs } from "../modules/generation/generation.typeDefs.js";
 import { flashcardResolvers } from "../modules/flashcard/flashcard.resolvers.js";
@@ -63,7 +61,6 @@ export const typeDefs = [
   userTypeDefs,
   onboardingTypeDefs,
   examTypeDefs,
-  fullTestTypeDefs,
   generationTypeDefs,
   flashcardTypeDefs,
   quizTypeDefs,
@@ -89,7 +86,6 @@ export const resolvers = {
     ...chatResolvers.Query,
     ...onboardingResolvers.Query,
     ...examResolvers.Query,
-    ...fullTestResolvers.Query,
     ...generationResolvers.Query,
     ...flashcardResolvers.Query,
     ...quizResolvers.Query,
@@ -110,7 +106,6 @@ export const resolvers = {
     ...chatResolvers.Mutation,
     ...onboardingResolvers.Mutation,
     ...examResolvers.Mutation,
-    ...fullTestResolvers.Mutation,
     ...generationResolvers.Mutation,
     ...flashcardResolvers.Mutation,
     ...quizResolvers.Mutation,

@@ -722,7 +722,6 @@ export const vi: AppTranslations = {
     allExams: "Tất cả đề thi",
     ieltsTab: "Đề thi IELTS",
     toeicTab: "Đề thi TOEIC",
-    fullTest: "Đề thi đầy đủ",
     miniTest: "Đề thi rút gọn",
     startExam: "Bắt đầu làm bài",
     durationMinutes: "phút",

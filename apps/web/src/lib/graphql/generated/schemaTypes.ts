@@ -1646,113 +1646,6 @@ export enum FriendRequestStatus {
   PENDING = "PENDING",
 }
 
-/**
- * An IELTS full test: one Listening + Reading paper and five Writing and
- * Speaking tasks, sat as one test with one overall band. It is the IELTS
- * learner's placement test and is also in the catalogue. Reviewed like a paper.
- */
-export type FullTest = {
-  __typename?: "FullTest";
-  certificateVariant: CertificateVariant;
-  description: Scalars["String"]["output"];
-  /** The Listening + Reading mock paper, sat through startExamAttempt. */
-  examId: Scalars["ID"]["output"];
-  id: Scalars["ID"]["output"];
-  publishedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  reviewNote?: Maybe<Scalars["String"]["output"]>;
-  speakingPart1Id: Scalars["ID"]["output"];
-  speakingPart2Id: Scalars["ID"]["output"];
-  speakingPart3Id: Scalars["ID"]["output"];
-  status: ExamStatus;
-  title: Scalars["String"]["output"];
-  version: Scalars["Int"]["output"];
-  writingTask1Id: Scalars["ID"]["output"];
-  writingTask2Id: Scalars["ID"]["output"];
-};
-
-/** One Writing or Speaking part: the task to answer, and the answer attached. */
-export type FullTestPart = {
-  __typename?: "FullTestPart";
-  /** Null until an answer submitted since the sitting began is picked up. */
-  attemptId?: Maybe<Scalars["ID"]["output"]>;
-  /** Null with no answer attached, and in myFullTestSittings. */
-  grading?: Maybe<FullTestPartGrading>;
-  slot: FullTestSlot;
-  taskId: Scalars["ID"]["output"];
-};
-
-/** How grading of a part's attached answer stands. */
-export enum FullTestPartGrading {
-  /** Waiting for a person to grade it. */
-  AWAITING_REVIEW = "AWAITING_REVIEW",
-  /** The automatic grader gave up; resend it or ask for a person. */
-  FAILED = "FAILED",
-  GRADED = "GRADED",
-  /** Queued for the automatic grader. */
-  GRADING = "GRADING",
-}
-
-export type FullTestPartStart = {
-  __typename?: "FullTestPartStart";
-  attemptId: Scalars["ID"]["output"];
-  uploadUrl?: Maybe<Scalars["String"]["output"]>;
-};
-
-export type FullTestSitting = {
-  __typename?: "FullTestSitting";
-  bandRevision: Scalars["Int"]["output"];
-  completedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  /** Every part must be submitted by then; grading may finish later. */
-  deadlineAt: Scalars["DateTime"]["output"];
-  examAttemptId?: Maybe<Scalars["ID"]["output"]>;
-  /** The paper to sit in full. */
-  examId: Scalars["ID"]["output"];
-  fullTestId: Scalars["ID"]["output"];
-  /**
-   * A sitting still missing a grade then expires and keeps its provisional
-   * band (a week after deadlineAt).
-   */
-  gradesDueAt: Scalars["DateTime"]["output"];
-  id: Scalars["ID"]["output"];
-  listeningBand?: Maybe<Scalars["Float"]["output"]>;
-  overallBand?: Maybe<Scalars["Float"]["output"]>;
-  parts: Array<FullTestPart>;
-  /**
-   * The lower of Listening and Reading, shown as an estimate until overallBand
-   * exists. It is also recorded as the learner's level.
-   */
-  provisionalBand?: Maybe<Scalars["Float"]["output"]>;
-  readingBand?: Maybe<Scalars["Float"]["output"]>;
-  revisedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  speakingBand?: Maybe<Scalars["Float"]["output"]>;
-  startedAt: Scalars["DateTime"]["output"];
-  status: FullTestSittingStatus;
-  title: Scalars["String"]["output"];
-  writingBand?: Maybe<Scalars["Float"]["output"]>;
-};
-
-export enum FullTestSittingStatus {
-  /** Every part is in; at least one is not graded yet. */
-  AWAITING_GRADES = "AWAITING_GRADES",
-  /** Every part graded; overallBand is set. */
-  COMPLETED = "COMPLETED",
-  /**
-   * The seven days ran out with parts missing, or grading was still missing at
-   * gradesDueAt; provisionalBand stays.
-   */
-  EXPIRED = "EXPIRED",
-  /** Parts may still be taken, until deadlineAt. */
-  IN_PROGRESS = "IN_PROGRESS",
-}
-
-export enum FullTestSlot {
-  SPEAKING_PART_1 = "SPEAKING_PART_1",
-  SPEAKING_PART_2 = "SPEAKING_PART_2",
-  SPEAKING_PART_3 = "SPEAKING_PART_3",
-  WRITING_TASK_1 = "WRITING_TASK_1",
-  WRITING_TASK_2 = "WRITING_TASK_2",
-}
-
 export enum Gender {
   FEMALE = "FEMALE",
   MALE = "MALE",
@@ -2033,8 +1926,6 @@ export type Mutation = {
    * the same step - there is no approved-but-unpublished state.
    */
   approveExam: Exam;
-  /** PENDING_REVIEW -> PUBLISHED, administrators only. */
-  approveFullTest: FullTest;
   /** Anything -> ARCHIVED. Administrators only. There is no delete. */
   archiveContent: ContentReview;
   /**
@@ -2043,7 +1934,6 @@ export type Mutation = {
    * extensions.backendCode: EXAM_ALREADY_ARCHIVED.
    */
   archiveExam: Exam;
-  archiveFullTest: FullTest;
   archiveTutorConversation: TutorConversationSummary;
   assignAssessment: AssessmentAssignment;
   blockUser: Scalars["Boolean"]["output"];
@@ -2136,8 +2026,6 @@ export type Mutation = {
    * "rejected" alone leaves the author nothing to change.
    */
   rejectExam: Exam;
-  /** PENDING_REVIEW -> REJECTED, administrators only; the note is required. */
-  rejectFullTest: FullTest;
   /** Drops a Writing Task 1's chart while the task is still a draft or rejected. */
   removeAssessmentTaskImage: AssessmentTask;
   renameTutorConversation: TutorConversationSummary;
@@ -2185,8 +2073,6 @@ export type Mutation = {
   saveAssessmentDraft: AssessmentAttempt;
   saveBlogPost: BlogSaveState;
   saveExamDraft: ExamDraft;
-  /** Creates a draft when id is omitted. Components are checked at review. */
-  saveFullTest: FullTest;
   /**
    * Records the purposes and advances the step. Which step comes next is the
    * backend's decision: a learner who picked the certificate purpose goes to
@@ -2237,14 +2123,6 @@ export type Mutation = {
    */
   startExamAttempt: ExamAttempt;
   /**
-   * Starts a sitting, or returns the one still open. Refused with
-   * extensions.backendCode FULL_TEST_IELTS_ONLY for a learner not preparing
-   * for IELTS.
-   */
-  startFullTest: FullTestSitting;
-  startFullTestAssessment: FullTestPartStart;
-  startFullTestPaper: ExamAttempt;
-  /**
    * Opens the learner's attempt of the level check paper, or returns the one
    * already open. The sections are sat, and Speaking skipped, on the section
    * screens; the level is recorded when the attempt is scored. Refuses with
@@ -2288,12 +2166,6 @@ export type Mutation = {
    * Writing/Speaking refusals as publishExam.
    */
   submitExamForReview: Exam;
-  /**
-   * DRAFT or REJECTED -> PENDING_REVIEW. Refused with FULL_TEST_PAPER_INVALID,
-   * FULL_TEST_TASK_INVALID or FULL_TEST_TASK1_NEEDS_CHART when a component is
-   * not a published IELTS one of the right kind.
-   */
-  submitFullTestForReview: FullTest;
   /**
    * Submits and scores in one step. A question left out is marked wrong rather
    * than skipped, so the percentage means what it says.
@@ -2357,20 +2229,12 @@ export type MutationApproveExamArgs = {
   id: Scalars["ID"]["input"];
 };
 
-export type MutationApproveFullTestArgs = {
-  id: Scalars["ID"]["input"];
-};
-
 export type MutationArchiveContentArgs = {
   id: Scalars["ID"]["input"];
   kind: ContentKind;
 };
 
 export type MutationArchiveExamArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type MutationArchiveFullTestArgs = {
   id: Scalars["ID"]["input"];
 };
 
@@ -2534,11 +2398,6 @@ export type MutationRejectExamArgs = {
   note: Scalars["String"]["input"];
 };
 
-export type MutationRejectFullTestArgs = {
-  id: Scalars["ID"]["input"];
-  note: Scalars["String"]["input"];
-};
-
 export type MutationRemoveAssessmentTaskImageArgs = {
   id: Scalars["ID"]["input"];
 };
@@ -2628,11 +2487,6 @@ export type MutationSaveExamDraftArgs = {
   version: Scalars["Int"]["input"];
 };
 
-export type MutationSaveFullTestArgs = {
-  id?: InputMaybe<Scalars["ID"]["input"]>;
-  input: SaveFullTestInput;
-};
-
 export type MutationSelectLearningPurposesArgs = {
   purposeIds: Array<Scalars["Int"]["input"]>;
 };
@@ -2708,23 +2562,6 @@ export type MutationStartExamAttemptArgs = {
   input?: InputMaybe<StartExamAttemptInput>;
 };
 
-export type MutationStartFullTestArgs = {
-  fullTestId: Scalars["ID"]["input"];
-};
-
-export type MutationStartFullTestAssessmentArgs = {
-  contentLength?: InputMaybe<Scalars["Int"]["input"]>;
-  contentType?: InputMaybe<Scalars["String"]["input"]>;
-  sittingId: Scalars["ID"]["input"];
-  slot: FullTestSlot;
-  taskId: Scalars["ID"]["input"];
-};
-
-export type MutationStartFullTestPaperArgs = {
-  onOpen?: InputMaybe<OpenAttemptChoice>;
-  sittingId: Scalars["ID"]["input"];
-};
-
 export type MutationStartQuizAttemptArgs = {
   quizId: Scalars["ID"]["input"];
 };
@@ -2761,10 +2598,6 @@ export type MutationSubmitExamAttemptArgs = {
 };
 
 export type MutationSubmitExamForReviewArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type MutationSubmitFullTestForReviewArgs = {
   id: Scalars["ID"]["input"];
 };
 
@@ -2990,8 +2823,6 @@ export type Query = {
    * backend restricts it to ADMIN. Sorted newest first by the backend.
    */
   adminExams: ExamPage;
-  adminFullTest: FullTest;
-  adminFullTests: Array<FullTest>;
   /** Staff and administrators only. */
   adminOverview: AdminOverview;
   adminSupportTickets: SupportTicketPage;
@@ -3111,10 +2942,6 @@ export type Query = {
    */
   flashcardStudyQueue: Array<Flashcard>;
   friends: FriendPage;
-  /** Brought up to date with every part graded so far. */
-  fullTestSitting: FullTestSitting;
-  /** Published full tests, newest first. */
-  fullTests: Array<FullTest>;
   generationAllowance: GenerationAllowance;
   generationRequest: GenerationRequest;
   generationRequests: GenerationRequestPage;
@@ -3130,7 +2957,6 @@ export type Query = {
    * else's, even one the caller can study.
    */
   myFlashcardSet: PersonalFlashcardSet;
-  myFullTestSittings: Array<FullTestSitting>;
   mySupportTickets: SupportTicketPage;
   myTourStatus: UserTourStatus;
   outgoingFriendRequests: FriendRequestPage;
@@ -3228,10 +3054,6 @@ export type QueryAdminExamsArgs = {
   size?: InputMaybe<Scalars["Int"]["input"]>;
   status?: InputMaybe<ExamStatus>;
   title?: InputMaybe<Scalars["String"]["input"]>;
-};
-
-export type QueryAdminFullTestArgs = {
-  id: Scalars["ID"]["input"];
 };
 
 export type QueryAdminSupportTicketsArgs = {
@@ -3436,10 +3258,6 @@ export type QueryFriendsArgs = {
   size?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
-export type QueryFullTestSittingArgs = {
-  id: Scalars["ID"]["input"];
-};
-
 export type QueryGenerationRequestArgs = {
   id: Scalars["ID"]["input"];
 };
@@ -3456,11 +3274,6 @@ export type QueryIncomingFriendRequestsArgs = {
 
 export type QueryMyFlashcardSetArgs = {
   id: Scalars["ID"]["input"];
-};
-
-export type QueryMyFullTestSittingsArgs = {
-  page?: InputMaybe<Scalars["Int"]["input"]>;
-  size?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type QueryMySupportTicketsArgs = {
@@ -3965,19 +3778,6 @@ export type SaveBlogPostInput = {
   body: Scalars["String"]["input"];
   tags: Array<BlogTagInput>;
   title: Scalars["String"]["input"];
-};
-
-export type SaveFullTestInput = {
-  certificateVariant: CertificateVariant;
-  description?: InputMaybe<Scalars["String"]["input"]>;
-  examId: Scalars["ID"]["input"];
-  speakingPart1Id: Scalars["ID"]["input"];
-  speakingPart2Id: Scalars["ID"]["input"];
-  speakingPart3Id: Scalars["ID"]["input"];
-  title: Scalars["String"]["input"];
-  version?: InputMaybe<Scalars["Int"]["input"]>;
-  writingTask1Id: Scalars["ID"]["input"];
-  writingTask2Id: Scalars["ID"]["input"];
 };
 
 export type SavePersonalFlashcardSetInput = {

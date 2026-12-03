@@ -666,7 +666,6 @@ export interface ExamTranslations {
   allExams: string;
   ieltsTab: string;
   toeicTab: string;
-  fullTest: string;
   miniTest: string;
   startExam: string;
   durationMinutes: string;
