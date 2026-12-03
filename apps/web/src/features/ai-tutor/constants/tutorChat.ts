@@ -13,6 +13,9 @@ export const POLL_TIMEOUT_MS = 180_000;
 /** Khớp với giới hạn của BFF và backend, để lỗi hiện ngay khi gõ. */
 export const MAX_MESSAGE_LENGTH = 4_000;
 
+/** Độ dài tối đa của tên cuộc trò chuyện khi đổi tên. */
+export const MAX_CONVERSATION_TITLE_LENGTH = 200;
+
 /** Gợi ý mở đầu cho người chưa biết hỏi gì. */
 export const TUTOR_STARTERS = {
   vi: [

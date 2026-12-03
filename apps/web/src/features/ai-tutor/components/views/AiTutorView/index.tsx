@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActionIcon,
   Alert,
@@ -10,60 +10,57 @@ import {
   Checkbox,
   Drawer,
   Group,
-  Loader,
   Menu,
-  Modal,
-  Pagination,
   ScrollArea,
   Select,
   Stack,
   Text,
-  Textarea,
-  TextInput,
-  UnstyledButton,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useApolloClient } from "@apollo/client/react";
 import {
   IconArchive,
   IconArrowDown,
-  IconCheck,
   IconDots,
   IconHistory,
-  IconMessage,
   IconPencil,
   IconPlus,
-  IconSearch,
   IconRestore,
 } from "@tabler/icons-react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { isWellFormedId } from "@/shared/network/loadError";
 import {
-  useArchiveTutorConversationMutation,
-  useRenameTutorConversationMutation,
-  useRestoreTutorConversationMutation,
-  useReportTutorMessageMutation,
   useTutorHistoryQuery,
   useTutorUsageQuery,
   useTutorReplyHistoryQuery,
-  useSelectTutorReplyMutation,
 } from "@/lib/graphql/generated/hooks";
 import { Page, PageHeader } from "@/shared/components/Page";
+import { TutorAnswerHistoryModal } from "../../blocks/TutorAnswerHistoryModal";
+import { TutorBranchModal } from "../../blocks/TutorBranchModal";
 import { TutorComposer } from "../../blocks/TutorComposer";
 import { TutorVoiceInput } from "../../blocks/TutorVoiceInput";
+import { TutorHistoryPanel } from "../../blocks/TutorHistoryPanel";
 import { TutorPracticeLinks } from "../../blocks/TutorPracticeLinks";
 import { TutorMemoryControls } from "../../blocks/TutorMemoryControls";
 import { TutorDataControls } from "../../blocks/TutorDataControls";
 import { TutorMessageBubble } from "../../blocks/TutorMessageBubble";
+import { TutorMessageBubbleSkeleton } from "../../blocks/TutorMessageBubble/TutorMessageBubbleSkeleton";
+import { TutorRenameModal } from "../../blocks/TutorRenameModal";
+import { TutorReportModal } from "../../blocks/TutorReportModal";
 import { TutorStarters } from "../../blocks/TutorStarters";
-import { useTutorChat, type TutorMode } from "../../../hooks/useTutorChat";
-import classes from "./AiTutorView.module.css";
+import { TUTOR_MODES, TutorMode } from "../../../constants/tutorModes";
 import {
-  parseTutorStudyContext,
-  tutorContextParams,
-  type TutorStudyContext,
-} from "../../../hooks/tutorStudyContext";
+  isModePaused,
+  tutorAvailability,
+} from "../../../hooks/tutorAvailability";
+import { useStickToBottom } from "../../../hooks/useStickToBottom";
+import { useTutorActions } from "../../../hooks/useTutorActions";
+import { useTutorChat } from "../../../hooks/useTutorChat";
+import { useTutorUrlState } from "../../../hooks/useTutorUrlState";
+import classes from "./AiTutorView.module.css";
+
+const HISTORY_PAGE_SIZE = 15;
+const SEARCH_DEBOUNCE_MS = 250;
 
 export function AiTutorView() {
   const apollo = useApolloClient();
@@ -88,45 +85,33 @@ export function AiTutorView() {
     open,
     reset,
   } = chat;
-  const [newMode, setNewMode] = useState<TutorMode>("GENERAL");
+  const quota = usage.data?.tutorUsage;
+  const [newMode, setNewMode] = useState<TutorMode>(TutorMode.GENERAL);
   const [learningPreference, setLearningPreference] = useState<{
     id?: string;
     value: boolean;
   } | null>(null);
-  const mode =
-    conversation &&
-    ["GENERAL", "CORRECTION", "CONVERSATION", "PRACTICE"].includes(
-      conversation.topic ?? "",
-    )
-      ? (conversation.topic as TutorMode)
-      : newMode;
   const personalized =
     learningPreference && learningPreference.id === conversationId
       ? learningPreference.value
       : (conversation?.useLearningContext ?? true);
   const [search, setSearch] = useState("");
-  const [query] = useDebouncedValue(search, 250);
+  const [query] = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const [archived, setArchived] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
   const [drawer, setDrawer] = useState(false);
   const [privacyEpoch, setPrivacyEpoch] = useState(0);
-  const [selectedContext, setSelectedContext] = useState<
-    TutorStudyContext | undefined
-  >();
   const [actionError, setActionError] = useState<string | null>(null);
-  const [rename, setRename] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [report, setReport] = useState<string | null>(null);
-  const [reason, setReason] = useState<string | null>("INCORRECT");
-  const [note, setNote] = useState("");
+  const [renaming, setRenaming] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [reporting, setReporting] = useState<string | null>(null);
   const [answerHistory, setAnswerHistory] = useState<string | null>(null);
   const [branchQuestion, setBranchQuestion] = useState<{
     id: string;
     text: string;
   } | null>(null);
-  const [branchText, setBranchText] = useState("");
-  const selectionKeys = useRef(new Map<string, string>());
-  const [selectAnswer] = useSelectTutorReplyMutation();
   const versions = useTutorReplyHistoryQuery({
     variables: {
       conversationId: conversationId ?? "",
@@ -135,236 +120,102 @@ export function AiTutorView() {
     skip: !conversationId || !answerHistory,
     fetchPolicy: "network-only",
   });
-  const [actionBusy, setActionBusy] = useState(false);
-  const guard = useRef(false);
-  const [reportMessage] = useReportTutorMessageMutation();
-  const [archiveConversation] = useArchiveTutorConversationMutation();
-  const [restoreConversation] = useRestoreTutorConversationMutation();
-  const [renameConversation] = useRenameTutorConversationMutation();
   const history = useTutorHistoryQuery({
-    variables: { page: historyPage - 1, size: 15, search: query, archived },
+    variables: {
+      page: historyPage - 1,
+      size: HISTORY_PAGE_SIZE,
+      search: query,
+      archived,
+    },
     fetchPolicy: "cache-and-network",
   });
-
-  const initialized = useRef<string | null>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
-  const nearBottom = useRef(true);
-  const [unseen, setUnseen] = useState(false);
   const list = history.data?.tutorHistory;
-  const quota = usage.data?.tutorUsage;
+  const { selectedContext, choose, startNew } = useTutorUrlState({
+    userId: session?.userId,
+    conversationId,
+    open,
+    reset,
+    onError: setActionError,
+  });
+  const actions = useTutorActions({
+    conversationId,
+    open,
+    refetchHistory: history.refetch,
+    onError: setActionError,
+  });
+  const {
+    viewportRef,
+    bottomRef,
+    unseen,
+    onScrollPositionChange,
+    scrollToBottom,
+    keepPositionDuring,
+  } = useStickToBottom({
+    messageCount: messages.length,
+    waiting,
+    conversationId,
+  });
+  const {
+    mode,
+    examContext,
+    hasStudyContext,
+    contextUnsupported,
+    modeUnavailable,
+    askBlocked,
+  } = tutorAvailability({
+    conversation,
+    selectedContext,
+    newMode,
+    quota,
+    sending,
+    waiting,
+    loading,
+    unconfirmed: chat.unconfirmed,
+  });
   const sendContext = conversationId ? undefined : selectedContext;
-  const examContext = conversation
-    ? !!conversation.examAttemptId
-    : !!selectedContext?.examAttemptId;
-  const hasStudyContext = conversation
-    ? !!(conversation.quizAttemptId || conversation.examAttemptId)
-    : !!selectedContext;
-  const contextKind = examContext ? "EXAM" : "QUIZ";
-  const contextUnsupported =
-    hasStudyContext &&
-    (!quota || !quota.supportedContexts.includes(contextKind));
-  const modeUnavailable = quota != null && !quota.allowedModes.includes(mode);
+  const askTutor = (text: string) =>
+    chat.send(text, mode, personalized, sendContext);
 
-  useEffect(() => {
-    if (!session?.userId || initialized.current === session.userId) return;
-    initialized.current = session.userId;
-    const params = new URL(window.location.href).searchParams;
-    const id = params.get("conversation");
-    const parsed = parseTutorStudyContext(params);
-    const user = session.userId;
-    queueMicrotask(() => {
-      if (initialized.current === user) {
-        setSelectedContext(parsed.context);
-        setActionError(
-          parsed.invalid
-            ? "Liên kết ngữ cảnh không hợp lệ / Invalid study context link"
-            : null,
-        );
-      }
-    });
-    if (id && isWellFormedId(id)) void open(id);
-  }, [session?.userId, open]);
-  useEffect(() => {
-    const listener = () => {
-      const params = new URL(window.location.href).searchParams;
-      const id = params.get("conversation");
-      const parsed = parseTutorStudyContext(params);
-      setSelectedContext(parsed.context);
-      setActionError(
-        parsed.invalid
-          ? "Liên kết ngữ cảnh không hợp lệ / Invalid study context link"
-          : null,
-      );
-      if (id && isWellFormedId(id)) void open(id);
-      else reset();
-    };
-    window.addEventListener("popstate", listener);
-    return () => window.removeEventListener("popstate", listener);
-  }, [open, reset]);
-  useEffect(() => {
-    if (!conversationId) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("conversation", conversationId);
-    window.history.replaceState(null, "", url);
-  }, [conversationId]);
   const { refetch: refetchHistory } = history;
   const { refetch: refetchUsage } = usage;
   useEffect(() => {
     void refetchHistory().catch(() => undefined);
     void refetchUsage().catch(() => undefined);
   }, [updated, refetchHistory, refetchUsage]);
-  useEffect(() => {
-    nearBottom.current = true;
-  }, [conversationId]);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      if (nearBottom.current) {
-        bottom.current?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "auto"
-            : "smooth",
-          block: "nearest",
-        });
-        setUnseen(false);
-      } else setUnseen(true);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [messages.length, waiting, conversationId]);
 
-  const choose = useCallback(
-    (id: string) => {
-      setDrawer(false);
-      setSelectedContext(undefined);
-      setActionError(null);
-      const url = new URL(window.location.href);
-      url.searchParams.set("conversation", id);
-      for (const key of tutorContextParams) url.searchParams.delete(key);
-      window.history.pushState(null, "", url);
-      void open(id);
-    },
-    [open],
-  );
-  function newConversation() {
-    reset();
-    setActionError(null);
+  function chooseConversation(id: string) {
     setDrawer(false);
-    const url = new URL(window.location.href);
-    url.searchParams.delete("conversation");
-    for (const key of tutorContextParams) url.searchParams.delete(key);
-    setSelectedContext(undefined);
-    window.history.pushState(null, "", url);
+    choose(id);
   }
-  async function action(task: () => Promise<unknown>) {
-    if (guard.current) return false;
-    guard.current = true;
-    setActionBusy(true);
-    setActionError(null);
-    try {
-      await task();
-      await history.refetch();
-      return true;
-    } catch {
-      setActionError(
-        tr(
-          "Chưa hoàn tất thao tác. Vui lòng thử lại.",
-          "Could not finish this action. Please try again.",
-        ),
-      );
-      return false;
-    } finally {
-      guard.current = false;
-      setActionBusy(false);
-    }
+  function newConversation() {
+    setDrawer(false);
+    startNew();
   }
-  const historyContent = (
-    <Stack gap="sm">
-      <TextInput
-        label={tr("Tìm cuộc trò chuyện", "Find a conversation")}
-        placeholder={tr("Tìm theo tiêu đề", "Search by title")}
-        leftSection={<IconSearch size={16} />}
-        value={search}
-        maxLength={200}
-        onChange={(event) => {
-          setSearch(event.currentTarget.value);
-          setHistoryPage(1);
-        }}
-      />
-      <Checkbox
-        checked={archived}
-        label={tr("Xem mục đã lưu trữ", "Show archived")}
-        onChange={(event) => {
-          setArchived(event.currentTarget.checked);
-          setHistoryPage(1);
-        }}
-      />
-      {history.error && (
-        <Alert color="orange">
-          <Text size="sm">
-            {tr("Không tải được lịch sử.", "Could not load history.")}
-          </Text>
-          <Button
-            variant="subtle"
-            onClick={() => void history.refetch().catch(() => undefined)}
-          >
-            {tr("Thử lại", "Try again")}
-          </Button>
-        </Alert>
-      )}
-      <ScrollArea.Autosize mah={460}>
-        <Stack gap={4} aria-busy={history.loading}>
-          {history.loading && !list && <Loader size="sm" />}
-          {!history.loading && list?.items.length === 0 && (
-            <Text size="sm" c="dimmed" py="lg">
-              {query
-                ? tr(
-                    "Không có cuộc trò chuyện phù hợp.",
-                    "No matching conversations.",
-                  )
-                : tr(
-                    "Chưa có cuộc trò chuyện ở mục này.",
-                    "No conversations in this view yet.",
-                  )}
-            </Text>
-          )}
-          {list?.items.map((thread) => (
-            <UnstyledButton
-              key={thread.id}
-              className={classes.thread}
-              data-active={conversationId === thread.id || undefined}
-              onClick={() => choose(thread.id)}
-            >
-              <Group wrap="nowrap" align="flex-start">
-                <IconMessage size={18} aria-hidden />
-                <Stack gap={3} style={{ minWidth: 0 }}>
-                  <Text
-                    size="sm"
-                    fw={conversationId === thread.id ? 700 : 500}
-                    lineClamp={2}
-                  >
-                    {thread.title}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {thread.messageCount} {tr("tin nhắn", "messages")}
-                  </Text>
-                </Stack>
-              </Group>
-            </UnstyledButton>
-          ))}
-        </Stack>
-      </ScrollArea.Autosize>
-      {list && list.totalPages > 1 && (
-        <Pagination
-          total={list.totalPages}
-          value={historyPage}
-          onChange={setHistoryPage}
-          size="sm"
-          siblings={0}
-          boundaries={1}
-        />
-      )}
-    </Stack>
+  async function submitBranch(text: string) {
+    if (
+      branchQuestion &&
+      (await chat.branch(branchQuestion.id, text, personalized))
+    )
+      setBranchQuestion(null);
+  }
+
+  const historyPanel = (
+    <TutorHistoryPanel
+      threads={list?.items}
+      totalPages={list?.totalPages ?? 0}
+      loading={history.loading}
+      failed={!!history.error}
+      search={search}
+      searched={query}
+      archived={archived}
+      page={historyPage}
+      activeId={conversationId}
+      onSearchChange={setSearch}
+      onArchivedChange={setArchived}
+      onPageChange={setHistoryPage}
+      onChoose={chooseConversation}
+      onRetry={() => void history.refetch().catch(() => undefined)}
+    />
   );
 
   return (
@@ -392,14 +243,6 @@ export function AiTutorView() {
             </Group>
           }
         />
-        <Button
-          variant="subtle"
-          size="compact-md"
-          loading={usage.loading}
-          onClick={() => void usage.refetch().catch(() => undefined)}
-        >
-          {tr("Cập nhật trạng thái Tutor", "Refresh Tutor availability")}
-        </Button>
         <Group justify="space-between" gap="sm">
           <Text c="dimmed" size="sm">
             {tr(
@@ -475,7 +318,7 @@ export function AiTutorView() {
               <Text fw={700}>
                 {tr("Cuộc trò chuyện của bạn", "Your conversations")}
               </Text>
-              {historyContent}
+              {historyPanel}
             </Stack>
           </Card>
           <Card
@@ -523,39 +366,32 @@ export function AiTutorView() {
                     <Menu.Dropdown>
                       <Menu.Item
                         leftSection={<IconPencil size={16} />}
-                        onClick={() => {
-                          setTitle(conversation.title);
-                          setRename(conversationId);
-                        }}
+                        onClick={() =>
+                          setRenaming({
+                            id: conversationId,
+                            title: conversation.title,
+                          })
+                        }
                       >
                         {tr("Đổi tên", "Rename")}
                       </Menu.Item>
                       {conversation.archivedAt ? (
                         <Menu.Item
                           leftSection={<IconRestore size={16} />}
-                          disabled={actionBusy}
-                          onClick={() =>
-                            void action(async () => {
-                              await restoreConversation({
-                                variables: { id: conversationId },
-                              });
-                              await open(conversationId);
-                            })
-                          }
+                          disabled={actions.busy}
+                          onClick={() => void actions.restore(conversationId)}
                         >
                           {tr("Khôi phục", "Restore")}
                         </Menu.Item>
                       ) : (
                         <Menu.Item
                           leftSection={<IconArchive size={16} />}
-                          disabled={actionBusy}
+                          disabled={actions.busy}
                           onClick={() =>
-                            void action(async () => {
-                              await archiveConversation({
-                                variables: { id: conversationId },
-                              });
-                              newConversation();
-                            })
+                            void actions.archive(
+                              conversationId,
+                              newConversation,
+                            )
                           }
                         >
                           {tr("Lưu trữ", "Archive")}
@@ -571,43 +407,21 @@ export function AiTutorView() {
                 styles={{
                   content: { display: "block", width: "100%", minWidth: 0 },
                 }}
-                viewportRef={viewport}
-                onScrollPositionChange={() => {
-                  const node = viewport.current;
-                  if (!node) return;
-                  nearBottom.current =
-                    node.scrollHeight - node.scrollTop - node.clientHeight < 80;
-                  if (nearBottom.current) setUnseen(false);
-                }}
+                viewportRef={viewportRef}
+                onScrollPositionChange={onScrollPositionChange}
               >
                 <Stack gap="lg" p={{ base: 0, sm: "xs" }}>
                   {chat.hasOlder && (
                     <Button
                       variant="subtle"
                       loading={loading}
-                      onClick={async () => {
-                        const node = viewport.current;
-                        const previous = node?.scrollHeight ?? 0;
-                        await chat.loadOlder();
-                        requestAnimationFrame(() => {
-                          if (node)
-                            node.scrollTop += node.scrollHeight - previous;
-                        });
-                      }}
+                      onClick={() => void keepPositionDuring(chat.loadOlder)}
                     >
                       {tr("Xem tin nhắn trước", "Load earlier messages")}
                     </Button>
                   )}
                   {loading && messages.length === 0 && (
-                    <Group py="xl" justify="center" role="status">
-                      <Loader size="sm" />
-                      <Text>
-                        {tr(
-                          "Đang mở cuộc trò chuyện…",
-                          "Opening conversation…",
-                        )}
-                      </Text>
-                    </Group>
+                    <TutorMessageBubbleSkeleton />
                   )}
                   {!loading && messages.length === 0 && !conversationId && (
                     <Stack py="xl" gap="lg">
@@ -618,17 +432,8 @@ export function AiTutorView() {
                         )}
                       </Text>
                       <TutorStarters
-                        disabled={
-                          sending ||
-                          chat.unconfirmed ||
-                          contextUnsupported ||
-                          modeUnavailable ||
-                          quota?.enabled === false ||
-                          quota?.remaining === 0
-                        }
-                        onPick={(text) =>
-                          void chat.send(text, mode, personalized, sendContext)
-                        }
+                        disabled={askBlocked}
+                        onPick={(text) => void askTutor(text)}
                       />
                     </Stack>
                   )}
@@ -640,21 +445,14 @@ export function AiTutorView() {
                         index === messages.length - 1 &&
                         !conversation?.archivedAt
                       }
-                      disabled={sending || actionBusy}
+                      disabled={sending || actions.busy}
                       onHistory={setAnswerHistory}
                       onBranch={
                         contextUnsupported
                           ? undefined
-                          : (id, text) => {
-                              setBranchQuestion({ id, text });
-                              setBranchText(text);
-                            }
+                          : (id, text) => setBranchQuestion({ id, text })
                       }
-                      onReport={(id) => {
-                        setReport(id);
-                        setNote("");
-                        setReason("INCORRECT");
-                      }}
+                      onReport={setReporting}
                       onRetry={
                         contextUnsupported
                           ? undefined
@@ -668,21 +466,14 @@ export function AiTutorView() {
                       onCancel={(id) => void chat.cancel(id)}
                     />
                   ))}
-                  <div ref={bottom} />
+                  <div ref={bottomRef} />
                 </Stack>
               </ScrollArea.Autosize>
               {unseen && (
                 <Button
                   variant="light"
                   leftSection={<IconArrowDown size={16} />}
-                  onClick={() => {
-                    nearBottom.current = true;
-                    setUnseen(false);
-                    bottom.current?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "nearest",
-                    });
-                  }}
+                  onClick={scrollToBottom}
                 >
                   {tr(
                     "Có câu trả lời mới · Xuống cuối",
@@ -731,38 +522,18 @@ export function AiTutorView() {
                       label={tr("Cách học", "Learning mode")}
                       value={mode}
                       allowDeselect={false}
-                      onChange={(value) => setNewMode(value as TutorMode)}
+                      onChange={(value) => {
+                        const chosen = TUTOR_MODES.find(
+                          (option) => option.value === value,
+                        );
+                        if (chosen) setNewMode(chosen.value);
+                      }}
                       disabled={waiting || sending || !!conversationId}
-                      data={[
-                        {
-                          value: "GENERAL",
-                          disabled:
-                            quota != null &&
-                            !quota.allowedModes.includes("GENERAL"),
-                          label: tr("Hỏi và giải thích", "Ask and explain"),
-                        },
-                        {
-                          value: "CORRECTION",
-                          disabled:
-                            quota != null &&
-                            !quota.allowedModes.includes("CORRECTION"),
-                          label: tr("Sửa câu / đoạn văn", "Correct my writing"),
-                        },
-                        {
-                          value: "CONVERSATION",
-                          disabled:
-                            quota != null &&
-                            !quota.allowedModes.includes("CONVERSATION"),
-                          label: tr("Luyện hội thoại", "Conversation practice"),
-                        },
-                        {
-                          value: "PRACTICE",
-                          disabled:
-                            quota != null &&
-                            !quota.allowedModes.includes("PRACTICE"),
-                          label: tr("Bài tập ngắn", "Quick practice"),
-                        },
-                      ]}
+                      data={TUTOR_MODES.map((option) => ({
+                        value: option.value,
+                        label: tr(option.label.vi, option.label.en),
+                        disabled: isModePaused(quota, option.value),
+                      }))}
                       style={{ minWidth: 180 }}
                     />
                     <Checkbox
@@ -802,24 +573,13 @@ export function AiTutorView() {
                         {selectedContext && !conversationId && (
                           <Button
                             variant="light"
-                            disabled={
-                              waiting ||
-                              sending ||
-                              chat.unconfirmed ||
-                              contextUnsupported ||
-                              modeUnavailable ||
-                              quota?.enabled === false ||
-                              quota?.remaining === 0
-                            }
+                            disabled={askBlocked}
                             onClick={() =>
-                              void chat.send(
+                              void askTutor(
                                 tr(
                                   "Giải thích câu đã chấm này và lý do của đáp án.",
                                   "Explain this completed question and the reason for its answer.",
                                 ),
-                                mode,
-                                personalized,
-                                sendContext,
                               )
                             }
                           >
@@ -829,7 +589,7 @@ export function AiTutorView() {
                       </Stack>
                     </Card>
                   )}
-                  {mode === "PRACTICE" && <TutorPracticeLinks />}
+                  {mode === TutorMode.PRACTICE && <TutorPracticeLinks />}
                   <TutorComposer
                     key={`${session?.userId}:${conversationId ?? "new"}:${privacyEpoch}`}
                     draftKey={
@@ -837,37 +597,16 @@ export function AiTutorView() {
                         ? `englow:tutor:draft:${session.userId}:${conversationId ?? "new"}`
                         : undefined
                     }
-                    onSend={(text) =>
-                      chat.send(text, mode, personalized, sendContext)
-                    }
-                    disabled={
-                      sending ||
-                      waiting ||
-                      loading ||
-                      chat.unconfirmed ||
-                      contextUnsupported ||
-                      modeUnavailable ||
-                      quota?.enabled === false ||
-                      quota?.remaining === 0
-                    }
+                    onSend={askTutor}
+                    disabled={askBlocked}
                   />
                   {quota?.voice && session?.userId && (
                     <TutorVoiceInput
                       key={`${session.userId}:${privacyEpoch}`}
                       account={session.userId}
                       acceptedDelivery={chat.acceptedDelivery}
-                      disabled={
-                        sending ||
-                        waiting ||
-                        loading ||
-                        chat.unconfirmed ||
-                        contextUnsupported ||
-                        modeUnavailable ||
-                        quota.remaining === 0
-                      }
-                      onConfirm={(text) =>
-                        chat.send(text, mode, personalized, sendContext)
-                      }
+                      disabled={askBlocked}
+                      onConfirm={askTutor}
                     />
                   )}
                   <Text size="xs" c="dimmed">
@@ -911,247 +650,63 @@ export function AiTutorView() {
             }}
           />
         )}
-        <Modal
+        <TutorBranchModal
           opened={!!branchQuestion}
-          onClose={() => !sending && setBranchQuestion(null)}
-          title={tr(
-            "Sửa câu hỏi trong cuộc trò chuyện mới",
-            "Edit question in a new conversation",
-          )}
-        >
-          <Stack>
-            <Text size="sm">
-              {tr(
-                "Giữ nguyên cuộc trò chuyện gốc và mang theo tối đa 10 tin nhắn trước câu hỏi này. Một lượt AI mới sẽ được dùng.",
-                "Your original conversation is preserved. Up to ten earlier messages are copied into a new conversation. Uses one AI request.",
-              )}
-            </Text>
-            <Textarea
-              label={tr("Câu hỏi đã sửa", "Edited question")}
-              value={branchText}
-              maxLength={4000}
-              onChange={(event) => setBranchText(event.currentTarget.value)}
-              autosize
-              minRows={3}
-            />
-            {error && <Alert color="orange">{error}</Alert>}
-            <Button
-              loading={sending}
-              disabled={!branchText.trim() || chat.unconfirmed || waiting}
-              onClick={async () => {
-                if (
-                  branchQuestion &&
-                  (await chat.branch(
-                    branchQuestion.id,
-                    branchText,
-                    personalized,
-                  ))
-                )
-                  setBranchQuestion(null);
-              }}
-            >
-              {tr("Tạo nhánh và hỏi Tutor", "Create branch and ask Tutor")}
-            </Button>
-          </Stack>
-        </Modal>
-        <Modal
+          text={branchQuestion?.text ?? ""}
+          busy={sending}
+          disabled={chat.unconfirmed || waiting}
+          error={error}
+          onSubmit={(text) => void submitBranch(text)}
+          onClose={() => setBranchQuestion(null)}
+        />
+        <TutorAnswerHistoryModal
           opened={!!answerHistory}
-          onClose={() => !actionBusy && setAnswerHistory(null)}
-          title={tr("Lịch sử đáp án", "Answer history")}
-          size="lg"
-        >
-          <Stack>
-            {versions.loading && <Loader size="sm" />}
-            {versions.error && (
-              <Alert color="orange">
-                {tr(
-                  "Không tải được lịch sử đáp án.",
-                  "Could not load answer history.",
-                )}
-                <Button
-                  variant="subtle"
-                  onClick={() => void versions.refetch().catch(() => undefined)}
-                >
-                  {tr("Thử lại", "Retry")}
-                </Button>
-              </Alert>
-            )}
-            {actionError && <Alert color="orange">{actionError}</Alert>}
-            {versions.data?.tutorReplyHistory.items.map((version) => (
-              <Card key={version.revision} withBorder radius="md">
-                <Stack gap="xs">
-                  <Text fw={600}>
-                    {tr("Phiên bản", "Version")} {version.revision + 1}
-                    {version.revision ===
-                    versions.data?.tutorReplyHistory.currentRevision
-                      ? tr(" · đang dùng", " · selected")
-                      : ""}
-                  </Text>
-                  <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
-                    {version.content ||
-                      tr(
-                        "Phiên bản này chưa có câu trả lời hoàn chỉnh.",
-                        "This version has no complete answer.",
-                      )}
-                  </Text>
-                  {version.correction && (
-                    <Alert
-                      color="brand"
-                      title={tr(
-                        "Đính chính đã được duyệt",
-                        "Approved correction",
-                      )}
-                    >
-                      <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
-                        {version.correction}
-                      </Text>
-                    </Alert>
-                  )}
-                  {versions.data?.tutorReplyHistory.canSelect &&
-                    version.status === "READY" &&
-                    version.revision !==
-                      versions.data.tutorReplyHistory.currentRevision && (
-                      <Button
-                        variant="light"
-                        loading={actionBusy}
-                        onClick={() =>
-                          void action(async () => {
-                            if (!conversationId || !answerHistory) return;
-                            const key = `${answerHistory}:${versions.data?.tutorReplyHistory.currentRevision}:${version.revision}`;
-                            if (!selectionKeys.current.has(key))
-                              selectionKeys.current.set(
-                                key,
-                                crypto.randomUUID(),
-                              );
-                            await selectAnswer({
-                              variables: {
-                                conversationId,
-                                messageId: answerHistory,
-                                revision: version.revision,
-                                clientMessageId:
-                                  selectionKeys.current.get(key)!,
-                              },
-                            });
-                            await open(conversationId);
-                            setAnswerHistory(null);
-                          })
-                        }
-                      >
-                        {tr(
-                          "Dùng đáp án này · không gọi AI",
-                          "Use this answer · no AI request",
-                        )}
-                      </Button>
-                    )}
-                </Stack>
-              </Card>
-            ))}
-            {versions.data && !versions.data.tutorReplyHistory.canSelect && (
-              <Text size="sm" c="dimmed">
-                {tr(
-                  "Đáp án đã có lượt tiếp theo chỉ được xem lại để giữ nguyên ngữ cảnh. Có thể sửa câu hỏi để tạo nhánh mới.",
-                  "Earlier answers are read-only once the conversation continues. Edit a question to create a new branch.",
-                )}
-              </Text>
-            )}
-          </Stack>
-        </Modal>
+          history={versions.data?.tutorReplyHistory}
+          loading={versions.loading}
+          failed={!!versions.error}
+          error={actionError}
+          busy={actions.busy}
+          onRetry={() => void versions.refetch().catch(() => undefined)}
+          onSelect={(revision) => {
+            if (answerHistory && versions.data)
+              void actions.selectReply(
+                answerHistory,
+                versions.data.tutorReplyHistory.currentRevision,
+                revision,
+                () => setAnswerHistory(null),
+              );
+          }}
+          onClose={() => setAnswerHistory(null)}
+        />
         <Drawer
           opened={drawer}
           onClose={() => setDrawer(false)}
           title={tr("Lịch sử trò chuyện", "Conversation history")}
           size="sm"
         >
-          {historyContent}
+          {historyPanel}
         </Drawer>
-        <Modal
-          opened={rename !== null}
-          onClose={() => !actionBusy && setRename(null)}
-          title={tr("Đổi tên cuộc trò chuyện", "Rename conversation")}
-        >
-          <Stack>
-            <TextInput
-              label={tr("Tên cuộc trò chuyện", "Conversation title")}
-              maxLength={200}
-              value={title}
-              onChange={(event) => setTitle(event.currentTarget.value)}
-              data-autofocus
-            />
-            <Button
-              loading={actionBusy}
-              disabled={!title.trim()}
-              onClick={() => {
-                if (rename)
-                  void action(async () => {
-                    await renameConversation({
-                      variables: { id: rename, title: title.trim() },
-                    });
-                    setRename(null);
-                    if (conversationId === rename) await open(rename);
-                  });
-              }}
-            >
-              {tr("Lưu tên", "Save title")}
-            </Button>
-          </Stack>
-        </Modal>
-        <Modal
-          opened={report !== null}
-          onClose={() => !actionBusy && setReport(null)}
-          title={tr("Báo cáo câu trả lời", "Report answer")}
-        >
-          <Stack>
-            <Select
-              label={tr("Lý do", "Reason")}
-              allowDeselect={false}
-              value={reason}
-              onChange={setReason}
-              data={[
-                {
-                  value: "INCORRECT",
-                  label: tr("Kiến thức chưa đúng", "Incorrect explanation"),
-                },
-                {
-                  value: "UNSUITABLE",
-                  label: tr("Không phù hợp", "Inappropriate"),
-                },
-                { value: "OTHER", label: tr("Vấn đề khác", "Other issue") },
-              ]}
-            />
-            <Textarea
-              label={tr("Ghi chú (không bắt buộc)", "Note (optional)")}
-              maxLength={800}
-              value={note}
-              onChange={(event) => setNote(event.currentTarget.value)}
-            />
-            <Text size="xs" c="dimmed">
-              {tr(
-                "Người phụ trách sẽ xem câu trả lời và phần ngữ cảnh cần thiết để xử lý báo cáo.",
-                "A reviewer will see this reply and the context needed to investigate.",
-              )}
-            </Text>
-            <Button
-              loading={actionBusy}
-              leftSection={<IconCheck size={16} />}
-              onClick={() => {
-                if (conversationId && report)
-                  void action(async () => {
-                    await reportMessage({
-                      variables: {
-                        conversationId,
-                        messageId: report,
-                        note: `${reason}: ${note}`,
-                      },
-                    });
-                    setReport(null);
-                    await open(conversationId);
-                  });
-              }}
-            >
-              {tr("Gửi báo cáo", "Send report")}
-            </Button>
-          </Stack>
-        </Modal>
+        <TutorRenameModal
+          opened={renaming !== null}
+          title={renaming?.title ?? ""}
+          busy={actions.busy}
+          onSubmit={(title) => {
+            if (renaming)
+              void actions.rename(renaming.id, title, () => setRenaming(null));
+          }}
+          onClose={() => setRenaming(null)}
+        />
+        <TutorReportModal
+          opened={reporting !== null}
+          busy={actions.busy}
+          onSubmit={(reason, note) => {
+            if (reporting)
+              void actions.report(reporting, reason, note, () =>
+                setReporting(null),
+              );
+          }}
+          onClose={() => setReporting(null)}
+        />
       </Stack>
     </Page>
   );
