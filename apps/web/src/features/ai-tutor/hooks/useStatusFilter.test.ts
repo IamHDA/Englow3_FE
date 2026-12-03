@@ -42,3 +42,44 @@ describe("a status filter", () => {
     expect(result.current.status).toBe("");
   });
 });
+
+describe("telling whether a status change moved the list", () => {
+  /** What `changeStatus` answered, from inside the render it was called in. */
+  function change(
+    result: { current: ReturnType<typeof useStatusFilter> },
+    value: string | null,
+  ) {
+    let moved!: boolean;
+    act(() => {
+      moved = result.current.changeStatus(value);
+    });
+    return moved;
+  }
+
+  it("says so when the status is a different one", () => {
+    const { result } = renderHook(() => useStatusFilter());
+    expect(change(result, "DRAFT")).toBe(true);
+    expect(change(result, "OPEN")).toBe(true);
+    expect(change(result, null)).toBe(true);
+  });
+
+  it("says so when the same status is picked from a later page", () => {
+    const { result } = renderHook(() => useStatusFilter());
+    change(result, "DRAFT");
+    act(() => result.current.setPage(2));
+    expect(change(result, "DRAFT")).toBe(true);
+    expect(result.current.page).toBe(1);
+  });
+
+  it("says no when the status shown is picked again on the first page", () => {
+    const { result } = renderHook(() => useStatusFilter());
+    change(result, "DRAFT");
+    expect(change(result, "DRAFT")).toBe(false);
+    expect(result.current.variables).toEqual({ status: "DRAFT", page: 0 });
+  });
+
+  it("says no for a cleared selection while every status is shown", () => {
+    const { result } = renderHook(() => useStatusFilter());
+    expect(change(result, null)).toBe(false);
+  });
+});

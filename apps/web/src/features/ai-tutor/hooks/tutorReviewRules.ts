@@ -1,7 +1,6 @@
 import {
   ANY_STATUS,
   NEW_RESOURCE,
-  REPORT_PAGE_SIZE,
   TUTOR_STATUS_LABELS,
   TutorReportStatus,
   TutorResourceStatus,
@@ -10,6 +9,7 @@ import {
 import type {
   TutorReport,
   TutorReportDraft,
+  TutorReportPage,
   TutorResource,
   TutorViewer,
 } from "../types";
@@ -54,9 +54,17 @@ export function statusFilterOptions(
   ];
 }
 
-/** Where a report sits in the list, counting on from the pages before it. `index` starts at 0, `page` at 1. */
-export function reportRowNumber(page: number, index: number) {
-  return (page - 1) * REPORT_PAGE_SIZE + index + 1;
+/**
+ * Where a report sits in the list, counting on from the pages before it. Takes
+ * the page and size the backend answered with - `page` counts from 0 - so the
+ * numbers follow the page that is on screen and the size it was cut by, not
+ * what the pager says. `index` is the row's place on that page, from 0.
+ */
+export function reportRowNumber(
+  { page, size }: Pick<TutorReportPage, "page" | "size">,
+  index: number,
+) {
+  return page * size + index + 1;
 }
 
 /** What this viewer may do with a resource. The backend checks again on every call. */

@@ -63,9 +63,6 @@ export type NewResource = typeof NEW_RESOURCE;
 /** The version a resource starts at; the backend moves it on every save. */
 export const NEW_RESOURCE_ROW_VERSION = 0;
 
-/** How many reports a page holds. The backend pages them by this and the list is numbered by it. */
-export const REPORT_PAGE_SIZE = 15;
-
 /** The statuses a resource list can be narrowed to, in the order they are offered. */
 export const RESOURCE_STATUS_FILTERS: readonly TutorResourceStatus[] = [
   TutorResourceStatus.DRAFT,

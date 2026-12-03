@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TutorReport } from "../types";
@@ -33,10 +33,20 @@ const report = (over: Partial<TutorReport> = {}): TutorReport => ({
   ...over,
 });
 
-/** Makes `report` what the backend returns, and what the lazy query then holds. */
+/** Makes `current` what the backend returns for every fetch from now on. */
 function serve(current: TutorReport) {
-  api.detail = { data: { tutorReport: current }, loading: false };
   api.getReport.mockResolvedValue({ data: { tutorReport: current } });
+}
+
+/** A fetch the test settles itself, to decide which one comes back first. */
+function slowFetch() {
+  let resolve!: (current: TutorReport) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise((res, rej) => {
+    resolve = (current) => res({ data: { tutorReport: current } });
+    reject = rej;
+  });
+  return { promise, resolve, reject };
 }
 
 function setup() {
@@ -146,6 +156,118 @@ describe("opening a report", () => {
     expect(result.current.loading).toBe(true);
   });
 
+  it("shows nothing of the previous fetch, and blank fields, until a reopened report is fetched again", async () => {
+    const { result } = setup();
+    await act(async () => {
+      await result.current.open("rep-1");
+    });
+    expect(result.current.report?.reviewerNote).toBe("Looking into it");
+
+    const again = slowFetch();
+    api.getReport.mockReturnValueOnce(again.promise);
+    act(() => void result.current.open("rep-1"));
+    expect(result.current.selected).toBe("rep-1");
+    expect(result.current.report).toBeNull();
+    expect(result.current.draft).toEqual({
+      assignee: null,
+      reviewNote: "",
+      correction: "",
+    });
+
+    await act(async () => {
+      again.resolve(report({ status: "PROPOSED", reviewerNote: "Newer note" }));
+    });
+    expect(result.current.report).toMatchObject({
+      status: "PROPOSED",
+      reviewerNote: "Newer note",
+    });
+    expect(result.current.draft.reviewNote).toBe("Newer note");
+  });
+
+  it("shows nothing of the old report when it is reopened after being closed", async () => {
+    const { result } = setup();
+    await act(async () => {
+      await result.current.open("rep-1");
+    });
+    act(() => result.current.close());
+
+    const again = slowFetch();
+    api.getReport.mockReturnValueOnce(again.promise);
+    act(() => void result.current.open("rep-1"));
+    expect(result.current.report).toBeNull();
+
+    await act(async () => {
+      again.resolve(report());
+    });
+    expect(result.current.report?.id).toBe("rep-1");
+  });
+
+  it("ignores the result of an open that was replaced by a later one", async () => {
+    const { result, onError } = setup();
+    const slowA = slowFetch();
+    api.getReport.mockReturnValueOnce(slowA.promise);
+    const bReport = report({
+      id: "rep-b",
+      assignedTo: null,
+      reviewerNote: "B's note",
+      correction: null,
+    });
+    act(() => void result.current.open("rep-a"));
+    serve(bReport);
+    await act(async () => {
+      await result.current.open("rep-b");
+    });
+    act(() => result.current.changeDraft({ correction: "Typed on B" }));
+
+    await act(async () => {
+      slowA.resolve(report({ id: "rep-a", reviewerNote: "A's note" }));
+    });
+
+    expect(result.current.selected).toBe("rep-b");
+    expect(result.current.report).toBe(bReport);
+    expect(result.current.draft).toEqual({
+      assignee: null,
+      reviewNote: "B's note",
+      correction: "Typed on B",
+    });
+    expect(onError).toHaveBeenLastCalledWith(null);
+  });
+
+  it("does not report the failure of an open that was replaced by a later one", async () => {
+    const { result, onError } = setup();
+    const slowA = slowFetch();
+    api.getReport.mockReturnValueOnce(slowA.promise);
+    act(() => void result.current.open("rep-a"));
+    serve(report({ id: "rep-b" }));
+    await act(async () => {
+      await result.current.open("rep-b");
+    });
+
+    await act(async () => {
+      slowA.reject(new Error("gone"));
+    });
+
+    expect(onError).not.toHaveBeenCalledWith(OPEN_FAILED);
+    expect(result.current.report?.id).toBe("rep-b");
+  });
+
+  it("ignores the result of an open whose window was closed meanwhile", async () => {
+    const { result, onError } = setup();
+    const slow = slowFetch();
+    api.getReport.mockReturnValueOnce(slow.promise);
+    act(() => void result.current.open("rep-1"));
+    act(() => result.current.close());
+
+    await act(async () => {
+      slow.resolve(report());
+    });
+
+    expect(result.current.selected).toBeNull();
+    expect(result.current.report).toBeNull();
+    expect(result.current.draft.reviewNote).toBe("");
+    expect(onError).toHaveBeenLastCalledWith(null);
+  });
+
   it("says so, and leaves the fields blank, when the report cannot be fetched", async () => {
     api.getReport.mockRejectedValue(new Error("gone"));
     const { result, onError } = setup();
@@ -242,6 +364,30 @@ describe("answering a report", () => {
     expect(finished).toBe(true);
     expect(run).toHaveBeenCalledTimes(1);
     expect(calls).toEqual(["review", "getReport", "refetchReports"]);
+  });
+
+  it("shows the report again only once the reload after an answer is back", async () => {
+    const { result } = setup();
+    await act(async () => {
+      await result.current.open("rep-1");
+    });
+    const reload = slowFetch();
+    api.getReport.mockReturnValueOnce(reload.promise);
+
+    let finished: Promise<boolean> | undefined;
+    act(() => {
+      finished = result.current.propose();
+    });
+    await waitFor(() => expect(api.getReport).toHaveBeenCalledTimes(2));
+    expect(result.current.report).toBeNull();
+    expect(result.current.draft.reviewNote).toBe("");
+
+    await act(async () => {
+      reload.resolve(report({ status: "PROPOSED", reviewerNote: "Saved" }));
+      await finished;
+    });
+    expect(result.current.report?.status).toBe("PROPOSED");
+    expect(result.current.draft.reviewNote).toBe("Saved");
   });
 
   it("fills the fields again from what the backend now holds", async () => {

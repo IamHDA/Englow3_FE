@@ -25,8 +25,11 @@ type TutorResourceActionsOptions = {
   onError: (message: string | null) => void;
   /** Reloads the list of resources on screen. */
   refetch: () => Promise<unknown>;
-  /** Narrows the list to one status, from its first page. */
-  showStatus: (status: string) => void;
+  /**
+   * Narrows the list to one status, from its first page. Returns whether that
+   * moved the list: if so, the list query loads the new one by itself.
+   */
+  showStatus: (status: string) => boolean;
 };
 
 /**
@@ -37,7 +40,8 @@ type TutorResourceActionsOptions = {
  * Each action runs as one guarded task and, once the backend has accepted it,
  * reloads the list. A failed save leaves the editor open, so the draft stays.
  * A new version also switches the list to drafts and opens that version for
- * editing, because that is where it now lives.
+ * editing, because that is where it now lives. Switching loads the drafts by
+ * itself; the list is reloaded here only when it was already showing them.
  */
 export function useTutorResourceActions({
   run,
@@ -99,9 +103,13 @@ export function useTutorResourceActions({
       const result = await reviewResource({
         variables: { id, input: { action: TutorResourceAction.REVISION } },
       });
-      showStatus(TutorResourceStatus.DRAFT);
+      const moved = showStatus(TutorResourceStatus.DRAFT);
       if (result.data) edit(result.data.reviewTutorResource);
-      await refetch();
+      // Once the list has moved to the drafts it loads by itself, and this
+      // `refetch` is the one from before the move: it would reload the list
+      // that has just left the screen. Only a list already on the first page
+      // of drafts has to be asked again.
+      if (!moved) await refetch();
     });
 
   const askDecision = (id: string, action: TutorDecisionAction) =>
