@@ -5,6 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** How far from the end of the thread still counts as reading the latest message. */
 const NEAR_BOTTOM_PX = 80;
 
+/** Smooth scrolling, unless the person asked their system for less motion. */
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+}
+
 type StickToBottomOptions = {
   messageCount: number;
   /** A reply is still being written; its text grows the thread without a new message. */
@@ -39,10 +46,7 @@ export function useStickToBottom({
     const frame = requestAnimationFrame(() => {
       if (nearBottom.current) {
         bottomRef.current?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "auto"
-            : "smooth",
+          behavior: scrollBehavior(),
           block: "nearest",
         });
         setUnseen(false);
@@ -62,7 +66,10 @@ export function useStickToBottom({
   const scrollToBottom = useCallback(() => {
     nearBottom.current = true;
     setUnseen(false);
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    bottomRef.current?.scrollIntoView({
+      behavior: scrollBehavior(),
+      block: "nearest",
+    });
   }, []);
 
   /** Runs a load that adds content above, then scrolls by what it added so the learner stays on the same message. */

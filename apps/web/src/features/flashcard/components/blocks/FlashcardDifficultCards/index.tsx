@@ -104,6 +104,10 @@ export function FlashcardDifficultCards({
                     onClick={() =>
                       onSpeak ? onSpeak(item.card) : handleSpeak(item.card)
                     }
+                    aria-label={t.flashcard.listenWordAria.replace(
+                      "{word}",
+                      item.card,
+                    )}
                   >
                     <IconVolume size={16} />
                   </ActionIcon>

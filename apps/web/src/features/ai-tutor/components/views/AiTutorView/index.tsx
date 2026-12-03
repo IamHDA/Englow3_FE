@@ -270,7 +270,9 @@ export function AiTutorView() {
             </Button>
           )}
         </Group>
-        {actionError && (
+        {/* The answer-history modal shows the same error itself; announcing it
+            twice would read it out twice. */}
+        {actionError && !answerHistory && (
           <Alert color="orange" role="alert">
             {actionError}
           </Alert>
