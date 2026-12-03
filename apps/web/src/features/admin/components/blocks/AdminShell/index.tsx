@@ -17,7 +17,6 @@ import {
   ClipboardList,
   CircleHelp,
   CreditCard,
-  FileStack,
   Layers,
   LifeBuoy,
   LayoutDashboard,
@@ -86,11 +85,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
       href: "/admin/generation",
       label: isVi ? "Tạo đề bằng AI" : "Generate with AI",
       icon: Sparkles,
-    },
-    {
-      href: "/admin/full-tests",
-      label: isVi ? "Full test IELTS" : "IELTS full tests",
-      icon: FileStack,
     },
     {
       href: "/admin/ai-tutor",

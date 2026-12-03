@@ -10,7 +10,6 @@ import { DictationApi } from "../modules/dictation/dictation.api.js";
 import { ExamApi } from "../modules/exam/exam.api.js";
 import { FlashcardApi } from "../modules/flashcard/flashcard.api.js";
 import { FriendshipApi } from "../modules/friendship/friendship.api.js";
-import { FullTestApi } from "../modules/fullTest/fullTest.api.js";
 import { GenerationApi } from "../modules/generation/generation.api.js";
 import { ProgressApi } from "../modules/progress/progress.api.js";
 import { QuizApi } from "../modules/quiz/quiz.api.js";
@@ -34,7 +33,6 @@ export type GraphQLContext = {
     userApi: UserApi;
     onboardingApi: OnboardingApi;
     examApi: ExamApi;
-    fullTestApi: FullTestApi;
     generationApi: GenerationApi;
     blogApi: BlogApi;
     chatApi: ChatApi;
@@ -77,7 +75,6 @@ export async function createContext({
       userApi: new UserApi(client),
       onboardingApi: new OnboardingApi(client),
       examApi: new ExamApi(client),
-      fullTestApi: new FullTestApi(client),
       generationApi: new GenerationApi(client),
       blogApi: new BlogApi(client),
       chatApi: new ChatApi(client),

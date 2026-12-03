@@ -10,7 +10,3 @@ export {
   EXAM_STATUS_COLORS,
   EXAM_STATUS_LABELS,
 } from "./constants/adminExams";
-export {
-  FULL_TEST_SITTING_PARAM,
-  paperForFullTestPath,
-} from "./constants/fullTestLink";

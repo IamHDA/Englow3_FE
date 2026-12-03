@@ -64,9 +64,9 @@ pnpm --filter bff codegen
 
 Expo SDK 58 (React Native 0.88), chạy trên Android và iOS. Học viên có đủ mọi tính năng
 của web: đăng nhập (email, Google, Facebook), onboarding, lộ trình hằng ngày, thẻ từ, trắc
-nghiệm, nghe chép, phát âm, dịch, bài Nói/Viết có chấm AI, đề thi và IELTS Full Test, gia
+nghiệm, nghe chép, phát âm, dịch, bài Nói/Viết có chấm AI, đề thi (đề IELTS gồm 4 kỹ năng), gia
 sư AI, blog, chat, bạn bè, hồ sơ. Khu quản trị cũng đủ như web: soạn và duyệt nội dung học,
-đề thi (kèm audio/ảnh), đề Nói/Viết, IELTS Full Test, tạo đề bằng AI, gia sư AI (báo cáo,
+đề thi (kèm audio/ảnh), đề Nói/Viết, tạo đề bằng AI, gia sư AI (báo cáo,
 kho kiến thức, điều khiển), chấm bài và phân công chấm, blog, người dùng, gói Pro, bảng
 quy đổi điểm TOEIC.
 

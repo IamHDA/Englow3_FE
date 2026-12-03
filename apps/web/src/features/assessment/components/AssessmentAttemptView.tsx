@@ -25,28 +25,17 @@ import {
 } from "@/lib/graphql/generated/hooks";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { Page } from "@/shared/components/Page";
-import { FocusMode } from "@/shared/components/SiteHeader/FocusMode";
 import { useWritingDraft } from "../hooks/useWritingDraft";
 import { AssessmentReport } from "./AssessmentReport";
 import { AssessmentResultRead } from "./AssessmentResultRead";
 import { statusLabels, wordCount, type PracticeAttempt } from "../types";
 import { TaskInstructions } from "./TaskInstructions";
-import {
-  fullTestSittingPath,
-  withFullTestSitting,
-} from "@/shared/constants/fullTestNavigation";
 /**
  * Chiều cao còn lại dưới thanh đầu trang (cao 77px, dính trên cùng) để kết quả
  * chấm vừa trọn một khung màn hình thay vì kéo dài trang.
  */
 const RESULT_FRAME_HEIGHT = "calc(100dvh - 77px)";
-export function AssessmentAttemptView({
-  id,
-  fullTestSittingId,
-}: {
-  id: string;
-  fullTestSittingId?: string | null;
-}) {
+export function AssessmentAttemptView({ id }: { id: string }) {
   const tx = useAssessmentText();
   const query = useAssessmentAttemptDetailQuery({
     variables: { id },
@@ -101,7 +90,6 @@ export function AssessmentAttemptView({
     <AttemptContent
       key={id}
       attempt={query.data.assessmentAttempt}
-      fullTestSittingId={fullTestSittingId}
       refresh={() => refetch()}
     />
   );
@@ -109,11 +97,9 @@ export function AssessmentAttemptView({
 function AttemptContent({
   attempt,
   refresh,
-  fullTestSittingId,
 }: {
   attempt: PracticeAttempt;
   refresh: () => Promise<unknown>;
-  fullTestSittingId?: string | null;
 }) {
   const tx = useAssessmentText();
   const { isVi } = useLanguage();
@@ -153,11 +139,6 @@ function AttemptContent({
   }
   // Bài đã chấm: kết quả lên đầu, đề và bài làm là tab trong phần kết quả.
   const completed = attempt.status === "COMPLETED";
-  // Writing or speaking a part of a full test is taking the exam, as its
-  // listening and reading are: focus mode, with "Back to full test" as the
-  // way out. Practice on its own, and every result, keep the site header.
-  const takingFullTest =
-    Boolean(fullTestSittingId) && attempt.status === "DRAFT";
   return (
     // A Container, not <Page>: the graded result is a frame exactly one screen
     // tall, which Page's own top and bottom padding would push past the fold.
@@ -170,7 +151,6 @@ function AttemptContent({
       h={completed ? { base: "auto", md: RESULT_FRAME_HEIGHT } : undefined}
       mih={completed ? { md: 600 } : undefined}
     >
-      {takingFullTest && <FocusMode />}
       <Stack
         gap={completed ? "xs" : "lg"}
         h={completed ? { md: "100%" } : undefined}
@@ -178,19 +158,11 @@ function AttemptContent({
         <Group justify="space-between">
           <Button
             component={Link}
-            href={
-              fullTestSittingId
-                ? fullTestSittingPath(fullTestSittingId)
-                : `/study/${attempt.skill === "WRITING" ? "writing" : "speaking"}`
-            }
+            href={`/study/${attempt.skill === "WRITING" ? "writing" : "speaking"}`}
             variant="subtle"
             size={completed ? "compact-md" : "sm"}
           >
-            {fullTestSittingId
-              ? isVi
-                ? "← Quay lại full test"
-                : "← Back to full test"
-              : tx("← Lịch sử và đề luyện")}
+            {tx("← Lịch sử và đề luyện")}
           </Button>
           <Badge>{tx(statusLabels[attempt.status])}</Badge>
         </Group>
@@ -297,10 +269,7 @@ function AttemptContent({
                     </Button>
                     <Button
                       component={Link}
-                      href={withFullTestSitting(
-                        `/study/speaking/${attempt.taskId}`,
-                        fullTestSittingId,
-                      )}
+                      href={`/study/speaking/${attempt.taskId}`}
                       variant="light"
                     >
                       {tx("Ghi một bài mới")}
@@ -328,18 +297,10 @@ function AttemptContent({
                   />
                   <Button
                     component={Link}
-                    href={
-                      fullTestSittingId
-                        ? fullTestSittingPath(fullTestSittingId)
-                        : `/study/${attempt.skill === "WRITING" ? "writing" : "speaking"}/${attempt.taskId}`
-                    }
+                    href={`/study/${attempt.skill === "WRITING" ? "writing" : "speaking"}/${attempt.taskId}`}
                     variant="light"
                   >
-                    {fullTestSittingId
-                      ? isVi
-                        ? "Tiếp tục full test"
-                        : "Continue full test"
-                      : tx("Luyện thêm một lần")}
+                    {tx("Luyện thêm một lần")}
                   </Button>
                 </Group>
               </>

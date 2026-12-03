@@ -3363,39 +3363,6 @@ export type ExamAttemptFieldsFragment = {
   }>;
 };
 
-export type StartFullTestPaperMutationVariables = Exact<{
-  sittingId: string | number;
-  onOpen?: Types.OpenAttemptChoice | null | undefined;
-}>;
-
-export type StartFullTestPaperMutation = {
-  startFullTestPaper: {
-    deadlineAt: string | null;
-    id: string;
-    examId: string;
-    status: Types.ExamAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    scoredAt: string | null;
-    rawScore: number | null;
-    maxRawScore: number;
-    scorePercentage: number | null;
-    convertedScore: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    resumed: boolean;
-    examTitle: string | null;
-    mode: Types.ExamAttemptMode;
-    timeLimitSeconds: number | null;
-    parts: Array<{
-      id: string;
-      sectionType: string | null;
-      title: string | null;
-    }>;
-  };
-};
-
 export type ActiveExamAttemptQueryVariables = Exact<{
   examId: string | number;
   mode: Types.ExamAttemptMode;
@@ -3841,26 +3808,6 @@ export type ExamOutlineQuery = {
       }>;
     }>;
   };
-};
-
-export type IeltsFullTestCatalogueQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type IeltsFullTestCatalogueQuery = {
-  fullTests: Array<{
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-  }>;
-  myFullTestSittings: Array<{
-    id: string;
-    fullTestId: string;
-    status: Types.FullTestSittingStatus;
-    overallBand: number | null;
-    provisionalBand: number | null;
-  }>;
 };
 
 export type FlashcardSetFieldsFragment = {
@@ -4543,350 +4490,6 @@ export type UserWallQuery = {
   };
 };
 
-export type AdminFullTestFieldsFragment = {
-  id: string;
-  title: string;
-  description: string;
-  certificateVariant: Types.CertificateVariant;
-  examId: string;
-  writingTask1Id: string;
-  writingTask2Id: string;
-  speakingPart1Id: string;
-  speakingPart2Id: string;
-  speakingPart3Id: string;
-  status: Types.ExamStatus;
-  reviewNote: string | null;
-  publishedAt: string | null;
-  version: number;
-};
-
-export type AdminFullTestsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type AdminFullTestsQuery = {
-  adminFullTests: Array<{
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  }>;
-};
-
-export type FullTestComponentsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type FullTestComponentsQuery = {
-  papers: {
-    items: Array<{
-      id: string;
-      title: string;
-      certificateType: Types.CertificateType | null;
-      certificateVariant: Types.CertificateVariant | null;
-    }>;
-  };
-  writingTasks: {
-    items: Array<{
-      id: string;
-      title: string;
-      taskType: string;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    }>;
-  };
-  speakingTasks: {
-    items: Array<{
-      id: string;
-      title: string;
-      taskType: string;
-      certificateType: Types.CertificateType | null;
-    }>;
-  };
-};
-
-export type SaveFullTestMutationVariables = Exact<{
-  id?: string | number | null | undefined;
-  input: Types.SaveFullTestInput;
-}>;
-
-export type SaveFullTestMutation = {
-  saveFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type SubmitFullTestForReviewMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type SubmitFullTestForReviewMutation = {
-  submitFullTestForReview: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type ApproveFullTestMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type ApproveFullTestMutation = {
-  approveFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type RejectFullTestMutationVariables = Exact<{
-  id: string | number;
-  note: string;
-}>;
-
-export type RejectFullTestMutation = {
-  rejectFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type ArchiveFullTestMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type ArchiveFullTestMutation = {
-  archiveFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type FullTestSittingFieldsFragment = {
-  id: string;
-  fullTestId: string;
-  title: string;
-  status: Types.FullTestSittingStatus;
-  startedAt: string;
-  deadlineAt: string;
-  gradesDueAt: string;
-  completedAt: string | null;
-  examId: string;
-  examAttemptId: string | null;
-  listeningBand: number | null;
-  readingBand: number | null;
-  writingBand: number | null;
-  speakingBand: number | null;
-  provisionalBand: number | null;
-  overallBand: number | null;
-  bandRevision: number;
-  revisedAt: string | null;
-  parts: Array<{
-    slot: Types.FullTestSlot;
-    taskId: string;
-    attemptId: string | null;
-    grading: Types.FullTestPartGrading | null;
-  }>;
-};
-
-export type FullTestLibraryQueryVariables = Exact<{
-  page?: number | null | undefined;
-}>;
-
-export type FullTestLibraryQuery = {
-  fullTests: Array<{
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-  }>;
-  myFullTestSittings: Array<{
-    id: string;
-    fullTestId: string;
-    title: string;
-    status: Types.FullTestSittingStatus;
-    startedAt: string;
-    deadlineAt: string;
-    gradesDueAt: string;
-    completedAt: string | null;
-    examId: string;
-    examAttemptId: string | null;
-    listeningBand: number | null;
-    readingBand: number | null;
-    writingBand: number | null;
-    speakingBand: number | null;
-    provisionalBand: number | null;
-    overallBand: number | null;
-    bandRevision: number;
-    revisedAt: string | null;
-    parts: Array<{
-      slot: Types.FullTestSlot;
-      taskId: string;
-      attemptId: string | null;
-      grading: Types.FullTestPartGrading | null;
-    }>;
-  }>;
-};
-
-export type StartFullTestAssessmentMutationVariables = Exact<{
-  sittingId: string | number;
-  slot: Types.FullTestSlot;
-  taskId: string | number;
-  contentType?: string | null | undefined;
-  contentLength?: number | null | undefined;
-}>;
-
-export type StartFullTestAssessmentMutation = {
-  startFullTestAssessment: { attemptId: string; uploadUrl: string | null };
-};
-
-export type FullTestSittingQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type FullTestSittingQuery = {
-  fullTestSitting: {
-    id: string;
-    fullTestId: string;
-    title: string;
-    status: Types.FullTestSittingStatus;
-    startedAt: string;
-    deadlineAt: string;
-    gradesDueAt: string;
-    completedAt: string | null;
-    examId: string;
-    examAttemptId: string | null;
-    listeningBand: number | null;
-    readingBand: number | null;
-    writingBand: number | null;
-    speakingBand: number | null;
-    provisionalBand: number | null;
-    overallBand: number | null;
-    bandRevision: number;
-    revisedAt: string | null;
-    parts: Array<{
-      slot: Types.FullTestSlot;
-      taskId: string;
-      attemptId: string | null;
-      grading: Types.FullTestPartGrading | null;
-    }>;
-  };
-};
-
-export type StartFullTestMutationVariables = Exact<{
-  fullTestId: string | number;
-}>;
-
-export type StartFullTestMutation = {
-  startFullTest: {
-    id: string;
-    fullTestId: string;
-    title: string;
-    status: Types.FullTestSittingStatus;
-    startedAt: string;
-    deadlineAt: string;
-    gradesDueAt: string;
-    completedAt: string | null;
-    examId: string;
-    examAttemptId: string | null;
-    listeningBand: number | null;
-    readingBand: number | null;
-    writingBand: number | null;
-    speakingBand: number | null;
-    provisionalBand: number | null;
-    overallBand: number | null;
-    bandRevision: number;
-    revisedAt: string | null;
-    parts: Array<{
-      slot: Types.FullTestSlot;
-      taskId: string;
-      attemptId: string | null;
-      grading: Types.FullTestPartGrading | null;
-    }>;
-  };
-};
-
-export type PlacementFullTestsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type PlacementFullTestsQuery = {
-  fullTests: Array<{
-    id: string;
-    certificateVariant: Types.CertificateVariant;
-  }>;
-};
-
 export type GenerationRequestFieldsFragment = {
   id: string;
   kind: Types.GenerationKind;
@@ -5141,6 +4744,20 @@ export type CompleteOnboardingMutation = {
     dailyStudyMinutes: number | null;
     targetSkills: Array<Types.LearningSkill>;
     placementAttemptId: string | null;
+  };
+};
+
+export type PlacementIeltsPapersQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type PlacementIeltsPapersQuery = {
+  exams: {
+    items: Array<{
+      id: string;
+      certificateVariant: Types.CertificateVariant | null;
+      attemptStatus: Types.LearnerAttemptStatus;
+    }>;
   };
 };
 
@@ -6786,52 +6403,6 @@ export const RelationshipFieldsFragmentDoc = gql`
     userId
     status
     requestId
-  }
-`;
-export const AdminFullTestFieldsFragmentDoc = gql`
-  fragment AdminFullTestFields on FullTest {
-    id
-    title
-    description
-    certificateVariant
-    examId
-    writingTask1Id
-    writingTask2Id
-    speakingPart1Id
-    speakingPart2Id
-    speakingPart3Id
-    status
-    reviewNote
-    publishedAt
-    version
-  }
-`;
-export const FullTestSittingFieldsFragmentDoc = gql`
-  fragment FullTestSittingFields on FullTestSitting {
-    id
-    fullTestId
-    title
-    status
-    startedAt
-    deadlineAt
-    gradesDueAt
-    completedAt
-    examId
-    examAttemptId
-    parts {
-      slot
-      taskId
-      attemptId
-      grading
-    }
-    listeningBand
-    readingBand
-    writingBand
-    speakingBand
-    provisionalBand
-    overallBand
-    bandRevision
-    revisedAt
   }
 `;
 export const GenerationRequestFieldsFragmentDoc = gql`
@@ -16455,61 +16026,6 @@ export type RejectExamMutationOptions = ApolloReactCommon.MutationHookOptions<
   RejectExamMutation,
   RejectExamMutationVariables
 >;
-export const StartFullTestPaperDocument = gql`
-  mutation StartFullTestPaper($sittingId: ID!, $onOpen: OpenAttemptChoice) {
-    startFullTestPaper(sittingId: $sittingId, onOpen: $onOpen) {
-      ...ExamAttemptFields
-    }
-  }
-  ${ExamAttemptFieldsFragmentDoc}
-`;
-export type StartFullTestPaperMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    StartFullTestPaperMutation,
-    StartFullTestPaperMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useStartFullTestPaperMutation__
- *
- * To run a mutation, you first call `useStartFullTestPaperMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartFullTestPaperMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startFullTestPaperMutation, { data, loading, error }] = useStartFullTestPaperMutation({
- *   variables: {
- *      sittingId: // value for 'sittingId'
- *      onOpen: // value for 'onOpen'
- *   },
- * });
- */
-export function useStartFullTestPaperMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    StartFullTestPaperMutation,
-    StartFullTestPaperMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    StartFullTestPaperMutation,
-    StartFullTestPaperMutationVariables
-  >(StartFullTestPaperDocument, options);
-}
-export type StartFullTestPaperMutationHookResult = ReturnType<
-  typeof useStartFullTestPaperMutation
->;
-export type StartFullTestPaperMutationResult =
-  ApolloReactCommon.MutationResult<StartFullTestPaperMutation>;
-export type StartFullTestPaperMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    StartFullTestPaperMutation,
-    StartFullTestPaperMutationVariables
-  >;
 export const ActiveExamAttemptDocument = gql`
   query ActiveExamAttempt($examId: ID!, $mode: ExamAttemptMode!) {
     activeExamAttempt(examId: $examId, mode: $mode) {
@@ -17807,114 +17323,6 @@ export type ExamOutlineSuspenseQueryHookResult = ReturnType<
 export type ExamOutlineQueryResult = ApolloReactCommon.QueryResult<
   ExamOutlineQuery,
   ExamOutlineQueryVariables
->;
-export const IeltsFullTestCatalogueDocument = gql`
-  query IeltsFullTestCatalogue {
-    fullTests {
-      id
-      title
-      description
-      certificateVariant
-    }
-    myFullTestSittings(page: 0, size: 50) {
-      id
-      fullTestId
-      status
-      overallBand
-      provisionalBand
-    }
-  }
-`;
-
-/**
- * __useIeltsFullTestCatalogueQuery__
- *
- * To run a query within a React component, call `useIeltsFullTestCatalogueQuery` and pass it any options that fit your needs.
- * When your component renders, `useIeltsFullTestCatalogueQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useIeltsFullTestCatalogueQuery({
- *   variables: {
- *   },
- * });
- */
-export function useIeltsFullTestCatalogueQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    IeltsFullTestCatalogueQuery,
-    IeltsFullTestCatalogueQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    IeltsFullTestCatalogueQuery,
-    IeltsFullTestCatalogueQueryVariables
-  >(IeltsFullTestCatalogueDocument, options);
-}
-export function useIeltsFullTestCatalogueLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    IeltsFullTestCatalogueQuery,
-    IeltsFullTestCatalogueQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    IeltsFullTestCatalogueQuery,
-    IeltsFullTestCatalogueQueryVariables
-  >(IeltsFullTestCatalogueDocument, options);
-}
-export function useIeltsFullTestCatalogueSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    IeltsFullTestCatalogueQuery,
-    IeltsFullTestCatalogueQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  IeltsFullTestCatalogueQuery,
-  IeltsFullTestCatalogueQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useIeltsFullTestCatalogueSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        IeltsFullTestCatalogueQuery,
-        IeltsFullTestCatalogueQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  IeltsFullTestCatalogueQuery | undefined,
-  IeltsFullTestCatalogueQueryVariables
->;
-export function useIeltsFullTestCatalogueSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        IeltsFullTestCatalogueQuery,
-        IeltsFullTestCatalogueQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    IeltsFullTestCatalogueQuery,
-    IeltsFullTestCatalogueQueryVariables
-  >(IeltsFullTestCatalogueDocument, options as any);
-}
-export type IeltsFullTestCatalogueQueryHookResult = ReturnType<
-  typeof useIeltsFullTestCatalogueQuery
->;
-export type IeltsFullTestCatalogueLazyQueryHookResult = ReturnType<
-  typeof useIeltsFullTestCatalogueLazyQuery
->;
-export type IeltsFullTestCatalogueSuspenseQueryHookResult = ReturnType<
-  typeof useIeltsFullTestCatalogueSuspenseQuery
->;
-export type IeltsFullTestCatalogueQueryResult = ApolloReactCommon.QueryResult<
-  IeltsFullTestCatalogueQuery,
-  IeltsFullTestCatalogueQueryVariables
 >;
 export const FlashcardSetsDocument = gql`
   query FlashcardSets(
@@ -20259,945 +19667,6 @@ export type UserWallQueryResult = ApolloReactCommon.QueryResult<
   UserWallQuery,
   UserWallQueryVariables
 >;
-export const AdminFullTestsDocument = gql`
-  query AdminFullTests {
-    adminFullTests {
-      ...AdminFullTestFields
-    }
-  }
-  ${AdminFullTestFieldsFragmentDoc}
-`;
-
-/**
- * __useAdminFullTestsQuery__
- *
- * To run a query within a React component, call `useAdminFullTestsQuery` and pass it any options that fit your needs.
- * When your component renders, `useAdminFullTestsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useAdminFullTestsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useAdminFullTestsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    AdminFullTestsQuery,
-    AdminFullTestsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    AdminFullTestsQuery,
-    AdminFullTestsQueryVariables
-  >(AdminFullTestsDocument, options);
-}
-export function useAdminFullTestsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    AdminFullTestsQuery,
-    AdminFullTestsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    AdminFullTestsQuery,
-    AdminFullTestsQueryVariables
-  >(AdminFullTestsDocument, options);
-}
-export function useAdminFullTestsSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    AdminFullTestsQuery,
-    AdminFullTestsQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  AdminFullTestsQuery,
-  AdminFullTestsQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useAdminFullTestsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        AdminFullTestsQuery,
-        AdminFullTestsQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  AdminFullTestsQuery | undefined,
-  AdminFullTestsQueryVariables
->;
-export function useAdminFullTestsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        AdminFullTestsQuery,
-        AdminFullTestsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    AdminFullTestsQuery,
-    AdminFullTestsQueryVariables
-  >(AdminFullTestsDocument, options as any);
-}
-export type AdminFullTestsQueryHookResult = ReturnType<
-  typeof useAdminFullTestsQuery
->;
-export type AdminFullTestsLazyQueryHookResult = ReturnType<
-  typeof useAdminFullTestsLazyQuery
->;
-export type AdminFullTestsSuspenseQueryHookResult = ReturnType<
-  typeof useAdminFullTestsSuspenseQuery
->;
-export type AdminFullTestsQueryResult = ApolloReactCommon.QueryResult<
-  AdminFullTestsQuery,
-  AdminFullTestsQueryVariables
->;
-export const FullTestComponentsDocument = gql`
-  query FullTestComponents {
-    papers: adminExams(status: PUBLISHED, examType: MOCK, page: 0, size: 100) {
-      items {
-        id
-        title
-        certificateType
-        certificateVariant
-      }
-    }
-    writingTasks: authoringAssessmentTasks(
-      skill: WRITING
-      status: PUBLISHED
-      page: 0
-      size: 100
-    ) {
-      items {
-        id
-        title
-        taskType
-        certificateType
-        imageUrl
-      }
-    }
-    speakingTasks: authoringAssessmentTasks(
-      skill: SPEAKING
-      status: PUBLISHED
-      page: 0
-      size: 100
-    ) {
-      items {
-        id
-        title
-        taskType
-        certificateType
-      }
-    }
-  }
-`;
-
-/**
- * __useFullTestComponentsQuery__
- *
- * To run a query within a React component, call `useFullTestComponentsQuery` and pass it any options that fit your needs.
- * When your component renders, `useFullTestComponentsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useFullTestComponentsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useFullTestComponentsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    FullTestComponentsQuery,
-    FullTestComponentsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    FullTestComponentsQuery,
-    FullTestComponentsQueryVariables
-  >(FullTestComponentsDocument, options);
-}
-export function useFullTestComponentsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    FullTestComponentsQuery,
-    FullTestComponentsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    FullTestComponentsQuery,
-    FullTestComponentsQueryVariables
-  >(FullTestComponentsDocument, options);
-}
-export function useFullTestComponentsSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    FullTestComponentsQuery,
-    FullTestComponentsQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  FullTestComponentsQuery,
-  FullTestComponentsQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useFullTestComponentsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        FullTestComponentsQuery,
-        FullTestComponentsQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  FullTestComponentsQuery | undefined,
-  FullTestComponentsQueryVariables
->;
-export function useFullTestComponentsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        FullTestComponentsQuery,
-        FullTestComponentsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    FullTestComponentsQuery,
-    FullTestComponentsQueryVariables
-  >(FullTestComponentsDocument, options as any);
-}
-export type FullTestComponentsQueryHookResult = ReturnType<
-  typeof useFullTestComponentsQuery
->;
-export type FullTestComponentsLazyQueryHookResult = ReturnType<
-  typeof useFullTestComponentsLazyQuery
->;
-export type FullTestComponentsSuspenseQueryHookResult = ReturnType<
-  typeof useFullTestComponentsSuspenseQuery
->;
-export type FullTestComponentsQueryResult = ApolloReactCommon.QueryResult<
-  FullTestComponentsQuery,
-  FullTestComponentsQueryVariables
->;
-export const SaveFullTestDocument = gql`
-  mutation SaveFullTest($id: ID, $input: SaveFullTestInput!) {
-    saveFullTest(id: $id, input: $input) {
-      ...AdminFullTestFields
-    }
-  }
-  ${AdminFullTestFieldsFragmentDoc}
-`;
-export type SaveFullTestMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    SaveFullTestMutation,
-    SaveFullTestMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useSaveFullTestMutation__
- *
- * To run a mutation, you first call `useSaveFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSaveFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [saveFullTestMutation, { data, loading, error }] = useSaveFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useSaveFullTestMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    SaveFullTestMutation,
-    SaveFullTestMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    SaveFullTestMutation,
-    SaveFullTestMutationVariables
-  >(SaveFullTestDocument, options);
-}
-export type SaveFullTestMutationHookResult = ReturnType<
-  typeof useSaveFullTestMutation
->;
-export type SaveFullTestMutationResult =
-  ApolloReactCommon.MutationResult<SaveFullTestMutation>;
-export type SaveFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<
-  SaveFullTestMutation,
-  SaveFullTestMutationVariables
->;
-export const SubmitFullTestForReviewDocument = gql`
-  mutation SubmitFullTestForReview($id: ID!) {
-    submitFullTestForReview(id: $id) {
-      ...AdminFullTestFields
-    }
-  }
-  ${AdminFullTestFieldsFragmentDoc}
-`;
-export type SubmitFullTestForReviewMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    SubmitFullTestForReviewMutation,
-    SubmitFullTestForReviewMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useSubmitFullTestForReviewMutation__
- *
- * To run a mutation, you first call `useSubmitFullTestForReviewMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSubmitFullTestForReviewMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [submitFullTestForReviewMutation, { data, loading, error }] = useSubmitFullTestForReviewMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useSubmitFullTestForReviewMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    SubmitFullTestForReviewMutation,
-    SubmitFullTestForReviewMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    SubmitFullTestForReviewMutation,
-    SubmitFullTestForReviewMutationVariables
-  >(SubmitFullTestForReviewDocument, options);
-}
-export type SubmitFullTestForReviewMutationHookResult = ReturnType<
-  typeof useSubmitFullTestForReviewMutation
->;
-export type SubmitFullTestForReviewMutationResult =
-  ApolloReactCommon.MutationResult<SubmitFullTestForReviewMutation>;
-export type SubmitFullTestForReviewMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    SubmitFullTestForReviewMutation,
-    SubmitFullTestForReviewMutationVariables
-  >;
-export const ApproveFullTestDocument = gql`
-  mutation ApproveFullTest($id: ID!) {
-    approveFullTest(id: $id) {
-      ...AdminFullTestFields
-    }
-  }
-  ${AdminFullTestFieldsFragmentDoc}
-`;
-export type ApproveFullTestMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    ApproveFullTestMutation,
-    ApproveFullTestMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useApproveFullTestMutation__
- *
- * To run a mutation, you first call `useApproveFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useApproveFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [approveFullTestMutation, { data, loading, error }] = useApproveFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useApproveFullTestMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    ApproveFullTestMutation,
-    ApproveFullTestMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    ApproveFullTestMutation,
-    ApproveFullTestMutationVariables
-  >(ApproveFullTestDocument, options);
-}
-export type ApproveFullTestMutationHookResult = ReturnType<
-  typeof useApproveFullTestMutation
->;
-export type ApproveFullTestMutationResult =
-  ApolloReactCommon.MutationResult<ApproveFullTestMutation>;
-export type ApproveFullTestMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    ApproveFullTestMutation,
-    ApproveFullTestMutationVariables
-  >;
-export const RejectFullTestDocument = gql`
-  mutation RejectFullTest($id: ID!, $note: String!) {
-    rejectFullTest(id: $id, note: $note) {
-      ...AdminFullTestFields
-    }
-  }
-  ${AdminFullTestFieldsFragmentDoc}
-`;
-export type RejectFullTestMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    RejectFullTestMutation,
-    RejectFullTestMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useRejectFullTestMutation__
- *
- * To run a mutation, you first call `useRejectFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useRejectFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [rejectFullTestMutation, { data, loading, error }] = useRejectFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *      note: // value for 'note'
- *   },
- * });
- */
-export function useRejectFullTestMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    RejectFullTestMutation,
-    RejectFullTestMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    RejectFullTestMutation,
-    RejectFullTestMutationVariables
-  >(RejectFullTestDocument, options);
-}
-export type RejectFullTestMutationHookResult = ReturnType<
-  typeof useRejectFullTestMutation
->;
-export type RejectFullTestMutationResult =
-  ApolloReactCommon.MutationResult<RejectFullTestMutation>;
-export type RejectFullTestMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    RejectFullTestMutation,
-    RejectFullTestMutationVariables
-  >;
-export const ArchiveFullTestDocument = gql`
-  mutation ArchiveFullTest($id: ID!) {
-    archiveFullTest(id: $id) {
-      ...AdminFullTestFields
-    }
-  }
-  ${AdminFullTestFieldsFragmentDoc}
-`;
-export type ArchiveFullTestMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    ArchiveFullTestMutation,
-    ArchiveFullTestMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useArchiveFullTestMutation__
- *
- * To run a mutation, you first call `useArchiveFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useArchiveFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [archiveFullTestMutation, { data, loading, error }] = useArchiveFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useArchiveFullTestMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    ArchiveFullTestMutation,
-    ArchiveFullTestMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    ArchiveFullTestMutation,
-    ArchiveFullTestMutationVariables
-  >(ArchiveFullTestDocument, options);
-}
-export type ArchiveFullTestMutationHookResult = ReturnType<
-  typeof useArchiveFullTestMutation
->;
-export type ArchiveFullTestMutationResult =
-  ApolloReactCommon.MutationResult<ArchiveFullTestMutation>;
-export type ArchiveFullTestMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    ArchiveFullTestMutation,
-    ArchiveFullTestMutationVariables
-  >;
-export const FullTestLibraryDocument = gql`
-  query FullTestLibrary($page: Int = 0) {
-    fullTests {
-      id
-      title
-      description
-      certificateVariant
-      examId
-      writingTask1Id
-      writingTask2Id
-      speakingPart1Id
-      speakingPart2Id
-      speakingPart3Id
-    }
-    myFullTestSittings(page: $page, size: 20) {
-      ...FullTestSittingFields
-    }
-  }
-  ${FullTestSittingFieldsFragmentDoc}
-`;
-
-/**
- * __useFullTestLibraryQuery__
- *
- * To run a query within a React component, call `useFullTestLibraryQuery` and pass it any options that fit your needs.
- * When your component renders, `useFullTestLibraryQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useFullTestLibraryQuery({
- *   variables: {
- *      page: // value for 'page'
- *   },
- * });
- */
-export function useFullTestLibraryQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    FullTestLibraryQuery,
-    FullTestLibraryQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    FullTestLibraryQuery,
-    FullTestLibraryQueryVariables
-  >(FullTestLibraryDocument, options);
-}
-export function useFullTestLibraryLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    FullTestLibraryQuery,
-    FullTestLibraryQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    FullTestLibraryQuery,
-    FullTestLibraryQueryVariables
-  >(FullTestLibraryDocument, options);
-}
-export function useFullTestLibrarySuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    FullTestLibraryQuery,
-    FullTestLibraryQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  FullTestLibraryQuery,
-  FullTestLibraryQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useFullTestLibrarySuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        FullTestLibraryQuery,
-        FullTestLibraryQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  FullTestLibraryQuery | undefined,
-  FullTestLibraryQueryVariables
->;
-export function useFullTestLibrarySuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        FullTestLibraryQuery,
-        FullTestLibraryQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    FullTestLibraryQuery,
-    FullTestLibraryQueryVariables
-  >(FullTestLibraryDocument, options as any);
-}
-export type FullTestLibraryQueryHookResult = ReturnType<
-  typeof useFullTestLibraryQuery
->;
-export type FullTestLibraryLazyQueryHookResult = ReturnType<
-  typeof useFullTestLibraryLazyQuery
->;
-export type FullTestLibrarySuspenseQueryHookResult = ReturnType<
-  typeof useFullTestLibrarySuspenseQuery
->;
-export type FullTestLibraryQueryResult = ApolloReactCommon.QueryResult<
-  FullTestLibraryQuery,
-  FullTestLibraryQueryVariables
->;
-export const StartFullTestAssessmentDocument = gql`
-  mutation StartFullTestAssessment(
-    $sittingId: ID!
-    $slot: FullTestSlot!
-    $taskId: ID!
-    $contentType: String
-    $contentLength: Int
-  ) {
-    startFullTestAssessment(
-      sittingId: $sittingId
-      slot: $slot
-      taskId: $taskId
-      contentType: $contentType
-      contentLength: $contentLength
-    ) {
-      attemptId
-      uploadUrl
-    }
-  }
-`;
-export type StartFullTestAssessmentMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    StartFullTestAssessmentMutation,
-    StartFullTestAssessmentMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useStartFullTestAssessmentMutation__
- *
- * To run a mutation, you first call `useStartFullTestAssessmentMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartFullTestAssessmentMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startFullTestAssessmentMutation, { data, loading, error }] = useStartFullTestAssessmentMutation({
- *   variables: {
- *      sittingId: // value for 'sittingId'
- *      slot: // value for 'slot'
- *      taskId: // value for 'taskId'
- *      contentType: // value for 'contentType'
- *      contentLength: // value for 'contentLength'
- *   },
- * });
- */
-export function useStartFullTestAssessmentMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    StartFullTestAssessmentMutation,
-    StartFullTestAssessmentMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    StartFullTestAssessmentMutation,
-    StartFullTestAssessmentMutationVariables
-  >(StartFullTestAssessmentDocument, options);
-}
-export type StartFullTestAssessmentMutationHookResult = ReturnType<
-  typeof useStartFullTestAssessmentMutation
->;
-export type StartFullTestAssessmentMutationResult =
-  ApolloReactCommon.MutationResult<StartFullTestAssessmentMutation>;
-export type StartFullTestAssessmentMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    StartFullTestAssessmentMutation,
-    StartFullTestAssessmentMutationVariables
-  >;
-export const FullTestSittingDocument = gql`
-  query FullTestSitting($id: ID!) {
-    fullTestSitting(id: $id) {
-      ...FullTestSittingFields
-    }
-  }
-  ${FullTestSittingFieldsFragmentDoc}
-`;
-
-/**
- * __useFullTestSittingQuery__
- *
- * To run a query within a React component, call `useFullTestSittingQuery` and pass it any options that fit your needs.
- * When your component renders, `useFullTestSittingQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useFullTestSittingQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useFullTestSittingQuery(
-  baseOptions: ApolloReactHooks.QueryHookOptions<
-    FullTestSittingQuery,
-    FullTestSittingQueryVariables
-  > &
-    (
-      | { variables: FullTestSittingQueryVariables; skip?: boolean }
-      | { skip: boolean }
-    ),
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    FullTestSittingQuery,
-    FullTestSittingQueryVariables
-  >(FullTestSittingDocument, options);
-}
-export function useFullTestSittingLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    FullTestSittingQuery,
-    FullTestSittingQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    FullTestSittingQuery,
-    FullTestSittingQueryVariables
-  >(FullTestSittingDocument, options);
-}
-export function useFullTestSittingSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    FullTestSittingQuery,
-    FullTestSittingQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  FullTestSittingQuery,
-  FullTestSittingQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useFullTestSittingSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        FullTestSittingQuery,
-        FullTestSittingQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  FullTestSittingQuery | undefined,
-  FullTestSittingQueryVariables
->;
-export function useFullTestSittingSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        FullTestSittingQuery,
-        FullTestSittingQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    FullTestSittingQuery,
-    FullTestSittingQueryVariables
-  >(FullTestSittingDocument, options as any);
-}
-export type FullTestSittingQueryHookResult = ReturnType<
-  typeof useFullTestSittingQuery
->;
-export type FullTestSittingLazyQueryHookResult = ReturnType<
-  typeof useFullTestSittingLazyQuery
->;
-export type FullTestSittingSuspenseQueryHookResult = ReturnType<
-  typeof useFullTestSittingSuspenseQuery
->;
-export type FullTestSittingQueryResult = ApolloReactCommon.QueryResult<
-  FullTestSittingQuery,
-  FullTestSittingQueryVariables
->;
-export const StartFullTestDocument = gql`
-  mutation StartFullTest($fullTestId: ID!) {
-    startFullTest(fullTestId: $fullTestId) {
-      ...FullTestSittingFields
-    }
-  }
-  ${FullTestSittingFieldsFragmentDoc}
-`;
-export type StartFullTestMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    StartFullTestMutation,
-    StartFullTestMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useStartFullTestMutation__
- *
- * To run a mutation, you first call `useStartFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startFullTestMutation, { data, loading, error }] = useStartFullTestMutation({
- *   variables: {
- *      fullTestId: // value for 'fullTestId'
- *   },
- * });
- */
-export function useStartFullTestMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    StartFullTestMutation,
-    StartFullTestMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    StartFullTestMutation,
-    StartFullTestMutationVariables
-  >(StartFullTestDocument, options);
-}
-export type StartFullTestMutationHookResult = ReturnType<
-  typeof useStartFullTestMutation
->;
-export type StartFullTestMutationResult =
-  ApolloReactCommon.MutationResult<StartFullTestMutation>;
-export type StartFullTestMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    StartFullTestMutation,
-    StartFullTestMutationVariables
-  >;
-export const PlacementFullTestsDocument = gql`
-  query PlacementFullTests {
-    fullTests {
-      id
-      certificateVariant
-    }
-  }
-`;
-
-/**
- * __usePlacementFullTestsQuery__
- *
- * To run a query within a React component, call `usePlacementFullTestsQuery` and pass it any options that fit your needs.
- * When your component renders, `usePlacementFullTestsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = usePlacementFullTestsQuery({
- *   variables: {
- *   },
- * });
- */
-export function usePlacementFullTestsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    PlacementFullTestsQuery,
-    PlacementFullTestsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    PlacementFullTestsQuery,
-    PlacementFullTestsQueryVariables
-  >(PlacementFullTestsDocument, options);
-}
-export function usePlacementFullTestsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    PlacementFullTestsQuery,
-    PlacementFullTestsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    PlacementFullTestsQuery,
-    PlacementFullTestsQueryVariables
-  >(PlacementFullTestsDocument, options);
-}
-export function usePlacementFullTestsSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    PlacementFullTestsQuery,
-    PlacementFullTestsQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  PlacementFullTestsQuery,
-  PlacementFullTestsQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function usePlacementFullTestsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        PlacementFullTestsQuery,
-        PlacementFullTestsQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  PlacementFullTestsQuery | undefined,
-  PlacementFullTestsQueryVariables
->;
-export function usePlacementFullTestsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        PlacementFullTestsQuery,
-        PlacementFullTestsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    PlacementFullTestsQuery,
-    PlacementFullTestsQueryVariables
-  >(PlacementFullTestsDocument, options as any);
-}
-export type PlacementFullTestsQueryHookResult = ReturnType<
-  typeof usePlacementFullTestsQuery
->;
-export type PlacementFullTestsLazyQueryHookResult = ReturnType<
-  typeof usePlacementFullTestsLazyQuery
->;
-export type PlacementFullTestsSuspenseQueryHookResult = ReturnType<
-  typeof usePlacementFullTestsSuspenseQuery
->;
-export type PlacementFullTestsQueryResult = ApolloReactCommon.QueryResult<
-  PlacementFullTestsQuery,
-  PlacementFullTestsQueryVariables
->;
 export const AdminGenerationDocument = gql`
   query AdminGeneration($page: Int) {
     generationRequests(page: $page, size: 20) {
@@ -21840,6 +20309,114 @@ export type CompleteOnboardingMutationOptions =
     CompleteOnboardingMutation,
     CompleteOnboardingMutationVariables
   >;
+export const PlacementIeltsPapersDocument = gql`
+  query PlacementIeltsPapers {
+    exams(
+      examType: MOCK
+      certificateType: IELTS
+      sortBy: NEWEST
+      page: 0
+      size: 20
+    ) {
+      items {
+        id
+        certificateVariant
+        attemptStatus
+      }
+    }
+  }
+`;
+
+/**
+ * __usePlacementIeltsPapersQuery__
+ *
+ * To run a query within a React component, call `usePlacementIeltsPapersQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePlacementIeltsPapersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePlacementIeltsPapersQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function usePlacementIeltsPapersQuery(
+  baseOptions?: ApolloReactHooks.QueryHookOptions<
+    PlacementIeltsPapersQuery,
+    PlacementIeltsPapersQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<
+    PlacementIeltsPapersQuery,
+    PlacementIeltsPapersQueryVariables
+  >(PlacementIeltsPapersDocument, options);
+}
+export function usePlacementIeltsPapersLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    PlacementIeltsPapersQuery,
+    PlacementIeltsPapersQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<
+    PlacementIeltsPapersQuery,
+    PlacementIeltsPapersQueryVariables
+  >(PlacementIeltsPapersDocument, options);
+}
+export function usePlacementIeltsPapersSuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    PlacementIeltsPapersQuery,
+    PlacementIeltsPapersQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  PlacementIeltsPapersQuery,
+  PlacementIeltsPapersQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function usePlacementIeltsPapersSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        PlacementIeltsPapersQuery,
+        PlacementIeltsPapersQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  PlacementIeltsPapersQuery | undefined,
+  PlacementIeltsPapersQueryVariables
+>;
+export function usePlacementIeltsPapersSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        PlacementIeltsPapersQuery,
+        PlacementIeltsPapersQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    PlacementIeltsPapersQuery,
+    PlacementIeltsPapersQueryVariables
+  >(PlacementIeltsPapersDocument, options as any);
+}
+export type PlacementIeltsPapersQueryHookResult = ReturnType<
+  typeof usePlacementIeltsPapersQuery
+>;
+export type PlacementIeltsPapersLazyQueryHookResult = ReturnType<
+  typeof usePlacementIeltsPapersLazyQuery
+>;
+export type PlacementIeltsPapersSuspenseQueryHookResult = ReturnType<
+  typeof usePlacementIeltsPapersSuspenseQuery
+>;
+export type PlacementIeltsPapersQueryResult = ApolloReactCommon.QueryResult<
+  PlacementIeltsPapersQuery,
+  PlacementIeltsPapersQueryVariables
+>;
 export const SpeakingPromptsDocument = gql`
   query SpeakingPrompts(
     $category: String

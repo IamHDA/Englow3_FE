@@ -6,9 +6,7 @@ import { formatDuration } from "@/features/shared/labels";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
 import {
   AssessmentSkill,
-  type FullTestSlot,
   useAssessmentStartMutation,
-  useStartFullTestAssessmentMutation,
   useAssessmentSubmitMutation,
   useAssessmentTaskDetailQuery,
 } from "@/lib/graphql/generated";
@@ -35,17 +33,9 @@ import { taskTypeLabel } from "./report";
  * The client key makes a retried start return the same attempt rather than a
  * second one.
  */
-export function AssessmentTaskScreen({
-  id,
-  fullTest,
-}: {
-  id: string;
-  /** Set when an IELTS full test sitting opened this task for one of its slots. */
-  fullTest?: { sittingId: string; slot: FullTestSlot } | null;
-}) {
+export function AssessmentTaskScreen({ id }: { id: string }) {
   const detail = useAssessmentTaskDetailQuery({ variables: { id } });
   const [start] = useAssessmentStartMutation();
-  const [startFullTestPart] = useStartFullTestAssessmentMutation();
   const [submit] = useAssessmentSubmitMutation();
   const [recording, setRecording] = useState<Recording | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -70,25 +60,9 @@ export function AssessmentTaskScreen({
               contentLength: recording.bytes.byteLength,
             }
           : {};
-      const ticket = fullTest
-        ? await startFullTestPart({
-            variables: {
-              sittingId: fullTest.sittingId,
-              slot: fullTest.slot,
-              taskId: id,
-              ...audio,
-            },
-          }).then(({ data }) =>
-            data
-              ? {
-                  attempt: { id: data.startFullTestAssessment.attemptId },
-                  uploadUrl: data.startFullTestAssessment.uploadUrl,
-                }
-              : null,
-          )
-        : await start({
-            variables: { taskId: id, clientKey: request.current.key, ...audio },
-          }).then(({ data }) => data?.startAssessment ?? null);
+      const ticket = await start({
+        variables: { taskId: id, clientKey: request.current.key, ...audio },
+      }).then(({ data }) => data?.startAssessment ?? null);
       if (!ticket) throw new Error("Missing result");
       if (speaking && recording) {
         if (!ticket.uploadUrl) throw new Error("Missing upload URL");
@@ -110,12 +84,6 @@ export function AssessmentTaskScreen({
       });
     } catch (failure) {
       const code = backendCodeOf(failure);
-      if (code === "FULL_TEST_CLOSED" || code === "FULL_TEST_TASK_MISMATCH") {
-        setError(
-          "Lượt thi đã đóng hoặc đề này không thuộc lượt thi. Hãy mở lại phần làm bài từ bộ IELTS của bạn.",
-        );
-        return;
-      }
       setError(
         code === "RECORDING_CHANGED" || code === "RECORDING_INVALID"
           ? "Bản ghi không hợp lệ hoặc vượt giới hạn thời gian. Hãy ghi lại."

@@ -46,7 +46,6 @@ import { progressByPart } from "../../../examParts";
 import { ResumeProgress } from "./ResumeProgress";
 import { ResumeProgressSkeleton } from "./ResumeProgress/ResumeProgressSkeleton";
 import { ExamAttemptMode, OpenAttemptChoice } from "@/lib/graphql/generated";
-import { ieltsLibraryPath } from "@/shared/constants/fullTestNavigation";
 
 export interface ExamOverviewProps {
   /**
@@ -62,16 +61,6 @@ export interface ExamOverviewProps {
   onRetryOutline: () => void;
   starting: boolean;
   onStart: (choice: ExamStartChoice, onOpen?: OpenAttemptChoice) => void;
-  /**
-   * Sat as part of an IELTS full test: in full only, and the way back leads to
-   * the sitting. Null for an ordinary visit from the library.
-   */
-  fullTestBack?: { href: string; label: string } | null;
-  /**
-   * The full test an IELTS paper was opened from for practice. Null when the
-   * paper was reached some other way; the library tab stands in for it then.
-   */
-  fullTestHome?: { href: string; label: string } | null;
   /** A part to tick in the practice picker, from the daily path. */
   practicePartId?: string | null;
 }
@@ -84,27 +73,15 @@ export function ExamOverview({
   onRetryOutline,
   starting,
   onStart,
-  fullTestBack = null,
-  fullTestHome = null,
   practicePartId = null,
 }: ExamOverviewProps) {
   const { t, isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  // Bài kiểm tra đầu vào quyết định trình độ nên chỉ làm trọn đề; phần L+R của
-  // full test cũng vậy - full test chỉ tính lượt thi thật.
-  const practiceAllowed = exam.examType !== "PLACEMENT" && !fullTestBack;
-  // An IELTS paper is the Listening + Reading of a full test, not a test of its
-  // own (D-IELTS-11): opened outside a sitting it is for practice, and sitting
-  // it for real means the full test.
-  const ieltsPractice = exam.certificateType === "IELTS" && !fullTestBack;
-  const back =
-    fullTestBack ??
-    (ieltsPractice
-      ? (fullTestHome ?? {
-          href: ieltsLibraryPath(exam.certificateVariant),
-          label: t.exam.backToLibrary,
-        })
-      : null);
+  // Bài kiểm tra đầu vào quyết định trình độ nên chỉ làm trọn đề.
+  const practiceAllowed = exam.examType !== "PLACEMENT";
+  // An IELTS mock is one four-section paper sat section by section: starting it
+  // in full opens the section sitting, so the intro says so (D-EXAM-1).
+  const ieltsMock = exam.certificateType === "IELTS";
   const [resumeOpened, setResumeOpened] = useState(false);
   const [previewAt, setPreviewAt] = useState(0);
   const activeQuery = useActiveExamAttemptQuery({
@@ -140,13 +117,9 @@ export function ExamOverview({
     <Page>
       {/* Breadcrumb Navigation */}
       <Flex align="center" gap="xs">
-        <Text
-          component={Link}
-          href={back?.href ?? "/exams"}
-          className={classes.breadcrumbLink}
-        >
+        <Text component={Link} href="/exams" className={classes.breadcrumbLink}>
           <ArrowLeft size={16} />
-          {back?.label ?? t.exam.backToLibrary}
+          {t.exam.backToLibrary}
         </Text>
         <Text c="ink.3" size="sm">
           /
@@ -265,9 +238,7 @@ export function ExamOverview({
                 <Tabs.Tab value="practice">
                   {tr("Luyện tập", "Practice")}
                 </Tabs.Tab>
-                <Tabs.Tab value="full">
-                  {tr("Thi thật (full test)", "Full test")}
-                </Tabs.Tab>
+                <Tabs.Tab value="full">{tr("Thi thật", "Full exam")}</Tabs.Tab>
               </Tabs.List>
               <Tabs.Panel value="practice">
                 <ExamPracticePicker
@@ -318,123 +289,101 @@ export function ExamOverview({
                 )}
               </Tabs.Panel>
               <Tabs.Panel value="full">
-                {ieltsPractice ? (
-                  <Stack gap="md" align="flex-start">
-                    <Text size="sm" c="ink.6">
-                      {tr(
-                        "Thi thật IELTS là full test 4 kỹ năng: Listening + Reading của đề này cùng Writing và Speaking, nộp đủ trong 7 ngày và nhận một band tổng.",
-                        "The real IELTS test is the four-skill full test: this paper's Listening + Reading with Writing and Speaking, all handed in within seven days for one overall band.",
-                      )}
-                    </Text>
+                <Stack gap="lg">
+                  <Text size="sm" c="ink.6">
+                    {ieltsMock
+                      ? tr(
+                          "Đề IELTS gồm 4 kỹ năng: Listening, Reading, Writing và Speaking. Bạn làm từng kỹ năng ở các lượt riêng, nộp đủ trong thời hạn nộp bài; band tạm tính hiện sau Listening + Reading, band chính thức khi Writing và Speaking được chấm.",
+                          "An IELTS mock has four skills: Listening, Reading, Writing and Speaking. You sit them one section at a time, handing everything in within the submission window; a provisional band appears after Listening + Reading and the final band once Writing and Speaking are marked.",
+                        )
+                      : tr(
+                          `Làm toàn bộ đề trong ${durationMinutes} phút như thi thật. Hết giờ, bài được nộp tự động; kết quả được tính vào tiến độ và điểm cao nhất.`,
+                          `The whole paper in ${durationMinutes} minutes, as on test day. It is submitted automatically when time runs out, and counts toward your progress and best score.`,
+                        )}
+                  </Text>
+                  {/* Guidelines Box */}
+                  <Paper
+                    p="md"
+                    radius="md"
+                    withBorder
+                    className={classes.guidelinesBox}
+                  >
+                    <Group gap="xs" mb="xs">
+                      <AlertCircle
+                        size={18}
+                        color="var(--mantine-color-navy-9)"
+                      />
+                      <Text fw={700} size="sm" c="navy.9">
+                        {t.exam.rulesTitle}
+                      </Text>
+                    </Group>
+                    <Stack gap={8}>
+                      <Flex gap="xs" align="flex-start">
+                        <CheckCircle2
+                          size={16}
+                          color="var(--mantine-color-navy-9)"
+                          style={{ marginTop: 2, flexShrink: 0 }}
+                        />
+                        <Text size="xs" c="ink.6">
+                          {t.exam.rule1}
+                        </Text>
+                      </Flex>
+                      <Flex gap="xs" align="flex-start">
+                        <CheckCircle2
+                          size={16}
+                          color="var(--mantine-color-navy-9)"
+                          style={{ marginTop: 2, flexShrink: 0 }}
+                        />
+                        <Text size="xs" c="ink.6">
+                          {t.exam.rule2}
+                        </Text>
+                      </Flex>
+                      <Flex gap="xs" align="flex-start">
+                        <CheckCircle2
+                          size={16}
+                          color="var(--mantine-color-navy-9)"
+                          style={{ marginTop: 2, flexShrink: 0 }}
+                        />
+                        <Text size="xs" c="ink.6">
+                          {t.exam.rule3}
+                        </Text>
+                      </Flex>
+                      <Flex gap="xs" align="flex-start">
+                        <CheckCircle2
+                          size={16}
+                          color="var(--mantine-color-navy-9)"
+                          style={{ marginTop: 2, flexShrink: 0 }}
+                        />
+                        <Text size="xs" c="ink.6">
+                          {t.exam.rule4}
+                        </Text>
+                      </Flex>
+                    </Stack>
+                  </Paper>
+
+                  {/* Action CTA */}
+                  <Group justify="flex-end" pt="sm">
                     <Button
                       component={Link}
-                      href={
-                        back?.href ?? ieltsLibraryPath(exam.certificateVariant)
-                      }
+                      href="/exams"
+                      variant="default"
+                      radius="xl"
+                      size="md"
+                    >
+                      {t.exam.returnToLibrary}
+                    </Button>
+                    <Button
+                      onClick={() => onStart({ mode: "FULL" })}
+                      loading={starting}
                       radius="xl"
                       size="md"
                       rightSection={<Play size={16} />}
+                      className={classes.startBtn}
                     >
-                      {fullTestHome
-                        ? tr("Sang full test", "Go to the full test")
-                        : tr(
-                            "Chọn full test IELTS",
-                            "Choose an IELTS full test",
-                          )}
+                      {tr("Bắt đầu thi", "Start the test")}
                     </Button>
-                  </Stack>
-                ) : (
-                  <Stack gap="lg">
-                    <Text size="sm" c="ink.6">
-                      {tr(
-                        `Làm toàn bộ đề trong ${durationMinutes} phút như thi thật. Hết giờ, bài được nộp tự động; kết quả được tính vào tiến độ và điểm cao nhất.`,
-                        `The whole paper in ${durationMinutes} minutes, as on test day. It is submitted automatically when time runs out, and counts toward your progress and best score.`,
-                      )}
-                    </Text>
-                    {/* Guidelines Box */}
-                    <Paper
-                      p="md"
-                      radius="md"
-                      withBorder
-                      className={classes.guidelinesBox}
-                    >
-                      <Group gap="xs" mb="xs">
-                        <AlertCircle
-                          size={18}
-                          color="var(--mantine-color-navy-9)"
-                        />
-                        <Text fw={700} size="sm" c="navy.9">
-                          {t.exam.rulesTitle}
-                        </Text>
-                      </Group>
-                      <Stack gap={8}>
-                        <Flex gap="xs" align="flex-start">
-                          <CheckCircle2
-                            size={16}
-                            color="var(--mantine-color-navy-9)"
-                            style={{ marginTop: 2, flexShrink: 0 }}
-                          />
-                          <Text size="xs" c="ink.6">
-                            {t.exam.rule1}
-                          </Text>
-                        </Flex>
-                        <Flex gap="xs" align="flex-start">
-                          <CheckCircle2
-                            size={16}
-                            color="var(--mantine-color-navy-9)"
-                            style={{ marginTop: 2, flexShrink: 0 }}
-                          />
-                          <Text size="xs" c="ink.6">
-                            {t.exam.rule2}
-                          </Text>
-                        </Flex>
-                        <Flex gap="xs" align="flex-start">
-                          <CheckCircle2
-                            size={16}
-                            color="var(--mantine-color-navy-9)"
-                            style={{ marginTop: 2, flexShrink: 0 }}
-                          />
-                          <Text size="xs" c="ink.6">
-                            {t.exam.rule3}
-                          </Text>
-                        </Flex>
-                        <Flex gap="xs" align="flex-start">
-                          <CheckCircle2
-                            size={16}
-                            color="var(--mantine-color-navy-9)"
-                            style={{ marginTop: 2, flexShrink: 0 }}
-                          />
-                          <Text size="xs" c="ink.6">
-                            {t.exam.rule4}
-                          </Text>
-                        </Flex>
-                      </Stack>
-                    </Paper>
-
-                    {/* Action CTA */}
-                    <Group justify="flex-end" pt="sm">
-                      <Button
-                        component={Link}
-                        href="/exams"
-                        variant="default"
-                        radius="xl"
-                        size="md"
-                      >
-                        {t.exam.returnToLibrary}
-                      </Button>
-                      <Button
-                        onClick={() => onStart({ mode: "FULL" })}
-                        loading={starting}
-                        radius="xl"
-                        size="md"
-                        rightSection={<Play size={16} />}
-                        className={classes.startBtn}
-                      >
-                        {tr("Bắt đầu thi", "Start the test")}
-                      </Button>
-                    </Group>
-                  </Stack>
-                )}
+                  </Group>
+                </Stack>
               </Tabs.Panel>
             </Tabs>
           ) : (
@@ -500,12 +449,12 @@ export function ExamOverview({
               <Group justify="flex-end" pt="sm">
                 <Button
                   component={Link}
-                  href={fullTestBack?.href ?? "/exams"}
+                  href="/exams"
                   variant="default"
                   radius="xl"
                   size="md"
                 >
-                  {fullTestBack?.label ?? t.exam.returnToLibrary}
+                  {t.exam.returnToLibrary}
                 </Button>
                 <Button
                   onClick={() => onStart({ mode: "FULL" })}

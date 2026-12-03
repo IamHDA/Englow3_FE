@@ -732,7 +732,6 @@ export const en: AppTranslations = {
     allExams: "All Exams",
     ieltsTab: "IELTS Exams",
     toeicTab: "TOEIC Exams",
-    fullTest: "Full Simulation",
     miniTest: "Mini Practice",
     startExam: "Start Exam",
     durationMinutes: "mins",

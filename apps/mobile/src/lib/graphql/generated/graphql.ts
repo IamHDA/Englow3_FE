@@ -964,14 +964,6 @@ export type RejectExamMutation = { rejectExam: { id: string, title: string, stat
 
 export type ExamAttemptFieldsFragment = { deadlineAt: string | null, id: string, examId: string, status: Types.ExamAttemptStatus, startedAt: string, expiresAt: string, submittedAt: string | null, scoredAt: string | null, rawScore: number | null, maxRawScore: number, scorePercentage: number | null, convertedScore: number | null, correctAnswerCount: number | null, questionCount: number, resumed: boolean, examTitle: string | null, mode: Types.ExamAttemptMode, timeLimitSeconds: number | null, parts: Array<{ id: string, sectionType: string | null, title: string | null }> };
 
-export type StartFullTestPaperMutationVariables = Exact<{
-  sittingId: string | number;
-  onOpen?: Types.OpenAttemptChoice | null | undefined;
-}>;
-
-
-export type StartFullTestPaperMutation = { startFullTestPaper: { deadlineAt: string | null, id: string, examId: string, status: Types.ExamAttemptStatus, startedAt: string, expiresAt: string, submittedAt: string | null, scoredAt: string | null, rawScore: number | null, maxRawScore: number, scorePercentage: number | null, convertedScore: number | null, correctAnswerCount: number | null, questionCount: number, resumed: boolean, examTitle: string | null, mode: Types.ExamAttemptMode, timeLimitSeconds: number | null, parts: Array<{ id: string, sectionType: string | null, title: string | null }> } };
-
 export type ActiveExamAttemptQueryVariables = Exact<{
   examId: string | number;
   mode: Types.ExamAttemptMode;
@@ -1077,11 +1069,6 @@ export type ExamOutlineQueryVariables = Exact<{
 
 
 export type ExamOutlineQuery = { examOutline: { examId: string, sections: Array<{ id: string, sectionType: string, orderNo: number, parts: Array<{ id: string, orderNo: number, title: string, questionCount: number }> }> } };
-
-export type IeltsFullTestCatalogueQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type IeltsFullTestCatalogueQuery = { fullTests: Array<{ id: string, title: string, description: string, certificateVariant: Types.CertificateVariant }>, myFullTestSittings: Array<{ id: string, fullTestId: string, status: Types.FullTestSittingStatus, overallBand: number | null, provisionalBand: number | null }> };
 
 export type FlashcardSetFieldsFragment = { id: string, slug: string, name: string, description: string, topic: string, targetLevel: string | null, cardCount: number, dueCount: number, masteredCount: number, lastStudiedAt: string | null, kind: Types.FlashcardSetKind, visibility: Types.FlashcardSetVisibility, canEdit: boolean, owner: { id: string, displayName: string, avatarUrl: string | null } | null };
 
@@ -1312,94 +1299,6 @@ export type UserWallQueryVariables = Exact<{
 
 export type UserWallQuery = { userWall: { userId: string, available: boolean, friendCount: number | null, relationship: { userId: string, status: Types.RelationshipStatus, requestId: string | null }, profile: { userId: string, displayName: string, avatarUrl: string | null, bannerUrl: string | null, staff: boolean, joinedAt: string } | null, posts: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, title: string, excerpt: string, status: Types.BlogPostStatus, likeCount: number, commentCount: number, likedByMe: boolean, savedByMe: boolean, createdAt: string, editedAt: string | null, author: { userId: string, displayName: string, avatarUrl: string | null } | null, tags: Array<{ kind: Types.BlogTagKind, value: string }> }> } | null } };
 
-export type AdminFullTestFieldsFragment = { id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number };
-
-export type AdminFullTestsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type AdminFullTestsQuery = { adminFullTests: Array<{ id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number }> };
-
-export type FullTestComponentsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type FullTestComponentsQuery = { papers: { items: Array<{ id: string, title: string, certificateType: Types.CertificateType | null, certificateVariant: Types.CertificateVariant | null }> }, writingTasks: { items: Array<{ id: string, title: string, taskType: string, certificateType: Types.CertificateType | null, imageUrl: string | null }> }, speakingTasks: { items: Array<{ id: string, title: string, taskType: string, certificateType: Types.CertificateType | null }> } };
-
-export type SaveFullTestMutationVariables = Exact<{
-  id?: string | number | null | undefined;
-  input: Types.SaveFullTestInput;
-}>;
-
-
-export type SaveFullTestMutation = { saveFullTest: { id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number } };
-
-export type SubmitFullTestForReviewMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type SubmitFullTestForReviewMutation = { submitFullTestForReview: { id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number } };
-
-export type ApproveFullTestMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type ApproveFullTestMutation = { approveFullTest: { id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number } };
-
-export type RejectFullTestMutationVariables = Exact<{
-  id: string | number;
-  note: string;
-}>;
-
-
-export type RejectFullTestMutation = { rejectFullTest: { id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number } };
-
-export type ArchiveFullTestMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type ArchiveFullTestMutation = { archiveFullTest: { id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string, status: Types.ExamStatus, reviewNote: string | null, publishedAt: string | null, version: number } };
-
-export type FullTestSittingFieldsFragment = { id: string, fullTestId: string, title: string, status: Types.FullTestSittingStatus, startedAt: string, deadlineAt: string, gradesDueAt: string, completedAt: string | null, examId: string, examAttemptId: string | null, listeningBand: number | null, readingBand: number | null, writingBand: number | null, speakingBand: number | null, provisionalBand: number | null, overallBand: number | null, bandRevision: number, revisedAt: string | null, parts: Array<{ slot: Types.FullTestSlot, taskId: string, attemptId: string | null, grading: Types.FullTestPartGrading | null }> };
-
-export type FullTestLibraryQueryVariables = Exact<{
-  page?: number | null | undefined;
-}>;
-
-
-export type FullTestLibraryQuery = { fullTests: Array<{ id: string, title: string, description: string, certificateVariant: Types.CertificateVariant, examId: string, writingTask1Id: string, writingTask2Id: string, speakingPart1Id: string, speakingPart2Id: string, speakingPart3Id: string }>, myFullTestSittings: Array<{ id: string, fullTestId: string, title: string, status: Types.FullTestSittingStatus, startedAt: string, deadlineAt: string, gradesDueAt: string, completedAt: string | null, examId: string, examAttemptId: string | null, listeningBand: number | null, readingBand: number | null, writingBand: number | null, speakingBand: number | null, provisionalBand: number | null, overallBand: number | null, bandRevision: number, revisedAt: string | null, parts: Array<{ slot: Types.FullTestSlot, taskId: string, attemptId: string | null, grading: Types.FullTestPartGrading | null }> }> };
-
-export type StartFullTestAssessmentMutationVariables = Exact<{
-  sittingId: string | number;
-  slot: Types.FullTestSlot;
-  taskId: string | number;
-  contentType?: string | null | undefined;
-  contentLength?: number | null | undefined;
-}>;
-
-
-export type StartFullTestAssessmentMutation = { startFullTestAssessment: { attemptId: string, uploadUrl: string | null } };
-
-export type FullTestSittingQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type FullTestSittingQuery = { fullTestSitting: { id: string, fullTestId: string, title: string, status: Types.FullTestSittingStatus, startedAt: string, deadlineAt: string, gradesDueAt: string, completedAt: string | null, examId: string, examAttemptId: string | null, listeningBand: number | null, readingBand: number | null, writingBand: number | null, speakingBand: number | null, provisionalBand: number | null, overallBand: number | null, bandRevision: number, revisedAt: string | null, parts: Array<{ slot: Types.FullTestSlot, taskId: string, attemptId: string | null, grading: Types.FullTestPartGrading | null }> } };
-
-export type StartFullTestMutationVariables = Exact<{
-  fullTestId: string | number;
-}>;
-
-
-export type StartFullTestMutation = { startFullTest: { id: string, fullTestId: string, title: string, status: Types.FullTestSittingStatus, startedAt: string, deadlineAt: string, gradesDueAt: string, completedAt: string | null, examId: string, examAttemptId: string | null, listeningBand: number | null, readingBand: number | null, writingBand: number | null, speakingBand: number | null, provisionalBand: number | null, overallBand: number | null, bandRevision: number, revisedAt: string | null, parts: Array<{ slot: Types.FullTestSlot, taskId: string, attemptId: string | null, grading: Types.FullTestPartGrading | null }> } };
-
-export type PlacementFullTestsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type PlacementFullTestsQuery = { fullTests: Array<{ id: string, certificateVariant: Types.CertificateVariant }> };
-
 export type GenerationRequestFieldsFragment = { id: string, kind: Types.GenerationKind, status: Types.GenerationStatus, step: string | null, stepIndex: number, stepsTotal: number, attempt: number, brief: string | null, requestedByName: string | null, title: string | null, examId: string | null, failureCode: string | null, failureMessage: string | null, lastProblems: Array<string>, resumeCount: number, resumable: boolean, createdAt: string, completedAt: string | null };
 
 export type AdminGenerationQueryVariables = Exact<{
@@ -1470,6 +1369,11 @@ export type CompleteOnboardingMutationVariables = Exact<{ [key: string]: never; 
 
 
 export type CompleteOnboardingMutation = { completeOnboarding: { step: Types.OnboardingStep, learningPurposeIds: Array<number>, certificateLearner: boolean, targetCertificateType: string | null, currentLevel: Types.CefrLevel | null, targetScore: number | null, targetDate: string | null, targetLevel: Types.CefrLevel | null, dailyStudyMinutes: number | null, targetSkills: Array<Types.LearningSkill>, placementAttemptId: string | null } };
+
+export type PlacementIeltsPapersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PlacementIeltsPapersQuery = { exams: { items: Array<{ id: string, certificateVariant: Types.CertificateVariant | null, attemptStatus: Types.LearnerAttemptStatus }> } };
 
 export type SpeakingPromptFieldsFragment = { id: string, slug: string, title: string, category: string, targetLevel: string | null, referenceText: string, ipaTranscript: string | null, translationVi: string | null, phonemeTarget: string | null, tips: Array<string>, bestScorePercent: number | null };
 
@@ -1749,8 +1653,6 @@ export const PersonalFlashcardSetFieldsFragmentDoc = {"kind":"Document","definit
 export const FriendRequestOutcomeFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestOutcomeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequestOutcome"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}},{"kind":"Field","name":{"kind":"Name","value":"acceptedAt"}}]}}]} as unknown as DocumentNode;
 export const FriendRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}}]}}]} as unknown as DocumentNode;
 export const RelationshipFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RelationshipFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Relationship"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestId"}}]}}]} as unknown as DocumentNode;
-export const AdminFullTestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-export const FullTestSittingFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
 export const GenerationRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
 export const OnboardingStateFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"OnboardingStateFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"OnboardingState"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"learningPurposeIds"}},{"kind":"Field","name":{"kind":"Name","value":"certificateLearner"}},{"kind":"Field","name":{"kind":"Name","value":"targetCertificateType"}},{"kind":"Field","name":{"kind":"Name","value":"currentLevel"}},{"kind":"Field","name":{"kind":"Name","value":"targetScore"}},{"kind":"Field","name":{"kind":"Name","value":"targetDate"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"dailyStudyMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"targetSkills"}},{"kind":"Field","name":{"kind":"Name","value":"placementAttemptId"}}]}}]} as unknown as DocumentNode;
 export const SpeakingPromptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
@@ -5497,34 +5399,6 @@ export function useRejectExamMutation(baseOptions?: ApolloReactHooks.MutationHoo
 export type RejectExamMutationHookResult = ReturnType<typeof useRejectExamMutation>;
 export type RejectExamMutationResult = ApolloReactCommon.MutationResult<RejectExamMutation>;
 export type RejectExamMutationOptions = ApolloReactCommon.MutationHookOptions<RejectExamMutation, RejectExamMutationVariables>;
-export const StartFullTestPaperDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartFullTestPaper"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sittingId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"onOpen"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"OpenAttemptChoice"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startFullTestPaper"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sittingId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sittingId"}}},{"kind":"Argument","name":{"kind":"Name","value":"onOpen"},"value":{"kind":"Variable","name":{"kind":"Name","value":"onOpen"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ExamAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ExamAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ExamAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"scoredAt"}},{"kind":"Field","name":{"kind":"Name","value":"rawScore"}},{"kind":"Field","name":{"kind":"Name","value":"maxRawScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"convertedScore"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}},{"kind":"Field","name":{"kind":"Name","value":"examTitle"}},{"kind":"Field","name":{"kind":"Name","value":"mode"}},{"kind":"Field","name":{"kind":"Name","value":"timeLimitSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"sectionType"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]} as unknown as DocumentNode;
-export type StartFullTestPaperMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartFullTestPaperMutation, StartFullTestPaperMutationVariables>) => Promise<any>;
-
-/**
- * __useStartFullTestPaperMutation__
- *
- * To run a mutation, you first call `useStartFullTestPaperMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartFullTestPaperMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startFullTestPaperMutation, { data, loading, error }] = useStartFullTestPaperMutation({
- *   variables: {
- *      sittingId: // value for 'sittingId'
- *      onOpen: // value for 'onOpen'
- *   },
- * });
- */
-export function useStartFullTestPaperMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StartFullTestPaperMutation, StartFullTestPaperMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<StartFullTestPaperMutation, StartFullTestPaperMutationVariables>(StartFullTestPaperDocument, options);
-      }
-export type StartFullTestPaperMutationHookResult = ReturnType<typeof useStartFullTestPaperMutation>;
-export type StartFullTestPaperMutationResult = ApolloReactCommon.MutationResult<StartFullTestPaperMutation>;
-export type StartFullTestPaperMutationOptions = ApolloReactCommon.MutationHookOptions<StartFullTestPaperMutation, StartFullTestPaperMutationVariables>;
 export const ActiveExamAttemptDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActiveExamAttempt"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"examId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"mode"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExamAttemptMode"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activeExamAttempt"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"examId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"examId"}}},{"kind":"Argument","name":{"kind":"Name","value":"mode"},"value":{"kind":"Variable","name":{"kind":"Name","value":"mode"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ExamAttemptFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ExamAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ExamAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"scoredAt"}},{"kind":"Field","name":{"kind":"Name","value":"rawScore"}},{"kind":"Field","name":{"kind":"Name","value":"maxRawScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"convertedScore"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}},{"kind":"Field","name":{"kind":"Name","value":"examTitle"}},{"kind":"Field","name":{"kind":"Name","value":"mode"}},{"kind":"Field","name":{"kind":"Name","value":"timeLimitSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"sectionType"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -5978,42 +5852,6 @@ export type ExamOutlineQueryHookResult = ReturnType<typeof useExamOutlineQuery>;
 export type ExamOutlineLazyQueryHookResult = ReturnType<typeof useExamOutlineLazyQuery>;
 export type ExamOutlineSuspenseQueryHookResult = ReturnType<typeof useExamOutlineSuspenseQuery>;
 export type ExamOutlineQueryResult = ApolloReactCommon.QueryResult<ExamOutlineQuery, ExamOutlineQueryVariables>;
-export const IeltsFullTestCatalogueDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"IeltsFullTestCatalogue"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myFullTestSittings"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"IntValue","value":"0"}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"50"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useIeltsFullTestCatalogueQuery__
- *
- * To run a query within a React component, call `useIeltsFullTestCatalogueQuery` and pass it any options that fit your needs.
- * When your component renders, `useIeltsFullTestCatalogueQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useIeltsFullTestCatalogueQuery({
- *   variables: {
- *   },
- * });
- */
-export function useIeltsFullTestCatalogueQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>(IeltsFullTestCatalogueDocument, options);
-      }
-export function useIeltsFullTestCatalogueLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>(IeltsFullTestCatalogueDocument, options);
-        }
-export function useIeltsFullTestCatalogueSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useIeltsFullTestCatalogueSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<IeltsFullTestCatalogueQuery | undefined, IeltsFullTestCatalogueQueryVariables>;
-export function useIeltsFullTestCatalogueSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>(IeltsFullTestCatalogueDocument, options as any);
-        }
-export type IeltsFullTestCatalogueQueryHookResult = ReturnType<typeof useIeltsFullTestCatalogueQuery>;
-export type IeltsFullTestCatalogueLazyQueryHookResult = ReturnType<typeof useIeltsFullTestCatalogueLazyQuery>;
-export type IeltsFullTestCatalogueSuspenseQueryHookResult = ReturnType<typeof useIeltsFullTestCatalogueSuspenseQuery>;
-export type IeltsFullTestCatalogueQueryResult = ApolloReactCommon.QueryResult<IeltsFullTestCatalogueQuery, IeltsFullTestCatalogueQueryVariables>;
 export const FlashcardSetsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FlashcardSets"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"scope"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSetScope"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"topic"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sortBy"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"flashcardCatalogueInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"topics"}},{"kind":"Field","name":{"kind":"Name","value":"totalDueCount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"flashcardSets"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"scope"},"value":{"kind":"Variable","name":{"kind":"Name","value":"scope"}}},{"kind":"Argument","name":{"kind":"Name","value":"topic"},"value":{"kind":"Variable","name":{"kind":"Name","value":"topic"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"sortBy"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sortBy"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FlashcardSetFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FlashcardSetFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FlashcardSet"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"cardCount"}},{"kind":"Field","name":{"kind":"Name","value":"dueCount"}},{"kind":"Field","name":{"kind":"Name","value":"masteredCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastStudiedAt"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"owner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -6941,383 +6779,6 @@ export type UserWallQueryHookResult = ReturnType<typeof useUserWallQuery>;
 export type UserWallLazyQueryHookResult = ReturnType<typeof useUserWallLazyQuery>;
 export type UserWallSuspenseQueryHookResult = ReturnType<typeof useUserWallSuspenseQuery>;
 export type UserWallQueryResult = ApolloReactCommon.QueryResult<UserWallQuery, UserWallQueryVariables>;
-export const AdminFullTestsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"AdminFullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"adminFullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"AdminFullTestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useAdminFullTestsQuery__
- *
- * To run a query within a React component, call `useAdminFullTestsQuery` and pass it any options that fit your needs.
- * When your component renders, `useAdminFullTestsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useAdminFullTestsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useAdminFullTestsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AdminFullTestsQuery, AdminFullTestsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<AdminFullTestsQuery, AdminFullTestsQueryVariables>(AdminFullTestsDocument, options);
-      }
-export function useAdminFullTestsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AdminFullTestsQuery, AdminFullTestsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<AdminFullTestsQuery, AdminFullTestsQueryVariables>(AdminFullTestsDocument, options);
-        }
-export function useAdminFullTestsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<AdminFullTestsQuery, AdminFullTestsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<AdminFullTestsQuery, AdminFullTestsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useAdminFullTestsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<AdminFullTestsQuery, AdminFullTestsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<AdminFullTestsQuery | undefined, AdminFullTestsQueryVariables>;
-export function useAdminFullTestsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<AdminFullTestsQuery, AdminFullTestsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<AdminFullTestsQuery, AdminFullTestsQueryVariables>(AdminFullTestsDocument, options as any);
-        }
-export type AdminFullTestsQueryHookResult = ReturnType<typeof useAdminFullTestsQuery>;
-export type AdminFullTestsLazyQueryHookResult = ReturnType<typeof useAdminFullTestsLazyQuery>;
-export type AdminFullTestsSuspenseQueryHookResult = ReturnType<typeof useAdminFullTestsSuspenseQuery>;
-export type AdminFullTestsQueryResult = ApolloReactCommon.QueryResult<AdminFullTestsQuery, AdminFullTestsQueryVariables>;
-export const FullTestComponentsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FullTestComponents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"papers"},"name":{"kind":"Name","value":"adminExams"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"status"},"value":{"kind":"EnumValue","value":"PUBLISHED"}},{"kind":"Argument","name":{"kind":"Name","value":"examType"},"value":{"kind":"EnumValue","value":"MOCK"}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"IntValue","value":"0"}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"100"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"certificateType"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}}]}}]}},{"kind":"Field","alias":{"kind":"Name","value":"writingTasks"},"name":{"kind":"Name","value":"authoringAssessmentTasks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"skill"},"value":{"kind":"EnumValue","value":"WRITING"}},{"kind":"Argument","name":{"kind":"Name","value":"status"},"value":{"kind":"EnumValue","value":"PUBLISHED"}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"IntValue","value":"0"}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"100"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"taskType"}},{"kind":"Field","name":{"kind":"Name","value":"certificateType"}},{"kind":"Field","name":{"kind":"Name","value":"imageUrl"}}]}}]}},{"kind":"Field","alias":{"kind":"Name","value":"speakingTasks"},"name":{"kind":"Name","value":"authoringAssessmentTasks"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"skill"},"value":{"kind":"EnumValue","value":"SPEAKING"}},{"kind":"Argument","name":{"kind":"Name","value":"status"},"value":{"kind":"EnumValue","value":"PUBLISHED"}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"IntValue","value":"0"}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"100"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"taskType"}},{"kind":"Field","name":{"kind":"Name","value":"certificateType"}}]}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useFullTestComponentsQuery__
- *
- * To run a query within a React component, call `useFullTestComponentsQuery` and pass it any options that fit your needs.
- * When your component renders, `useFullTestComponentsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useFullTestComponentsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useFullTestComponentsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<FullTestComponentsQuery, FullTestComponentsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<FullTestComponentsQuery, FullTestComponentsQueryVariables>(FullTestComponentsDocument, options);
-      }
-export function useFullTestComponentsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<FullTestComponentsQuery, FullTestComponentsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<FullTestComponentsQuery, FullTestComponentsQueryVariables>(FullTestComponentsDocument, options);
-        }
-export function useFullTestComponentsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<FullTestComponentsQuery, FullTestComponentsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FullTestComponentsQuery, FullTestComponentsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useFullTestComponentsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FullTestComponentsQuery, FullTestComponentsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FullTestComponentsQuery | undefined, FullTestComponentsQueryVariables>;
-export function useFullTestComponentsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FullTestComponentsQuery, FullTestComponentsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<FullTestComponentsQuery, FullTestComponentsQueryVariables>(FullTestComponentsDocument, options as any);
-        }
-export type FullTestComponentsQueryHookResult = ReturnType<typeof useFullTestComponentsQuery>;
-export type FullTestComponentsLazyQueryHookResult = ReturnType<typeof useFullTestComponentsLazyQuery>;
-export type FullTestComponentsSuspenseQueryHookResult = ReturnType<typeof useFullTestComponentsSuspenseQuery>;
-export type FullTestComponentsQueryResult = ApolloReactCommon.QueryResult<FullTestComponentsQuery, FullTestComponentsQueryVariables>;
-export const SaveFullTestDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SaveFullTest"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SaveFullTestInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"saveFullTest"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"AdminFullTestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-export type SaveFullTestMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SaveFullTestMutation, SaveFullTestMutationVariables>) => Promise<any>;
-
-/**
- * __useSaveFullTestMutation__
- *
- * To run a mutation, you first call `useSaveFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSaveFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [saveFullTestMutation, { data, loading, error }] = useSaveFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useSaveFullTestMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SaveFullTestMutation, SaveFullTestMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<SaveFullTestMutation, SaveFullTestMutationVariables>(SaveFullTestDocument, options);
-      }
-export type SaveFullTestMutationHookResult = ReturnType<typeof useSaveFullTestMutation>;
-export type SaveFullTestMutationResult = ApolloReactCommon.MutationResult<SaveFullTestMutation>;
-export type SaveFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<SaveFullTestMutation, SaveFullTestMutationVariables>;
-export const SubmitFullTestForReviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SubmitFullTestForReview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitFullTestForReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"AdminFullTestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-export type SubmitFullTestForReviewMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SubmitFullTestForReviewMutation, SubmitFullTestForReviewMutationVariables>) => Promise<any>;
-
-/**
- * __useSubmitFullTestForReviewMutation__
- *
- * To run a mutation, you first call `useSubmitFullTestForReviewMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSubmitFullTestForReviewMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [submitFullTestForReviewMutation, { data, loading, error }] = useSubmitFullTestForReviewMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useSubmitFullTestForReviewMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SubmitFullTestForReviewMutation, SubmitFullTestForReviewMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<SubmitFullTestForReviewMutation, SubmitFullTestForReviewMutationVariables>(SubmitFullTestForReviewDocument, options);
-      }
-export type SubmitFullTestForReviewMutationHookResult = ReturnType<typeof useSubmitFullTestForReviewMutation>;
-export type SubmitFullTestForReviewMutationResult = ApolloReactCommon.MutationResult<SubmitFullTestForReviewMutation>;
-export type SubmitFullTestForReviewMutationOptions = ApolloReactCommon.MutationHookOptions<SubmitFullTestForReviewMutation, SubmitFullTestForReviewMutationVariables>;
-export const ApproveFullTestDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ApproveFullTest"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"approveFullTest"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"AdminFullTestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-export type ApproveFullTestMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<ApproveFullTestMutation, ApproveFullTestMutationVariables>) => Promise<any>;
-
-/**
- * __useApproveFullTestMutation__
- *
- * To run a mutation, you first call `useApproveFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useApproveFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [approveFullTestMutation, { data, loading, error }] = useApproveFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useApproveFullTestMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ApproveFullTestMutation, ApproveFullTestMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<ApproveFullTestMutation, ApproveFullTestMutationVariables>(ApproveFullTestDocument, options);
-      }
-export type ApproveFullTestMutationHookResult = ReturnType<typeof useApproveFullTestMutation>;
-export type ApproveFullTestMutationResult = ApolloReactCommon.MutationResult<ApproveFullTestMutation>;
-export type ApproveFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<ApproveFullTestMutation, ApproveFullTestMutationVariables>;
-export const RejectFullTestDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RejectFullTest"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"note"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"rejectFullTest"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"note"},"value":{"kind":"Variable","name":{"kind":"Name","value":"note"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"AdminFullTestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-export type RejectFullTestMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<RejectFullTestMutation, RejectFullTestMutationVariables>) => Promise<any>;
-
-/**
- * __useRejectFullTestMutation__
- *
- * To run a mutation, you first call `useRejectFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useRejectFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [rejectFullTestMutation, { data, loading, error }] = useRejectFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *      note: // value for 'note'
- *   },
- * });
- */
-export function useRejectFullTestMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<RejectFullTestMutation, RejectFullTestMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<RejectFullTestMutation, RejectFullTestMutationVariables>(RejectFullTestDocument, options);
-      }
-export type RejectFullTestMutationHookResult = ReturnType<typeof useRejectFullTestMutation>;
-export type RejectFullTestMutationResult = ApolloReactCommon.MutationResult<RejectFullTestMutation>;
-export type RejectFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<RejectFullTestMutation, RejectFullTestMutationVariables>;
-export const ArchiveFullTestDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ArchiveFullTest"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"archiveFullTest"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"AdminFullTestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AdminFullTestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}}]} as unknown as DocumentNode;
-export type ArchiveFullTestMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<ArchiveFullTestMutation, ArchiveFullTestMutationVariables>) => Promise<any>;
-
-/**
- * __useArchiveFullTestMutation__
- *
- * To run a mutation, you first call `useArchiveFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useArchiveFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [archiveFullTestMutation, { data, loading, error }] = useArchiveFullTestMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useArchiveFullTestMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ArchiveFullTestMutation, ArchiveFullTestMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<ArchiveFullTestMutation, ArchiveFullTestMutationVariables>(ArchiveFullTestDocument, options);
-      }
-export type ArchiveFullTestMutationHookResult = ReturnType<typeof useArchiveFullTestMutation>;
-export type ArchiveFullTestMutationResult = ApolloReactCommon.MutationResult<ArchiveFullTestMutation>;
-export type ArchiveFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<ArchiveFullTestMutation, ArchiveFullTestMutationVariables>;
-export const FullTestLibraryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FullTestLibrary"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}},"defaultValue":{"kind":"IntValue","value":"0"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask1Id"}},{"kind":"Field","name":{"kind":"Name","value":"writingTask2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart1Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart2Id"}},{"kind":"Field","name":{"kind":"Name","value":"speakingPart3Id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myFullTestSittings"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FullTestSittingFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useFullTestLibraryQuery__
- *
- * To run a query within a React component, call `useFullTestLibraryQuery` and pass it any options that fit your needs.
- * When your component renders, `useFullTestLibraryQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useFullTestLibraryQuery({
- *   variables: {
- *      page: // value for 'page'
- *   },
- * });
- */
-export function useFullTestLibraryQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<FullTestLibraryQuery, FullTestLibraryQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<FullTestLibraryQuery, FullTestLibraryQueryVariables>(FullTestLibraryDocument, options);
-      }
-export function useFullTestLibraryLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<FullTestLibraryQuery, FullTestLibraryQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<FullTestLibraryQuery, FullTestLibraryQueryVariables>(FullTestLibraryDocument, options);
-        }
-export function useFullTestLibrarySuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<FullTestLibraryQuery, FullTestLibraryQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FullTestLibraryQuery, FullTestLibraryQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useFullTestLibrarySuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FullTestLibraryQuery, FullTestLibraryQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FullTestLibraryQuery | undefined, FullTestLibraryQueryVariables>;
-export function useFullTestLibrarySuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FullTestLibraryQuery, FullTestLibraryQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<FullTestLibraryQuery, FullTestLibraryQueryVariables>(FullTestLibraryDocument, options as any);
-        }
-export type FullTestLibraryQueryHookResult = ReturnType<typeof useFullTestLibraryQuery>;
-export type FullTestLibraryLazyQueryHookResult = ReturnType<typeof useFullTestLibraryLazyQuery>;
-export type FullTestLibrarySuspenseQueryHookResult = ReturnType<typeof useFullTestLibrarySuspenseQuery>;
-export type FullTestLibraryQueryResult = ApolloReactCommon.QueryResult<FullTestLibraryQuery, FullTestLibraryQueryVariables>;
-export const StartFullTestAssessmentDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartFullTestAssessment"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sittingId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"slot"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSlot"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"taskId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startFullTestAssessment"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sittingId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sittingId"}}},{"kind":"Argument","name":{"kind":"Name","value":"slot"},"value":{"kind":"Variable","name":{"kind":"Name","value":"slot"}}},{"kind":"Argument","name":{"kind":"Name","value":"taskId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"taskId"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentType"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentLength"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"uploadUrl"}}]}}]}}]} as unknown as DocumentNode;
-export type StartFullTestAssessmentMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartFullTestAssessmentMutation, StartFullTestAssessmentMutationVariables>) => Promise<any>;
-
-/**
- * __useStartFullTestAssessmentMutation__
- *
- * To run a mutation, you first call `useStartFullTestAssessmentMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartFullTestAssessmentMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startFullTestAssessmentMutation, { data, loading, error }] = useStartFullTestAssessmentMutation({
- *   variables: {
- *      sittingId: // value for 'sittingId'
- *      slot: // value for 'slot'
- *      taskId: // value for 'taskId'
- *      contentType: // value for 'contentType'
- *      contentLength: // value for 'contentLength'
- *   },
- * });
- */
-export function useStartFullTestAssessmentMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StartFullTestAssessmentMutation, StartFullTestAssessmentMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<StartFullTestAssessmentMutation, StartFullTestAssessmentMutationVariables>(StartFullTestAssessmentDocument, options);
-      }
-export type StartFullTestAssessmentMutationHookResult = ReturnType<typeof useStartFullTestAssessmentMutation>;
-export type StartFullTestAssessmentMutationResult = ApolloReactCommon.MutationResult<StartFullTestAssessmentMutation>;
-export type StartFullTestAssessmentMutationOptions = ApolloReactCommon.MutationHookOptions<StartFullTestAssessmentMutation, StartFullTestAssessmentMutationVariables>;
-export const FullTestSittingDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FullTestSitting"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTestSitting"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FullTestSittingFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useFullTestSittingQuery__
- *
- * To run a query within a React component, call `useFullTestSittingQuery` and pass it any options that fit your needs.
- * When your component renders, `useFullTestSittingQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useFullTestSittingQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useFullTestSittingQuery(baseOptions: ApolloReactHooks.QueryHookOptions<FullTestSittingQuery, FullTestSittingQueryVariables> & ({ variables: FullTestSittingQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<FullTestSittingQuery, FullTestSittingQueryVariables>(FullTestSittingDocument, options);
-      }
-export function useFullTestSittingLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<FullTestSittingQuery, FullTestSittingQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<FullTestSittingQuery, FullTestSittingQueryVariables>(FullTestSittingDocument, options);
-        }
-export function useFullTestSittingSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<FullTestSittingQuery, FullTestSittingQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FullTestSittingQuery, FullTestSittingQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useFullTestSittingSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FullTestSittingQuery, FullTestSittingQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<FullTestSittingQuery | undefined, FullTestSittingQueryVariables>;
-export function useFullTestSittingSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<FullTestSittingQuery, FullTestSittingQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<FullTestSittingQuery, FullTestSittingQueryVariables>(FullTestSittingDocument, options as any);
-        }
-export type FullTestSittingQueryHookResult = ReturnType<typeof useFullTestSittingQuery>;
-export type FullTestSittingLazyQueryHookResult = ReturnType<typeof useFullTestSittingLazyQuery>;
-export type FullTestSittingSuspenseQueryHookResult = ReturnType<typeof useFullTestSittingSuspenseQuery>;
-export type FullTestSittingQueryResult = ApolloReactCommon.QueryResult<FullTestSittingQuery, FullTestSittingQueryVariables>;
-export const StartFullTestDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartFullTest"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"fullTestId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startFullTest"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"fullTestId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"fullTestId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FullTestSittingFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FullTestSittingFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FullTestSitting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fullTestId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"deadlineAt"}},{"kind":"Field","name":{"kind":"Name","value":"gradesDueAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"examAttemptId"}},{"kind":"Field","name":{"kind":"Name","value":"parts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slot"}},{"kind":"Field","name":{"kind":"Name","value":"taskId"}},{"kind":"Field","name":{"kind":"Name","value":"attemptId"}},{"kind":"Field","name":{"kind":"Name","value":"grading"}}]}},{"kind":"Field","name":{"kind":"Name","value":"listeningBand"}},{"kind":"Field","name":{"kind":"Name","value":"readingBand"}},{"kind":"Field","name":{"kind":"Name","value":"writingBand"}},{"kind":"Field","name":{"kind":"Name","value":"speakingBand"}},{"kind":"Field","name":{"kind":"Name","value":"provisionalBand"}},{"kind":"Field","name":{"kind":"Name","value":"overallBand"}},{"kind":"Field","name":{"kind":"Name","value":"bandRevision"}},{"kind":"Field","name":{"kind":"Name","value":"revisedAt"}}]}}]} as unknown as DocumentNode;
-export type StartFullTestMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartFullTestMutation, StartFullTestMutationVariables>) => Promise<any>;
-
-/**
- * __useStartFullTestMutation__
- *
- * To run a mutation, you first call `useStartFullTestMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartFullTestMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startFullTestMutation, { data, loading, error }] = useStartFullTestMutation({
- *   variables: {
- *      fullTestId: // value for 'fullTestId'
- *   },
- * });
- */
-export function useStartFullTestMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StartFullTestMutation, StartFullTestMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<StartFullTestMutation, StartFullTestMutationVariables>(StartFullTestDocument, options);
-      }
-export type StartFullTestMutationHookResult = ReturnType<typeof useStartFullTestMutation>;
-export type StartFullTestMutationResult = ApolloReactCommon.MutationResult<StartFullTestMutation>;
-export type StartFullTestMutationOptions = ApolloReactCommon.MutationHookOptions<StartFullTestMutation, StartFullTestMutationVariables>;
-export const PlacementFullTestsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"PlacementFullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fullTests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __usePlacementFullTestsQuery__
- *
- * To run a query within a React component, call `usePlacementFullTestsQuery` and pass it any options that fit your needs.
- * When your component renders, `usePlacementFullTestsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = usePlacementFullTestsQuery({
- *   variables: {
- *   },
- * });
- */
-export function usePlacementFullTestsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>(PlacementFullTestsDocument, options);
-      }
-export function usePlacementFullTestsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>(PlacementFullTestsDocument, options);
-        }
-export function usePlacementFullTestsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function usePlacementFullTestsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<PlacementFullTestsQuery | undefined, PlacementFullTestsQueryVariables>;
-export function usePlacementFullTestsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>(PlacementFullTestsDocument, options as any);
-        }
-export type PlacementFullTestsQueryHookResult = ReturnType<typeof usePlacementFullTestsQuery>;
-export type PlacementFullTestsLazyQueryHookResult = ReturnType<typeof usePlacementFullTestsLazyQuery>;
-export type PlacementFullTestsSuspenseQueryHookResult = ReturnType<typeof usePlacementFullTestsSuspenseQuery>;
-export type PlacementFullTestsQueryResult = ApolloReactCommon.QueryResult<PlacementFullTestsQuery, PlacementFullTestsQueryVariables>;
 export const AdminGenerationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"AdminGeneration"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"generationRequests"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"GenerationRequestFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}},{"kind":"Field","name":{"kind":"Name","value":"generationAllowance"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"limit"}},{"kind":"Field","name":{"kind":"Name","value":"used"}},{"kind":"Field","name":{"kind":"Name","value":"remaining"}},{"kind":"Field","name":{"kind":"Name","value":"inProgress"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -7607,6 +7068,42 @@ export function useCompleteOnboardingMutation(baseOptions?: ApolloReactHooks.Mut
 export type CompleteOnboardingMutationHookResult = ReturnType<typeof useCompleteOnboardingMutation>;
 export type CompleteOnboardingMutationResult = ApolloReactCommon.MutationResult<CompleteOnboardingMutation>;
 export type CompleteOnboardingMutationOptions = ApolloReactCommon.MutationHookOptions<CompleteOnboardingMutation, CompleteOnboardingMutationVariables>;
+export const PlacementIeltsPapersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"PlacementIeltsPapers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"exams"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"examType"},"value":{"kind":"EnumValue","value":"MOCK"}},{"kind":"Argument","name":{"kind":"Name","value":"certificateType"},"value":{"kind":"EnumValue","value":"IELTS"}},{"kind":"Argument","name":{"kind":"Name","value":"sortBy"},"value":{"kind":"EnumValue","value":"NEWEST"}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"IntValue","value":"0"}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"certificateVariant"}},{"kind":"Field","name":{"kind":"Name","value":"attemptStatus"}}]}}]}}]}}]} as unknown as DocumentNode;
+
+/**
+ * __usePlacementIeltsPapersQuery__
+ *
+ * To run a query within a React component, call `usePlacementIeltsPapersQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePlacementIeltsPapersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePlacementIeltsPapersQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function usePlacementIeltsPapersQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>(PlacementIeltsPapersDocument, options);
+      }
+export function usePlacementIeltsPapersLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>(PlacementIeltsPapersDocument, options);
+        }
+export function usePlacementIeltsPapersSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function usePlacementIeltsPapersSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<PlacementIeltsPapersQuery | undefined, PlacementIeltsPapersQueryVariables>;
+export function usePlacementIeltsPapersSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>(PlacementIeltsPapersDocument, options as any);
+        }
+export type PlacementIeltsPapersQueryHookResult = ReturnType<typeof usePlacementIeltsPapersQuery>;
+export type PlacementIeltsPapersLazyQueryHookResult = ReturnType<typeof usePlacementIeltsPapersLazyQuery>;
+export type PlacementIeltsPapersSuspenseQueryHookResult = ReturnType<typeof usePlacementIeltsPapersSuspenseQuery>;
+export type PlacementIeltsPapersQueryResult = ApolloReactCommon.QueryResult<PlacementIeltsPapersQuery, PlacementIeltsPapersQueryVariables>;
 export const SpeakingPromptsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpeakingPrompts"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"category"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"speakingPrompts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"category"},"value":{"kind":"Variable","name":{"kind":"Name","value":"category"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"SpeakingPromptFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"SpeakingPromptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpeakingPrompt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"referenceText"}},{"kind":"Field","name":{"kind":"Name","value":"ipaTranscript"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"phonemeTarget"}},{"kind":"Field","name":{"kind":"Name","value":"tips"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}}]}}]} as unknown as DocumentNode;
 
 /**

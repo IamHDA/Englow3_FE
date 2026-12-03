@@ -30,12 +30,10 @@ import {
 import {
   getDifficultyOptions,
   getExamTypeTabs,
-  getFullTestSortOptions,
   getSkillOptions,
   getSortOptions,
   getStatusOptions,
   type FilterOption,
-  type FullTestSortKey,
   type SortKey,
 } from "../../../constants/examLibrary";
 import type { ExamFiltersState } from "../../../types";
@@ -51,12 +49,6 @@ type ExamFiltersProps = {
   filters: ExamFiltersState;
   onFilterChange: (newFilters: Partial<ExamFiltersState>) => void;
   totalItems: number;
-  /**
-   * Skill, level and status describe a single paper, and the count is of
-   * papers. An IELTS tab lists full tests, which have none of them: it shows
-   * search, the exam types and a sort of its own.
-   */
-  paperFilters?: boolean;
 };
 
 /**
@@ -70,7 +62,6 @@ export function ExamFilters({
   filters,
   onFilterChange,
   totalItems,
-  paperFilters = true,
 }: ExamFiltersProps) {
   const { t, isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
@@ -104,9 +95,9 @@ export function ExamFilters({
       ),
     },
   ];
-  const activeFilters = paperFilters
-    ? paperFilterFields.filter((field) => filters[field.key] !== ALL)
-    : [];
+  const activeFilters = paperFilterFields.filter(
+    (field) => filters[field.key] !== ALL,
+  );
   const setFilter = (key: PaperFilterKey, value: string) =>
     onFilterChange({
       [key]: value as TargetLevel | typeof ALL,
@@ -120,24 +111,17 @@ export function ExamFilters({
       page: 0,
     });
 
-  const sortOptions: { value: string; label: string }[] = paperFilters
-    ? getSortOptions(
-        t.exam.sortNewest,
-        t.exam.sortLevelAsc,
-        t.exam.sortLevelDesc,
-        t.exam.sortScoreDesc,
-      )
-    : getFullTestSortOptions(isVi, t.exam.sortNewest);
-  const sortValue = paperFilters ? filters.sortBy : filters.fullTestSortBy;
+  const sortOptions = getSortOptions(
+    t.exam.sortNewest,
+    t.exam.sortLevelAsc,
+    t.exam.sortLevelDesc,
+    t.exam.sortScoreDesc,
+  );
   const sortLabel =
-    sortOptions.find((option) => option.value === sortValue)?.label ??
+    sortOptions.find((option) => option.value === filters.sortBy)?.label ??
     t.exam.sortNewest;
-  const setSort = (value: string) =>
-    onFilterChange(
-      paperFilters
-        ? { sortBy: value as SortKey, page: 0 }
-        : { fullTestSortBy: value as FullTestSortKey },
-    );
+  const setSort = (value: SortKey) =>
+    onFilterChange({ sortBy: value, page: 0 });
 
   const filtersLabel = tr("Bộ lọc", "Filters");
 
@@ -171,79 +155,75 @@ export function ExamFilters({
               }
             />
 
-            {paperFilters && (
-              <Popover
-                opened={panelOpened}
-                onChange={(opened) => (opened ? panel.open() : panel.close())}
-                position="bottom-end"
-                width={300}
-                shadow="md"
-                trapFocus
-                returnFocus
-              >
-                <Popover.Target>
-                  <Indicator
-                    label={activeFilters.length}
-                    size={18}
-                    color="navy"
-                    offset={4}
-                    disabled={activeFilters.length === 0}
+            <Popover
+              opened={panelOpened}
+              onChange={(opened) => (opened ? panel.open() : panel.close())}
+              position="bottom-end"
+              width={300}
+              shadow="md"
+              trapFocus
+              returnFocus
+            >
+              <Popover.Target>
+                <Indicator
+                  label={activeFilters.length}
+                  size={18}
+                  color="navy"
+                  offset={4}
+                  disabled={activeFilters.length === 0}
+                >
+                  <Button
+                    variant="default"
+                    onClick={panel.toggle}
+                    aria-label={
+                      activeFilters.length > 0
+                        ? `${filtersLabel} (${activeFilters.length})`
+                        : filtersLabel
+                    }
+                    leftSection={
+                      <SlidersHorizontal size={16} aria-hidden="true" />
+                    }
+                    // Icon only on a phone, where the search box needs the room.
+                    styles={{ section: { marginInlineEnd: 0 } }}
                   >
+                    <Box component="span" visibleFrom="sm" ml={8}>
+                      {filtersLabel}
+                    </Box>
+                  </Button>
+                </Indicator>
+              </Popover.Target>
+              <Popover.Dropdown>
+                <Stack gap="sm">
+                  {paperFilterFields.map((field) => (
+                    <Select
+                      key={field.key}
+                      label={field.label}
+                      data={field.options}
+                      value={filters[field.key]}
+                      allowDeselect={false}
+                      // Inside the panel, or a choice would count as a
+                      // click outside it and close the panel.
+                      comboboxProps={{ withinPortal: false }}
+                      onChange={(value) => value && setFilter(field.key, value)}
+                    />
+                  ))}
+                  <Group justify="space-between" mt={4}>
                     <Button
-                      variant="default"
-                      onClick={panel.toggle}
-                      aria-label={
-                        activeFilters.length > 0
-                          ? `${filtersLabel} (${activeFilters.length})`
-                          : filtersLabel
-                      }
-                      leftSection={
-                        <SlidersHorizontal size={16} aria-hidden="true" />
-                      }
-                      // Icon only on a phone, where the search box needs the room.
-                      styles={{ section: { marginInlineEnd: 0 } }}
+                      variant="subtle"
+                      color="ink"
+                      size="compact-sm"
+                      onClick={clearPaperFilters}
+                      disabled={activeFilters.length === 0}
                     >
-                      <Box component="span" visibleFrom="sm" ml={8}>
-                        {filtersLabel}
-                      </Box>
+                      {t.exam.clearFilters}
                     </Button>
-                  </Indicator>
-                </Popover.Target>
-                <Popover.Dropdown>
-                  <Stack gap="sm">
-                    {paperFilterFields.map((field) => (
-                      <Select
-                        key={field.key}
-                        label={field.label}
-                        data={field.options}
-                        value={filters[field.key]}
-                        allowDeselect={false}
-                        // Inside the panel, or a choice would count as a
-                        // click outside it and close the panel.
-                        comboboxProps={{ withinPortal: false }}
-                        onChange={(value) =>
-                          value && setFilter(field.key, value)
-                        }
-                      />
-                    ))}
-                    <Group justify="space-between" mt={4}>
-                      <Button
-                        variant="subtle"
-                        color="ink"
-                        size="compact-sm"
-                        onClick={clearPaperFilters}
-                        disabled={activeFilters.length === 0}
-                      >
-                        {t.exam.clearFilters}
-                      </Button>
-                      <Button size="compact-md" onClick={panel.close}>
-                        {tr("Xong", "Done")}
-                      </Button>
-                    </Group>
-                  </Stack>
-                </Popover.Dropdown>
-              </Popover>
-            )}
+                    <Button size="compact-md" onClick={panel.close}>
+                      {tr("Xong", "Done")}
+                    </Button>
+                  </Group>
+                </Stack>
+              </Popover.Dropdown>
+            </Popover>
           </Flex>
 
           <Chip.Group
@@ -276,11 +256,9 @@ export function ExamFilters({
 
       <Flex justify="space-between" align="center" wrap="wrap" gap="sm">
         <Group gap="xs">
-          {paperFilters && (
-            <Text size="sm" fw={600} c="ink.8">
-              {totalItems} {t.exam.examsCountUnit}
-            </Text>
-          )}
+          <Text size="sm" fw={600} c="ink.8">
+            {totalItems} {t.exam.examsCountUnit}
+          </Text>
           {activeFilters.map((field) => {
             const value =
               field.options.find(
@@ -333,7 +311,7 @@ export function ExamFilters({
                 key={option.value}
                 onClick={() => setSort(option.value)}
                 leftSection={
-                  option.value === sortValue ? (
+                  option.value === filters.sortBy ? (
                     <Check size={14} color="var(--mantine-color-navy-7)" />
                   ) : (
                     <Box w={14} />
