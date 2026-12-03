@@ -12,6 +12,7 @@ import {
   TASK_UNIT_LABELS,
   levelTitle,
   taskHref,
+  taskKey,
 } from "@/features/study/dailyPath";
 import {
   DailyTaskStatus,
@@ -178,7 +179,7 @@ export default function HomeScreen() {
                           : null;
                     return (
                       <ListItem
-                        key={`${task.kind}-${task.targetId}-${task.order}`}
+                        key={`${taskKey(task)}:${task.order}`}
                         icon={
                           done ? "checkmark-circle" : TASK_KIND_ICONS[task.kind]
                         }
@@ -191,9 +192,7 @@ export default function HomeScreen() {
                         ]
                           .filter(Boolean)
                           .join(" · ")}
-                        onPress={() =>
-                          router.push(taskHref(task.kind, task.targetId))
-                        }
+                        onPress={() => router.push(taskHref(task))}
                         right={
                           task.status === DailyTaskStatus.CURRENT ? (
                             <Badge label="Tiếp theo" tone="accent" />

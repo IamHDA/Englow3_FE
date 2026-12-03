@@ -108,3 +108,56 @@ it("refuses simultaneous imports in one session", async () => {
     mocks.request.mock.calls.filter((c) => c[0] === "EXAM" && c[1] === "POST"),
   ).toHaveLength(1);
 });
+it("sends the submission window and task types in the validate, create and save requests", async () => {
+  const paper = {
+    ...document,
+    metadata: { ...document.metadata, submissionWindowSeconds: 604800 },
+    content: {
+      sections: [
+        {
+          sectionType: "WRITING",
+          timeLimitSeconds: 3600,
+          orderNo: 1,
+          maxRawScore: 9,
+          scoredByCriteria: true,
+          parts: [
+            {
+              title: "Writing",
+              orderNo: 1,
+              questionSets: [
+                {
+                  orderNo: 1,
+                  questions: [
+                    {
+                      questionType: "WRITTEN_RESPONSE",
+                      taskType: "TASK_1",
+                      content: "Describe the chart",
+                      difficultyLevel: "MEDIUM",
+                      skillType: "WRITING",
+                      orderNo: 1,
+                      maxRawScore: 9,
+                      options: [],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  await importExamFolder(
+    { ...folder, document: paper },
+    newFolderImportSession(),
+    vi.fn(),
+  );
+  const [validate, create, save] = mocks.request.mock.calls;
+  for (const body of [validate[2], create[2], save[2]])
+    expect(body.metadata.submissionWindowSeconds).toBe(604800);
+  expect(
+    validate[2].content.sections[0].parts[0].questionSets[0].questions[0]
+      .taskType,
+  ).toBe("TASK_1");
+  expect(save[2].content.sections[0].timeLimitSeconds).toBe(3600);
+});

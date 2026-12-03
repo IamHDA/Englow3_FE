@@ -1,7 +1,6 @@
 import { SupportApi } from "../modules/support/support.api.js";
 import type { ExpressContextFunctionArgument } from "@as-integrations/express4";
 import { GraphQLError } from "graphql";
-import { AssessmentApi } from "../modules/assessment/assessment.api.js";
 
 import { BlogApi } from "../modules/blog/blog.api.js";
 import { ChatApi } from "../modules/chat/chat.api.js";
@@ -10,7 +9,6 @@ import { DictationApi } from "../modules/dictation/dictation.api.js";
 import { ExamApi } from "../modules/exam/exam.api.js";
 import { FlashcardApi } from "../modules/flashcard/flashcard.api.js";
 import { FriendshipApi } from "../modules/friendship/friendship.api.js";
-import { FullTestApi } from "../modules/fullTest/fullTest.api.js";
 import { GenerationApi } from "../modules/generation/generation.api.js";
 import { ProgressApi } from "../modules/progress/progress.api.js";
 import { QuizApi } from "../modules/quiz/quiz.api.js";
@@ -30,11 +28,9 @@ export type GraphQLContext = {
   requireToken: () => string;
   apis: {
     supportApi: SupportApi;
-    assessmentApi: AssessmentApi;
     userApi: UserApi;
     onboardingApi: OnboardingApi;
     examApi: ExamApi;
-    fullTestApi: FullTestApi;
     generationApi: GenerationApi;
     blogApi: BlogApi;
     chatApi: ChatApi;
@@ -73,11 +69,9 @@ export async function createContext({
     },
     apis: {
       supportApi: new SupportApi(client),
-      assessmentApi: new AssessmentApi(client),
       userApi: new UserApi(client),
       onboardingApi: new OnboardingApi(client),
       examApi: new ExamApi(client),
-      fullTestApi: new FullTestApi(client),
       generationApi: new GenerationApi(client),
       blogApi: new BlogApi(client),
       chatApi: new ChatApi(client),

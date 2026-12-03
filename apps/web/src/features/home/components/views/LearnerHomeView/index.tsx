@@ -39,6 +39,7 @@ import {
   DailyQuestsCard,
   levelTitle,
   TASK_KIND_HREFS,
+  taskKey,
   TASK_KIND_LABELS,
   TASK_UNIT_LABELS,
 } from "@/features/quiz";
@@ -50,10 +51,6 @@ import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import classes from "./LearnerHome.module.css";
-import {
-  AssessmentNotifications,
-  AssessmentResumeCard,
-} from "@/features/assessment/components/AssessmentHistory";
 
 const TASK_ICONS: Record<DailyTaskKind, LucideIcon> = {
   [DailyTaskKind.FLASHCARD_REVIEW]: Layers,
@@ -82,22 +79,6 @@ const SHORTCUTS: Shortcut[] = [
     en: "Daily path",
     tone: "teal",
     tourTarget: "learner-daily-path",
-  },
-  {
-    href: "/study/writing",
-    tourTarget: "learner-writing",
-    icon: PenLine,
-    vi: "Luyện viết",
-    en: "Writing",
-    tone: "navy",
-  },
-  {
-    href: "/study/speaking",
-    tourTarget: "learner-speaking",
-    icon: Mic,
-    vi: "Luyện nói",
-    en: "Speaking",
-    tone: "orange",
   },
   {
     href: "/study/flashcards",
@@ -241,7 +222,7 @@ export function LearnerHomeView() {
                     </Text>
                     <Button
                       component={Link}
-                      href={TASK_KIND_HREFS[next.kind](next.targetId)}
+                      href={TASK_KIND_HREFS[next.kind](next)}
                       color="orange"
                       size="md"
                       rightSection={<ArrowRight size={18} aria-hidden="true" />}
@@ -273,8 +254,6 @@ export function LearnerHomeView() {
               </Card>
             )}
 
-            <AssessmentResumeCard />
-            <AssessmentNotifications />
             {/* The rest of today */}
             {rest.length > 0 && (
               <Card>
@@ -296,9 +275,9 @@ export function LearnerHomeView() {
                     const Icon = TASK_ICONS[task.kind];
                     return (
                       <UnstyledButton
-                        key={`${task.kind}-${task.targetId}`}
+                        key={taskKey(task)}
                         component={Link}
-                        href={TASK_KIND_HREFS[task.kind](task.targetId)}
+                        href={TASK_KIND_HREFS[task.kind](task)}
                         className={classes.taskRow}
                       >
                         <Group wrap="nowrap" gap="sm">

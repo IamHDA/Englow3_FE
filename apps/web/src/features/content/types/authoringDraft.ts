@@ -65,6 +65,7 @@ const question = z
     explanation: text,
     questionCategory: text,
     sourceQuestionId: text,
+    taskType: text,
     options: z.array(option),
   })
   .passthrough();
@@ -127,6 +128,7 @@ const metadata = z
     certificateVariant: text,
     maxRawScore: z.number().optional(),
     passScore: z.number().nullable().optional(),
+    submissionWindowSeconds: z.number().nullable().optional(),
   })
   .passthrough();
 const document = z

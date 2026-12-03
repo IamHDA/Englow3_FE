@@ -15,12 +15,8 @@ export interface NavTranslations {
   study: string;
   exams: string;
   aiTutor: string;
-  writingDesc: string;
-  speakingDesc: string;
   pronunciation: string;
   pronunciationDesc: string;
-  myWork: string;
-  myWorkDesc: string;
   flashcards: string;
   flashcardsDesc: string;
   dictation: string;
@@ -666,7 +662,6 @@ export interface ExamTranslations {
   allExams: string;
   ieltsTab: string;
   toeicTab: string;
-  fullTest: string;
   miniTest: string;
   startExam: string;
   durationMinutes: string;

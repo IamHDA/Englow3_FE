@@ -110,27 +110,43 @@ describe("structured authoring REST boundary", () => {
     const form = fetch.mock.calls[0][1]?.body as FormData;
     expect(form.get("file")).toBeInstanceOf(Blob);
   });
-  it("forwards a Writing Task 1 chart to its task", async () => {
+  it("passes an exam's task types and submission window to the backend untouched", async () => {
     const fetch = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response('{"id":"t"}', { status: 200 }));
-    const result = await call(
-      "ASSESSMENT_TASK/00000000-0000-0000-0000-000000000000/media",
-      { token: "Bearer test", body: "PNGDATA", contentType: "image/png" },
-    );
+      .mockResolvedValue(new Response("{}", { status: 200 }));
+    const body = {
+      version: 3,
+      metadata: { title: "Mock", submissionWindowSeconds: 604800 },
+      content: {
+        sections: [
+          {
+            sectionType: "WRITING",
+            timeLimitSeconds: 3600,
+            parts: [
+              {
+                questionSets: [
+                  {
+                    questions: [
+                      { questionType: "WRITTEN_RESPONSE", taskType: "TASK_1" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    };
+    const result = await call("EXAM/10000000-0000-0000-0000-000000000001", {
+      token: "Bearer test",
+      method: "PUT",
+      body: JSON.stringify(body),
+    });
     expect(result.status).toBe(200);
     expect(String(fetch.mock.calls[0][0])).toContain(
-      "/api/admin/assessments/tasks/00000000-0000-0000-0000-000000000000/image",
+      "/api/admin/exams/10000000-0000-0000-0000-000000000001/authoring",
     );
-  });
-  it("refuses audio as a task chart without reaching the backend", async () => {
-    const fetch = vi.spyOn(globalThis, "fetch");
-    const result = await call(
-      "ASSESSMENT_TASK/00000000-0000-0000-0000-000000000000/media",
-      { token: "Bearer test", body: "RIFF1234WAVE", contentType: "audio/wav" },
-    );
-    expect(result.status).toBe(400);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual(body);
   });
   it("refuses an unauthenticated edit without reaching the backend", async () => {
     const fetch = vi.spyOn(globalThis, "fetch");

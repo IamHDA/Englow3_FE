@@ -20,8 +20,7 @@ import { ExamEmptyState } from "../../blocks/ExamEmptyState";
 import { ProductiveSkillsNotice } from "../../blocks/ProductiveSkillsNotice";
 import { ExamFilters } from "../../blocks/ExamFilters";
 import { ExamLibrarySkeleton } from "../../blocks/ExamLibrarySkeleton";
-import { IeltsFullTestGrid } from "../../blocks/IeltsFullTestGrid";
-import { EXAM_TYPE_TABS, knownTabId } from "../../../constants/examLibrary";
+import { EXAM_TYPE_TABS } from "../../../constants/examLibrary";
 import type { ExamFiltersState } from "../../../types";
 import type {
   CertificateType,
@@ -34,22 +33,15 @@ import { Page, PageHeader } from "@/shared/components/Page";
 
 const PAGE_SIZE = 8;
 
-type ExamLibraryViewProps = {
-  /** The tab to open on, from `?tab=` - how a full test page links back. */
-  initialTabId?: string | null;
-};
-
-export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
+export function ExamLibraryView() {
   const { t, isVi } = useLanguage();
-  const tr = (vi: string, en: string) => (isVi ? vi : en);
   const [filters, setFilters] = useState<ExamFiltersState>({
     searchQuery: "",
-    tabId: knownTabId(initialTabId),
+    tabId: "all",
     skill: "ALL",
     targetLevel: "ALL",
     attemptStatus: "ALL",
     sortBy: "NEWEST",
-    fullTestSortBy: "NEWEST",
     page: 0,
   });
 
@@ -57,18 +49,10 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
     () => EXAM_TYPE_TABS.find((t) => t.id === filters.tabId),
     [filters.tabId],
   );
-  // IELTS has no stand-alone papers: its tabs list full tests (D-IELTS-11).
-  const fullTestTab = Boolean(activeTab?.fullTests);
-  // Full tests carry no level, so a level filter on "all" leaves them out.
-  const fullTestsOnAll =
-    filters.tabId === "all" && filters.targetLevel === "ALL";
-
   // Writing and Speaking are practised in their own module; the notice points
   // there, and an empty mock-exam list under it would only repeat the point.
-  // An IELTS full test holds both, so its tabs need no such pointer.
   const productiveFocus =
-    !fullTestTab &&
-    (filters.skill === "WRITING" || filters.skill === "SPEAKING");
+    filters.skill === "WRITING" || filters.skill === "SPEAKING";
 
   const queryVariables = useMemo(() => {
     return {
@@ -98,7 +82,6 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
   const { data, loading, error, refetch } = useExamLibraryQuery({
     variables: queryVariables,
     notifyOnNetworkStatusChange: true,
-    skip: fullTestTab,
   });
 
   const handleFilterChange = (newFilters: Partial<ExamFiltersState>) => {
@@ -113,7 +96,6 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
       targetLevel: "ALL",
       attemptStatus: "ALL",
       sortBy: "NEWEST",
-      fullTestSortBy: "NEWEST",
       page: 0,
     });
   };
@@ -139,29 +121,12 @@ export function ExamLibraryView({ initialTabId }: ExamLibraryViewProps = {}) {
           filters={filters}
           onFilterChange={handleFilterChange}
           totalItems={totalItems}
-          paperFilters={!fullTestTab}
         />
 
         {productiveFocus && <ProductiveSkillsNotice />}
 
-        {fullTestsOnAll && (
-          <IeltsFullTestGrid
-            searchQuery={filters.searchQuery}
-            heading={tr(
-              "IELTS — Full test 4 kỹ năng",
-              "IELTS — four-skill full tests",
-            )}
-          />
-        )}
-
         {/* Content Area */}
-        {fullTestTab ? (
-          <IeltsFullTestGrid
-            variant={activeTab?.certificateVariant}
-            searchQuery={filters.searchQuery}
-            sortBy={filters.fullTestSortBy}
-          />
-        ) : loading && !data ? (
+        {loading && !data ? (
           <ExamLibrarySkeleton />
         ) : error ? (
           <Center py={64}>

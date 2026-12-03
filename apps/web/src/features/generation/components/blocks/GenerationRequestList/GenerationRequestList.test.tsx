@@ -27,8 +27,6 @@ function failedAtChart(
     requestedByName: "Staff",
     title: "Rivers and cities",
     examId: "e1",
-    taskIds: ["t1", "t2", "t3", "t4", "t5"],
-    fullTestId: null,
     failureCode: "AI_JOB_EXPIRED",
     failureMessage: "A step stopped and was not retried: AI_JOB_EXPIRED",
     lastProblems: [],
@@ -64,6 +62,33 @@ describe("GenerationRequestList", () => {
     fireEvent.click(resumeButton()!);
 
     expect(onResume).toHaveBeenCalledWith("r1");
+  });
+
+  it("links a completed request to its one generated paper", () => {
+    renderList(
+      failedAtChart({
+        status: GenerationStatus.COMPLETED,
+        step: "finish",
+        failureCode: null,
+        failureMessage: null,
+        resumable: false,
+      }),
+    );
+
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveProperty(
+      "href",
+      expect.stringContaining("/admin/content/editor/EXAM/e1"),
+    );
+  });
+
+  it("shows no paper link for a request that has no paper yet", () => {
+    renderList(
+      failedAtChart({ status: GenerationStatus.COMPLETED, examId: null }),
+    );
+
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("offers no resume for a request the backend says cannot resume", () => {

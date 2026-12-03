@@ -132,46 +132,7 @@ it("shows how far the saved practice got, part by part, without starting an atte
   );
 });
 
-it("offers only the full test, and the way back to the sitting, for a full test's paper", () => {
-  const onStart = vi.fn();
-  render(
-    <MantineProvider>
-      <ExamOverview
-        exam={exam}
-        outline={[]}
-        outlineLoading={false}
-        outlineFailed={false}
-        onRetryOutline={vi.fn()}
-        starting={false}
-        onStart={onStart}
-        fullTestBack={{
-          href: "/exams/full-tests/sittings/s1",
-          label: "Về lượt full test",
-        }}
-      />
-    </MantineProvider>,
-  );
-  expect(
-    screen.queryByRole("tab", { name: "Luyện tập" }),
-  ).not.toBeInTheDocument();
-  // Both the breadcrumb and the button under the rules lead back to the sitting.
-  const back = screen.getAllByRole("link", { name: /Về lượt full test/ });
-  expect(back).toHaveLength(2);
-  back.forEach((link) =>
-    expect(link).toHaveAttribute("href", "/exams/full-tests/sittings/s1"),
-  );
-  expect(
-    screen.queryByRole("link", { name: /thư viện/i }),
-  ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /Bắt đầu thi/ }));
-  expect(onStart).toHaveBeenCalledWith({ mode: "FULL" });
-  // No practice is looked up when practice is not on offer.
-  expect(mocks.active).toHaveBeenLastCalledWith(
-    expect.objectContaining({ skip: true }),
-  );
-});
-
-it("keeps an IELTS paper opened on its own to practice, and sends the real test to its full test", () => {
+it("describes an IELTS paper as four skills sat section by section, and starts it in full", () => {
   const onStart = vi.fn();
   render(
     <MantineProvider>
@@ -189,24 +150,12 @@ it("keeps an IELTS paper opened on its own to practice, and sends the real test 
         onRetryOutline={vi.fn()}
         starting={false}
         onStart={onStart}
-        fullTestHome={{
-          href: "/exams/full-tests/ft1",
-          label: "Về đề full test",
-        }}
       />
     </MantineProvider>,
   );
-  expect(screen.getByRole("link", { name: /Về đề full test/ })).toHaveAttribute(
-    "href",
-    "/exams/full-tests/ft1",
-  );
-  fireEvent.click(screen.getByRole("tab", { name: /Thi thật/ }));
-  expect(
-    screen.queryByRole("button", { name: /Bắt đầu thi/ }),
-  ).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Sang full test/ })).toHaveAttribute(
-    "href",
-    "/exams/full-tests/ft1",
-  );
-  expect(onStart).not.toHaveBeenCalled();
+  expect(screen.getByRole("tab", { name: "Luyện tập" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Thi thật" }));
+  expect(screen.getByText(/Đề IELTS gồm 4 kỹ năng/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Bắt đầu thi/ }));
+  expect(onStart).toHaveBeenCalledWith({ mode: "FULL" });
 });

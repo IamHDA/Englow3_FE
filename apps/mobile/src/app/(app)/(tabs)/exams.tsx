@@ -19,7 +19,7 @@ import {
   TextField,
 } from "@/ui/components";
 import { QueryView } from "@/ui/QueryView";
-import { colors, spacing } from "@/ui/theme";
+import { spacing } from "@/ui/theme";
 
 export default function ExamLibraryScreen() {
   const [search, setSearch] = useState("");
@@ -50,13 +50,6 @@ export default function ExamLibraryScreen() {
       refreshing={exams.loading && Boolean(exams.data)}
       onRefresh={() => void exams.refetch()}
     >
-      <ListItem
-        icon="trophy-outline"
-        iconColor={colors.accent}
-        title="IELTS Full Test"
-        subtitle="Đủ 4 kỹ năng, chấm điểm band"
-        onPress={() => router.push("/exams/full-tests")}
-      />
       <ListItem
         icon="time-outline"
         title="Lịch sử làm đề"

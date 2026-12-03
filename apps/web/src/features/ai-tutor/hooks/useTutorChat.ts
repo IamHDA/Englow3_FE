@@ -37,7 +37,6 @@ type Delivery = {
   created: number;
   quizAttemptId?: string;
   quizQuestionId?: string;
-  assessmentAttemptId?: string;
   examAttemptId?: string;
   examQuestionId?: string;
 };
@@ -212,10 +211,8 @@ export function useTutorChat(
             "Bài này chưa có kết quả chấm. Hãy hoàn tất và chấm bài trước khi nhờ Tutor giải thích.",
             "This work has not been assessed. Finish and grade it before asking Tutor for feedback.",
           );
-        case "ASSESSMENT_NOT_FOUND":
         case "ATTEMPT_NOT_FOUND":
         case "TUTOR_CONTEXT_QUESTION":
-        case "TUTOR_CONTEXT_UNAVAILABLE":
           return tr(
             "Không đọc được bài đã chấm thuộc tài khoản này. Hãy mở lại từ màn hình kết quả.",
             "This account's completed work is unavailable. Open it again from its result page.",
@@ -532,7 +529,6 @@ export function useTutorChat(
               personalized: action.personalized,
               quizAttemptId: action.quizAttemptId,
               quizQuestionId: action.quizQuestionId,
-              assessmentAttemptId: action.assessmentAttemptId,
               examAttemptId: action.examAttemptId,
               examQuestionId: action.examQuestionId,
             },
@@ -566,9 +562,7 @@ export function useTutorChat(
             "TUTOR_CONTEXT_INVALID",
             "TUTOR_CONTEXT_CHANGE",
             "TUTOR_CONTEXT_NOT_READY",
-            "TUTOR_CONTEXT_UNAVAILABLE",
             "TUTOR_CONTEXT_QUESTION",
-            "ASSESSMENT_NOT_FOUND",
             "ATTEMPT_NOT_FOUND",
             "QUIZ_ATTEMPT_NOT_SCORED",
             "QUIZ_ATTEMPT_NOT_FOUND",

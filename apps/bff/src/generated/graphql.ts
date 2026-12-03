@@ -44,215 +44,6 @@ export type AdminOverview = {
   quizzesSubmitted: Scalars['Int']['output'];
 };
 
-export type AssessmentAssignment = {
-  __typename?: 'AssessmentAssignment';
-  attemptId: Scalars['ID']['output'];
-  history: Array<AssessmentAssignmentEntry>;
-  reviewerId?: Maybe<Scalars['ID']['output']>;
-  reviewerName?: Maybe<Scalars['String']['output']>;
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentAssignmentEntry = {
-  __typename?: 'AssessmentAssignmentEntry';
-  assignedByUserId?: Maybe<Scalars['ID']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  note: Scalars['String']['output'];
-  reviewerId?: Maybe<Scalars['ID']['output']>;
-};
-
-export type AssessmentAttempt = {
-  __typename?: 'AssessmentAttempt';
-  answerText: Scalars['String']['output'];
-  assessedAt?: Maybe<Scalars['DateTime']['output']>;
-  audioUrl?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  errorCode?: Maybe<Scalars['String']['output']>;
-  id: Scalars['ID']['output'];
-  learnerId?: Maybe<Scalars['ID']['output']>;
-  learnerName?: Maybe<Scalars['String']['output']>;
-  recognizedText?: Maybe<Scalars['String']['output']>;
-  report?: Maybe<Scalars['String']['output']>;
-  skill: AssessmentSkill;
-  source?: Maybe<Scalars['String']['output']>;
-  status: AssessmentAttemptStatus;
-  submittedAt?: Maybe<Scalars['DateTime']['output']>;
-  task: AssessmentTask;
-  taskId: Scalars['ID']['output'];
-  version: Scalars['Int']['output'];
-  wordCount: Scalars['Int']['output'];
-};
-
-export type AssessmentAttemptPage = {
-  __typename?: 'AssessmentAttemptPage';
-  items: Array<AssessmentAttempt>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type AssessmentAttemptStatus =
-  | 'COMPLETED'
-  | 'DRAFT'
-  | 'FAILED'
-  | 'NEEDS_REVIEW'
-  | 'QUEUED';
-
-export type AssessmentCapabilities = {
-  __typename?: 'AssessmentCapabilities';
-  automaticSpeaking: Scalars['Boolean']['output'];
-  automaticWriting: Scalars['Boolean']['output'];
-  humanReview: Scalars['Boolean']['output'];
-};
-
-export type AssessmentNotification = {
-  __typename?: 'AssessmentNotification';
-  assessedAt: Scalars['DateTime']['output'];
-  attemptId: Scalars['ID']['output'];
-  skill: AssessmentSkill;
-  title: Scalars['String']['output'];
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentNotificationPage = {
-  __typename?: 'AssessmentNotificationPage';
-  items: Array<AssessmentNotification>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type AssessmentReview = {
-  __typename?: 'AssessmentReview';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  note: Scalars['String']['output'];
-  previousReport?: Maybe<Scalars['String']['output']>;
-  report: Scalars['String']['output'];
-  reviewerId: Scalars['ID']['output'];
-  reviewerName?: Maybe<Scalars['String']['output']>;
-};
-
-export type AssessmentReviewer = {
-  __typename?: 'AssessmentReviewer';
-  displayName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-};
-
-export type AssessmentSkill =
-  | 'SPEAKING'
-  | 'WRITING';
-
-export type AssessmentSubmissionPage = {
-  __typename?: 'AssessmentSubmissionPage';
-  items: Array<AssessmentSubmissionSummary>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type AssessmentSubmissionSummary = {
-  __typename?: 'AssessmentSubmissionSummary';
-  id: Scalars['ID']['output'];
-  learnerId: Scalars['ID']['output'];
-  learnerName?: Maybe<Scalars['String']['output']>;
-  skill: AssessmentSkill;
-  status: AssessmentAttemptStatus;
-  submittedAt?: Maybe<Scalars['DateTime']['output']>;
-  task: AssessmentSubmissionTask;
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentSubmissionTask = {
-  __typename?: 'AssessmentSubmissionTask';
-  id: Scalars['ID']['output'];
-  title: Scalars['String']['output'];
-};
-
-export type AssessmentTask = {
-  __typename?: 'AssessmentTask';
-  certificateType?: Maybe<CertificateType>;
-  id: Scalars['ID']['output'];
-  /**
-   * Writing Task 1's chart to describe, signed for a few hours. Uploaded through
-   * the REST authoring route (ASSESSMENT_TASK media), not GraphQL.
-   */
-  imageUrl?: Maybe<Scalars['String']['output']>;
-  instructions: Scalars['String']['output'];
-  minimumWords: Scalars['Int']['output'];
-  purpose: AssessmentTaskPurpose;
-  reviewNote?: Maybe<Scalars['String']['output']>;
-  rubricNotes?: Maybe<Scalars['String']['output']>;
-  sampleAnswer?: Maybe<Scalars['String']['output']>;
-  skill: AssessmentSkill;
-  status: AssessmentTaskStatus;
-  targetLevel?: Maybe<CefrLevel>;
-  taskType: Scalars['String']['output'];
-  timeLimitSeconds: Scalars['Int']['output'];
-  title: Scalars['String']['output'];
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentTaskInput = {
-  /** Set for IELTS/TOEIC preparation; leave empty for general practice. */
-  certificateType?: InputMaybe<CertificateType>;
-  instructions: Scalars['String']['input'];
-  minimumWords: Scalars['Int']['input'];
-  /**
-   * Defaults to PRACTICE. LEVEL_CHECK is refused for a Writing task
-   * (TASK_PURPOSE_SKILL).
-   */
-  purpose?: InputMaybe<AssessmentTaskPurpose>;
-  rubricNotes?: InputMaybe<Scalars['String']['input']>;
-  sampleAnswer?: InputMaybe<Scalars['String']['input']>;
-  skill: AssessmentSkill;
-  targetLevel?: InputMaybe<CefrLevel>;
-  taskType: Scalars['String']['input'];
-  timeLimitSeconds: Scalars['Int']['input'];
-  title: Scalars['String']['input'];
-};
-
-export type AssessmentTaskPage = {
-  __typename?: 'AssessmentTaskPage';
-  items: Array<AssessmentTask>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type AssessmentTaskPurpose =
-  /**
-   * The spoken part of the roadmap's level check (Speaking only). Kept out of
-   * the learner catalogue.
-   */
-  | 'LEVEL_CHECK'
-  | 'PRACTICE';
-
-export type AssessmentTaskStatus =
-  | 'ARCHIVED'
-  | 'DRAFT'
-  | 'PENDING_REVIEW'
-  | 'PUBLISHED'
-  | 'REJECTED';
-
-export type AssessmentUpload = {
-  __typename?: 'AssessmentUpload';
-  attempt: AssessmentAttempt;
-  uploadUrl?: Maybe<Scalars['String']['output']>;
-};
-
-export type AssessmentWorkload = {
-  __typename?: 'AssessmentWorkload';
-  completed: Scalars['Int']['output'];
-  drafts: Scalars['Int']['output'];
-  failed: Scalars['Int']['output'];
-  needsReview: Scalars['Int']['output'];
-  pendingReview: Scalars['Int']['output'];
-  published: Scalars['Int']['output'];
-  rejected: Scalars['Int']['output'];
-};
-
 export type AttemptOptionReview = {
   __typename?: 'AttemptOptionReview';
   correct: Scalars['Boolean']['output'];
@@ -708,8 +499,7 @@ export type CertificateType =
 export type CertificateVariant =
   | 'ACADEMIC'
   | 'GENERAL'
-  | 'LR'
-  | 'SW';
+  | 'LR';
 
 export type ChatConversation = {
   __typename?: 'ChatConversation';
@@ -910,8 +700,18 @@ export type DailyTask = {
   completionPercent?: Maybe<Scalars['Int']['output']>;
   kind: DailyTaskKind;
   order: Scalars['Int']['output'];
+  /**
+   * WRITING and SPEAKING only: the part of the exam targetId to practise. Null
+   * for every other kind. Two tasks can share a targetId, so a task is told apart
+   * by kind, targetId and partId together.
+   */
+  partId?: Maybe<Scalars['ID']['output']>;
   status: DailyTaskStatus;
-  /** The set, lesson or quiz to open. The link is built from this and the kind. */
+  /**
+   * The set, lesson, quiz or exam to open. The link is built from this and the
+   * kind. For WRITING and SPEAKING it is the exam paper, and partId names the
+   * part of it to practise.
+   */
   targetId: Scalars['ID']['output'];
   title: Scalars['String']['output'];
   unitsDoneToday: Scalars['Int']['output'];
@@ -1108,6 +908,12 @@ export type Exam = {
   reviewedAt?: Maybe<Scalars['DateTime']['output']>;
   reviewedByUserId?: Maybe<Scalars['ID']['output']>;
   status: ExamStatus;
+  /**
+   * Seconds a learner has, from starting, to hand in every section (3600 to
+   * 2592000). Null is a single sitting. A paper with a Writing or Speaking
+   * section cannot be published without one (EXAM_PRODUCTIVE_NEEDS_WINDOW).
+   */
+  submissionWindowSeconds?: Maybe<Scalars['Int']['output']>;
   submittedForReviewAt?: Maybe<Scalars['DateTime']['output']>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
@@ -1291,6 +1097,12 @@ export type ExamQuestion = {
   questionCategory?: Maybe<Scalars['String']['output']>;
   questionType: ExamQuestionType;
   skillType: Scalars['String']['output'];
+  /**
+   * TASK_1 or TASK_2 on a WRITTEN_RESPONSE question, PART_1, PART_2 or PART_3 on
+   * a SPOKEN_RESPONSE question; null on any other. Labels the result screen's
+   * first Writing criterion (Task Achievement or Task Response).
+   */
+  taskType?: Maybe<ExamTaskType>;
 };
 
 export type ExamQuestionSet = {
@@ -1369,6 +1181,17 @@ export type ExamStatus =
   | 'PENDING_REVIEW'
   | 'PUBLISHED'
   | 'REJECTED';
+
+/**
+ * Which task a Writing or Speaking question is. Only the label: the rubric and
+ * the sample answer never reach the learner.
+ */
+export type ExamTaskType =
+  | 'PART_1'
+  | 'PART_2'
+  | 'PART_3'
+  | 'TASK_1'
+  | 'TASK_2';
 
 export type ExamType =
   /**
@@ -1599,110 +1422,6 @@ export type FriendRequestStatus =
   | 'ACCEPTED'
   | 'PENDING';
 
-/**
- * An IELTS full test: one Listening + Reading paper and five Writing and
- * Speaking tasks, sat as one test with one overall band. It is the IELTS
- * learner's placement test and is also in the catalogue. Reviewed like a paper.
- */
-export type FullTest = {
-  __typename?: 'FullTest';
-  certificateVariant: CertificateVariant;
-  description: Scalars['String']['output'];
-  /** The Listening + Reading mock paper, sat through startExamAttempt. */
-  examId: Scalars['ID']['output'];
-  id: Scalars['ID']['output'];
-  publishedAt?: Maybe<Scalars['DateTime']['output']>;
-  reviewNote?: Maybe<Scalars['String']['output']>;
-  speakingPart1Id: Scalars['ID']['output'];
-  speakingPart2Id: Scalars['ID']['output'];
-  speakingPart3Id: Scalars['ID']['output'];
-  status: ExamStatus;
-  title: Scalars['String']['output'];
-  version: Scalars['Int']['output'];
-  writingTask1Id: Scalars['ID']['output'];
-  writingTask2Id: Scalars['ID']['output'];
-};
-
-/** One Writing or Speaking part: the task to answer, and the answer attached. */
-export type FullTestPart = {
-  __typename?: 'FullTestPart';
-  /** Null until an answer submitted since the sitting began is picked up. */
-  attemptId?: Maybe<Scalars['ID']['output']>;
-  /** Null with no answer attached, and in myFullTestSittings. */
-  grading?: Maybe<FullTestPartGrading>;
-  slot: FullTestSlot;
-  taskId: Scalars['ID']['output'];
-};
-
-/** How grading of a part's attached answer stands. */
-export type FullTestPartGrading =
-  /** Waiting for a person to grade it. */
-  | 'AWAITING_REVIEW'
-  /** The automatic grader gave up; resend it or ask for a person. */
-  | 'FAILED'
-  | 'GRADED'
-  /** Queued for the automatic grader. */
-  | 'GRADING';
-
-export type FullTestPartStart = {
-  __typename?: 'FullTestPartStart';
-  attemptId: Scalars['ID']['output'];
-  uploadUrl?: Maybe<Scalars['String']['output']>;
-};
-
-export type FullTestSitting = {
-  __typename?: 'FullTestSitting';
-  bandRevision: Scalars['Int']['output'];
-  completedAt?: Maybe<Scalars['DateTime']['output']>;
-  /** Every part must be submitted by then; grading may finish later. */
-  deadlineAt: Scalars['DateTime']['output'];
-  examAttemptId?: Maybe<Scalars['ID']['output']>;
-  /** The paper to sit in full. */
-  examId: Scalars['ID']['output'];
-  fullTestId: Scalars['ID']['output'];
-  /**
-   * A sitting still missing a grade then expires and keeps its provisional
-   * band (a week after deadlineAt).
-   */
-  gradesDueAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  listeningBand?: Maybe<Scalars['Float']['output']>;
-  overallBand?: Maybe<Scalars['Float']['output']>;
-  parts: Array<FullTestPart>;
-  /**
-   * The lower of Listening and Reading, shown as an estimate until overallBand
-   * exists. It is also recorded as the learner's level.
-   */
-  provisionalBand?: Maybe<Scalars['Float']['output']>;
-  readingBand?: Maybe<Scalars['Float']['output']>;
-  revisedAt?: Maybe<Scalars['DateTime']['output']>;
-  speakingBand?: Maybe<Scalars['Float']['output']>;
-  startedAt: Scalars['DateTime']['output'];
-  status: FullTestSittingStatus;
-  title: Scalars['String']['output'];
-  writingBand?: Maybe<Scalars['Float']['output']>;
-};
-
-export type FullTestSittingStatus =
-  /** Every part is in; at least one is not graded yet. */
-  | 'AWAITING_GRADES'
-  /** Every part graded; overallBand is set. */
-  | 'COMPLETED'
-  /**
-   * The seven days ran out with parts missing, or grading was still missing at
-   * gradesDueAt; provisionalBand stays.
-   */
-  | 'EXPIRED'
-  /** Parts may still be taken, until deadlineAt. */
-  | 'IN_PROGRESS';
-
-export type FullTestSlot =
-  | 'SPEAKING_PART_1'
-  | 'SPEAKING_PART_2'
-  | 'SPEAKING_PART_3'
-  | 'WRITING_TASK_1'
-  | 'WRITING_TASK_2';
-
 export type Gender =
   | 'FEMALE'
   | 'MALE'
@@ -1718,13 +1437,14 @@ export type GenerationAllowance = {
 };
 
 export type GenerationKind =
-  /** A Listening + Reading paper, five Writing and Speaking tasks, a draft full test. */
+  /** One four-section IELTS Academic paper: Listening, Reading, Writing and Speaking. */
   | 'IELTS_FULL_TEST';
 
 /**
  * One press of "generate". The backend runs it step by step - plan, Listening
  * parts, Reading passages, Writing, Speaking, assemble, chart, recordings,
- * finish - and a screen follows it by asking again.
+ * finish - and a screen follows it by asking again. It makes one exam paper
+ * (examId), left as a draft for review.
  */
 export type GenerationRequest = {
   __typename?: 'GenerationRequest';
@@ -1733,10 +1453,10 @@ export type GenerationRequest = {
   brief?: Maybe<Scalars['String']['output']>;
   completedAt?: Maybe<Scalars['DateTime']['output']>;
   createdAt: Scalars['DateTime']['output'];
+  /** The draft paper, set when the assemble step builds it. */
   examId?: Maybe<Scalars['ID']['output']>;
   failureCode?: Maybe<Scalars['String']['output']>;
   failureMessage?: Maybe<Scalars['String']['output']>;
-  fullTestId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
   kind: GenerationKind;
   /** What the model got wrong on its last attempt at the current step. */
@@ -1751,7 +1471,6 @@ export type GenerationRequest = {
   step?: Maybe<Scalars['String']['output']>;
   stepIndex: Scalars['Int']['output'];
   stepsTotal: Scalars['Int']['output'];
-  taskIds: Array<Scalars['ID']['output']>;
   /** The set's title once the plan is written. */
   title?: Maybe<Scalars['String']['output']>;
 };
@@ -1765,7 +1484,7 @@ export type GenerationRequestPage = {
 };
 
 export type GenerationStatus =
-  /** The drafts are waiting for review. */
+  /** The exam paper is waiting for review. */
   | 'COMPLETED'
   /** Stopped at a step; failureCode and failureMessage say why. */
   | 'FAILED'
@@ -1867,82 +1586,38 @@ export type LearningSkill =
   | 'VOCABULARY'
   | 'WRITING';
 
+/**
+ * The learner's level check: one attempt of the level check paper (reading,
+ * listening, speaking), sat on the section screens.
+ */
 export type LevelCheck = {
   __typename?: 'LevelCheck';
-  completedAt?: Maybe<Scalars['DateTime']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  examAttemptId?: Maybe<Scalars['ID']['output']>;
-  /** The paper to sit (vocabulary/grammar and listening), through the exam screens. */
+  /** The exam attempt that is being or was sat; open /exams/sections/{examAttemptId}. */
+  examAttemptId: Scalars['ID']['output'];
   examId: Scalars['ID']['output'];
-  id: Scalars['ID']['output'];
   listeningLevel?: Maybe<CefrLevel>;
-  milestoneId?: Maybe<Scalars['ID']['output']>;
   /** The band from the written parts alone while the spoken part is outstanding. */
   provisionalLevel?: Maybe<CefrLevel>;
-  purpose: LevelCheckPurpose;
+  /** The learner's level; set once the attempt is scored. */
   resultLevel?: Maybe<CefrLevel>;
-  speakingAttemptId?: Maybe<Scalars['ID']['output']>;
-  /** The spoken answer could not be graded; answer again or skip it. */
-  speakingFailed: Scalars['Boolean']['output'];
+  scoredAt?: Maybe<Scalars['DateTime']['output']>;
   speakingLevel?: Maybe<CefrLevel>;
+  /** The learner chose not to do the spoken part. */
   speakingSkipped: Scalars['Boolean']['output'];
-  /** The spoken task to answer; null when none is published. */
-  speakingTaskId?: Maybe<Scalars['ID']['output']>;
+  startedAt: Scalars['DateTime']['output'];
   status: LevelCheckStatus;
   vocabLevel?: Maybe<CefrLevel>;
 };
 
-export type LevelCheckPurpose =
-  /** The test closing a stage of a level roadmap. */
-  | 'MILESTONE'
-  /** The starting level of a learner without a certificate goal. */
-  | 'ONBOARDING';
-
 export type LevelCheckStatus =
-  /** The paper is scored; the spoken answer is not graded yet, or not given. */
-  | 'AWAITING_SPEAKING'
-  | 'COMPLETED'
-  /** The paper is not scored yet. */
-  | 'IN_PROGRESS';
-
-export type LevelCheckWeightChange = {
-  __typename?: 'LevelCheckWeightChange';
-  /** Who set it; null for the seeded defaults. */
-  changedBy?: Maybe<Scalars['String']['output']>;
-  effectiveFrom: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  listening: Scalars['Int']['output'];
-  priority: Scalars['Int']['output'];
-  purposeCode: Scalars['String']['output'];
-  speaking: Scalars['Int']['output'];
-  vocabulary: Scalars['Int']['output'];
-};
-
-export type LevelCheckWeightInput = {
-  listening: Scalars['Int']['input'];
-  /** Among a learner's purposes, the highest priority decides. 0-100. */
-  priority: Scalars['Int']['input'];
-  purposeCode: Scalars['String']['input'];
-  speaking: Scalars['Int']['input'];
-  vocabulary: Scalars['Int']['input'];
-};
-
-export type LevelCheckWeightPurpose = {
-  __typename?: 'LevelCheckWeightPurpose';
-  /** The purpose's name as learners see it; null for DEFAULT. */
-  displayName?: Maybe<Scalars['String']['output']>;
-  /** The purpose's own weights in force now; null when it falls back to DEFAULT. */
-  inForce?: Maybe<LevelCheckWeightChange>;
-  /** DEFAULT, or a learning purpose code. */
-  purposeCode: Scalars['String']['output'];
-};
-
-export type LevelCheckWeights = {
-  __typename?: 'LevelCheckWeights';
-  /** The latest changes, newest first. */
-  history: Array<LevelCheckWeightChange>;
-  purposes: Array<LevelCheckWeightPurpose>;
-};
+  /** Every section is submitted; the spoken answer is not graded yet. */
+  | 'AWAITING_GRADES'
+  /** The attempt ran out of time. */
+  | 'EXPIRED'
+  /** Some section is not submitted yet. */
+  | 'IN_PROGRESS'
+  /** Scored: resultLevel is the learner's level. */
+  | 'SCORED';
 
 export type Me = {
   __typename?: 'Me';
@@ -1960,7 +1635,7 @@ export type Me = {
 };
 
 export type MilestoneKind =
-  /** Sit examId (or, for IELTS, the full test fullTestId) and reach requiredScore on the certificate scale. */
+  /** Sit the mock paper examId and reach requiredScore on the certificate scale. */
   | 'CERTIFICATE_MOCK'
   /** Take a level check and reach requiredLevel. */
   | 'LEVEL_CHECK';
@@ -2019,8 +1694,6 @@ export type Mutation = {
    * the same step - there is no approved-but-unpublished state.
    */
   approveExam: Exam;
-  /** PENDING_REVIEW -> PUBLISHED, administrators only. */
-  approveFullTest: FullTest;
   /** Anything -> ARCHIVED. Administrators only. There is no delete. */
   archiveContent: ContentReview;
   /**
@@ -2029,11 +1702,7 @@ export type Mutation = {
    * extensions.backendCode: EXAM_ALREADY_ARCHIVED.
    */
   archiveExam: Exam;
-  archiveFullTest: FullTest;
   archiveTutorConversation: TutorConversationSummary;
-  assignAssessment: AssessmentAssignment;
-  attachLevelCheckExamAttempt: LevelCheck;
-  attachLevelCheckSpeakingAttempt: LevelCheck;
   blockUser: Scalars['Boolean']['output'];
   branchTutorConversation: TutorConversation;
   cancelTutorReply: TutorMessage;
@@ -2055,7 +1724,6 @@ export type Mutation = {
    * earlier step is missing.
    */
   completeOnboarding: OnboardingState;
-  createAssessmentTask: AssessmentTask;
   createBlogComment: BlogComment;
   createBlogPost: BlogPost;
   createMyFlashcardSet: PersonalFlashcardSet;
@@ -2074,8 +1742,6 @@ export type Mutation = {
   deleteMyFlashcard: Scalars['Boolean']['output'];
   /** Deletes the set with its cards and everyone's progress on them. */
   deleteMyFlashcardSet: Scalars['Boolean']['output'];
-  editAssessmentTask: AssessmentTask;
-  gradeAssessment: AssessmentAttempt;
   handleSupportTicket: SupportTicket;
   /**
    * The browser is still on a full sitting. Returns whether the sitting is still
@@ -2093,7 +1759,12 @@ export type Mutation = {
    * DRAFT -> PUBLISHED. The backend refuses a paper that is not a draft, has
    * no section or question, whose section scores do not total maxRawScore, or
    * that has an ungradeable question - the reason arrives as
-   * extensions.backendCode on the error (e.g. EXAM_SCORE_MISMATCH).
+   * extensions.backendCode on the error (e.g. EXAM_SCORE_MISMATCH). A Writing
+   * or Speaking section adds its own refusals: EXAM_SECTION_TIME_REQUIRED (no
+   * clock of its own), EXAM_PRODUCTIVE_NEEDS_WINDOW (no submissionWindowSeconds),
+   * EXAM_HAS_INCOMPLETE_QUESTION (a written or spoken question without a task
+   * type), EXAM_BLUEPRINT_INVALID (an IELTS mock off its blueprint) and
+   * EXAM_TOEIC_LISTENING_READING_ONLY (a TOEIC paper carries neither).
    */
   publishExam: Exam;
   /**
@@ -2101,7 +1772,6 @@ export type Mutation = {
    * row on first sight, so browsing a set costs nothing until it is studied.
    */
   rateFlashcard: FlashcardReview;
-  readAssessmentResult: Scalars['Boolean']['output'];
   /** Only the sender, once. Fails with CHAT_MESSAGE_ALREADY_RECALLED the second time. */
   recallChatMessage: ChatMessage;
   /** A finished sitting of the current stage's mock paper. */
@@ -2119,10 +1789,6 @@ export type Mutation = {
    * "rejected" alone leaves the author nothing to change.
    */
   rejectExam: Exam;
-  /** PENDING_REVIEW -> REJECTED, administrators only; the note is required. */
-  rejectFullTest: FullTest;
-  /** Drops a Writing Task 1's chart while the task is still a draft or rejected. */
-  removeAssessmentTaskImage: AssessmentTask;
   renameTutorConversation: TutorConversationSummary;
   reportBlogComment: BlogReport;
   /**
@@ -2132,7 +1798,6 @@ export type Mutation = {
   reportBlogPost: BlogReport;
   /** Reports an answer as wrong or inappropriate. The note is optional. */
   reportTutorMessage: TutorMessage;
-  requestAssessmentReview: AssessmentAttempt;
   /**
    * Starts a request for the signed-in staff member or administrator. Refused
    * with extensions.backendCode GENERATION_DAILY_LIMIT or
@@ -2161,15 +1826,11 @@ export type Mutation = {
    * GENERATION_DAILY_LIMIT.
    */
   resumeGeneration: GenerationRequest;
-  retryAssessment: AssessmentAttempt;
   retryTutorReply: TutorConversation;
   reviewTutorReport: TutorReport;
   reviewTutorResource: TutorResource;
-  saveAssessmentDraft: AssessmentAttempt;
   saveBlogPost: BlogSaveState;
   saveExamDraft: ExamDraft;
-  /** Creates a draft when id is omitted. Components are checked at review. */
-  saveFullTest: FullTest;
   /**
    * Records the purposes and advances the step. Which step comes next is the
    * backend's decision: a learner who picked the certificate purpose goes to
@@ -2210,15 +1871,6 @@ export type Mutation = {
   setCurrentLevel: OnboardingState;
   /** Refuses with ONBOARDING_LEVEL_REQUIRED until the level step is done. */
   setLearningGoal: OnboardingState;
-  /**
-   * New weights for one purpose, in force from now; checks already completed
-   * keep theirs. Refuses with LEVEL_CHECK_WEIGHTS_INVALID unless the three add
-   * up to 100 with something on the written side, and LEVEL_CHECK_PURPOSE_UNKNOWN
-   * for a purpose that does not exist. Administrator only.
-   */
-  setLevelCheckWeight: LevelCheckWeights;
-  skipLevelCheckSpeaking: LevelCheck;
-  startAssessment: AssessmentUpload;
   startBlogImageUpload: BlogImageUpload;
   startChatImageUpload: ChatImageUpload;
   /**
@@ -2228,15 +1880,12 @@ export type Mutation = {
    */
   startExamAttempt: ExamAttempt;
   /**
-   * Starts a sitting, or returns the one still open. Refused with
-   * extensions.backendCode FULL_TEST_IELTS_ONLY for a learner not preparing
-   * for IELTS.
+   * Opens the learner's attempt of the level check paper, or returns the one
+   * already open. The sections are sat, and Speaking skipped, on the section
+   * screens; the level is recorded when the attempt is scored. Refuses with
+   * LEVEL_CHECK_NOT_FOR_CERTIFICATE for a learner with a certificate goal.
    */
-  startFullTest: FullTestSitting;
-  startFullTestAssessment: FullTestPartStart;
-  startFullTestPaper: ExamAttempt;
-  /** Starts a check, or returns the one already open for the same purpose. */
-  startLevelCheck: LevelCheck;
+  startLevelCheck: StartedLevelCheck;
   /**
    * Opens an attempt, or returns the one already open with resumed: true. The
    * backend enforces one live attempt per learner and quiz.
@@ -2249,7 +1898,6 @@ export type Mutation = {
    */
   startSpeakingAttempt: SpeakingUploadTicket;
   startSupportImageUpload: SupportImageUpload;
-  submitAssessment: AssessmentAttempt;
   /**
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators. Held
    * to the publication rules at this end too, so a reviewer is never handed an
@@ -2270,15 +1918,10 @@ export type Mutation = {
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators may
    * call it. Held to the publication rules at this end too, so a reviewer is
    * never handed a paper with no questions: the refusal arrives as
-   * extensions.backendCode (e.g. EXAM_HAS_NO_QUESTION).
+   * extensions.backendCode (e.g. EXAM_HAS_NO_QUESTION), with the same
+   * Writing/Speaking refusals as publishExam.
    */
   submitExamForReview: Exam;
-  /**
-   * DRAFT or REJECTED -> PENDING_REVIEW. Refused with FULL_TEST_PAPER_INVALID,
-   * FULL_TEST_TASK_INVALID or FULL_TEST_TASK1_NEEDS_CHART when a component is
-   * not a published IELTS one of the right kind.
-   */
-  submitFullTestForReview: FullTest;
   /**
    * Submits and scores in one step. A question left out is marked wrong rather
    * than skipped, so the percentage means what it says.
@@ -2297,7 +1940,6 @@ export type Mutation = {
    */
   submitTranslation: TranslationAttempt;
   summarizeTutorConversation: TutorConversation;
-  transitionAssessmentTask: AssessmentTask;
   unblockUser: Scalars['Boolean']['output'];
   unfriend: Scalars['Boolean']['output'];
   unlikeBlogPost: BlogLikeState;
@@ -2348,11 +1990,6 @@ export type MutationApproveExamArgs = {
 };
 
 
-export type MutationApproveFullTestArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationArchiveContentArgs = {
   id: Scalars['ID']['input'];
   kind: ContentKind;
@@ -2364,32 +2001,7 @@ export type MutationArchiveExamArgs = {
 };
 
 
-export type MutationArchiveFullTestArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationArchiveTutorConversationArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationAssignAssessmentArgs = {
-  id: Scalars['ID']['input'];
-  note: Scalars['String']['input'];
-  reviewerId?: InputMaybe<Scalars['ID']['input']>;
-  version: Scalars['Int']['input'];
-};
-
-
-export type MutationAttachLevelCheckExamAttemptArgs = {
-  attemptId: Scalars['ID']['input'];
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationAttachLevelCheckSpeakingAttemptArgs = {
-  attemptId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
 };
 
@@ -2421,11 +2033,6 @@ export type MutationChooseAvatarArgs = {
 
 export type MutationClearTutorMemoryArgs = {
   conversationId: Scalars['ID']['input'];
-};
-
-
-export type MutationCreateAssessmentTaskArgs = {
-  input: AssessmentTaskInput;
 };
 
 
@@ -2476,22 +2083,6 @@ export type MutationDeleteMyFlashcardSetArgs = {
 };
 
 
-export type MutationEditAssessmentTaskArgs = {
-  id: Scalars['ID']['input'];
-  input: AssessmentTaskInput;
-  version: Scalars['Int']['input'];
-};
-
-
-export type MutationGradeAssessmentArgs = {
-  id: Scalars['ID']['input'];
-  note: Scalars['String']['input'];
-  report: Scalars['String']['input'];
-  transcript?: InputMaybe<Scalars['String']['input']>;
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationHandleSupportTicketArgs = {
   id: Scalars['ID']['input'];
   input: HandleSupportTicketInput;
@@ -2537,12 +2128,6 @@ export type MutationRateFlashcardArgs = {
 };
 
 
-export type MutationReadAssessmentResultArgs = {
-  id: Scalars['ID']['input'];
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationRecallChatMessageArgs = {
   messageId: Scalars['ID']['input'];
 };
@@ -2574,17 +2159,6 @@ export type MutationRejectExamArgs = {
 };
 
 
-export type MutationRejectFullTestArgs = {
-  id: Scalars['ID']['input'];
-  note: Scalars['String']['input'];
-};
-
-
-export type MutationRemoveAssessmentTaskImageArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationRenameTutorConversationArgs = {
   id: Scalars['ID']['input'];
   title: Scalars['String']['input'];
@@ -2609,11 +2183,6 @@ export type MutationReportTutorMessageArgs = {
   conversationId: Scalars['ID']['input'];
   messageId: Scalars['ID']['input'];
   note?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type MutationRequestAssessmentReviewArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -2644,11 +2213,6 @@ export type MutationResumeGenerationArgs = {
 };
 
 
-export type MutationRetryAssessmentArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationRetryTutorReplyArgs = {
   clientMessageId: Scalars['ID']['input'];
   conversationId: Scalars['ID']['input'];
@@ -2668,13 +2232,6 @@ export type MutationReviewTutorResourceArgs = {
 };
 
 
-export type MutationSaveAssessmentDraftArgs = {
-  answerText: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationSaveBlogPostArgs = {
   id: Scalars['ID']['input'];
 };
@@ -2684,12 +2241,6 @@ export type MutationSaveExamDraftArgs = {
   answers: Array<SubmitAnswerInput>;
   attemptId: Scalars['ID']['input'];
   version: Scalars['Int']['input'];
-};
-
-
-export type MutationSaveFullTestArgs = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  input: SaveFullTestInput;
 };
 
 
@@ -2725,7 +2276,6 @@ export type MutationSendFriendRequestArgs = {
 
 
 export type MutationSendTutorMessageArgs = {
-  assessmentAttemptId?: InputMaybe<Scalars['ID']['input']>;
   clientMessageId?: InputMaybe<Scalars['ID']['input']>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
   examAttemptId?: InputMaybe<Scalars['ID']['input']>;
@@ -2754,24 +2304,6 @@ export type MutationSetLearningGoalArgs = {
 };
 
 
-export type MutationSetLevelCheckWeightArgs = {
-  input: LevelCheckWeightInput;
-};
-
-
-export type MutationSkipLevelCheckSpeakingArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationStartAssessmentArgs = {
-  clientKey: Scalars['ID']['input'];
-  contentLength?: InputMaybe<Scalars['Int']['input']>;
-  contentType?: InputMaybe<Scalars['String']['input']>;
-  taskId: Scalars['ID']['input'];
-};
-
-
 export type MutationStartBlogImageUploadArgs = {
   contentLength: Scalars['Int']['input'];
   contentType: Scalars['String']['input'];
@@ -2791,32 +2323,6 @@ export type MutationStartExamAttemptArgs = {
 };
 
 
-export type MutationStartFullTestArgs = {
-  fullTestId: Scalars['ID']['input'];
-};
-
-
-export type MutationStartFullTestAssessmentArgs = {
-  contentLength?: InputMaybe<Scalars['Int']['input']>;
-  contentType?: InputMaybe<Scalars['String']['input']>;
-  sittingId: Scalars['ID']['input'];
-  slot: FullTestSlot;
-  taskId: Scalars['ID']['input'];
-};
-
-
-export type MutationStartFullTestPaperArgs = {
-  onOpen?: InputMaybe<OpenAttemptChoice>;
-  sittingId: Scalars['ID']['input'];
-};
-
-
-export type MutationStartLevelCheckArgs = {
-  milestoneId?: InputMaybe<Scalars['ID']['input']>;
-  purpose: LevelCheckPurpose;
-};
-
-
 export type MutationStartQuizAttemptArgs = {
   quizId: Scalars['ID']['input'];
 };
@@ -2832,11 +2338,6 @@ export type MutationStartSpeakingAttemptArgs = {
 export type MutationStartSupportImageUploadArgs = {
   contentLength: Scalars['Int']['input'];
   contentType: Scalars['String']['input'];
-};
-
-
-export type MutationSubmitAssessmentArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -2864,11 +2365,6 @@ export type MutationSubmitExamForReviewArgs = {
 };
 
 
-export type MutationSubmitFullTestForReviewArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationSubmitQuizAttemptArgs = {
   answers: Array<QuizAnswerInput>;
   attemptId: Scalars['ID']['input'];
@@ -2889,13 +2385,6 @@ export type MutationSubmitTranslationArgs = {
 export type MutationSummarizeTutorConversationArgs = {
   clientMessageId: Scalars['ID']['input'];
   conversationId: Scalars['ID']['input'];
-};
-
-
-export type MutationTransitionAssessmentTaskArgs = {
-  action: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-  note?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3104,31 +2593,15 @@ export type Query = {
    * backend restricts it to ADMIN. Sorted newest first by the backend.
    */
   adminExams: ExamPage;
-  adminFullTest: FullTest;
-  adminFullTests: Array<FullTest>;
   /** Staff and administrators only. */
   adminOverview: AdminOverview;
   adminSupportTickets: SupportTicketPage;
-  assessmentAssignment: AssessmentAssignment;
-  assessmentAttempt: AssessmentAttempt;
-  assessmentCapabilities: AssessmentCapabilities;
-  assessmentHistory: AssessmentAttemptPage;
-  assessmentNotifications: AssessmentNotificationPage;
-  assessmentReviewers: Array<AssessmentReviewer>;
-  assessmentReviews: Array<AssessmentReview>;
-  assessmentSubmission: AssessmentAttempt;
-  assessmentSubmissions: AssessmentSubmissionPage;
-  assessmentTask: AssessmentTask;
-  assessmentTasks: AssessmentTaskPage;
-  assessmentWorkload: AssessmentWorkload;
   /**
    * The paper to sit, reachable only through an open attempt. There is no
    * lookup by exam id: the answer key is stripped per attempt, and handing out
    * a paper without one would mean handing it out unscoped.
    */
   attemptPaper: ExamPaper;
-  authoringAssessmentTask: AssessmentTask;
-  authoringAssessmentTasks: AssessmentTaskPage;
   avatarPresets: Array<AvatarPreset>;
   blockedUsers: BlockedUserPage;
   /**
@@ -3225,10 +2698,6 @@ export type Query = {
    */
   flashcardStudyQueue: Array<Flashcard>;
   friends: FriendPage;
-  /** Brought up to date with every part graded so far. */
-  fullTestSitting: FullTestSitting;
-  /** Published full tests, newest first. */
-  fullTests: Array<FullTest>;
   generationAllowance: GenerationAllowance;
   generationRequest: GenerationRequest;
   generationRequests: GenerationRequestPage;
@@ -3238,20 +2707,12 @@ export type Query = {
   /** The learner's most recent level check, or null. */
   latestLevelCheck?: Maybe<LevelCheck>;
   learningPurposes: Array<LearningPurpose>;
-  /** Reading a check picks up any grade that arrived since the last look. */
-  levelCheck: LevelCheck;
-  /**
-   * How the level check's parts are weighted, by learning purpose.
-   * Administrator only (FORBIDDEN otherwise).
-   */
-  levelCheckWeights: LevelCheckWeights;
   me: Me;
   /**
    * One of the caller's own sets, for the editor. Not found for anyone
    * else's, even one the caller can study.
    */
   myFlashcardSet: PersonalFlashcardSet;
-  myFullTestSittings: Array<FullTestSitting>;
   mySupportTickets: SupportTicketPage;
   myTourStatus: UserTourStatus;
   outgoingFriendRequests: FriendRequestPage;
@@ -3358,11 +2819,6 @@ export type QueryAdminExamsArgs = {
 };
 
 
-export type QueryAdminFullTestArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type QueryAdminSupportTicketsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
   size?: InputMaybe<Scalars['Int']['input']>;
@@ -3370,75 +2826,8 @@ export type QueryAdminSupportTicketsArgs = {
 };
 
 
-export type QueryAssessmentAssignmentArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentAttemptArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentHistoryArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-  status?: InputMaybe<AssessmentAttemptStatus>;
-  taskId?: InputMaybe<Scalars['ID']['input']>;
-  title?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryAssessmentNotificationsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryAssessmentReviewsArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentSubmissionArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentSubmissionsArgs = {
-  oldest?: InputMaybe<Scalars['Boolean']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-  status?: InputMaybe<AssessmentAttemptStatus>;
-  term?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryAssessmentTaskArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentTasksArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-};
-
-
 export type QueryAttemptPaperArgs = {
   attemptId: Scalars['ID']['input'];
-};
-
-
-export type QueryAuthoringAssessmentTaskArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAuthoringAssessmentTasksArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-  status?: InputMaybe<AssessmentTaskStatus>;
 };
 
 
@@ -3602,11 +2991,6 @@ export type QueryFriendsArgs = {
 };
 
 
-export type QueryFullTestSittingArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type QueryGenerationRequestArgs = {
   id: Scalars['ID']['input'];
 };
@@ -3624,19 +3008,8 @@ export type QueryIncomingFriendRequestsArgs = {
 };
 
 
-export type QueryLevelCheckArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type QueryMyFlashcardSetArgs = {
   id: Scalars['ID']['input'];
-};
-
-
-export type QueryMyFullTestSittingsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -4054,8 +3427,9 @@ export type RoadmapAdjustment = {
 };
 
 export type RoadmapContentKind =
-  | 'ASSESSMENT_TASK'
   | 'DICTATION_LESSON'
+  /** A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper. */
+  | 'EXAM_PART'
   | 'FLASHCARD_SET'
   | 'QUIZ'
   | 'SPEAKING_PROMPT';
@@ -4067,12 +3441,14 @@ export type RoadmapGoalType =
 export type RoadmapItem = {
   __typename?: 'RoadmapItem';
   /**
-   * The set, lesson, quiz, prompt or task to open; the link is built from this
-   * and the kind (and skill, for a writing or speaking task).
+   * The set, lesson, quiz, prompt, task or exam part to open; the link is built
+   * from this and the kind.
    */
   contentId: Scalars['ID']['output'];
   done: Scalars['Boolean']['output'];
   estimatedMinutes: Scalars['Int']['output'];
+  /** The paper an EXAM_PART item belongs to; null for every other kind. */
+  examId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
   kind: RoadmapContentKind;
   /** Derived from the learner's activity on every read. */
@@ -4088,9 +3464,8 @@ export type RoadmapMilestone = {
   __typename?: 'RoadmapMilestone';
   achievedAt?: Maybe<Scalars['DateTime']['output']>;
   attemptCount: Scalars['Int']['output'];
+  /** The mock paper to sit on a certificate milestone. */
   examId?: Maybe<Scalars['ID']['output']>;
-  /** Set instead of examId on an IELTS mock: the full test to sit, passed on its overall band. */
-  fullTestId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
   kind: MilestoneKind;
   /** Every required item of the stage is done. */
@@ -4157,19 +3532,6 @@ export type SaveBlogPostInput = {
   body: Scalars['String']['input'];
   tags: Array<BlogTagInput>;
   title: Scalars['String']['input'];
-};
-
-export type SaveFullTestInput = {
-  certificateVariant: CertificateVariant;
-  description?: InputMaybe<Scalars['String']['input']>;
-  examId: Scalars['ID']['input'];
-  speakingPart1Id: Scalars['ID']['input'];
-  speakingPart2Id: Scalars['ID']['input'];
-  speakingPart3Id: Scalars['ID']['input'];
-  title: Scalars['String']['input'];
-  version?: InputMaybe<Scalars['Int']['input']>;
-  writingTask1Id: Scalars['ID']['input'];
-  writingTask2Id: Scalars['ID']['input'];
 };
 
 export type SavePersonalFlashcardSetInput = {
@@ -4303,6 +3665,14 @@ export type StartExamAttemptInput = {
   partIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** A practice's clock, 1-300 minutes; null for none. Ignored for FULL. */
   timeLimitMinutes?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type StartedLevelCheck = {
+  __typename?: 'StartedLevelCheck';
+  examAttemptId: Scalars['ID']['output'];
+  examId: Scalars['ID']['output'];
+  /** An attempt was already open, so this is it rather than a new one. */
+  resumed: Scalars['Boolean']['output'];
 };
 
 export type SubmitAnswerInput = {
@@ -4515,7 +3885,6 @@ export type TutorConversation = {
 export type TutorConversationSummary = {
   __typename?: 'TutorConversationSummary';
   archivedAt?: Maybe<Scalars['DateTime']['output']>;
-  assessmentAttemptId?: Maybe<Scalars['ID']['output']>;
   createdAt: Scalars['DateTime']['output'];
   examAttemptId?: Maybe<Scalars['ID']['output']>;
   examQuestionId?: Maybe<Scalars['ID']['output']>;
@@ -4873,27 +4242,6 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 export type ResolversTypes = ResolversObject<{
   AdjustmentReason: AdjustmentReason;
   AdminOverview: ResolverTypeWrapper<AdminOverview>;
-  AssessmentAssignment: ResolverTypeWrapper<AssessmentAssignment>;
-  AssessmentAssignmentEntry: ResolverTypeWrapper<AssessmentAssignmentEntry>;
-  AssessmentAttempt: ResolverTypeWrapper<AssessmentAttempt>;
-  AssessmentAttemptPage: ResolverTypeWrapper<AssessmentAttemptPage>;
-  AssessmentAttemptStatus: AssessmentAttemptStatus;
-  AssessmentCapabilities: ResolverTypeWrapper<AssessmentCapabilities>;
-  AssessmentNotification: ResolverTypeWrapper<AssessmentNotification>;
-  AssessmentNotificationPage: ResolverTypeWrapper<AssessmentNotificationPage>;
-  AssessmentReview: ResolverTypeWrapper<AssessmentReview>;
-  AssessmentReviewer: ResolverTypeWrapper<AssessmentReviewer>;
-  AssessmentSkill: AssessmentSkill;
-  AssessmentSubmissionPage: ResolverTypeWrapper<AssessmentSubmissionPage>;
-  AssessmentSubmissionSummary: ResolverTypeWrapper<AssessmentSubmissionSummary>;
-  AssessmentSubmissionTask: ResolverTypeWrapper<AssessmentSubmissionTask>;
-  AssessmentTask: ResolverTypeWrapper<AssessmentTask>;
-  AssessmentTaskInput: AssessmentTaskInput;
-  AssessmentTaskPage: ResolverTypeWrapper<AssessmentTaskPage>;
-  AssessmentTaskPurpose: AssessmentTaskPurpose;
-  AssessmentTaskStatus: AssessmentTaskStatus;
-  AssessmentUpload: ResolverTypeWrapper<AssessmentUpload>;
-  AssessmentWorkload: ResolverTypeWrapper<AssessmentWorkload>;
   AttemptOptionReview: ResolverTypeWrapper<AttemptOptionReview>;
   AttemptPart: ResolverTypeWrapper<AttemptPart>;
   AttemptQuestionReview: ResolverTypeWrapper<AttemptQuestionReview>;
@@ -4990,6 +4338,7 @@ export type ResolversTypes = ResolversObject<{
   ExamSectionPart: ResolverTypeWrapper<ExamSectionPart>;
   ExamSortBy: ExamSortBy;
   ExamStatus: ExamStatus;
+  ExamTaskType: ExamTaskType;
   ExamType: ExamType;
   Flashcard: ResolverTypeWrapper<Flashcard>;
   FlashcardCatalogueInfo: ResolverTypeWrapper<FlashcardCatalogueInfo>;
@@ -5013,13 +4362,6 @@ export type ResolversTypes = ResolversObject<{
   FriendRequestOutcome: ResolverTypeWrapper<FriendRequestOutcome>;
   FriendRequestPage: ResolverTypeWrapper<FriendRequestPage>;
   FriendRequestStatus: FriendRequestStatus;
-  FullTest: ResolverTypeWrapper<FullTest>;
-  FullTestPart: ResolverTypeWrapper<FullTestPart>;
-  FullTestPartGrading: FullTestPartGrading;
-  FullTestPartStart: ResolverTypeWrapper<FullTestPartStart>;
-  FullTestSitting: ResolverTypeWrapper<FullTestSitting>;
-  FullTestSittingStatus: FullTestSittingStatus;
-  FullTestSlot: FullTestSlot;
   Gender: Gender;
   GenerationAllowance: ResolverTypeWrapper<GenerationAllowance>;
   GenerationKind: GenerationKind;
@@ -5038,12 +4380,7 @@ export type ResolversTypes = ResolversObject<{
   LearningPurpose: ResolverTypeWrapper<LearningPurpose>;
   LearningSkill: LearningSkill;
   LevelCheck: ResolverTypeWrapper<LevelCheck>;
-  LevelCheckPurpose: LevelCheckPurpose;
   LevelCheckStatus: LevelCheckStatus;
-  LevelCheckWeightChange: ResolverTypeWrapper<LevelCheckWeightChange>;
-  LevelCheckWeightInput: LevelCheckWeightInput;
-  LevelCheckWeightPurpose: ResolverTypeWrapper<LevelCheckWeightPurpose>;
-  LevelCheckWeights: ResolverTypeWrapper<LevelCheckWeights>;
   Me: ResolverTypeWrapper<Me>;
   MilestoneKind: MilestoneKind;
   MilestoneStatus: MilestoneStatus;
@@ -5088,7 +4425,6 @@ export type ResolversTypes = ResolversObject<{
   RoadmapStatus: RoadmapStatus;
   Role: Role;
   SaveBlogPostInput: SaveBlogPostInput;
-  SaveFullTestInput: SaveFullTestInput;
   SavePersonalFlashcardSetInput: SavePersonalFlashcardSetInput;
   SpeakingAttempt: ResolverTypeWrapper<SpeakingAttempt>;
   SpeakingAttemptStatus: SpeakingAttemptStatus;
@@ -5098,6 +4434,7 @@ export type ResolversTypes = ResolversObject<{
   SpeakingUploadTicket: ResolverTypeWrapper<SpeakingUploadTicket>;
   SpeakingWord: ResolverTypeWrapper<SpeakingWord>;
   StartExamAttemptInput: StartExamAttemptInput;
+  StartedLevelCheck: ResolverTypeWrapper<StartedLevelCheck>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   SubmitAnswerInput: SubmitAnswerInput;
   SupportImageUpload: ResolverTypeWrapper<SupportImageUpload>;
@@ -5151,23 +4488,6 @@ export type ResolversTypes = ResolversObject<{
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = ResolversObject<{
   AdminOverview: AdminOverview;
-  AssessmentAssignment: AssessmentAssignment;
-  AssessmentAssignmentEntry: AssessmentAssignmentEntry;
-  AssessmentAttempt: AssessmentAttempt;
-  AssessmentAttemptPage: AssessmentAttemptPage;
-  AssessmentCapabilities: AssessmentCapabilities;
-  AssessmentNotification: AssessmentNotification;
-  AssessmentNotificationPage: AssessmentNotificationPage;
-  AssessmentReview: AssessmentReview;
-  AssessmentReviewer: AssessmentReviewer;
-  AssessmentSubmissionPage: AssessmentSubmissionPage;
-  AssessmentSubmissionSummary: AssessmentSubmissionSummary;
-  AssessmentSubmissionTask: AssessmentSubmissionTask;
-  AssessmentTask: AssessmentTask;
-  AssessmentTaskInput: AssessmentTaskInput;
-  AssessmentTaskPage: AssessmentTaskPage;
-  AssessmentUpload: AssessmentUpload;
-  AssessmentWorkload: AssessmentWorkload;
   AttemptOptionReview: AttemptOptionReview;
   AttemptPart: AttemptPart;
   AttemptQuestionReview: AttemptQuestionReview;
@@ -5257,10 +4577,6 @@ export type ResolversParentTypes = ResolversObject<{
   FriendRequest: FriendRequest;
   FriendRequestOutcome: FriendRequestOutcome;
   FriendRequestPage: FriendRequestPage;
-  FullTest: FullTest;
-  FullTestPart: FullTestPart;
-  FullTestPartStart: FullTestPartStart;
-  FullTestSitting: FullTestSitting;
   GenerationAllowance: GenerationAllowance;
   GenerationRequest: GenerationRequest;
   GenerationRequestPage: GenerationRequestPage;
@@ -5274,10 +4590,6 @@ export type ResolversParentTypes = ResolversObject<{
   LearningGoalInput: LearningGoalInput;
   LearningPurpose: LearningPurpose;
   LevelCheck: LevelCheck;
-  LevelCheckWeightChange: LevelCheckWeightChange;
-  LevelCheckWeightInput: LevelCheckWeightInput;
-  LevelCheckWeightPurpose: LevelCheckWeightPurpose;
-  LevelCheckWeights: LevelCheckWeights;
   Me: Me;
   MistakeSentence: MistakeSentence;
   Mutation: Record<PropertyKey, never>;
@@ -5307,7 +4619,6 @@ export type ResolversParentTypes = ResolversObject<{
   RoadmapMilestone: RoadmapMilestone;
   RoadmapStage: RoadmapStage;
   SaveBlogPostInput: SaveBlogPostInput;
-  SaveFullTestInput: SaveFullTestInput;
   SavePersonalFlashcardSetInput: SavePersonalFlashcardSetInput;
   SpeakingAttempt: SpeakingAttempt;
   SpeakingPhonemeScore: SpeakingPhonemeScore;
@@ -5316,6 +4627,7 @@ export type ResolversParentTypes = ResolversObject<{
   SpeakingUploadTicket: SpeakingUploadTicket;
   SpeakingWord: SpeakingWord;
   StartExamAttemptInput: StartExamAttemptInput;
+  StartedLevelCheck: StartedLevelCheck;
   String: Scalars['String']['output'];
   SubmitAnswerInput: SubmitAnswerInput;
   SupportImageUpload: SupportImageUpload;
@@ -5369,150 +4681,6 @@ export type AdminOverviewResolvers<ContextType = GraphQLContext, ParentType exte
   pendingReviewTotal?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   periodDays?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   quizzesSubmitted?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentAssignmentResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentAssignment'] = ResolversParentTypes['AssessmentAssignment']> = ResolversObject<{
-  attemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  history?: Resolver<Array<ResolversTypes['AssessmentAssignmentEntry']>, ParentType, ContextType>;
-  reviewerId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  reviewerName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentAssignmentEntryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentAssignmentEntry'] = ResolversParentTypes['AssessmentAssignmentEntry']> = ResolversObject<{
-  assignedByUserId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  note?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  reviewerId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-}>;
-
-export type AssessmentAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentAttempt'] = ResolversParentTypes['AssessmentAttempt']> = ResolversObject<{
-  answerText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  assessedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  audioUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  errorCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  learnerId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  learnerName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  recognizedText?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  report?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  skill?: Resolver<ResolversTypes['AssessmentSkill'], ParentType, ContextType>;
-  source?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['AssessmentAttemptStatus'], ParentType, ContextType>;
-  submittedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  task?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType>;
-  taskId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  wordCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentAttemptPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentAttemptPage'] = ResolversParentTypes['AssessmentAttemptPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['AssessmentAttempt']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentCapabilitiesResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentCapabilities'] = ResolversParentTypes['AssessmentCapabilities']> = ResolversObject<{
-  automaticSpeaking?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  automaticWriting?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  humanReview?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-}>;
-
-export type AssessmentNotificationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentNotification'] = ResolversParentTypes['AssessmentNotification']> = ResolversObject<{
-  assessedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  attemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  skill?: Resolver<ResolversTypes['AssessmentSkill'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentNotificationPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentNotificationPage'] = ResolversParentTypes['AssessmentNotificationPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['AssessmentNotification']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentReview'] = ResolversParentTypes['AssessmentReview']> = ResolversObject<{
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  note?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  previousReport?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  report?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  reviewerId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  reviewerName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type AssessmentReviewerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentReviewer'] = ResolversParentTypes['AssessmentReviewer']> = ResolversObject<{
-  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-}>;
-
-export type AssessmentSubmissionPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentSubmissionPage'] = ResolversParentTypes['AssessmentSubmissionPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['AssessmentSubmissionSummary']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentSubmissionSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentSubmissionSummary'] = ResolversParentTypes['AssessmentSubmissionSummary']> = ResolversObject<{
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  learnerId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  learnerName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  skill?: Resolver<ResolversTypes['AssessmentSkill'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['AssessmentAttemptStatus'], ParentType, ContextType>;
-  submittedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  task?: Resolver<ResolversTypes['AssessmentSubmissionTask'], ParentType, ContextType>;
-  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentSubmissionTaskResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentSubmissionTask'] = ResolversParentTypes['AssessmentSubmissionTask']> = ResolversObject<{
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type AssessmentTaskResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentTask'] = ResolversParentTypes['AssessmentTask']> = ResolversObject<{
-  certificateType?: Resolver<Maybe<ResolversTypes['CertificateType']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  imageUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  instructions?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  minimumWords?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  purpose?: Resolver<ResolversTypes['AssessmentTaskPurpose'], ParentType, ContextType>;
-  reviewNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  rubricNotes?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  sampleAnswer?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  skill?: Resolver<ResolversTypes['AssessmentSkill'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['AssessmentTaskStatus'], ParentType, ContextType>;
-  targetLevel?: Resolver<Maybe<ResolversTypes['CefrLevel']>, ParentType, ContextType>;
-  taskType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  timeLimitSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentTaskPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentTaskPage'] = ResolversParentTypes['AssessmentTaskPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['AssessmentTask']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type AssessmentUploadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentUpload'] = ResolversParentTypes['AssessmentUpload']> = ResolversObject<{
-  attempt?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType>;
-  uploadUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type AssessmentWorkloadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AssessmentWorkload'] = ResolversParentTypes['AssessmentWorkload']> = ResolversObject<{
-  completed?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  drafts?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  failed?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  needsReview?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  pendingReview?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  published?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  rejected?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
 export type AttemptOptionReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AttemptOptionReview'] = ResolversParentTypes['AttemptOptionReview']> = ResolversObject<{
@@ -5865,6 +5033,7 @@ export type DailyTaskResolvers<ContextType = GraphQLContext, ParentType extends 
   completionPercent?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['DailyTaskKind'], ParentType, ContextType>;
   order?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  partId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['DailyTaskStatus'], ParentType, ContextType>;
   targetId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -6002,6 +5171,7 @@ export type ExamResolvers<ContextType = GraphQLContext, ParentType extends Resol
   reviewedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   reviewedByUserId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['ExamStatus'], ParentType, ContextType>;
+  submissionWindowSeconds?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   submittedForReviewAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   targetLevel?: Resolver<Maybe<ResolversTypes['TargetLevel']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -6123,6 +5293,7 @@ export type ExamQuestionResolvers<ContextType = GraphQLContext, ParentType exten
   questionCategory?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   questionType?: Resolver<ResolversTypes['ExamQuestionType'], ParentType, ContextType>;
   skillType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  taskType?: Resolver<Maybe<ResolversTypes['ExamTaskType']>, ParentType, ContextType>;
 }>;
 
 export type ExamQuestionSetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamQuestionSet'] = ResolversParentTypes['ExamQuestionSet']> = ResolversObject<{
@@ -6306,57 +5477,6 @@ export type FriendRequestPageResolvers<ContextType = GraphQLContext, ParentType 
   totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
-export type FullTestResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FullTest'] = ResolversParentTypes['FullTest']> = ResolversObject<{
-  certificateVariant?: Resolver<ResolversTypes['CertificateVariant'], ParentType, ContextType>;
-  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  examId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  publishedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  reviewNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  speakingPart1Id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  speakingPart2Id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  speakingPart3Id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['ExamStatus'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  version?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  writingTask1Id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  writingTask2Id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-}>;
-
-export type FullTestPartResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FullTestPart'] = ResolversParentTypes['FullTestPart']> = ResolversObject<{
-  attemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  grading?: Resolver<Maybe<ResolversTypes['FullTestPartGrading']>, ParentType, ContextType>;
-  slot?: Resolver<ResolversTypes['FullTestSlot'], ParentType, ContextType>;
-  taskId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-}>;
-
-export type FullTestPartStartResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FullTestPartStart'] = ResolversParentTypes['FullTestPartStart']> = ResolversObject<{
-  attemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  uploadUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type FullTestSittingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FullTestSitting'] = ResolversParentTypes['FullTestSitting']> = ResolversObject<{
-  bandRevision?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  completedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  deadlineAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  examAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  examId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  fullTestId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  gradesDueAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  listeningBand?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  overallBand?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  parts?: Resolver<Array<ResolversTypes['FullTestPart']>, ParentType, ContextType>;
-  provisionalBand?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  readingBand?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  revisedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  speakingBand?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['FullTestSittingStatus'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  writingBand?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-}>;
-
 export type GenerationAllowanceResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['GenerationAllowance'] = ResolversParentTypes['GenerationAllowance']> = ResolversObject<{
   inProgress?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   limit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -6372,7 +5492,6 @@ export type GenerationRequestResolvers<ContextType = GraphQLContext, ParentType 
   examId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   failureCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   failureMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  fullTestId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['GenerationKind'], ParentType, ContextType>;
   lastProblems?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
@@ -6383,7 +5502,6 @@ export type GenerationRequestResolvers<ContextType = GraphQLContext, ParentType 
   step?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   stepIndex?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   stepsTotal?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  taskIds?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
   title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
@@ -6443,45 +5561,17 @@ export type LearningPurposeResolvers<ContextType = GraphQLContext, ParentType ex
 }>;
 
 export type LevelCheckResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelCheck'] = ResolversParentTypes['LevelCheck']> = ResolversObject<{
-  completedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  examAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  examAttemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   examId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   listeningLevel?: Resolver<Maybe<ResolversTypes['CefrLevel']>, ParentType, ContextType>;
-  milestoneId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   provisionalLevel?: Resolver<Maybe<ResolversTypes['CefrLevel']>, ParentType, ContextType>;
-  purpose?: Resolver<ResolversTypes['LevelCheckPurpose'], ParentType, ContextType>;
   resultLevel?: Resolver<Maybe<ResolversTypes['CefrLevel']>, ParentType, ContextType>;
-  speakingAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  speakingFailed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  scoredAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   speakingLevel?: Resolver<Maybe<ResolversTypes['CefrLevel']>, ParentType, ContextType>;
   speakingSkipped?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  speakingTaskId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['LevelCheckStatus'], ParentType, ContextType>;
   vocabLevel?: Resolver<Maybe<ResolversTypes['CefrLevel']>, ParentType, ContextType>;
-}>;
-
-export type LevelCheckWeightChangeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelCheckWeightChange'] = ResolversParentTypes['LevelCheckWeightChange']> = ResolversObject<{
-  changedBy?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  effectiveFrom?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  listening?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  priority?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  purposeCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  speaking?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  vocabulary?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type LevelCheckWeightPurposeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelCheckWeightPurpose'] = ResolversParentTypes['LevelCheckWeightPurpose']> = ResolversObject<{
-  displayName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  inForce?: Resolver<Maybe<ResolversTypes['LevelCheckWeightChange']>, ParentType, ContextType>;
-  purposeCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type LevelCheckWeightsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelCheckWeights'] = ResolversParentTypes['LevelCheckWeights']> = ResolversObject<{
-  history?: Resolver<Array<ResolversTypes['LevelCheckWeightChange']>, ParentType, ContextType>;
-  purposes?: Resolver<Array<ResolversTypes['LevelCheckWeightPurpose']>, ParentType, ContextType>;
 }>;
 
 export type MeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Me'] = ResolversParentTypes['Me']> = ResolversObject<{
@@ -6519,14 +5609,9 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   adminModerateBlog?: Resolver<ResolversTypes['BlogModerationTarget'], ParentType, ContextType, RequireFields<MutationAdminModerateBlogArgs, 'action' | 'id' | 'reason' | 'type'>>;
   approveContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationApproveContentArgs, 'id' | 'kind'>>;
   approveExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationApproveExamArgs, 'id'>>;
-  approveFullTest?: Resolver<ResolversTypes['FullTest'], ParentType, ContextType, RequireFields<MutationApproveFullTestArgs, 'id'>>;
   archiveContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationArchiveContentArgs, 'id' | 'kind'>>;
   archiveExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationArchiveExamArgs, 'id'>>;
-  archiveFullTest?: Resolver<ResolversTypes['FullTest'], ParentType, ContextType, RequireFields<MutationArchiveFullTestArgs, 'id'>>;
   archiveTutorConversation?: Resolver<ResolversTypes['TutorConversationSummary'], ParentType, ContextType, RequireFields<MutationArchiveTutorConversationArgs, 'id'>>;
-  assignAssessment?: Resolver<ResolversTypes['AssessmentAssignment'], ParentType, ContextType, RequireFields<MutationAssignAssessmentArgs, 'id' | 'note' | 'version'>>;
-  attachLevelCheckExamAttempt?: Resolver<ResolversTypes['LevelCheck'], ParentType, ContextType, RequireFields<MutationAttachLevelCheckExamAttemptArgs, 'attemptId' | 'id'>>;
-  attachLevelCheckSpeakingAttempt?: Resolver<ResolversTypes['LevelCheck'], ParentType, ContextType, RequireFields<MutationAttachLevelCheckSpeakingAttemptArgs, 'attemptId' | 'id'>>;
   blockUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockUserArgs, 'userId'>>;
   branchTutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationBranchTutorConversationArgs, 'clientMessageId' | 'conversationId' | 'message' | 'messageId'>>;
   cancelTutorReply?: Resolver<ResolversTypes['TutorMessage'], ParentType, ContextType, RequireFields<MutationCancelTutorReplyArgs, 'conversationId' | 'messageId'>>;
@@ -6535,7 +5620,6 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   clearTutorMemory?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationClearTutorMemoryArgs, 'conversationId'>>;
   completeMyTour?: Resolver<ResolversTypes['UserTourStatus'], ParentType, ContextType>;
   completeOnboarding?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType>;
-  createAssessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<MutationCreateAssessmentTaskArgs, 'input'>>;
   createBlogComment?: Resolver<ResolversTypes['BlogComment'], ParentType, ContextType, RequireFields<MutationCreateBlogCommentArgs, 'body' | 'postId'>>;
   createBlogPost?: Resolver<ResolversTypes['BlogPost'], ParentType, ContextType, RequireFields<MutationCreateBlogPostArgs, 'input'>>;
   createMyFlashcardSet?: Resolver<ResolversTypes['PersonalFlashcardSet'], ParentType, ContextType, RequireFields<MutationCreateMyFlashcardSetArgs, 'input'>>;
@@ -6546,8 +5630,6 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteBlogPost?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteBlogPostArgs, 'id'>>;
   deleteMyFlashcard?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMyFlashcardArgs, 'cardId' | 'setId'>>;
   deleteMyFlashcardSet?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMyFlashcardSetArgs, 'id'>>;
-  editAssessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<MutationEditAssessmentTaskArgs, 'id' | 'input' | 'version'>>;
-  gradeAssessment?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<MutationGradeAssessmentArgs, 'id' | 'note' | 'report' | 'version'>>;
   handleSupportTicket?: Resolver<ResolversTypes['SupportTicket'], ParentType, ContextType, RequireFields<MutationHandleSupportTicketArgs, 'id' | 'input'>>;
   heartbeatExamAttempt?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationHeartbeatExamAttemptArgs, 'attemptId'>>;
   likeBlogPost?: Resolver<ResolversTypes['BlogLikeState'], ParentType, ContextType, RequireFields<MutationLikeBlogPostArgs, 'id'>>;
@@ -6556,32 +5638,25 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   publishContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationPublishContentArgs, 'id' | 'kind'>>;
   publishExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationPublishExamArgs, 'id'>>;
   rateFlashcard?: Resolver<ResolversTypes['FlashcardReview'], ParentType, ContextType, RequireFields<MutationRateFlashcardArgs, 'flashcardId' | 'rating' | 'timeSpentSeconds'>>;
-  readAssessmentResult?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationReadAssessmentResultArgs, 'id' | 'version'>>;
   recallChatMessage?: Resolver<ResolversTypes['ChatMessage'], ParentType, ContextType, RequireFields<MutationRecallChatMessageArgs, 'messageId'>>;
   recordMilestoneSitting?: Resolver<ResolversTypes['Roadmap'], ParentType, ContextType, RequireFields<MutationRecordMilestoneSittingArgs, 'examAttemptId' | 'milestoneId'>>;
   regenerateTutorReply?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationRegenerateTutorReplyArgs, 'clientMessageId' | 'conversationId' | 'messageId'>>;
   rejectContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationRejectContentArgs, 'id' | 'kind' | 'note'>>;
   rejectExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationRejectExamArgs, 'id' | 'note'>>;
-  rejectFullTest?: Resolver<ResolversTypes['FullTest'], ParentType, ContextType, RequireFields<MutationRejectFullTestArgs, 'id' | 'note'>>;
-  removeAssessmentTaskImage?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<MutationRemoveAssessmentTaskImageArgs, 'id'>>;
   renameTutorConversation?: Resolver<ResolversTypes['TutorConversationSummary'], ParentType, ContextType, RequireFields<MutationRenameTutorConversationArgs, 'id' | 'title'>>;
   reportBlogComment?: Resolver<ResolversTypes['BlogReport'], ParentType, ContextType, RequireFields<MutationReportBlogCommentArgs, 'id' | 'reason'>>;
   reportBlogPost?: Resolver<ResolversTypes['BlogReport'], ParentType, ContextType, RequireFields<MutationReportBlogPostArgs, 'id' | 'reason'>>;
   reportTutorMessage?: Resolver<ResolversTypes['TutorMessage'], ParentType, ContextType, RequireFields<MutationReportTutorMessageArgs, 'conversationId' | 'messageId'>>;
-  requestAssessmentReview?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<MutationRequestAssessmentReviewArgs, 'id'>>;
   requestGeneration?: Resolver<ResolversTypes['GenerationRequest'], ParentType, ContextType, RequireFields<MutationRequestGenerationArgs, 'kind'>>;
   restoreContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationRestoreContentArgs, 'id' | 'kind'>>;
   restoreExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationRestoreExamArgs, 'id'>>;
   restoreTutorConversation?: Resolver<ResolversTypes['TutorConversationSummary'], ParentType, ContextType, RequireFields<MutationRestoreTutorConversationArgs, 'id'>>;
   resumeGeneration?: Resolver<ResolversTypes['GenerationRequest'], ParentType, ContextType, RequireFields<MutationResumeGenerationArgs, 'id'>>;
-  retryAssessment?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<MutationRetryAssessmentArgs, 'id'>>;
   retryTutorReply?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationRetryTutorReplyArgs, 'clientMessageId' | 'conversationId' | 'messageId'>>;
   reviewTutorReport?: Resolver<ResolversTypes['TutorReport'], ParentType, ContextType, RequireFields<MutationReviewTutorReportArgs, 'id' | 'input'>>;
   reviewTutorResource?: Resolver<ResolversTypes['TutorResource'], ParentType, ContextType, RequireFields<MutationReviewTutorResourceArgs, 'id' | 'input'>>;
-  saveAssessmentDraft?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<MutationSaveAssessmentDraftArgs, 'answerText' | 'id' | 'version'>>;
   saveBlogPost?: Resolver<ResolversTypes['BlogSaveState'], ParentType, ContextType, RequireFields<MutationSaveBlogPostArgs, 'id'>>;
   saveExamDraft?: Resolver<ResolversTypes['ExamDraft'], ParentType, ContextType, RequireFields<MutationSaveExamDraftArgs, 'answers' | 'attemptId' | 'version'>>;
-  saveFullTest?: Resolver<ResolversTypes['FullTest'], ParentType, ContextType, RequireFields<MutationSaveFullTestArgs, 'input'>>;
   selectLearningPurposes?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSelectLearningPurposesArgs, 'purposeIds'>>;
   selectTargetSkills?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSelectTargetSkillsArgs, 'skills'>>;
   selectTutorReply?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationSelectTutorReplyArgs, 'clientMessageId' | 'conversationId' | 'messageId' | 'revision'>>;
@@ -6591,30 +5666,21 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   setCertificateTarget?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSetCertificateTargetArgs, 'certificateType'>>;
   setCurrentLevel?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSetCurrentLevelArgs, 'level'>>;
   setLearningGoal?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSetLearningGoalArgs, 'input'>>;
-  setLevelCheckWeight?: Resolver<ResolversTypes['LevelCheckWeights'], ParentType, ContextType, RequireFields<MutationSetLevelCheckWeightArgs, 'input'>>;
-  skipLevelCheckSpeaking?: Resolver<ResolversTypes['LevelCheck'], ParentType, ContextType, RequireFields<MutationSkipLevelCheckSpeakingArgs, 'id'>>;
-  startAssessment?: Resolver<ResolversTypes['AssessmentUpload'], ParentType, ContextType, RequireFields<MutationStartAssessmentArgs, 'clientKey' | 'taskId'>>;
   startBlogImageUpload?: Resolver<ResolversTypes['BlogImageUpload'], ParentType, ContextType, RequireFields<MutationStartBlogImageUploadArgs, 'contentLength' | 'contentType'>>;
   startChatImageUpload?: Resolver<ResolversTypes['ChatImageUpload'], ParentType, ContextType, RequireFields<MutationStartChatImageUploadArgs, 'contentLength' | 'contentType' | 'conversationId'>>;
   startExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationStartExamAttemptArgs, 'examId'>>;
-  startFullTest?: Resolver<ResolversTypes['FullTestSitting'], ParentType, ContextType, RequireFields<MutationStartFullTestArgs, 'fullTestId'>>;
-  startFullTestAssessment?: Resolver<ResolversTypes['FullTestPartStart'], ParentType, ContextType, RequireFields<MutationStartFullTestAssessmentArgs, 'sittingId' | 'slot' | 'taskId'>>;
-  startFullTestPaper?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationStartFullTestPaperArgs, 'sittingId'>>;
-  startLevelCheck?: Resolver<ResolversTypes['LevelCheck'], ParentType, ContextType, RequireFields<MutationStartLevelCheckArgs, 'purpose'>>;
+  startLevelCheck?: Resolver<ResolversTypes['StartedLevelCheck'], ParentType, ContextType>;
   startQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationStartQuizAttemptArgs, 'quizId'>>;
   startSpeakingAttempt?: Resolver<ResolversTypes['SpeakingUploadTicket'], ParentType, ContextType, RequireFields<MutationStartSpeakingAttemptArgs, 'contentLength' | 'contentType' | 'promptId'>>;
   startSupportImageUpload?: Resolver<ResolversTypes['SupportImageUpload'], ParentType, ContextType, RequireFields<MutationStartSupportImageUploadArgs, 'contentLength' | 'contentType'>>;
-  submitAssessment?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<MutationSubmitAssessmentArgs, 'id'>>;
   submitContentForReview?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationSubmitContentForReviewArgs, 'id' | 'kind'>>;
   submitDictation?: Resolver<ResolversTypes['DictationSubmission'], ParentType, ContextType, RequireFields<MutationSubmitDictationArgs, 'response' | 'sentenceId'>>;
   submitExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationSubmitExamAttemptArgs, 'answers' | 'attemptId'>>;
   submitExamForReview?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationSubmitExamForReviewArgs, 'id'>>;
-  submitFullTestForReview?: Resolver<ResolversTypes['FullTest'], ParentType, ContextType, RequireFields<MutationSubmitFullTestForReviewArgs, 'id'>>;
   submitQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationSubmitQuizAttemptArgs, 'answers' | 'attemptId'>>;
   submitSpeakingAttempt?: Resolver<ResolversTypes['SpeakingAttempt'], ParentType, ContextType, RequireFields<MutationSubmitSpeakingAttemptArgs, 'attemptId'>>;
   submitTranslation?: Resolver<ResolversTypes['TranslationAttempt'], ParentType, ContextType, RequireFields<MutationSubmitTranslationArgs, 'itemId' | 'response'>>;
   summarizeTutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationSummarizeTutorConversationArgs, 'clientMessageId' | 'conversationId'>>;
-  transitionAssessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<MutationTransitionAssessmentTaskArgs, 'action' | 'id'>>;
   unblockUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnblockUserArgs, 'userId'>>;
   unfriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnfriendArgs, 'userId'>>;
   unlikeBlogPost?: Resolver<ResolversTypes['BlogLikeState'], ParentType, ContextType, RequireFields<MutationUnlikeBlogPostArgs, 'id'>>;
@@ -6691,25 +5757,9 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   adminBlogTarget?: Resolver<ResolversTypes['BlogModerationTarget'], ParentType, ContextType, RequireFields<QueryAdminBlogTargetArgs, 'id' | 'type'>>;
   adminContent?: Resolver<ResolversTypes['ContentReviewPage'], ParentType, ContextType, RequireFields<QueryAdminContentArgs, 'kind' | 'page' | 'size'>>;
   adminExams?: Resolver<ResolversTypes['ExamPage'], ParentType, ContextType, RequireFields<QueryAdminExamsArgs, 'page' | 'size'>>;
-  adminFullTest?: Resolver<ResolversTypes['FullTest'], ParentType, ContextType, RequireFields<QueryAdminFullTestArgs, 'id'>>;
-  adminFullTests?: Resolver<Array<ResolversTypes['FullTest']>, ParentType, ContextType>;
   adminOverview?: Resolver<ResolversTypes['AdminOverview'], ParentType, ContextType>;
   adminSupportTickets?: Resolver<ResolversTypes['SupportTicketPage'], ParentType, ContextType, Partial<QueryAdminSupportTicketsArgs>>;
-  assessmentAssignment?: Resolver<ResolversTypes['AssessmentAssignment'], ParentType, ContextType, RequireFields<QueryAssessmentAssignmentArgs, 'id'>>;
-  assessmentAttempt?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<QueryAssessmentAttemptArgs, 'id'>>;
-  assessmentCapabilities?: Resolver<ResolversTypes['AssessmentCapabilities'], ParentType, ContextType>;
-  assessmentHistory?: Resolver<ResolversTypes['AssessmentAttemptPage'], ParentType, ContextType, Partial<QueryAssessmentHistoryArgs>>;
-  assessmentNotifications?: Resolver<ResolversTypes['AssessmentNotificationPage'], ParentType, ContextType, Partial<QueryAssessmentNotificationsArgs>>;
-  assessmentReviewers?: Resolver<Array<ResolversTypes['AssessmentReviewer']>, ParentType, ContextType>;
-  assessmentReviews?: Resolver<Array<ResolversTypes['AssessmentReview']>, ParentType, ContextType, RequireFields<QueryAssessmentReviewsArgs, 'id'>>;
-  assessmentSubmission?: Resolver<ResolversTypes['AssessmentAttempt'], ParentType, ContextType, RequireFields<QueryAssessmentSubmissionArgs, 'id'>>;
-  assessmentSubmissions?: Resolver<ResolversTypes['AssessmentSubmissionPage'], ParentType, ContextType, Partial<QueryAssessmentSubmissionsArgs>>;
-  assessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<QueryAssessmentTaskArgs, 'id'>>;
-  assessmentTasks?: Resolver<ResolversTypes['AssessmentTaskPage'], ParentType, ContextType, Partial<QueryAssessmentTasksArgs>>;
-  assessmentWorkload?: Resolver<ResolversTypes['AssessmentWorkload'], ParentType, ContextType>;
   attemptPaper?: Resolver<ResolversTypes['ExamPaper'], ParentType, ContextType, RequireFields<QueryAttemptPaperArgs, 'attemptId'>>;
-  authoringAssessmentTask?: Resolver<ResolversTypes['AssessmentTask'], ParentType, ContextType, RequireFields<QueryAuthoringAssessmentTaskArgs, 'id'>>;
-  authoringAssessmentTasks?: Resolver<ResolversTypes['AssessmentTaskPage'], ParentType, ContextType, Partial<QueryAuthoringAssessmentTasksArgs>>;
   avatarPresets?: Resolver<Array<ResolversTypes['AvatarPreset']>, ParentType, ContextType>;
   blockedUsers?: Resolver<ResolversTypes['BlockedUserPage'], ParentType, ContextType, Partial<QueryBlockedUsersArgs>>;
   blogComments?: Resolver<ResolversTypes['BlogCommentPage'], ParentType, ContextType, RequireFields<QueryBlogCommentsArgs, 'postId'>>;
@@ -6740,8 +5790,6 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   flashcardStats?: Resolver<ResolversTypes['FlashcardStats'], ParentType, ContextType, RequireFields<QueryFlashcardStatsArgs, 'periodDays'>>;
   flashcardStudyQueue?: Resolver<Array<ResolversTypes['Flashcard']>, ParentType, ContextType, RequireFields<QueryFlashcardStudyQueueArgs, 'limit' | 'setId'>>;
   friends?: Resolver<ResolversTypes['FriendPage'], ParentType, ContextType, Partial<QueryFriendsArgs>>;
-  fullTestSitting?: Resolver<ResolversTypes['FullTestSitting'], ParentType, ContextType, RequireFields<QueryFullTestSittingArgs, 'id'>>;
-  fullTests?: Resolver<Array<ResolversTypes['FullTest']>, ParentType, ContextType>;
   generationAllowance?: Resolver<ResolversTypes['GenerationAllowance'], ParentType, ContextType>;
   generationRequest?: Resolver<ResolversTypes['GenerationRequest'], ParentType, ContextType, RequireFields<QueryGenerationRequestArgs, 'id'>>;
   generationRequests?: Resolver<ResolversTypes['GenerationRequestPage'], ParentType, ContextType, RequireFields<QueryGenerationRequestsArgs, 'page' | 'size'>>;
@@ -6750,11 +5798,8 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   incomingFriendRequests?: Resolver<ResolversTypes['FriendRequestPage'], ParentType, ContextType, Partial<QueryIncomingFriendRequestsArgs>>;
   latestLevelCheck?: Resolver<Maybe<ResolversTypes['LevelCheck']>, ParentType, ContextType>;
   learningPurposes?: Resolver<Array<ResolversTypes['LearningPurpose']>, ParentType, ContextType>;
-  levelCheck?: Resolver<ResolversTypes['LevelCheck'], ParentType, ContextType, RequireFields<QueryLevelCheckArgs, 'id'>>;
-  levelCheckWeights?: Resolver<ResolversTypes['LevelCheckWeights'], ParentType, ContextType>;
   me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   myFlashcardSet?: Resolver<ResolversTypes['PersonalFlashcardSet'], ParentType, ContextType, RequireFields<QueryMyFlashcardSetArgs, 'id'>>;
-  myFullTestSittings?: Resolver<Array<ResolversTypes['FullTestSitting']>, ParentType, ContextType, Partial<QueryMyFullTestSittingsArgs>>;
   mySupportTickets?: Resolver<ResolversTypes['SupportTicketPage'], ParentType, ContextType, Partial<QueryMySupportTicketsArgs>>;
   myTourStatus?: Resolver<ResolversTypes['UserTourStatus'], ParentType, ContextType>;
   outgoingFriendRequests?: Resolver<ResolversTypes['FriendRequestPage'], ParentType, ContextType, Partial<QueryOutgoingFriendRequestsArgs>>;
@@ -6949,6 +5994,7 @@ export type RoadmapItemResolvers<ContextType = GraphQLContext, ParentType extend
   contentId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   done?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   estimatedMinutes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  examId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['RoadmapContentKind'], ParentType, ContextType>;
   percentDone?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -6963,7 +6009,6 @@ export type RoadmapMilestoneResolvers<ContextType = GraphQLContext, ParentType e
   achievedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   attemptCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   examId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  fullTestId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['MilestoneKind'], ParentType, ContextType>;
   ready?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -7051,6 +6096,12 @@ export type SpeakingWordResolvers<ContextType = GraphQLContext, ParentType exten
   orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   phonemes?: Resolver<Array<ResolversTypes['SpeakingPhonemeScore']>, ParentType, ContextType>;
   word?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type StartedLevelCheckResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['StartedLevelCheck'] = ResolversParentTypes['StartedLevelCheck']> = ResolversObject<{
+  examAttemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  examId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  resumed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 }>;
 
 export type SupportImageUploadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SupportImageUpload'] = ResolversParentTypes['SupportImageUpload']> = ResolversObject<{
@@ -7171,7 +6222,6 @@ export type TutorConversationResolvers<ContextType = GraphQLContext, ParentType 
 
 export type TutorConversationSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TutorConversationSummary'] = ResolversParentTypes['TutorConversationSummary']> = ResolversObject<{
   archivedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  assessmentAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   examAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   examQuestionId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
@@ -7364,22 +6414,6 @@ export type UserWallResolvers<ContextType = GraphQLContext, ParentType extends R
 
 export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   AdminOverview?: AdminOverviewResolvers<ContextType>;
-  AssessmentAssignment?: AssessmentAssignmentResolvers<ContextType>;
-  AssessmentAssignmentEntry?: AssessmentAssignmentEntryResolvers<ContextType>;
-  AssessmentAttempt?: AssessmentAttemptResolvers<ContextType>;
-  AssessmentAttemptPage?: AssessmentAttemptPageResolvers<ContextType>;
-  AssessmentCapabilities?: AssessmentCapabilitiesResolvers<ContextType>;
-  AssessmentNotification?: AssessmentNotificationResolvers<ContextType>;
-  AssessmentNotificationPage?: AssessmentNotificationPageResolvers<ContextType>;
-  AssessmentReview?: AssessmentReviewResolvers<ContextType>;
-  AssessmentReviewer?: AssessmentReviewerResolvers<ContextType>;
-  AssessmentSubmissionPage?: AssessmentSubmissionPageResolvers<ContextType>;
-  AssessmentSubmissionSummary?: AssessmentSubmissionSummaryResolvers<ContextType>;
-  AssessmentSubmissionTask?: AssessmentSubmissionTaskResolvers<ContextType>;
-  AssessmentTask?: AssessmentTaskResolvers<ContextType>;
-  AssessmentTaskPage?: AssessmentTaskPageResolvers<ContextType>;
-  AssessmentUpload?: AssessmentUploadResolvers<ContextType>;
-  AssessmentWorkload?: AssessmentWorkloadResolvers<ContextType>;
   AttemptOptionReview?: AttemptOptionReviewResolvers<ContextType>;
   AttemptPart?: AttemptPartResolvers<ContextType>;
   AttemptQuestionReview?: AttemptQuestionReviewResolvers<ContextType>;
@@ -7465,10 +6499,6 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   FriendRequest?: FriendRequestResolvers<ContextType>;
   FriendRequestOutcome?: FriendRequestOutcomeResolvers<ContextType>;
   FriendRequestPage?: FriendRequestPageResolvers<ContextType>;
-  FullTest?: FullTestResolvers<ContextType>;
-  FullTestPart?: FullTestPartResolvers<ContextType>;
-  FullTestPartStart?: FullTestPartStartResolvers<ContextType>;
-  FullTestSitting?: FullTestSittingResolvers<ContextType>;
   GenerationAllowance?: GenerationAllowanceResolvers<ContextType>;
   GenerationRequest?: GenerationRequestResolvers<ContextType>;
   GenerationRequestPage?: GenerationRequestPageResolvers<ContextType>;
@@ -7478,9 +6508,6 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   LearnerSearchResult?: LearnerSearchResultResolvers<ContextType>;
   LearningPurpose?: LearningPurposeResolvers<ContextType>;
   LevelCheck?: LevelCheckResolvers<ContextType>;
-  LevelCheckWeightChange?: LevelCheckWeightChangeResolvers<ContextType>;
-  LevelCheckWeightPurpose?: LevelCheckWeightPurposeResolvers<ContextType>;
-  LevelCheckWeights?: LevelCheckWeightsResolvers<ContextType>;
   Me?: MeResolvers<ContextType>;
   MistakeSentence?: MistakeSentenceResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
@@ -7513,6 +6540,7 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   SpeakingPromptPage?: SpeakingPromptPageResolvers<ContextType>;
   SpeakingUploadTicket?: SpeakingUploadTicketResolvers<ContextType>;
   SpeakingWord?: SpeakingWordResolvers<ContextType>;
+  StartedLevelCheck?: StartedLevelCheckResolvers<ContextType>;
   SupportImageUpload?: SupportImageUploadResolvers<ContextType>;
   SupportTicket?: SupportTicketResolvers<ContextType>;
   SupportTicketPage?: SupportTicketPageResolvers<ContextType>;

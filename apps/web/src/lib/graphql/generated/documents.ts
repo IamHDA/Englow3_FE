@@ -73,110 +73,6 @@ export type AdminOverviewQuery = {
   };
 };
 
-export type LevelCheckWeightChangeFieldsFragment = {
-  id: string;
-  purposeCode: string;
-  vocabulary: number;
-  listening: number;
-  speaking: number;
-  priority: number;
-  effectiveFrom: string;
-  changedBy: string | null;
-};
-
-export type LevelCheckWeightsFieldsFragment = {
-  purposes: Array<{
-    purposeCode: string;
-    displayName: string | null;
-    inForce: {
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    } | null;
-  }>;
-  history: Array<{
-    id: string;
-    purposeCode: string;
-    vocabulary: number;
-    listening: number;
-    speaking: number;
-    priority: number;
-    effectiveFrom: string;
-    changedBy: string | null;
-  }>;
-};
-
-export type AdminLevelCheckWeightsQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type AdminLevelCheckWeightsQuery = {
-  levelCheckWeights: {
-    purposes: Array<{
-      purposeCode: string;
-      displayName: string | null;
-      inForce: {
-        id: string;
-        purposeCode: string;
-        vocabulary: number;
-        listening: number;
-        speaking: number;
-        priority: number;
-        effectiveFrom: string;
-        changedBy: string | null;
-      } | null;
-    }>;
-    history: Array<{
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    }>;
-  };
-};
-
-export type SetLevelCheckWeightMutationVariables = Exact<{
-  input: Types.LevelCheckWeightInput;
-}>;
-
-export type SetLevelCheckWeightMutation = {
-  setLevelCheckWeight: {
-    purposes: Array<{
-      purposeCode: string;
-      displayName: string | null;
-      inForce: {
-        id: string;
-        purposeCode: string;
-        vocabulary: number;
-        listening: number;
-        speaking: number;
-        priority: number;
-        effectiveFrom: string;
-        changedBy: string | null;
-      } | null;
-    }>;
-    history: Array<{
-      id: string;
-      purposeCode: string;
-      vocabulary: number;
-      listening: number;
-      speaking: number;
-      priority: number;
-      effectiveFrom: string;
-      changedBy: string | null;
-    }>;
-  };
-};
-
 export type TutorMessageFieldsFragment = {
   id: string;
   orderNo: number;
@@ -213,7 +109,6 @@ export type TutorConversationSummaryFieldsFragment = {
   useLearningContext: boolean;
   quizAttemptId: string | null;
   quizQuestionId: string | null;
-  assessmentAttemptId: string | null;
   examAttemptId: string | null;
   examQuestionId: string | null;
 };
@@ -235,7 +130,6 @@ export type TutorConversationQuery = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -275,7 +169,6 @@ export type SendTutorMessageMutationVariables = Exact<{
   personalized?: boolean | null | undefined;
   quizAttemptId?: string | number | null | undefined;
   quizQuestionId?: string | number | null | undefined;
-  assessmentAttemptId?: string | number | null | undefined;
   examAttemptId?: string | number | null | undefined;
   examQuestionId?: string | number | null | undefined;
 }>;
@@ -293,7 +186,6 @@ export type SendTutorMessageMutation = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -340,7 +232,6 @@ export type ArchiveTutorConversationMutation = {
     useLearningContext: boolean;
     quizAttemptId: string | null;
     quizQuestionId: string | null;
-    assessmentAttemptId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -421,7 +312,6 @@ export type TutorHistoryQuery = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     }>;
@@ -450,7 +340,6 @@ export type TutorMessagesQuery = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -530,7 +419,6 @@ export type TutorReceiptQuery = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -580,7 +468,6 @@ export type RetryTutorReplyMutation = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -630,7 +517,6 @@ export type RegenerateTutorReplyMutation = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -709,7 +595,6 @@ export type RestoreTutorConversationMutation = {
     useLearningContext: boolean;
     quizAttemptId: string | null;
     quizQuestionId: string | null;
-    assessmentAttemptId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -732,7 +617,6 @@ export type RenameTutorConversationMutation = {
     useLearningContext: boolean;
     quizAttemptId: string | null;
     quizQuestionId: string | null;
-    assessmentAttemptId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -1002,7 +886,6 @@ export type SelectTutorReplyMutation = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1054,7 +937,6 @@ export type BranchTutorConversationMutation = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1150,7 +1032,6 @@ export type SummarizeTutorConversationMutation = {
       useLearningContext: boolean;
       quizAttemptId: string | null;
       quizQuestionId: string | null;
-      assessmentAttemptId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1186,847 +1067,6 @@ export type ClearTutorMemoryMutationVariables = Exact<{
 }>;
 
 export type ClearTutorMemoryMutation = { clearTutorMemory: boolean };
-
-export type AssessmentTaskFieldsFragment = {
-  id: string;
-  skill: Types.AssessmentSkill;
-  title: string;
-  taskType: string;
-  instructions: string;
-  rubricNotes: string | null;
-  sampleAnswer: string | null;
-  minimumWords: number;
-  timeLimitSeconds: number;
-  status: Types.AssessmentTaskStatus;
-  reviewNote: string | null;
-  version: number;
-  targetLevel: Types.CefrLevel | null;
-  purpose: Types.AssessmentTaskPurpose;
-  certificateType: Types.CertificateType | null;
-  imageUrl: string | null;
-};
-
-export type AssessmentAttemptFieldsFragment = {
-  id: string;
-  taskId: string;
-  skill: Types.AssessmentSkill;
-  status: Types.AssessmentAttemptStatus;
-  answerText: string;
-  audioUrl: string | null;
-  recognizedText: string | null;
-  report: string | null;
-  source: string | null;
-  errorCode: string | null;
-  wordCount: number;
-  version: number;
-  createdAt: string;
-  submittedAt: string | null;
-  assessedAt: string | null;
-  learnerId: string | null;
-  learnerName: string | null;
-  task: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-};
-
-export type AssessmentWorkloadQueryVariables = Exact<{ [key: string]: never }>;
-
-export type AssessmentWorkloadQuery = {
-  assessmentWorkload: {
-    drafts: number;
-    rejected: number;
-    pendingReview: number;
-    published: number;
-    needsReview: number;
-    failed: number;
-    completed: number;
-  };
-};
-
-export type AssessmentAuthoringTaskDetailQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentAuthoringTaskDetailQuery = {
-  authoringAssessmentTask: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-};
-
-export type AssessmentReviewsQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentReviewsQuery = {
-  assessmentReviews: Array<{
-    id: string;
-    reviewerId: string;
-    reviewerName: string | null;
-    previousReport: string | null;
-    report: string;
-    note: string;
-    createdAt: string;
-  }>;
-};
-
-export type AssessmentCatalogQueryVariables = Exact<{
-  skill?: Types.AssessmentSkill | null | undefined;
-  page?: number | null | undefined;
-}>;
-
-export type AssessmentCatalogQuery = {
-  assessmentCapabilities: {
-    automaticWriting: boolean;
-    automaticSpeaking: boolean;
-    humanReview: boolean;
-  };
-  assessmentTasks: {
-    page: number;
-    totalPages: number;
-    totalItems: number;
-    items: Array<{
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    }>;
-  };
-};
-
-export type AssessmentTaskDetailQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentTaskDetailQuery = {
-  assessmentTask: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-  assessmentCapabilities: {
-    automaticWriting: boolean;
-    automaticSpeaking: boolean;
-    humanReview: boolean;
-  };
-};
-
-export type AssessmentAttemptDetailQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentAttemptDetailQuery = {
-  assessmentAttempt: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentHistoryQueryVariables = Exact<{
-  taskId?: string | number | null | undefined;
-  skill?: Types.AssessmentSkill | null | undefined;
-  status?: Types.AssessmentAttemptStatus | null | undefined;
-  title?: string | null | undefined;
-  page?: number | null | undefined;
-}>;
-
-export type AssessmentHistoryQuery = {
-  assessmentHistory: {
-    page: number;
-    totalPages: number;
-    totalItems: number;
-    items: Array<{
-      id: string;
-      taskId: string;
-      skill: Types.AssessmentSkill;
-      status: Types.AssessmentAttemptStatus;
-      answerText: string;
-      audioUrl: string | null;
-      recognizedText: string | null;
-      report: string | null;
-      source: string | null;
-      errorCode: string | null;
-      wordCount: number;
-      version: number;
-      createdAt: string;
-      submittedAt: string | null;
-      assessedAt: string | null;
-      learnerId: string | null;
-      learnerName: string | null;
-      task: {
-        id: string;
-        skill: Types.AssessmentSkill;
-        title: string;
-        taskType: string;
-        instructions: string;
-        rubricNotes: string | null;
-        sampleAnswer: string | null;
-        minimumWords: number;
-        timeLimitSeconds: number;
-        status: Types.AssessmentTaskStatus;
-        reviewNote: string | null;
-        version: number;
-        targetLevel: Types.CefrLevel | null;
-        purpose: Types.AssessmentTaskPurpose;
-        certificateType: Types.CertificateType | null;
-        imageUrl: string | null;
-      };
-    }>;
-  };
-};
-
-export type AssessmentAuthoringQueryVariables = Exact<{
-  skill?: Types.AssessmentSkill | null | undefined;
-  status?: Types.AssessmentTaskStatus | null | undefined;
-  page?: number | null | undefined;
-}>;
-
-export type AssessmentAuthoringQuery = {
-  authoringAssessmentTasks: {
-    page: number;
-    totalPages: number;
-    totalItems: number;
-    items: Array<{
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    }>;
-  };
-};
-
-export type AssessmentReviewQueueQueryVariables = Exact<{
-  status?: Types.AssessmentAttemptStatus | null | undefined;
-  skill?: Types.AssessmentSkill | null | undefined;
-  term?: string | null | undefined;
-  oldest?: boolean | null | undefined;
-  page?: number | null | undefined;
-}>;
-
-export type AssessmentReviewQueueQuery = {
-  assessmentSubmissions: {
-    page: number;
-    totalPages: number;
-    totalItems: number;
-    items: Array<{
-      id: string;
-      skill: Types.AssessmentSkill;
-      status: Types.AssessmentAttemptStatus;
-      submittedAt: string | null;
-      version: number;
-      learnerId: string;
-      learnerName: string | null;
-      task: { id: string; title: string };
-    }>;
-  };
-};
-
-export type AssessmentSubmissionDetailQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentSubmissionDetailQuery = {
-  assessmentSubmission: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentStartMutationVariables = Exact<{
-  taskId: string | number;
-  clientKey: string | number;
-  contentType?: string | null | undefined;
-  contentLength?: number | null | undefined;
-}>;
-
-export type AssessmentStartMutation = {
-  startAssessment: {
-    uploadUrl: string | null;
-    attempt: {
-      id: string;
-      taskId: string;
-      skill: Types.AssessmentSkill;
-      status: Types.AssessmentAttemptStatus;
-      answerText: string;
-      audioUrl: string | null;
-      recognizedText: string | null;
-      report: string | null;
-      source: string | null;
-      errorCode: string | null;
-      wordCount: number;
-      version: number;
-      createdAt: string;
-      submittedAt: string | null;
-      assessedAt: string | null;
-      learnerId: string | null;
-      learnerName: string | null;
-      task: {
-        id: string;
-        skill: Types.AssessmentSkill;
-        title: string;
-        taskType: string;
-        instructions: string;
-        rubricNotes: string | null;
-        sampleAnswer: string | null;
-        minimumWords: number;
-        timeLimitSeconds: number;
-        status: Types.AssessmentTaskStatus;
-        reviewNote: string | null;
-        version: number;
-        targetLevel: Types.CefrLevel | null;
-        purpose: Types.AssessmentTaskPurpose;
-        certificateType: Types.CertificateType | null;
-        imageUrl: string | null;
-      };
-    };
-  };
-};
-
-export type AssessmentSaveDraftMutationVariables = Exact<{
-  id: string | number;
-  answerText: string;
-  version: number;
-}>;
-
-export type AssessmentSaveDraftMutation = {
-  saveAssessmentDraft: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentSubmitMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentSubmitMutation = {
-  submitAssessment: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentRetryMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentRetryMutation = {
-  retryAssessment: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentRequestReviewMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentRequestReviewMutation = {
-  requestAssessmentReview: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentCreateTaskMutationVariables = Exact<{
-  input: Types.AssessmentTaskInput;
-}>;
-
-export type AssessmentCreateTaskMutation = {
-  createAssessmentTask: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-};
-
-export type AssessmentEditTaskMutationVariables = Exact<{
-  id: string | number;
-  version: number;
-  input: Types.AssessmentTaskInput;
-}>;
-
-export type AssessmentEditTaskMutation = {
-  editAssessmentTask: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-};
-
-export type AssessmentTransitionTaskMutationVariables = Exact<{
-  id: string | number;
-  action: string;
-  note?: string | null | undefined;
-}>;
-
-export type AssessmentTransitionTaskMutation = {
-  transitionAssessmentTask: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-};
-
-export type AssessmentGradeMutationVariables = Exact<{
-  id: string | number;
-  report: string;
-  note: string;
-  transcript?: string | null | undefined;
-  version: number;
-}>;
-
-export type AssessmentGradeMutation = {
-  gradeAssessment: {
-    id: string;
-    taskId: string;
-    skill: Types.AssessmentSkill;
-    status: Types.AssessmentAttemptStatus;
-    answerText: string;
-    audioUrl: string | null;
-    recognizedText: string | null;
-    report: string | null;
-    source: string | null;
-    errorCode: string | null;
-    wordCount: number;
-    version: number;
-    createdAt: string;
-    submittedAt: string | null;
-    assessedAt: string | null;
-    learnerId: string | null;
-    learnerName: string | null;
-    task: {
-      id: string;
-      skill: Types.AssessmentSkill;
-      title: string;
-      taskType: string;
-      instructions: string;
-      rubricNotes: string | null;
-      sampleAnswer: string | null;
-      minimumWords: number;
-      timeLimitSeconds: number;
-      status: Types.AssessmentTaskStatus;
-      reviewNote: string | null;
-      version: number;
-      targetLevel: Types.CefrLevel | null;
-      purpose: Types.AssessmentTaskPurpose;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    };
-  };
-};
-
-export type AssessmentNotificationsQueryVariables = Exact<{
-  page?: number | null | undefined;
-}>;
-
-export type AssessmentNotificationsQuery = {
-  assessmentNotifications: {
-    page: number;
-    totalPages: number;
-    totalItems: number;
-    items: Array<{
-      attemptId: string;
-      title: string;
-      skill: Types.AssessmentSkill;
-      version: number;
-      assessedAt: string;
-    }>;
-  };
-};
-
-export type AssessmentReadResultMutationVariables = Exact<{
-  id: string | number;
-  version: number;
-}>;
-
-export type AssessmentReadResultMutation = { readAssessmentResult: boolean };
-
-export type AssessmentRemoveTaskImageMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentRemoveTaskImageMutation = {
-  removeAssessmentTaskImage: {
-    id: string;
-    skill: Types.AssessmentSkill;
-    title: string;
-    taskType: string;
-    instructions: string;
-    rubricNotes: string | null;
-    sampleAnswer: string | null;
-    minimumWords: number;
-    timeLimitSeconds: number;
-    status: Types.AssessmentTaskStatus;
-    reviewNote: string | null;
-    version: number;
-    targetLevel: Types.CefrLevel | null;
-    purpose: Types.AssessmentTaskPurpose;
-    certificateType: Types.CertificateType | null;
-    imageUrl: string | null;
-  };
-};
-
-export type AssessmentAssignmentFieldsFragment = {
-  attemptId: string;
-  reviewerId: string | null;
-  reviewerName: string | null;
-  version: number;
-  history: Array<{
-    id: string;
-    assignedByUserId: string | null;
-    reviewerId: string | null;
-    note: string;
-    createdAt: string;
-  }>;
-};
-
-export type AssessmentAssignmentQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type AssessmentAssignmentQuery = {
-  assessmentAssignment: {
-    attemptId: string;
-    reviewerId: string | null;
-    reviewerName: string | null;
-    version: number;
-    history: Array<{
-      id: string;
-      assignedByUserId: string | null;
-      reviewerId: string | null;
-      note: string;
-      createdAt: string;
-    }>;
-  };
-  assessmentReviewers: Array<{ id: string; displayName: string }>;
-};
-
-export type AssignAssessmentMutationVariables = Exact<{
-  id: string | number;
-  reviewerId?: string | number | null | undefined;
-  version: number;
-  note: string;
-}>;
-
-export type AssignAssessmentMutation = {
-  assignAssessment: {
-    attemptId: string;
-    reviewerId: string | null;
-    reviewerName: string | null;
-    version: number;
-    history: Array<{
-      id: string;
-      assignedByUserId: string | null;
-      reviewerId: string | null;
-      note: string;
-      createdAt: string;
-    }>;
-  };
-};
 
 export type AdminBlogActionsQueryVariables = Exact<{
   page?: number | null | undefined;
@@ -3464,39 +2504,6 @@ export type ExamAttemptFieldsFragment = {
   }>;
 };
 
-export type StartFullTestPaperMutationVariables = Exact<{
-  sittingId: string | number;
-  onOpen?: Types.OpenAttemptChoice | null | undefined;
-}>;
-
-export type StartFullTestPaperMutation = {
-  startFullTestPaper: {
-    deadlineAt: string | null;
-    id: string;
-    examId: string;
-    status: Types.ExamAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    scoredAt: string | null;
-    rawScore: number | null;
-    maxRawScore: number;
-    scorePercentage: number | null;
-    convertedScore: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    resumed: boolean;
-    examTitle: string | null;
-    mode: Types.ExamAttemptMode;
-    timeLimitSeconds: number | null;
-    parts: Array<{
-      id: string;
-      sectionType: string | null;
-      title: string | null;
-    }>;
-  };
-};
-
 export type ActiveExamAttemptQueryVariables = Exact<{
   examId: string | number;
   mode: Types.ExamAttemptMode;
@@ -3676,6 +2683,7 @@ export type AttemptPaperQuery = {
             numberFrom: number;
             numberTo: number;
             choiceLimit: number;
+            taskType: Types.ExamTaskType | null;
             options: Array<{ id: string; content: string; orderNo: number }>;
           }>;
           setOptions: Array<{
@@ -3942,26 +2950,6 @@ export type ExamOutlineQuery = {
       }>;
     }>;
   };
-};
-
-export type IeltsFullTestCatalogueQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type IeltsFullTestCatalogueQuery = {
-  fullTests: Array<{
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-  }>;
-  myFullTestSittings: Array<{
-    id: string;
-    fullTestId: string;
-    status: Types.FullTestSittingStatus;
-    overallBand: number | null;
-    provisionalBand: number | null;
-  }>;
 };
 
 export type FlashcardSetFieldsFragment = {
@@ -4644,350 +3632,6 @@ export type UserWallQuery = {
   };
 };
 
-export type AdminFullTestFieldsFragment = {
-  id: string;
-  title: string;
-  description: string;
-  certificateVariant: Types.CertificateVariant;
-  examId: string;
-  writingTask1Id: string;
-  writingTask2Id: string;
-  speakingPart1Id: string;
-  speakingPart2Id: string;
-  speakingPart3Id: string;
-  status: Types.ExamStatus;
-  reviewNote: string | null;
-  publishedAt: string | null;
-  version: number;
-};
-
-export type AdminFullTestsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type AdminFullTestsQuery = {
-  adminFullTests: Array<{
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  }>;
-};
-
-export type FullTestComponentsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type FullTestComponentsQuery = {
-  papers: {
-    items: Array<{
-      id: string;
-      title: string;
-      certificateType: Types.CertificateType | null;
-      certificateVariant: Types.CertificateVariant | null;
-    }>;
-  };
-  writingTasks: {
-    items: Array<{
-      id: string;
-      title: string;
-      taskType: string;
-      certificateType: Types.CertificateType | null;
-      imageUrl: string | null;
-    }>;
-  };
-  speakingTasks: {
-    items: Array<{
-      id: string;
-      title: string;
-      taskType: string;
-      certificateType: Types.CertificateType | null;
-    }>;
-  };
-};
-
-export type SaveFullTestMutationVariables = Exact<{
-  id?: string | number | null | undefined;
-  input: Types.SaveFullTestInput;
-}>;
-
-export type SaveFullTestMutation = {
-  saveFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type SubmitFullTestForReviewMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type SubmitFullTestForReviewMutation = {
-  submitFullTestForReview: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type ApproveFullTestMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type ApproveFullTestMutation = {
-  approveFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type RejectFullTestMutationVariables = Exact<{
-  id: string | number;
-  note: string;
-}>;
-
-export type RejectFullTestMutation = {
-  rejectFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type ArchiveFullTestMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type ArchiveFullTestMutation = {
-  archiveFullTest: {
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-    status: Types.ExamStatus;
-    reviewNote: string | null;
-    publishedAt: string | null;
-    version: number;
-  };
-};
-
-export type FullTestSittingFieldsFragment = {
-  id: string;
-  fullTestId: string;
-  title: string;
-  status: Types.FullTestSittingStatus;
-  startedAt: string;
-  deadlineAt: string;
-  gradesDueAt: string;
-  completedAt: string | null;
-  examId: string;
-  examAttemptId: string | null;
-  listeningBand: number | null;
-  readingBand: number | null;
-  writingBand: number | null;
-  speakingBand: number | null;
-  provisionalBand: number | null;
-  overallBand: number | null;
-  bandRevision: number;
-  revisedAt: string | null;
-  parts: Array<{
-    slot: Types.FullTestSlot;
-    taskId: string;
-    attemptId: string | null;
-    grading: Types.FullTestPartGrading | null;
-  }>;
-};
-
-export type FullTestLibraryQueryVariables = Exact<{
-  page?: number | null | undefined;
-}>;
-
-export type FullTestLibraryQuery = {
-  fullTests: Array<{
-    id: string;
-    title: string;
-    description: string;
-    certificateVariant: Types.CertificateVariant;
-    examId: string;
-    writingTask1Id: string;
-    writingTask2Id: string;
-    speakingPart1Id: string;
-    speakingPart2Id: string;
-    speakingPart3Id: string;
-  }>;
-  myFullTestSittings: Array<{
-    id: string;
-    fullTestId: string;
-    title: string;
-    status: Types.FullTestSittingStatus;
-    startedAt: string;
-    deadlineAt: string;
-    gradesDueAt: string;
-    completedAt: string | null;
-    examId: string;
-    examAttemptId: string | null;
-    listeningBand: number | null;
-    readingBand: number | null;
-    writingBand: number | null;
-    speakingBand: number | null;
-    provisionalBand: number | null;
-    overallBand: number | null;
-    bandRevision: number;
-    revisedAt: string | null;
-    parts: Array<{
-      slot: Types.FullTestSlot;
-      taskId: string;
-      attemptId: string | null;
-      grading: Types.FullTestPartGrading | null;
-    }>;
-  }>;
-};
-
-export type StartFullTestAssessmentMutationVariables = Exact<{
-  sittingId: string | number;
-  slot: Types.FullTestSlot;
-  taskId: string | number;
-  contentType?: string | null | undefined;
-  contentLength?: number | null | undefined;
-}>;
-
-export type StartFullTestAssessmentMutation = {
-  startFullTestAssessment: { attemptId: string; uploadUrl: string | null };
-};
-
-export type FullTestSittingQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type FullTestSittingQuery = {
-  fullTestSitting: {
-    id: string;
-    fullTestId: string;
-    title: string;
-    status: Types.FullTestSittingStatus;
-    startedAt: string;
-    deadlineAt: string;
-    gradesDueAt: string;
-    completedAt: string | null;
-    examId: string;
-    examAttemptId: string | null;
-    listeningBand: number | null;
-    readingBand: number | null;
-    writingBand: number | null;
-    speakingBand: number | null;
-    provisionalBand: number | null;
-    overallBand: number | null;
-    bandRevision: number;
-    revisedAt: string | null;
-    parts: Array<{
-      slot: Types.FullTestSlot;
-      taskId: string;
-      attemptId: string | null;
-      grading: Types.FullTestPartGrading | null;
-    }>;
-  };
-};
-
-export type StartFullTestMutationVariables = Exact<{
-  fullTestId: string | number;
-}>;
-
-export type StartFullTestMutation = {
-  startFullTest: {
-    id: string;
-    fullTestId: string;
-    title: string;
-    status: Types.FullTestSittingStatus;
-    startedAt: string;
-    deadlineAt: string;
-    gradesDueAt: string;
-    completedAt: string | null;
-    examId: string;
-    examAttemptId: string | null;
-    listeningBand: number | null;
-    readingBand: number | null;
-    writingBand: number | null;
-    speakingBand: number | null;
-    provisionalBand: number | null;
-    overallBand: number | null;
-    bandRevision: number;
-    revisedAt: string | null;
-    parts: Array<{
-      slot: Types.FullTestSlot;
-      taskId: string;
-      attemptId: string | null;
-      grading: Types.FullTestPartGrading | null;
-    }>;
-  };
-};
-
-export type PlacementFullTestsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type PlacementFullTestsQuery = {
-  fullTests: Array<{
-    id: string;
-    certificateVariant: Types.CertificateVariant;
-  }>;
-};
-
 export type GenerationRequestFieldsFragment = {
   id: string;
   kind: Types.GenerationKind;
@@ -5000,8 +3644,6 @@ export type GenerationRequestFieldsFragment = {
   requestedByName: string | null;
   title: string | null;
   examId: string | null;
-  taskIds: Array<string>;
-  fullTestId: string | null;
   failureCode: string | null;
   failureMessage: string | null;
   lastProblems: Array<string>;
@@ -5031,8 +3673,6 @@ export type AdminGenerationQuery = {
       requestedByName: string | null;
       title: string | null;
       examId: string | null;
-      taskIds: Array<string>;
-      fullTestId: string | null;
       failureCode: string | null;
       failureMessage: string | null;
       lastProblems: Array<string>;
@@ -5068,8 +3708,6 @@ export type RequestGenerationMutation = {
     requestedByName: string | null;
     title: string | null;
     examId: string | null;
-    taskIds: Array<string>;
-    fullTestId: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     lastProblems: Array<string>;
@@ -5097,8 +3735,6 @@ export type ResumeGenerationMutation = {
     requestedByName: string | null;
     title: string | null;
     examId: string | null;
-    taskIds: Array<string>;
-    fullTestId: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     lastProblems: Array<string>;
@@ -5250,6 +3886,20 @@ export type CompleteOnboardingMutation = {
     dailyStudyMinutes: number | null;
     targetSkills: Array<Types.LearningSkill>;
     placementAttemptId: string | null;
+  };
+};
+
+export type PlacementIeltsPapersQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type PlacementIeltsPapersQuery = {
+  exams: {
+    items: Array<{
+      id: string;
+      certificateVariant: Types.CertificateVariant | null;
+      attemptStatus: Types.LearnerAttemptStatus;
+    }>;
   };
 };
 
@@ -5471,6 +4121,7 @@ export type DailyPathQuery = {
       kind: Types.DailyTaskKind;
       status: Types.DailyTaskStatus;
       targetId: string;
+      partId: string | null;
       title: string;
       order: number;
       unitsRemaining: number;
@@ -5766,6 +4417,7 @@ export type RoadmapFieldsFragment = {
       id: string;
       kind: Types.RoadmapContentKind;
       contentId: string;
+      examId: string | null;
       title: string;
       skill: string | null;
       required: boolean;
@@ -5779,7 +4431,6 @@ export type RoadmapFieldsFragment = {
       id: string;
       kind: Types.MilestoneKind;
       examId: string | null;
-      fullTestId: string | null;
       requiredScore: number | null;
       requiredLevel: Types.CefrLevel | null;
       status: Types.MilestoneStatus;
@@ -5794,23 +4445,17 @@ export type RoadmapFieldsFragment = {
 };
 
 export type LevelCheckFieldsFragment = {
-  id: string;
-  purpose: Types.LevelCheckPurpose;
-  status: Types.LevelCheckStatus;
-  milestoneId: string | null;
+  examAttemptId: string;
   examId: string;
-  speakingTaskId: string | null;
-  examAttemptId: string | null;
-  speakingAttemptId: string | null;
+  status: Types.LevelCheckStatus;
   speakingSkipped: boolean;
-  speakingFailed: boolean;
   vocabLevel: Types.CefrLevel | null;
   listeningLevel: Types.CefrLevel | null;
   speakingLevel: Types.CefrLevel | null;
-  resultLevel: Types.CefrLevel | null;
   provisionalLevel: Types.CefrLevel | null;
-  createdAt: string;
-  completedAt: string | null;
+  resultLevel: Types.CefrLevel | null;
+  startedAt: string;
+  scoredAt: string | null;
 };
 
 export type LearnerRoadmapQueryVariables = Exact<{ [key: string]: never }>;
@@ -5849,6 +4494,7 @@ export type LearnerRoadmapQuery = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5862,7 +4508,6 @@ export type LearnerRoadmapQuery = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5913,6 +4558,7 @@ export type CreateRoadmapMutation = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5926,7 +4572,6 @@ export type CreateRoadmapMutation = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -5984,6 +4629,7 @@ export type RecordMilestoneSittingMutation = {
         id: string;
         kind: Types.RoadmapContentKind;
         contentId: string;
+        examId: string | null;
         title: string;
         skill: string | null;
         required: boolean;
@@ -5997,7 +4643,6 @@ export type RecordMilestoneSittingMutation = {
         id: string;
         kind: Types.MilestoneKind;
         examId: string | null;
-        fullTestId: string | null;
         requiredScore: number | null;
         requiredLevel: Types.CefrLevel | null;
         status: Types.MilestoneStatus;
@@ -6016,77 +4661,24 @@ export type LatestLevelCheckQueryVariables = Exact<{ [key: string]: never }>;
 
 export type LatestLevelCheckQuery = {
   latestLevelCheck: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
+    examAttemptId: string;
     examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
+    status: Types.LevelCheckStatus;
     speakingSkipped: boolean;
-    speakingFailed: boolean;
     vocabLevel: Types.CefrLevel | null;
     listeningLevel: Types.CefrLevel | null;
     speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
     provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
+    resultLevel: Types.CefrLevel | null;
+    startedAt: string;
+    scoredAt: string | null;
   } | null;
 };
 
-export type StartLevelCheckMutationVariables = Exact<{
-  purpose: Types.LevelCheckPurpose;
-  milestoneId?: string | number | null | undefined;
-}>;
+export type StartLevelCheckMutationVariables = Exact<{ [key: string]: never }>;
 
 export type StartLevelCheckMutation = {
-  startLevelCheck: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
-    examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
-    speakingSkipped: boolean;
-    speakingFailed: boolean;
-    vocabLevel: Types.CefrLevel | null;
-    listeningLevel: Types.CefrLevel | null;
-    speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
-    provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
-  };
-};
-
-export type SkipLevelCheckSpeakingMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-export type SkipLevelCheckSpeakingMutation = {
-  skipLevelCheckSpeaking: {
-    id: string;
-    purpose: Types.LevelCheckPurpose;
-    status: Types.LevelCheckStatus;
-    milestoneId: string | null;
-    examId: string;
-    speakingTaskId: string | null;
-    examAttemptId: string | null;
-    speakingAttemptId: string | null;
-    speakingSkipped: boolean;
-    speakingFailed: boolean;
-    vocabLevel: Types.CefrLevel | null;
-    listeningLevel: Types.CefrLevel | null;
-    speakingLevel: Types.CefrLevel | null;
-    resultLevel: Types.CefrLevel | null;
-    provisionalLevel: Types.CefrLevel | null;
-    createdAt: string;
-    completedAt: string | null;
-  };
+  startLevelCheck: { examAttemptId: string; examId: string; resumed: boolean };
 };
 
 export type SupportTicketFieldsFragment = {
@@ -6423,111 +5015,6 @@ export type CurrentUserQuery = {
   };
 };
 
-export const LevelCheckWeightChangeFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<LevelCheckWeightChangeFieldsFragment, unknown>;
-export const LevelCheckWeightsFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightsFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeights" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "purposes" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "inForce" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "LevelCheckWeightChangeFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<LevelCheckWeightsFieldsFragment, unknown>;
 export const TutorMessageFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -6604,10 +5091,6 @@ export const TutorConversationSummaryFieldsFragmentDoc = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -6672,156 +5155,6 @@ export const TutorReportFieldsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<TutorReportFieldsFragment, unknown>;
-export const AssessmentTaskFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<AssessmentTaskFieldsFragment, unknown>;
-export const AssessmentAttemptFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<AssessmentAttemptFieldsFragment, unknown>;
-export const AssessmentAssignmentFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAssignmentFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAssignment" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewerName" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "assignedByUserId" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-                { kind: "Field", name: { kind: "Name", value: "note" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<AssessmentAssignmentFieldsFragment, unknown>;
 export const BlogAuthorFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -7990,90 +6323,6 @@ export const RelationshipFieldsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<RelationshipFieldsFragment, unknown>;
-export const AdminFullTestFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<AdminFullTestFieldsFragment, unknown>;
-export const FullTestSittingFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "FullTestSittingFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTestSitting" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "deadlineAt" } },
-          { kind: "Field", name: { kind: "Name", value: "gradesDueAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "parts" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "slot" } },
-                { kind: "Field", name: { kind: "Name", value: "taskId" } },
-                { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-                { kind: "Field", name: { kind: "Name", value: "grading" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "listeningBand" } },
-          { kind: "Field", name: { kind: "Name", value: "readingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "writingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalBand" } },
-          { kind: "Field", name: { kind: "Name", value: "overallBand" } },
-          { kind: "Field", name: { kind: "Name", value: "bandRevision" } },
-          { kind: "Field", name: { kind: "Name", value: "revisedAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<FullTestSittingFieldsFragment, unknown>;
 export const GenerationRequestFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -8098,8 +6347,6 @@ export const GenerationRequestFieldsFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -8411,6 +6658,10 @@ export const RoadmapFieldsFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -8448,10 +6699,6 @@ export const RoadmapFieldsFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -8517,23 +6764,17 @@ export const LevelCheckFieldsFragmentDoc = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
+          { kind: "Field", name: { kind: "Name", value: "examId" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
           { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
           { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
           { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
           { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
+          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "scoredAt" } },
         ],
       },
     },
@@ -8937,242 +7178,6 @@ export const AdminOverviewDocument = {
     },
   ],
 } as unknown as DocumentNode<AdminOverviewQuery, AdminOverviewQueryVariables>;
-export const AdminLevelCheckWeightsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AdminLevelCheckWeights" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "levelCheckWeights" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightsFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightsFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeights" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "purposes" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "inForce" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "LevelCheckWeightChangeFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AdminLevelCheckWeightsQuery,
-  AdminLevelCheckWeightsQueryVariables
->;
-export const SetLevelCheckWeightDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SetLevelCheckWeight" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LevelCheckWeightInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "setLevelCheckWeight" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightsFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeightChange" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabulary" } },
-          { kind: "Field", name: { kind: "Name", value: "listening" } },
-          { kind: "Field", name: { kind: "Name", value: "speaking" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effectiveFrom" } },
-          { kind: "Field", name: { kind: "Name", value: "changedBy" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckWeightsFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheckWeights" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "purposes" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "purposeCode" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "inForce" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "LevelCheckWeightChangeFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckWeightChangeFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SetLevelCheckWeightMutation,
-  SetLevelCheckWeightMutationVariables
->;
 export const TutorConversationDocument = {
   kind: "Document",
   definitions: [
@@ -9267,10 +7272,6 @@ export const TutorConversationDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -9405,14 +7406,6 @@ export const SendTutorMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
             name: { kind: "Name", value: "examAttemptId" },
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
@@ -9499,14 +7492,6 @@ export const SendTutorMessageDocument = {
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "assessmentAttemptId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "assessmentAttemptId" },
-                },
-              },
-              {
-                kind: "Argument",
                 name: { kind: "Name", value: "examAttemptId" },
                 value: {
                   kind: "Variable",
@@ -9583,10 +7568,6 @@ export const SendTutorMessageDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -9714,10 +7695,6 @@ export const ArchiveTutorConversationDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -10033,10 +8010,6 @@ export const TutorHistoryDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -10170,10 +8143,6 @@ export const TutorMessagesDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -10438,10 +8407,6 @@ export const TutorReceiptDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -10629,10 +8594,6 @@ export const RetryTutorReplyDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -10823,10 +8784,6 @@ export const RegenerateTutorReplyDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -11072,10 +9029,6 @@ export const RestoreTutorConversationDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -11180,10 +9133,6 @@ export const RenameTutorConversationDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -12271,10 +10220,6 @@ export const SelectTutorReplyDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -12503,10 +10448,6 @@ export const BranchTutorConversationDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -12857,10 +10798,6 @@ export const SummarizeTutorConversationDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttemptId" },
-          },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -12960,2837 +10897,6 @@ export const ClearTutorMemoryDocument = {
 } as unknown as DocumentNode<
   ClearTutorMemoryMutation,
   ClearTutorMemoryMutationVariables
->;
-export const AssessmentWorkloadDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentWorkload" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentWorkload" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "drafts" } },
-                { kind: "Field", name: { kind: "Name", value: "rejected" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "pendingReview" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "published" } },
-                { kind: "Field", name: { kind: "Name", value: "needsReview" } },
-                { kind: "Field", name: { kind: "Name", value: "failed" } },
-                { kind: "Field", name: { kind: "Name", value: "completed" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentWorkloadQuery,
-  AssessmentWorkloadQueryVariables
->;
-export const AssessmentAuthoringTaskDetailDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentAuthoringTaskDetail" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authoringAssessmentTask" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentAuthoringTaskDetailQuery,
-  AssessmentAuthoringTaskDetailQueryVariables
->;
-export const AssessmentReviewsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentReviews" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentReviews" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "reviewerName" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "previousReport" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "report" } },
-                { kind: "Field", name: { kind: "Name", value: "note" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentReviewsQuery,
-  AssessmentReviewsQueryVariables
->;
-export const AssessmentCatalogDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentCatalog" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "skill" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentSkill" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentCapabilities" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "automaticWriting" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "automaticSpeaking" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "humanReview" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentTasks" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "skill" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "skill" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "AssessmentTaskFields" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentCatalogQuery,
-  AssessmentCatalogQueryVariables
->;
-export const AssessmentTaskDetailDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentTaskDetail" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentTask" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentCapabilities" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "automaticWriting" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "automaticSpeaking" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "humanReview" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentTaskDetailQuery,
-  AssessmentTaskDetailQueryVariables
->;
-export const AssessmentAttemptDetailDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentAttemptDetail" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAttempt" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentAttemptDetailQuery,
-  AssessmentAttemptDetailQueryVariables
->;
-export const AssessmentHistoryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentHistory" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "taskId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "skill" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentSkill" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "status" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentAttemptStatus" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "title" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentHistory" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "taskId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "taskId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "skill" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "skill" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "status" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "title" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "title" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "AssessmentAttemptFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentHistoryQuery,
-  AssessmentHistoryQueryVariables
->;
-export const AssessmentAuthoringDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentAuthoring" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "skill" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentSkill" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "status" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentTaskStatus" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authoringAssessmentTasks" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "skill" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "skill" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "status" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "AssessmentTaskFields" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentAuthoringQuery,
-  AssessmentAuthoringQueryVariables
->;
-export const AssessmentReviewQueueDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentReviewQueue" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "status" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentAttemptStatus" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "skill" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "AssessmentSkill" },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "term" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "oldest" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentSubmissions" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "status" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "skill" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "skill" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "term" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "term" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "oldest" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "oldest" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "skill" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "status" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "submittedAt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "version" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "learnerId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "learnerName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "task" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "id" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "title" },
-                            },
-                          ],
-                        },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentReviewQueueQuery,
-  AssessmentReviewQueueQueryVariables
->;
-export const AssessmentSubmissionDetailDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentSubmissionDetail" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentSubmission" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentSubmissionDetailQuery,
-  AssessmentSubmissionDetailQueryVariables
->;
-export const AssessmentStartDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentStart" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "taskId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "clientKey" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "contentType" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "contentLength" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "startAssessment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "taskId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "taskId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "clientKey" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "clientKey" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "contentType" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "contentType" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "contentLength" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "contentLength" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "attempt" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: {
-                          kind: "Name",
-                          value: "AssessmentAttemptFields",
-                        },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "uploadUrl" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentStartMutation,
-  AssessmentStartMutationVariables
->;
-export const AssessmentSaveDraftDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentSaveDraft" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "answerText" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "version" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "saveAssessmentDraft" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "answerText" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "answerText" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "version" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "version" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentSaveDraftMutation,
-  AssessmentSaveDraftMutationVariables
->;
-export const AssessmentSubmitDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentSubmit" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "submitAssessment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentSubmitMutation,
-  AssessmentSubmitMutationVariables
->;
-export const AssessmentRetryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentRetry" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "retryAssessment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentRetryMutation,
-  AssessmentRetryMutationVariables
->;
-export const AssessmentRequestReviewDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentRequestReview" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "requestAssessmentReview" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentRequestReviewMutation,
-  AssessmentRequestReviewMutationVariables
->;
-export const AssessmentCreateTaskDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentCreateTask" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "AssessmentTaskInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "createAssessmentTask" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentCreateTaskMutation,
-  AssessmentCreateTaskMutationVariables
->;
-export const AssessmentEditTaskDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentEditTask" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "version" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "AssessmentTaskInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "editAssessmentTask" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "version" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "version" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentEditTaskMutation,
-  AssessmentEditTaskMutationVariables
->;
-export const AssessmentTransitionTaskDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentTransitionTask" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "action" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "note" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "transitionAssessmentTask" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "action" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "action" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "note" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "note" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentTransitionTaskMutation,
-  AssessmentTransitionTaskMutationVariables
->;
-export const AssessmentGradeDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentGrade" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "report" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "note" } },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "transcript" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "version" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "gradeAssessment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "report" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "report" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "note" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "note" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "transcript" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "transcript" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "version" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "version" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "taskId" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "task" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "answerText" } },
-          { kind: "Field", name: { kind: "Name", value: "audioUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "recognizedText" } },
-          { kind: "Field", name: { kind: "Name", value: "report" } },
-          { kind: "Field", name: { kind: "Name", value: "source" } },
-          { kind: "Field", name: { kind: "Name", value: "errorCode" } },
-          { kind: "Field", name: { kind: "Name", value: "wordCount" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "assessedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerId" } },
-          { kind: "Field", name: { kind: "Name", value: "learnerName" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentGradeMutation,
-  AssessmentGradeMutationVariables
->;
-export const AssessmentNotificationsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentNotifications" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentNotifications" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "attemptId" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
-                      { kind: "Field", name: { kind: "Name", value: "skill" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "version" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "assessedAt" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentNotificationsQuery,
-  AssessmentNotificationsQueryVariables
->;
-export const AssessmentReadResultDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentReadResult" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "version" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "readAssessmentResult" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "version" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "version" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentReadResultMutation,
-  AssessmentReadResultMutationVariables
->;
-export const AssessmentRemoveTaskImageDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssessmentRemoveTaskImage" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "removeAssessmentTaskImage" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentTaskFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentTaskFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentTask" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "skill" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "taskType" } },
-          { kind: "Field", name: { kind: "Name", value: "instructions" } },
-          { kind: "Field", name: { kind: "Name", value: "rubricNotes" } },
-          { kind: "Field", name: { kind: "Name", value: "sampleAnswer" } },
-          { kind: "Field", name: { kind: "Name", value: "minimumWords" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "certificateType" } },
-          { kind: "Field", name: { kind: "Name", value: "imageUrl" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentRemoveTaskImageMutation,
-  AssessmentRemoveTaskImageMutationVariables
->;
-export const AssessmentAssignmentDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AssessmentAssignment" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentAssignment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAssignmentFields" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assessmentReviewers" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAssignmentFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAssignment" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewerName" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "assignedByUserId" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-                { kind: "Field", name: { kind: "Name", value: "note" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssessmentAssignmentQuery,
-  AssessmentAssignmentQueryVariables
->;
-export const AssignAssessmentDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "AssignAssessment" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "reviewerId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "version" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "note" } },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "assignAssessment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "reviewerId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "reviewerId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "version" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "version" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "note" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "note" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AssessmentAssignmentFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AssessmentAssignmentFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "AssessmentAssignment" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewerName" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "history" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "assignedByUserId" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "reviewerId" } },
-                { kind: "Field", name: { kind: "Name", value: "note" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AssignAssessmentMutation,
-  AssignAssessmentMutationVariables
 >;
 export const AdminBlogActionsDocument = {
   kind: "Document",
@@ -21706,125 +16812,6 @@ export const RejectExamDocument = {
     },
   ],
 } as unknown as DocumentNode<RejectExamMutation, RejectExamMutationVariables>;
-export const StartFullTestPaperDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "StartFullTestPaper" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "sittingId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "onOpen" },
-          },
-          type: {
-            kind: "NamedType",
-            name: { kind: "Name", value: "OpenAttemptChoice" },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "startFullTestPaper" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "sittingId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "sittingId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "onOpen" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "onOpen" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "ExamAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "ExamAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "ExamAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "deadlineAt" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "scoredAt" } },
-          { kind: "Field", name: { kind: "Name", value: "rawScore" } },
-          { kind: "Field", name: { kind: "Name", value: "maxRawScore" } },
-          { kind: "Field", name: { kind: "Name", value: "scorePercentage" } },
-          { kind: "Field", name: { kind: "Name", value: "convertedScore" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "correctAnswerCount" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "resumed" } },
-          { kind: "Field", name: { kind: "Name", value: "examTitle" } },
-          { kind: "Field", name: { kind: "Name", value: "mode" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "parts" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                { kind: "Field", name: { kind: "Name", value: "sectionType" } },
-                { kind: "Field", name: { kind: "Name", value: "title" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  StartFullTestPaperMutation,
-  StartFullTestPaperMutationVariables
->;
 export const ActiveExamAttemptDocument = {
   kind: "Document",
   definitions: [
@@ -22491,6 +17478,13 @@ export const AttemptPaperDocument = {
                                           name: {
                                             kind: "Name",
                                             value: "choiceLimit",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "taskType",
                                           },
                                         },
                                         {
@@ -23577,69 +18571,6 @@ export const ExamOutlineDocument = {
     },
   ],
 } as unknown as DocumentNode<ExamOutlineQuery, ExamOutlineQueryVariables>;
-export const IeltsFullTestCatalogueDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "IeltsFullTestCatalogue" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "fullTests" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                { kind: "Field", name: { kind: "Name", value: "title" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "certificateVariant" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "myFullTestSittings" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: { kind: "IntValue", value: "0" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: { kind: "IntValue", value: "50" },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
-                { kind: "Field", name: { kind: "Name", value: "status" } },
-                { kind: "Field", name: { kind: "Name", value: "overallBand" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "provisionalBand" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  IeltsFullTestCatalogueQuery,
-  IeltsFullTestCatalogueQueryVariables
->;
 export const FlashcardSetsDocument = {
   kind: "Document",
   definitions: [
@@ -26295,1164 +21226,6 @@ export const UserWallDocument = {
     },
   ],
 } as unknown as DocumentNode<UserWallQuery, UserWallQueryVariables>;
-export const AdminFullTestsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "AdminFullTests" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "adminFullTests" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AdminFullTestFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<AdminFullTestsQuery, AdminFullTestsQueryVariables>;
-export const FullTestComponentsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "FullTestComponents" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "papers" },
-            name: { kind: "Name", value: "adminExams" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: { kind: "EnumValue", value: "PUBLISHED" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "examType" },
-                value: { kind: "EnumValue", value: "MOCK" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: { kind: "IntValue", value: "0" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: { kind: "IntValue", value: "100" },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "certificateType" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "certificateVariant" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "writingTasks" },
-            name: { kind: "Name", value: "authoringAssessmentTasks" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "skill" },
-                value: { kind: "EnumValue", value: "WRITING" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: { kind: "EnumValue", value: "PUBLISHED" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: { kind: "IntValue", value: "0" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: { kind: "IntValue", value: "100" },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "taskType" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "certificateType" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "imageUrl" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "speakingTasks" },
-            name: { kind: "Name", value: "authoringAssessmentTasks" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "skill" },
-                value: { kind: "EnumValue", value: "SPEAKING" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: { kind: "EnumValue", value: "PUBLISHED" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: { kind: "IntValue", value: "0" },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: { kind: "IntValue", value: "100" },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "taskType" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "certificateType" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  FullTestComponentsQuery,
-  FullTestComponentsQueryVariables
->;
-export const SaveFullTestDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SaveFullTest" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "SaveFullTestInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "saveFullTest" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AdminFullTestFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SaveFullTestMutation,
-  SaveFullTestMutationVariables
->;
-export const SubmitFullTestForReviewDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SubmitFullTestForReview" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "submitFullTestForReview" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AdminFullTestFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SubmitFullTestForReviewMutation,
-  SubmitFullTestForReviewMutationVariables
->;
-export const ApproveFullTestDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "ApproveFullTest" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "approveFullTest" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AdminFullTestFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  ApproveFullTestMutation,
-  ApproveFullTestMutationVariables
->;
-export const RejectFullTestDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "RejectFullTest" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "note" } },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "rejectFullTest" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "note" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "note" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AdminFullTestFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  RejectFullTestMutation,
-  RejectFullTestMutationVariables
->;
-export const ArchiveFullTestDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "ArchiveFullTest" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "archiveFullTest" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "AdminFullTestFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "AdminFullTestFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTest" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "certificateVariant" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "writingTask2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart1Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart2Id" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingPart3Id" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "reviewNote" } },
-          { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "version" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  ArchiveFullTestMutation,
-  ArchiveFullTestMutationVariables
->;
-export const FullTestLibraryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "FullTestLibrary" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          defaultValue: { kind: "IntValue", value: "0" },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "fullTests" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                { kind: "Field", name: { kind: "Name", value: "title" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "certificateVariant" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "examId" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "writingTask1Id" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "writingTask2Id" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "speakingPart1Id" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "speakingPart2Id" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "speakingPart3Id" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "myFullTestSittings" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: { kind: "IntValue", value: "20" },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "FullTestSittingFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "FullTestSittingFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTestSitting" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "deadlineAt" } },
-          { kind: "Field", name: { kind: "Name", value: "gradesDueAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "parts" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "slot" } },
-                { kind: "Field", name: { kind: "Name", value: "taskId" } },
-                { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-                { kind: "Field", name: { kind: "Name", value: "grading" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "listeningBand" } },
-          { kind: "Field", name: { kind: "Name", value: "readingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "writingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalBand" } },
-          { kind: "Field", name: { kind: "Name", value: "overallBand" } },
-          { kind: "Field", name: { kind: "Name", value: "bandRevision" } },
-          { kind: "Field", name: { kind: "Name", value: "revisedAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  FullTestLibraryQuery,
-  FullTestLibraryQueryVariables
->;
-export const StartFullTestAssessmentDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "StartFullTestAssessment" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "sittingId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "slot" } },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "FullTestSlot" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "taskId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "contentType" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "contentLength" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "startFullTestAssessment" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "sittingId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "sittingId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "slot" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "slot" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "taskId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "taskId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "contentType" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "contentType" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "contentLength" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "contentLength" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-                { kind: "Field", name: { kind: "Name", value: "uploadUrl" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  StartFullTestAssessmentMutation,
-  StartFullTestAssessmentMutationVariables
->;
-export const FullTestSittingDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "FullTestSitting" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "fullTestSitting" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "FullTestSittingFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "FullTestSittingFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTestSitting" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "deadlineAt" } },
-          { kind: "Field", name: { kind: "Name", value: "gradesDueAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "parts" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "slot" } },
-                { kind: "Field", name: { kind: "Name", value: "taskId" } },
-                { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-                { kind: "Field", name: { kind: "Name", value: "grading" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "listeningBand" } },
-          { kind: "Field", name: { kind: "Name", value: "readingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "writingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalBand" } },
-          { kind: "Field", name: { kind: "Name", value: "overallBand" } },
-          { kind: "Field", name: { kind: "Name", value: "bandRevision" } },
-          { kind: "Field", name: { kind: "Name", value: "revisedAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  FullTestSittingQuery,
-  FullTestSittingQueryVariables
->;
-export const StartFullTestDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "StartFullTest" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "fullTestId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "startFullTest" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "fullTestId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "fullTestId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "FullTestSittingFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "FullTestSittingFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "FullTestSitting" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "deadlineAt" } },
-          { kind: "Field", name: { kind: "Name", value: "gradesDueAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "parts" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "slot" } },
-                { kind: "Field", name: { kind: "Name", value: "taskId" } },
-                { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-                { kind: "Field", name: { kind: "Name", value: "grading" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "listeningBand" } },
-          { kind: "Field", name: { kind: "Name", value: "readingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "writingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingBand" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalBand" } },
-          { kind: "Field", name: { kind: "Name", value: "overallBand" } },
-          { kind: "Field", name: { kind: "Name", value: "bandRevision" } },
-          { kind: "Field", name: { kind: "Name", value: "revisedAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  StartFullTestMutation,
-  StartFullTestMutationVariables
->;
-export const PlacementFullTestsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "PlacementFullTests" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "fullTests" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "certificateVariant" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  PlacementFullTestsQuery,
-  PlacementFullTestsQueryVariables
->;
 export const AdminGenerationDocument = {
   kind: "Document",
   definitions: [
@@ -27549,8 +21322,6 @@ export const AdminGenerationDocument = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -27652,8 +21423,6 @@ export const RequestGenerationDocument = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -27736,8 +21505,6 @@ export const ResumeGenerationDocument = {
           { kind: "Field", name: { kind: "Name", value: "requestedByName" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "taskIds" } },
-          { kind: "Field", name: { kind: "Name", value: "fullTestId" } },
           { kind: "Field", name: { kind: "Name", value: "failureCode" } },
           { kind: "Field", name: { kind: "Name", value: "failureMessage" } },
           { kind: "Field", name: { kind: "Name", value: "lastProblems" } },
@@ -28326,6 +22093,78 @@ export const CompleteOnboardingDocument = {
 } as unknown as DocumentNode<
   CompleteOnboardingMutation,
   CompleteOnboardingMutationVariables
+>;
+export const PlacementIeltsPapersDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "PlacementIeltsPapers" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "exams" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "examType" },
+                value: { kind: "EnumValue", value: "MOCK" },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "certificateType" },
+                value: { kind: "EnumValue", value: "IELTS" },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "sortBy" },
+                value: { kind: "EnumValue", value: "NEWEST" },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "page" },
+                value: { kind: "IntValue", value: "0" },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "size" },
+                value: { kind: "IntValue", value: "20" },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "certificateVariant" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "attemptStatus" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PlacementIeltsPapersQuery,
+  PlacementIeltsPapersQueryVariables
 >;
 export const SpeakingPromptsDocument = {
   kind: "Document",
@@ -29028,6 +22867,10 @@ export const DailyPathDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "targetId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "partId" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "order" } },
@@ -29984,6 +23827,10 @@ export const LearnerRoadmapDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -30021,10 +23868,6 @@ export const LearnerRoadmapDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -30161,6 +24004,10 @@ export const CreateRoadmapDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -30198,10 +24045,6 @@ export const CreateRoadmapDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -30402,6 +24245,10 @@ export const RecordMilestoneSittingDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "contentId" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "examId" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "skill" } },
                       {
@@ -30439,10 +24286,6 @@ export const RecordMilestoneSittingDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "examId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "fullTestId" },
                       },
                       {
                         kind: "Field",
@@ -30534,23 +24377,17 @@ export const LatestLevelCheckDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
+          { kind: "Field", name: { kind: "Name", value: "examId" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
           { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
           { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
           { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
           { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
+          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "scoredAt" } },
         ],
       },
     },
@@ -30566,94 +24403,24 @@ export const StartLevelCheckDocument = {
       kind: "OperationDefinition",
       operation: "mutation",
       name: { kind: "Name", value: "StartLevelCheck" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "purpose" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LevelCheckPurpose" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "milestoneId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "startLevelCheck" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "purpose" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "purpose" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "milestoneId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "milestoneId" },
-                },
-              },
-            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckFields" },
+                  kind: "Field",
+                  name: { kind: "Name", value: "examAttemptId" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "examId" } },
+                { kind: "Field", name: { kind: "Name", value: "resumed" } },
               ],
             },
           },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheck" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
         ],
       },
     },
@@ -30661,87 +24428,6 @@ export const StartLevelCheckDocument = {
 } as unknown as DocumentNode<
   StartLevelCheckMutation,
   StartLevelCheckMutationVariables
->;
-export const SkipLevelCheckSpeakingDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SkipLevelCheckSpeaking" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "skipLevelCheckSpeaking" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "LevelCheckFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "LevelCheckFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "LevelCheck" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "purpose" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "milestoneId" } },
-          { kind: "Field", name: { kind: "Name", value: "examId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingTaskId" } },
-          { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingSkipped" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingFailed" } },
-          { kind: "Field", name: { kind: "Name", value: "vocabLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "listeningLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "speakingLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "resultLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "provisionalLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "completedAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SkipLevelCheckSpeakingMutation,
-  SkipLevelCheckSpeakingMutationVariables
 >;
 export const MySupportTicketsDocument = {
   kind: "Document",

@@ -67,6 +67,81 @@ describe("ExamTree", () => {
     expect(question?.acceptedAnswers).toHaveLength(1);
   });
 
+  it("only offers a Writing section the written response, and asks for its task type", async () => {
+    const writing: ExamSection[] = normalizeExam([
+      {
+        ...newSection([newSection([]), newSection([newSection([])])]),
+        parts: [
+          {
+            ...blankPart(),
+            title: "Task",
+            questionSets: [
+              {
+                ...blankPart().questionSets[0]!,
+                questions: [blankQuestion("WRITING")],
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    await render(
+      <ExamTree
+        sections={writing}
+        change={jest.fn()}
+        errors={{
+          "content.sections[0].parts[0].questionSets[0].questions[0].taskType":
+            "Chọn Task 1 hoặc Task 2 cho bài viết.",
+          "content.sections[0].timeLimitSeconds":
+            "Phần Writing/Speaking cần thời gian riêng (giây).",
+        }}
+      />,
+    );
+    expect(screen.getByText("Bài viết tự luận")).toBeTruthy();
+    expect(screen.queryByText("Điền từ")).toBeNull();
+    expect(screen.queryByText("Trả lời bằng ghi âm")).toBeNull();
+    expect(screen.getByText("Task 1 (mô tả biểu đồ, thư)")).toBeTruthy();
+    expect(screen.getByText("Task 2 (bài luận)")).toBeTruthy();
+    expect(screen.getByText("Số từ tối thiểu (tùy chọn, 1–1000)")).toBeTruthy();
+    expect(
+      screen.getByText("Chọn Task 1 hoặc Task 2 cho bài viết."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Phần Writing\/Speaking cần thời gian riêng/),
+    ).toBeTruthy();
+  });
+
+  it("picks the task type of a spoken response without a word minimum", async () => {
+    const change = jest.fn();
+    const speaking: ExamSection[] = normalizeExam([
+      {
+        ...newSection([newSection([]), newSection([newSection([])])]),
+        sectionType: "SPEAKING",
+        parts: [
+          {
+            ...blankPart(),
+            title: "Interview",
+            questionSets: [
+              {
+                ...blankPart().questionSets[0]!,
+                questions: [blankQuestion("SPEAKING")],
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    await render(<ExamTree sections={speaking} change={change} errors={{}} />);
+    expect(screen.queryByText(/Số từ tối thiểu/)).toBeNull();
+
+    await fireEvent.press(screen.getByText("Part 2 (bài nói dài)"));
+
+    const [sections] = change.mock.calls[0] as [ExamSection[]];
+    expect(sections[0]?.parts[0]?.questionSets[0]?.questions[0]?.taskType).toBe(
+      "PART_2",
+    );
+  });
+
   it("shows a field's error from validation", async () => {
     await render(
       <ExamTree

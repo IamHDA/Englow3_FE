@@ -5,8 +5,8 @@ export { ExamOverviewSkeleton } from "./components/blocks/ExamOverview/ExamOverv
 export { AdminExamListView } from "./components/views/AdminExamListView";
 export { AdminExamTableSkeleton } from "./components/blocks/AdminExamTable/AdminExamTableSkeleton";
 export { RejectExamModal } from "./components/blocks/RejectExamModal";
-export { EXAM_STATUS_COLORS, EXAM_STATUS_LABELS } from "./constants/adminExams";
 export {
-  FULL_TEST_SITTING_PARAM,
-  paperForFullTestPath,
-} from "./constants/fullTestLink";
+  ADMIN_EXAM_GENERIC_ERROR,
+  EXAM_STATUS_COLORS,
+  EXAM_STATUS_LABELS,
+} from "./constants/adminExams";

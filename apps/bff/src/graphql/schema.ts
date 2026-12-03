@@ -1,8 +1,6 @@
 import { supportTypeDefs } from "../modules/support/support.typeDefs.js";
 import { supportResolvers } from "../modules/support/support.resolvers.js";
 import { dateScalar, dateTimeScalar } from "./scalars.js";
-import { assessmentResolvers } from "../modules/assessment/assessment.resolvers.js";
-import { assessmentTypeDefs } from "../modules/assessment/assessment.typeDefs.js";
 import { blogResolvers } from "../modules/blog/blog.resolvers.js";
 import { blogTypeDefs } from "../modules/blog/blog.typeDefs.js";
 import { chatResolvers } from "../modules/chat/chat.resolvers.js";
@@ -13,8 +11,6 @@ import { dictationResolvers } from "../modules/dictation/dictation.resolvers.js"
 import { dictationTypeDefs } from "../modules/dictation/dictation.typeDefs.js";
 import { examResolvers } from "../modules/exam/exam.resolvers.js";
 import { examTypeDefs } from "../modules/exam/exam.typeDefs.js";
-import { fullTestResolvers } from "../modules/fullTest/fullTest.resolvers.js";
-import { fullTestTypeDefs } from "../modules/fullTest/fullTest.typeDefs.js";
 import { generationResolvers } from "../modules/generation/generation.resolvers.js";
 import { generationTypeDefs } from "../modules/generation/generation.typeDefs.js";
 import { flashcardResolvers } from "../modules/flashcard/flashcard.resolvers.js";
@@ -54,7 +50,6 @@ const rootTypeDefs = /* GraphQL */ `
 export const typeDefs = [
   rootTypeDefs,
   supportTypeDefs,
-  assessmentTypeDefs,
   // Declares UserWall, which userTypeDefs extends with the profile.
   friendshipTypeDefs,
   // Extends UserWall with the owner's posts.
@@ -63,7 +58,6 @@ export const typeDefs = [
   userTypeDefs,
   onboardingTypeDefs,
   examTypeDefs,
-  fullTestTypeDefs,
   generationTypeDefs,
   flashcardTypeDefs,
   quizTypeDefs,
@@ -82,14 +76,12 @@ export const resolvers = {
   Query: {
     health: () => "ok",
     ...supportResolvers.Query,
-    ...assessmentResolvers.Query,
     ...userResolvers.Query,
     ...friendshipResolvers.Query,
     ...blogResolvers.Query,
     ...chatResolvers.Query,
     ...onboardingResolvers.Query,
     ...examResolvers.Query,
-    ...fullTestResolvers.Query,
     ...generationResolvers.Query,
     ...flashcardResolvers.Query,
     ...quizResolvers.Query,
@@ -103,14 +95,12 @@ export const resolvers = {
   },
   Mutation: {
     ...supportResolvers.Mutation,
-    ...assessmentResolvers.Mutation,
     ...userResolvers.Mutation,
     ...friendshipResolvers.Mutation,
     ...blogResolvers.Mutation,
     ...chatResolvers.Mutation,
     ...onboardingResolvers.Mutation,
     ...examResolvers.Mutation,
-    ...fullTestResolvers.Mutation,
     ...generationResolvers.Mutation,
     ...flashcardResolvers.Mutation,
     ...quizResolvers.Mutation,

@@ -2,13 +2,9 @@ import { Stack, router, type Href } from "expo-router";
 import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import {
-  useAdminOverviewQuery,
-  useAssessmentWorkloadQuery,
-} from "@/lib/graphql/generated";
+import { useAdminOverviewQuery } from "@/lib/graphql/generated";
 import {
   AppText,
-  Badge,
   Card,
   ListItem,
   Row,
@@ -33,24 +29,6 @@ const ENTRIES: Entry[] = [
     subtitle: "Writing/Speaking theo section, phân công và lịch sử sửa điểm",
     icon: "school-outline",
     href: "/admin/gradings",
-  },
-  {
-    title: "Chấm bài Nói & Viết",
-    subtitle: "Hàng chờ giáo viên chấm",
-    icon: "school-outline",
-    href: "/admin/assessments",
-  },
-  {
-    title: "Đề Nói & Viết",
-    subtitle: "Soạn, gửi duyệt, xuất bản",
-    icon: "reader-outline",
-    href: "/admin/assessments/tasks",
-  },
-  {
-    title: "IELTS Full Test",
-    subtitle: "Ghép đề Listening + Reading với 5 đề Nói/Viết",
-    icon: "trophy-outline",
-    href: "/admin/full-tests",
   },
   {
     title: "Tạo đề bằng AI",
@@ -83,13 +61,6 @@ const ENTRIES: Entry[] = [
     href: "/admin/content",
   },
   {
-    title: "Trọng số kiểm tra trình độ",
-    subtitle: "Theo mục tiêu học",
-    icon: "options-outline",
-    href: "/admin/level-check-weights",
-    adminOnly: true,
-  },
-  {
     title: "Quy đổi điểm TOEIC",
     subtitle: "Bảng điểm theo ngày hiệu lực",
     icon: "swap-horizontal-outline",
@@ -115,9 +86,6 @@ const ENTRIES: Entry[] = [
 export default function AdminHomeScreen() {
   const { me } = useAuth();
   const overview = useAdminOverviewQuery({ fetchPolicy: "cache-and-network" });
-  const workload = useAssessmentWorkloadQuery({
-    fetchPolicy: "cache-and-network",
-  });
   const admin = me?.role === "ADMIN";
 
   return (
@@ -125,7 +93,6 @@ export default function AdminHomeScreen() {
       refreshing={overview.loading && Boolean(overview.data)}
       onRefresh={() => {
         void overview.refetch();
-        void workload.refetch();
       }}
     >
       <Stack.Screen options={{ title: "Quản trị" }} />
@@ -169,16 +136,6 @@ export default function AdminHomeScreen() {
             icon={entry.icon}
             title={entry.title}
             subtitle={entry.subtitle}
-            right={
-              entry.href === "/admin/assessments" &&
-              workload.data &&
-              workload.data.assessmentWorkload.needsReview > 0 ? (
-                <Badge
-                  label={String(workload.data.assessmentWorkload.needsReview)}
-                  tone="accent"
-                />
-              ) : undefined
-            }
             onPress={() => entry.href && router.push(entry.href)}
           />
         ))}

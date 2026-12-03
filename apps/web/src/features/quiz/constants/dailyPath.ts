@@ -2,6 +2,20 @@ import {
   DailyQuestKind,
   DailyTaskKind,
 } from "@/lib/graphql/generated/schemaTypes";
+import {
+  paperPartPracticePath,
+  paperPath,
+} from "@/shared/constants/examNavigation";
+
+/**
+ * What identifies a task's destination. Two Writing or Speaking tasks can be
+ * parts of the same paper, so `targetId` alone does not tell them apart.
+ */
+export type TaskTarget = { targetId: string; partId?: string | null };
+
+/** A stable list key: kind, target and part together. */
+export const taskKey = (task: TaskTarget & { kind: DailyTaskKind }) =>
+  `${task.kind}:${task.targetId}:${task.partId ?? ""}`;
 
 /**
  * Chữ nghĩa của lộ trình. Backend trả về kiểu việc và các con số, không trả câu
@@ -27,17 +41,26 @@ export const TASK_KIND_LABELS: Record<
   [DailyTaskKind.MILESTONE]: { vi: "Kiểm tra giai đoạn", en: "Stage test" },
 };
 
+function examPartHref({ targetId, partId }: TaskTarget): string {
+  return partId ? paperPartPracticePath(targetId, partId) : paperPath(targetId);
+}
+
 /** Trang luyện tập tương ứng với từng kiểu việc. */
 export const TASK_KIND_HREFS: Record<
   DailyTaskKind,
-  (targetId: string) => string
+  (task: TaskTarget) => string
 > = {
-  [DailyTaskKind.FLASHCARD_REVIEW]: (id) => `/study/flashcards/${id}/study`,
-  [DailyTaskKind.DICTATION]: (id) => `/study/dictation/${id}`,
-  [DailyTaskKind.QUIZ]: (id) => `/study/quiz/${id}`,
-  [DailyTaskKind.WRITING]: (id) => `/study/writing/${id}`,
-  [DailyTaskKind.SPEAKING]: (id) => `/study/speaking/${id}`,
-  [DailyTaskKind.PRONUNCIATION]: (id) => `/study/pronunciation/${id}`,
+  [DailyTaskKind.FLASHCARD_REVIEW]: ({ targetId }) =>
+    `/study/flashcards/${targetId}/study`,
+  [DailyTaskKind.DICTATION]: ({ targetId }) => `/study/dictation/${targetId}`,
+  [DailyTaskKind.QUIZ]: ({ targetId }) => `/study/quiz/${targetId}`,
+  // Writing and Speaking are parts of an IELTS paper: `targetId` is the paper
+  // and `partId` the part. The paper's practice picker opens with that part
+  // ticked, and starting it sits the part on /exams/sections/{attemptId}.
+  [DailyTaskKind.WRITING]: examPartHref,
+  [DailyTaskKind.SPEAKING]: examPartHref,
+  [DailyTaskKind.PRONUNCIATION]: ({ targetId }) =>
+    `/study/pronunciation/${targetId}`,
   // The milestone's target is the milestone itself; the roadmap page says
   // which paper to sit or starts the level check.
   [DailyTaskKind.MILESTONE]: () => "/study/roadmap",

@@ -13,12 +13,12 @@ it("preserves explicit capabilities from the deployed backend", async () => {
   const client = {
     get: vi.fn().mockResolvedValue({
       enabled: true,
-      supportedContexts: ["QUIZ", "ASSESSMENT", "EXAM"],
+      supportedContexts: ["QUIZ", "EXAM"],
       memorySupported: true,
     }),
   } as unknown as BackendClient;
   const usage = await new TutorApi(client).getUsage();
-  expect(usage.supportedContexts).toContain("ASSESSMENT");
+  expect(usage.supportedContexts).toContain("EXAM");
   expect(usage.memorySupported).toBe(true);
 });
 

@@ -5,7 +5,7 @@ import { Alert } from "react-native";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_STATUS_TONE,
-} from "@/features/admin/fullTestAdmin";
+} from "@/features/admin/contentStatus";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
 import { formatDateTime } from "@/features/shared/labels";
