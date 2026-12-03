@@ -28,6 +28,7 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
 import { type Gender } from "@/lib/graphql/generated";
 import { useUpdateProfileMutation } from "@/lib/graphql/generated/hooks";
 import { useAccountProfile } from "../../../hooks/useAccountProfile";
+import { PROFILE_UI_COPY } from "../../../constants/profileUi";
 import { ProfileForm } from "../../blocks/ProfileForm";
 import type { ProfileFormValues } from "../../blocks/ProfileForm/schema";
 import { ProfileHeader } from "../../blocks/ProfileHeader";
@@ -61,7 +62,7 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
   };
   const { profile, loading, hasError, refresh } = useAccountProfile();
   const [updateProfile, { loading: isSubmitting }] = useUpdateProfileMutation();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   if (loading && !profile) {
     return <ProfileSkeleton />;
@@ -144,6 +145,7 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
     <Stack gap="lg" className={classes.viewContainer}>
       <PageHeader
         title={t.account.title}
+        description={PROFILE_UI_COPY[language].description}
         actions={
           <Button
             component={Link}
@@ -157,18 +159,8 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
         }
       />
 
-      {/* 2-Column Responsive Layout */}
-      <Grid gap="xl" align="flex-start">
-        {/* Left Column: Profile Card & Target Snapshot */}
-        <Grid.Col span={{ base: 12, lg: 4 }}>
-          <Stack gap="lg">
-            <ProfileHeader profile={profile} />
-            <ProfileTargetCard profile={profile} />
-            <ProfilePlanCard />
-          </Stack>
-        </Grid.Col>
-
-        {/* Right Column: Interactive Tabs */}
+      <ProfileHeader profile={profile} />
+      <Grid gap="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Tabs
             value={tab}
@@ -177,24 +169,24 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
             radius="md"
             keepMounted
           >
-            <Tabs.List mb="md" className={classes.tabsList}>
+            <Tabs.List grow mb="md" className={classes.tabsList}>
               <Tabs.Tab
                 value="info"
-                leftSection={<User size={16} />}
+                leftSection={<User size={16} aria-hidden="true" />}
                 className={classes.tabItem}
               >
                 {t.account.personalInfoTab}
               </Tabs.Tab>
               <Tabs.Tab
                 value="learning"
-                leftSection={<GraduationCap size={16} />}
+                leftSection={<GraduationCap size={16} aria-hidden="true" />}
                 className={classes.tabItem}
               >
                 {t.account.learningTab}
               </Tabs.Tab>
               <Tabs.Tab
                 value="security"
-                leftSection={<ShieldCheck size={16} />}
+                leftSection={<ShieldCheck size={16} aria-hidden="true" />}
                 className={classes.tabItem}
               >
                 {t.account.securityTab}
@@ -217,6 +209,12 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
               <ProfileSecurityTab profile={profile} />
             </Tabs.Panel>
           </Tabs>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, lg: 4 }}>
+          <Stack gap="lg">
+            <ProfileTargetCard profile={profile} />
+            <ProfilePlanCard />
+          </Stack>
         </Grid.Col>
       </Grid>
     </Stack>
