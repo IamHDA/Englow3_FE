@@ -42,219 +42,6 @@ export type AdminOverview = {
   quizzesSubmitted: Scalars['Int']['output'];
 };
 
-export type AssessmentAssignment = {
-  __typename?: 'AssessmentAssignment';
-  attemptId: Scalars['ID']['output'];
-  history: Array<AssessmentAssignmentEntry>;
-  reviewerId?: Maybe<Scalars['ID']['output']>;
-  reviewerName?: Maybe<Scalars['String']['output']>;
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentAssignmentEntry = {
-  __typename?: 'AssessmentAssignmentEntry';
-  assignedByUserId?: Maybe<Scalars['ID']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  note: Scalars['String']['output'];
-  reviewerId?: Maybe<Scalars['ID']['output']>;
-};
-
-export type AssessmentAttempt = {
-  __typename?: 'AssessmentAttempt';
-  answerText: Scalars['String']['output'];
-  assessedAt?: Maybe<Scalars['DateTime']['output']>;
-  audioUrl?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  errorCode?: Maybe<Scalars['String']['output']>;
-  id: Scalars['ID']['output'];
-  learnerId?: Maybe<Scalars['ID']['output']>;
-  learnerName?: Maybe<Scalars['String']['output']>;
-  recognizedText?: Maybe<Scalars['String']['output']>;
-  report?: Maybe<Scalars['String']['output']>;
-  skill: AssessmentSkill;
-  source?: Maybe<Scalars['String']['output']>;
-  status: AssessmentAttemptStatus;
-  submittedAt?: Maybe<Scalars['DateTime']['output']>;
-  task: AssessmentTask;
-  taskId: Scalars['ID']['output'];
-  version: Scalars['Int']['output'];
-  wordCount: Scalars['Int']['output'];
-};
-
-export type AssessmentAttemptPage = {
-  __typename?: 'AssessmentAttemptPage';
-  items: Array<AssessmentAttempt>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export enum AssessmentAttemptStatus {
-  COMPLETED = 'COMPLETED',
-  DRAFT = 'DRAFT',
-  FAILED = 'FAILED',
-  NEEDS_REVIEW = 'NEEDS_REVIEW',
-  QUEUED = 'QUEUED'
-}
-
-export type AssessmentCapabilities = {
-  __typename?: 'AssessmentCapabilities';
-  automaticSpeaking: Scalars['Boolean']['output'];
-  automaticWriting: Scalars['Boolean']['output'];
-  humanReview: Scalars['Boolean']['output'];
-};
-
-export type AssessmentNotification = {
-  __typename?: 'AssessmentNotification';
-  assessedAt: Scalars['DateTime']['output'];
-  attemptId: Scalars['ID']['output'];
-  skill: AssessmentSkill;
-  title: Scalars['String']['output'];
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentNotificationPage = {
-  __typename?: 'AssessmentNotificationPage';
-  items: Array<AssessmentNotification>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type AssessmentReview = {
-  __typename?: 'AssessmentReview';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  note: Scalars['String']['output'];
-  previousReport?: Maybe<Scalars['String']['output']>;
-  report: Scalars['String']['output'];
-  reviewerId: Scalars['ID']['output'];
-  reviewerName?: Maybe<Scalars['String']['output']>;
-};
-
-export type AssessmentReviewer = {
-  __typename?: 'AssessmentReviewer';
-  displayName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-};
-
-export enum AssessmentSkill {
-  SPEAKING = 'SPEAKING',
-  WRITING = 'WRITING'
-}
-
-export type AssessmentSubmissionPage = {
-  __typename?: 'AssessmentSubmissionPage';
-  items: Array<AssessmentSubmissionSummary>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type AssessmentSubmissionSummary = {
-  __typename?: 'AssessmentSubmissionSummary';
-  id: Scalars['ID']['output'];
-  learnerId: Scalars['ID']['output'];
-  learnerName?: Maybe<Scalars['String']['output']>;
-  skill: AssessmentSkill;
-  status: AssessmentAttemptStatus;
-  submittedAt?: Maybe<Scalars['DateTime']['output']>;
-  task: AssessmentSubmissionTask;
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentSubmissionTask = {
-  __typename?: 'AssessmentSubmissionTask';
-  id: Scalars['ID']['output'];
-  title: Scalars['String']['output'];
-};
-
-export type AssessmentTask = {
-  __typename?: 'AssessmentTask';
-  certificateType?: Maybe<CertificateType>;
-  id: Scalars['ID']['output'];
-  /**
-   * Writing Task 1's chart to describe, signed for a few hours. Uploaded through
-   * the REST authoring route (ASSESSMENT_TASK media), not GraphQL.
-   */
-  imageUrl?: Maybe<Scalars['String']['output']>;
-  instructions: Scalars['String']['output'];
-  minimumWords: Scalars['Int']['output'];
-  purpose: AssessmentTaskPurpose;
-  reviewNote?: Maybe<Scalars['String']['output']>;
-  rubricNotes?: Maybe<Scalars['String']['output']>;
-  sampleAnswer?: Maybe<Scalars['String']['output']>;
-  skill: AssessmentSkill;
-  status: AssessmentTaskStatus;
-  targetLevel?: Maybe<CefrLevel>;
-  taskType: Scalars['String']['output'];
-  timeLimitSeconds: Scalars['Int']['output'];
-  title: Scalars['String']['output'];
-  version: Scalars['Int']['output'];
-};
-
-export type AssessmentTaskInput = {
-  /** Set for IELTS/TOEIC preparation; leave empty for general practice. */
-  certificateType?: InputMaybe<CertificateType>;
-  instructions: Scalars['String']['input'];
-  minimumWords: Scalars['Int']['input'];
-  /**
-   * Defaults to PRACTICE. LEVEL_CHECK is refused for a Writing task
-   * (TASK_PURPOSE_SKILL).
-   */
-  purpose?: InputMaybe<AssessmentTaskPurpose>;
-  rubricNotes?: InputMaybe<Scalars['String']['input']>;
-  sampleAnswer?: InputMaybe<Scalars['String']['input']>;
-  skill: AssessmentSkill;
-  targetLevel?: InputMaybe<CefrLevel>;
-  taskType: Scalars['String']['input'];
-  timeLimitSeconds: Scalars['Int']['input'];
-  title: Scalars['String']['input'];
-};
-
-export type AssessmentTaskPage = {
-  __typename?: 'AssessmentTaskPage';
-  items: Array<AssessmentTask>;
-  page: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export enum AssessmentTaskPurpose {
-  /**
-   * The spoken part of the roadmap's level check (Speaking only). Kept out of
-   * the learner catalogue.
-   */
-  LEVEL_CHECK = 'LEVEL_CHECK',
-  PRACTICE = 'PRACTICE'
-}
-
-export enum AssessmentTaskStatus {
-  ARCHIVED = 'ARCHIVED',
-  DRAFT = 'DRAFT',
-  PENDING_REVIEW = 'PENDING_REVIEW',
-  PUBLISHED = 'PUBLISHED',
-  REJECTED = 'REJECTED'
-}
-
-export type AssessmentUpload = {
-  __typename?: 'AssessmentUpload';
-  attempt: AssessmentAttempt;
-  uploadUrl?: Maybe<Scalars['String']['output']>;
-};
-
-export type AssessmentWorkload = {
-  __typename?: 'AssessmentWorkload';
-  completed: Scalars['Int']['output'];
-  drafts: Scalars['Int']['output'];
-  failed: Scalars['Int']['output'];
-  needsReview: Scalars['Int']['output'];
-  pendingReview: Scalars['Int']['output'];
-  published: Scalars['Int']['output'];
-  rejected: Scalars['Int']['output'];
-};
-
 export type AttemptOptionReview = {
   __typename?: 'AttemptOptionReview';
   correct: Scalars['Boolean']['output'];
@@ -1935,7 +1722,6 @@ export type Mutation = {
    */
   archiveExam: Exam;
   archiveTutorConversation: TutorConversationSummary;
-  assignAssessment: AssessmentAssignment;
   blockUser: Scalars['Boolean']['output'];
   branchTutorConversation: TutorConversation;
   cancelTutorReply: TutorMessage;
@@ -1957,7 +1743,6 @@ export type Mutation = {
    * earlier step is missing.
    */
   completeOnboarding: OnboardingState;
-  createAssessmentTask: AssessmentTask;
   createBlogComment: BlogComment;
   createBlogPost: BlogPost;
   createMyFlashcardSet: PersonalFlashcardSet;
@@ -1976,8 +1761,6 @@ export type Mutation = {
   deleteMyFlashcard: Scalars['Boolean']['output'];
   /** Deletes the set with its cards and everyone's progress on them. */
   deleteMyFlashcardSet: Scalars['Boolean']['output'];
-  editAssessmentTask: AssessmentTask;
-  gradeAssessment: AssessmentAttempt;
   handleSupportTicket: SupportTicket;
   /**
    * The browser is still on a full sitting. Returns whether the sitting is still
@@ -2008,7 +1791,6 @@ export type Mutation = {
    * row on first sight, so browsing a set costs nothing until it is studied.
    */
   rateFlashcard: FlashcardReview;
-  readAssessmentResult: Scalars['Boolean']['output'];
   /** Only the sender, once. Fails with CHAT_MESSAGE_ALREADY_RECALLED the second time. */
   recallChatMessage: ChatMessage;
   /** A finished sitting of the current stage's mock paper. */
@@ -2026,8 +1808,6 @@ export type Mutation = {
    * "rejected" alone leaves the author nothing to change.
    */
   rejectExam: Exam;
-  /** Drops a Writing Task 1's chart while the task is still a draft or rejected. */
-  removeAssessmentTaskImage: AssessmentTask;
   renameTutorConversation: TutorConversationSummary;
   reportBlogComment: BlogReport;
   /**
@@ -2037,7 +1817,6 @@ export type Mutation = {
   reportBlogPost: BlogReport;
   /** Reports an answer as wrong or inappropriate. The note is optional. */
   reportTutorMessage: TutorMessage;
-  requestAssessmentReview: AssessmentAttempt;
   /**
    * Starts a request for the signed-in staff member or administrator. Refused
    * with extensions.backendCode GENERATION_DAILY_LIMIT or
@@ -2066,11 +1845,9 @@ export type Mutation = {
    * GENERATION_DAILY_LIMIT.
    */
   resumeGeneration: GenerationRequest;
-  retryAssessment: AssessmentAttempt;
   retryTutorReply: TutorConversation;
   reviewTutorReport: TutorReport;
   reviewTutorResource: TutorResource;
-  saveAssessmentDraft: AssessmentAttempt;
   saveBlogPost: BlogSaveState;
   saveExamDraft: ExamDraft;
   /**
@@ -2113,7 +1890,6 @@ export type Mutation = {
   setCurrentLevel: OnboardingState;
   /** Refuses with ONBOARDING_LEVEL_REQUIRED until the level step is done. */
   setLearningGoal: OnboardingState;
-  startAssessment: AssessmentUpload;
   startBlogImageUpload: BlogImageUpload;
   startChatImageUpload: ChatImageUpload;
   /**
@@ -2141,7 +1917,6 @@ export type Mutation = {
    */
   startSpeakingAttempt: SpeakingUploadTicket;
   startSupportImageUpload: SupportImageUpload;
-  submitAssessment: AssessmentAttempt;
   /**
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators. Held
    * to the publication rules at this end too, so a reviewer is never handed an
@@ -2184,7 +1959,6 @@ export type Mutation = {
    */
   submitTranslation: TranslationAttempt;
   summarizeTutorConversation: TutorConversation;
-  transitionAssessmentTask: AssessmentTask;
   unblockUser: Scalars['Boolean']['output'];
   unfriend: Scalars['Boolean']['output'];
   unlikeBlogPost: BlogLikeState;
@@ -2251,14 +2025,6 @@ export type MutationArchiveTutorConversationArgs = {
 };
 
 
-export type MutationAssignAssessmentArgs = {
-  id: Scalars['ID']['input'];
-  note: Scalars['String']['input'];
-  reviewerId?: InputMaybe<Scalars['ID']['input']>;
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationBlockUserArgs = {
   userId: Scalars['ID']['input'];
 };
@@ -2286,11 +2052,6 @@ export type MutationChooseAvatarArgs = {
 
 export type MutationClearTutorMemoryArgs = {
   conversationId: Scalars['ID']['input'];
-};
-
-
-export type MutationCreateAssessmentTaskArgs = {
-  input: AssessmentTaskInput;
 };
 
 
@@ -2341,22 +2102,6 @@ export type MutationDeleteMyFlashcardSetArgs = {
 };
 
 
-export type MutationEditAssessmentTaskArgs = {
-  id: Scalars['ID']['input'];
-  input: AssessmentTaskInput;
-  version: Scalars['Int']['input'];
-};
-
-
-export type MutationGradeAssessmentArgs = {
-  id: Scalars['ID']['input'];
-  note: Scalars['String']['input'];
-  report: Scalars['String']['input'];
-  transcript?: InputMaybe<Scalars['String']['input']>;
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationHandleSupportTicketArgs = {
   id: Scalars['ID']['input'];
   input: HandleSupportTicketInput;
@@ -2402,12 +2147,6 @@ export type MutationRateFlashcardArgs = {
 };
 
 
-export type MutationReadAssessmentResultArgs = {
-  id: Scalars['ID']['input'];
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationRecallChatMessageArgs = {
   messageId: Scalars['ID']['input'];
 };
@@ -2439,11 +2178,6 @@ export type MutationRejectExamArgs = {
 };
 
 
-export type MutationRemoveAssessmentTaskImageArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationRenameTutorConversationArgs = {
   id: Scalars['ID']['input'];
   title: Scalars['String']['input'];
@@ -2468,11 +2202,6 @@ export type MutationReportTutorMessageArgs = {
   conversationId: Scalars['ID']['input'];
   messageId: Scalars['ID']['input'];
   note?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type MutationRequestAssessmentReviewArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -2503,11 +2232,6 @@ export type MutationResumeGenerationArgs = {
 };
 
 
-export type MutationRetryAssessmentArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationRetryTutorReplyArgs = {
   clientMessageId: Scalars['ID']['input'];
   conversationId: Scalars['ID']['input'];
@@ -2524,13 +2248,6 @@ export type MutationReviewTutorReportArgs = {
 export type MutationReviewTutorResourceArgs = {
   id: Scalars['ID']['input'];
   input: TutorReviewInput;
-};
-
-
-export type MutationSaveAssessmentDraftArgs = {
-  answerText: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-  version: Scalars['Int']['input'];
 };
 
 
@@ -2578,7 +2295,6 @@ export type MutationSendFriendRequestArgs = {
 
 
 export type MutationSendTutorMessageArgs = {
-  assessmentAttemptId?: InputMaybe<Scalars['ID']['input']>;
   clientMessageId?: InputMaybe<Scalars['ID']['input']>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
   examAttemptId?: InputMaybe<Scalars['ID']['input']>;
@@ -2604,14 +2320,6 @@ export type MutationSetCurrentLevelArgs = {
 
 export type MutationSetLearningGoalArgs = {
   input: LearningGoalInput;
-};
-
-
-export type MutationStartAssessmentArgs = {
-  clientKey: Scalars['ID']['input'];
-  contentLength?: InputMaybe<Scalars['Int']['input']>;
-  contentType?: InputMaybe<Scalars['String']['input']>;
-  taskId: Scalars['ID']['input'];
 };
 
 
@@ -2649,11 +2357,6 @@ export type MutationStartSpeakingAttemptArgs = {
 export type MutationStartSupportImageUploadArgs = {
   contentLength: Scalars['Int']['input'];
   contentType: Scalars['String']['input'];
-};
-
-
-export type MutationSubmitAssessmentArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -2701,13 +2404,6 @@ export type MutationSubmitTranslationArgs = {
 export type MutationSummarizeTutorConversationArgs = {
   clientMessageId: Scalars['ID']['input'];
   conversationId: Scalars['ID']['input'];
-};
-
-
-export type MutationTransitionAssessmentTaskArgs = {
-  action: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-  note?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2922,26 +2618,12 @@ export type Query = {
   /** Staff and administrators only. */
   adminOverview: AdminOverview;
   adminSupportTickets: SupportTicketPage;
-  assessmentAssignment: AssessmentAssignment;
-  assessmentAttempt: AssessmentAttempt;
-  assessmentCapabilities: AssessmentCapabilities;
-  assessmentHistory: AssessmentAttemptPage;
-  assessmentNotifications: AssessmentNotificationPage;
-  assessmentReviewers: Array<AssessmentReviewer>;
-  assessmentReviews: Array<AssessmentReview>;
-  assessmentSubmission: AssessmentAttempt;
-  assessmentSubmissions: AssessmentSubmissionPage;
-  assessmentTask: AssessmentTask;
-  assessmentTasks: AssessmentTaskPage;
-  assessmentWorkload: AssessmentWorkload;
   /**
    * The paper to sit, reachable only through an open attempt. There is no
    * lookup by exam id: the answer key is stripped per attempt, and handing out
    * a paper without one would mean handing it out unscoped.
    */
   attemptPaper: ExamPaper;
-  authoringAssessmentTask: AssessmentTask;
-  authoringAssessmentTasks: AssessmentTaskPage;
   avatarPresets: Array<AvatarPreset>;
   blockedUsers: BlockedUserPage;
   /**
@@ -3166,75 +2848,8 @@ export type QueryAdminSupportTicketsArgs = {
 };
 
 
-export type QueryAssessmentAssignmentArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentAttemptArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentHistoryArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-  status?: InputMaybe<AssessmentAttemptStatus>;
-  taskId?: InputMaybe<Scalars['ID']['input']>;
-  title?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryAssessmentNotificationsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryAssessmentReviewsArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentSubmissionArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentSubmissionsArgs = {
-  oldest?: InputMaybe<Scalars['Boolean']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-  status?: InputMaybe<AssessmentAttemptStatus>;
-  term?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryAssessmentTaskArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAssessmentTasksArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-};
-
-
 export type QueryAttemptPaperArgs = {
   attemptId: Scalars['ID']['input'];
-};
-
-
-export type QueryAuthoringAssessmentTaskArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryAuthoringAssessmentTasksArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-  skill?: InputMaybe<AssessmentSkill>;
-  status?: InputMaybe<AssessmentTaskStatus>;
 };
 
 
@@ -3838,8 +3453,6 @@ export type RoadmapAdjustment = {
 };
 
 export enum RoadmapContentKind {
-  /** Legacy: only in plans made before Writing/Speaking became exam parts. Never offered now. */
-  ASSESSMENT_TASK = 'ASSESSMENT_TASK',
   DICTATION_LESSON = 'DICTATION_LESSON',
   /** A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper. */
   EXAM_PART = 'EXAM_PART',
@@ -4311,7 +3924,6 @@ export type TutorConversation = {
 export type TutorConversationSummary = {
   __typename?: 'TutorConversationSummary';
   archivedAt?: Maybe<Scalars['DateTime']['output']>;
-  assessmentAttemptId?: Maybe<Scalars['ID']['output']>;
   createdAt: Scalars['DateTime']['output'];
   examAttemptId?: Maybe<Scalars['ID']['output']>;
   examQuestionId?: Maybe<Scalars['ID']['output']>;

@@ -59,24 +59,11 @@ const SKILLS: Entry[] = [
     href: "/study/translation",
   },
   {
-    title: "Luyện viết",
-    subtitle: "Bài viết được chấm theo 4 tiêu chí",
+    title: "Luyện Viết & Nói IELTS",
+    subtitle: "Chọn đề IELTS, luyện riêng từng phần",
     icon: "create-outline",
-    href: "/study/writing",
+    href: "/exams",
     color: colors.accent,
-  },
-  {
-    title: "Luyện nói",
-    subtitle: "Ghi âm câu trả lời, nhận nhận xét",
-    icon: "mic-outline",
-    href: "/study/speaking",
-    color: colors.accent,
-  },
-  {
-    title: "Bài Nói & Viết đã làm",
-    subtitle: "Kết quả và lịch sử",
-    icon: "time-outline",
-    href: "/study/assessments",
   },
 ];
 

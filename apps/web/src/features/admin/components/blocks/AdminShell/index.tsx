@@ -34,7 +34,6 @@ import { useAccountProfile } from "@/features/account";
 import { useAuth } from "@/features/auth";
 import { useUserTour } from "@/features/tour";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { useAssessmentWorkloadQuery } from "@/lib/graphql/generated/hooks";
 import { isAdminNavActive } from "../../../adminNav";
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -47,17 +46,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
     opened || Boolean(activeTarget?.startsWith("admin-"));
   const { isVi, t, toggleLanguage } = useLanguage();
   const admin = session?.role === "ADMIN";
-  const workload = useAssessmentWorkloadQuery({
-    fetchPolicy: "cache-and-network",
-    skip: !session,
-  });
-  const pending = workload.data
-    ? workload.data.assessmentWorkload.needsReview +
-      workload.data.assessmentWorkload.failed +
-      (admin
-        ? workload.data.assessmentWorkload.pendingReview
-        : workload.data.assessmentWorkload.rejected)
-    : null;
   const nav = [
     {
       href: "/admin",
@@ -90,11 +78,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
       href: "/admin/ai-tutor",
       label: isVi ? "Gia sư AI" : "AI Tutor",
       icon: CircleHelp,
-    },
-    {
-      href: "/admin/assessments",
-      label: "Writing & Speaking",
-      icon: ClipboardList,
     },
     {
       href: "/admin/gradings",
@@ -227,15 +210,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   }
                   label={label}
                   leftSection={<Icon size={19} aria-hidden />}
-                  rightSection={
-                    href === "/admin/assessments" &&
-                    pending !== null &&
-                    pending > 0 ? (
-                      <Badge size="sm" color="orange">
-                        {pending}
-                      </Badge>
-                    ) : undefined
-                  }
                   active={isAdminNavActive(pathname, href, exact)}
                   onClick={close}
                   color="navy"

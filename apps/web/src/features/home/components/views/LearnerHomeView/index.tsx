@@ -51,10 +51,6 @@ import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import classes from "./LearnerHome.module.css";
-import {
-  AssessmentNotifications,
-  AssessmentResumeCard,
-} from "@/features/assessment/components/AssessmentHistory";
 
 const TASK_ICONS: Record<DailyTaskKind, LucideIcon> = {
   [DailyTaskKind.FLASHCARD_REVIEW]: Layers,
@@ -83,22 +79,6 @@ const SHORTCUTS: Shortcut[] = [
     en: "Daily path",
     tone: "teal",
     tourTarget: "learner-daily-path",
-  },
-  {
-    href: "/study/writing",
-    tourTarget: "learner-writing",
-    icon: PenLine,
-    vi: "Luyện viết",
-    en: "Writing",
-    tone: "navy",
-  },
-  {
-    href: "/study/speaking",
-    tourTarget: "learner-speaking",
-    icon: Mic,
-    vi: "Luyện nói",
-    en: "Speaking",
-    tone: "orange",
   },
   {
     href: "/study/flashcards",
@@ -274,8 +254,6 @@ export function LearnerHomeView() {
               </Card>
             )}
 
-            <AssessmentResumeCard />
-            <AssessmentNotifications />
             {/* The rest of today */}
             {rest.length > 0 && (
               <Card>

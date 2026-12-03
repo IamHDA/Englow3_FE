@@ -11,20 +11,6 @@ const query = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/graphql/generated/hooks", () => ({
   useAdminOverviewQuery: () => query.result,
-  useAssessmentWorkloadQuery: () => ({
-    data: {
-      assessmentWorkload: {
-        drafts: 0,
-        rejected: 0,
-        pendingReview: 0,
-        published: 0,
-        needsReview: 0,
-        failed: 0,
-        completed: 0,
-      },
-    },
-    loading: false,
-  }),
 }));
 
 function overview(content: unknown[], pendingReviewTotal = 0) {

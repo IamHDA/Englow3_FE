@@ -1,7 +1,5 @@
 /** Backend refusals for exam review, as the web's constants/adminExams.ts words them. */
 export const EXAM_ADMIN_ERRORS: Record<string, string> = {
-  FULL_TEST_COMPONENT_IN_USE:
-    "Đề đang thuộc full test chờ duyệt, đã phát hành hoặc còn người đang thi. Lưu trữ full test và chờ các lượt thi kết thúc trước.",
   EXAM_NOT_DRAFT: "Chỉ phát hành được đề đang ở trạng thái bản nháp.",
   EXAM_NOT_EDITABLE: "Chỉ sửa được đề đang là bản nháp hoặc bị trả lại.",
   STORAGE_UNAVAILABLE: "Kho lưu trữ tệp đang lỗi. Thử tải lên lại sau ít phút.",

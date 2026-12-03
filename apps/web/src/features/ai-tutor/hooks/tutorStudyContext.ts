@@ -3,14 +3,12 @@ import { isWellFormedId } from "@/shared/network/loadError";
 export type TutorStudyContext = {
   quizAttemptId?: string;
   quizQuestionId?: string;
-  assessmentAttemptId?: string;
   examAttemptId?: string;
   examQuestionId?: string;
 };
 export const tutorContextParams = [
   "quizAttempt",
   "quizQuestion",
-  "assessmentAttempt",
   "examAttempt",
   "examQuestion",
 ];
@@ -30,22 +28,13 @@ export function parseTutorStudyContext(params: URLSearchParams): {
     )
   )
     return { invalid: true };
-  const [
-    quizAttemptId,
-    quizQuestionId,
-    assessmentAttemptId,
-    examAttemptId,
-    examQuestionId,
-  ] = values;
+  const [quizAttemptId, quizQuestionId, examAttemptId, examQuestionId] = values;
   if (
     Boolean(quizAttemptId) !== Boolean(quizQuestionId) ||
     Boolean(examAttemptId) !== Boolean(examQuestionId)
   )
     return { invalid: true };
-  if (
-    [quizAttemptId, assessmentAttemptId, examAttemptId].filter(Boolean)
-      .length !== 1
-  )
+  if ([quizAttemptId, examAttemptId].filter(Boolean).length !== 1)
     return { invalid: true };
   return {
     invalid: false,
@@ -53,7 +42,6 @@ export function parseTutorStudyContext(params: URLSearchParams): {
       ...(quizAttemptId && quizQuestionId
         ? { quizAttemptId, quizQuestionId }
         : {}),
-      ...(assessmentAttemptId ? { assessmentAttemptId } : {}),
       ...(examAttemptId && examQuestionId
         ? { examAttemptId, examQuestionId }
         : {}),

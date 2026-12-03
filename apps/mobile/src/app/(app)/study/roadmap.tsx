@@ -66,15 +66,9 @@ export default function RoadmapScreen() {
   async function openItem(item: {
     kind: RoadmapContentKind;
     contentId: string;
-    skill?: string | null;
     examId?: string | null;
   }) {
-    const href = contentHref(
-      item.kind,
-      item.contentId,
-      item.skill,
-      item.examId,
-    );
+    const href = contentHref(item.kind, item.contentId, item.examId);
     if (item.kind !== RoadmapContentKind.EXAM_PART || !item.examId) {
       router.push(href);
       return;
