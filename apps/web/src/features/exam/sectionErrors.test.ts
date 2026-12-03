@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+
+import { RestError } from "@/shared/network/rest";
+import { sectionErrorMessage } from "./sectionErrors";
+
+const conflict = (code: string) => new RestError(code, 409);
+
+describe("sectionErrorMessage", () => {
+  it("explains the daily AI marking allowance in both languages", () => {
+    const failure = conflict("GRADING_DAILY_LIMIT_REACHED");
+    expect(sectionErrorMessage(failure, true, "open")).toBe(
+      "Hôm nay bạn đã dùng hết lượt chấm AI cho bài Viết/Nói. Hãy quay lại vào ngày mai để mở phần này.",
+    );
+    expect(sectionErrorMessage(failure, false, "open")).toBe(
+      "Today's AI marking allowance is used up. Come back tomorrow to open this section.",
+    );
+  });
+
+  it("does not fall back to the generic save message when an open is refused", () => {
+    const message = sectionErrorMessage(
+      conflict("GRADING_DAILY_LIMIT_REACHED"),
+      false,
+      "open",
+    );
+    expect(message).not.toMatch(/could not be saved/i);
+  });
+
+  it("still explains a draft changed on another device", () => {
+    expect(
+      sectionErrorMessage(conflict("EXAM_DRAFT_CHANGED"), false, "save"),
+    ).toBe(
+      "The draft changed on another device. Reload and choose which draft to restore.",
+    );
+    expect(
+      sectionErrorMessage(conflict("EXAM_DRAFT_CHANGED"), true, "save"),
+    ).toMatch(/Bản nháp đã thay đổi/);
+  });
+
+  it("words an unknown failure by what was attempted", () => {
+    expect(sectionErrorMessage(new Error("offline"), false, "save")).toMatch(
+      /could not be saved/,
+    );
+    expect(sectionErrorMessage(new Error("offline"), false, "open")).toMatch(
+      /could not be opened/,
+    );
+    expect(
+      sectionErrorMessage(new RestError("UNKNOWN", 400), true, "open"),
+    ).toMatch(/Chưa mở được/);
+  });
+
+  it("defaults to the save wording", () => {
+    expect(sectionErrorMessage(null, false)).toMatch(/could not be saved/);
+  });
+});

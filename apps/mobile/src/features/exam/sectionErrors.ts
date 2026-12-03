@@ -1,0 +1,22 @@
+import { RestError } from "@/lib/rest";
+
+/** What the learner was doing when a section call failed. */
+export type SectionFailureContext = "save" | "open";
+
+const DRAFT_CHANGED = "EXAM_DRAFT_CHANGED";
+const DAILY_LIMIT = "GRADING_DAILY_LIMIT_REACHED";
+
+/** The words for a failed section call: the backend's refusals by code, else a generic line for what was attempted. */
+export function sectionErrorMessage(
+  failure: unknown,
+  context: SectionFailureContext = "save",
+): string {
+  const code = failure instanceof RestError ? failure.code : null;
+  if (code === DRAFT_CHANGED)
+    return "Bản nháp đã đổi từ nơi khác. Mở lại lượt thi để tải bản mới nhất.";
+  if (code === DAILY_LIMIT)
+    return "Hôm nay bạn đã dùng hết lượt chấm AI cho bài Viết/Nói. Hãy quay lại vào ngày mai để mở phần này.";
+  return context === "open"
+    ? "Chưa mở được phần này. Kiểm tra mạng rồi thử lại."
+    : "Chưa lưu được thay đổi. Kiểm tra mạng rồi bấm Lưu lại. Nháp trên thiết bị vẫn được giữ khi bộ nhớ khả dụng.";
+}

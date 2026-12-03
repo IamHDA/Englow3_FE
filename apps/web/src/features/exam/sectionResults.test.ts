@@ -1,0 +1,76 @@
+import { awaitingAnswers } from "@englow3/contracts";
+import { describe, expect, it } from "vitest";
+
+import { awaitingLabel } from "./sectionResults";
+
+const paper = {
+  sections: [
+    {
+      sectionType: "WRITING",
+      parts: [
+        {
+          questionSets: [
+            { questions: [{ id: "w1", numberFrom: 1 }] },
+            { questions: [{ id: "w2", numberFrom: 2 }] },
+          ],
+        },
+      ],
+    },
+    {
+      sectionType: "SPEAKING",
+      parts: [{ questionSets: [{ questions: [{ id: "s3", numberFrom: 3 }] }] }],
+    },
+  ],
+};
+const answer = (questionId: string, gradingStatus: string) => ({
+  questionId,
+  gradingStatus,
+});
+
+describe("awaitingAnswers", () => {
+  it("keeps the answers still being marked with where their question sits", () => {
+    expect(
+      awaitingAnswers(
+        [
+          answer("w1", "AWAITING_MARKS"),
+          answer("w2", "GRADED"),
+          answer("s3", "AWAITING_MARKS"),
+        ],
+        paper,
+      ),
+    ).toEqual([
+      { questionId: "w1", place: { sectionType: "WRITING", numberFrom: 1 } },
+      { questionId: "s3", place: { sectionType: "SPEAKING", numberFrom: 3 } },
+    ]);
+  });
+
+  it("still counts an answer before the paper has loaded", () => {
+    expect(
+      awaitingAnswers([answer("w1", "AWAITING_MARKS")], undefined),
+    ).toEqual([{ questionId: "w1", place: null }]);
+  });
+});
+
+describe("awaitingLabel", () => {
+  const [task1, task2, speaking] = awaitingAnswers(
+    [
+      answer("w1", "AWAITING_MARKS"),
+      answer("w2", "AWAITING_MARKS"),
+      answer("s3", "AWAITING_MARKS"),
+    ],
+    paper,
+  );
+  it("names a Writing answer by its task, in either language", () => {
+    expect(awaitingLabel(task1, false)).toBe("Writing Task 1");
+    expect(awaitingLabel(task2, true)).toBe("Writing Task 2");
+  });
+  it("names a Speaking answer by its question number", () => {
+    expect(awaitingLabel(speaking, false)).toBe("Speaking question 3");
+    expect(awaitingLabel(speaking, true)).toBe("Speaking câu 3");
+  });
+  it("falls back to a plain word before the paper has loaded", () => {
+    const unplaced = { questionId: "x", place: null };
+    expect(awaitingLabel(unplaced, true)).toBe("Bài làm");
+    expect(awaitingLabel(unplaced, false)).toBe("Answer");
+  });
+});
