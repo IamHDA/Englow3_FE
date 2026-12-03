@@ -26,18 +26,6 @@ export const LEARNER_TOUR: readonly TourStep[] = [
     href: "/study",
   },
   {
-    target: "learner-writing",
-    title: "Luyện viết và nhận góp ý",
-    body: "Bấm Luyện viết để chọn đề, lưu bài và nộp chấm. Khi có kết quả, xem điểm và góp ý theo từng tiêu chí.",
-    href: "/study/writing",
-  },
-  {
-    target: "learner-speaking",
-    title: "Luyện nói bằng bản ghi âm",
-    body: "Bấm Luyện nói để chọn câu hỏi, ghi âm và nộp bài. Nghe lại bản ghi và xem phản hồi trong lịch sử luyện tập.",
-    href: "/study/speaking",
-  },
-  {
     target: "learner-flashcards",
     title: "Ôn từ bằng thẻ ghi nhớ",
     body: "Mở Thẻ từ để chọn bộ từ, lật thẻ và đánh giá mức ghi nhớ. Kết quả giúp hệ thống sắp lịch ôn lại.",
@@ -64,7 +52,7 @@ export const LEARNER_TOUR: readonly TourStep[] = [
   {
     target: "learner-exams",
     title: "Thi thử và xem kết quả",
-    body: "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Kết quả được lưu để xem lại sau khi nộp.",
+    body: "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Với đề IELTS, bạn có thể luyện riêng từng phần Writing hoặc Speaking ngay trong trang đề. Kết quả được lưu để xem lại sau khi nộp.",
     href: "/exams",
   },
   {
@@ -83,10 +71,10 @@ export const STAFF_TOUR: readonly TourStep[] = [
     href: null,
   },
   {
-    target: "admin-assessments",
-    title: "Soạn và chấm Writing / Speaking",
-    body: "Mở Writing & Speaking tại đây để tạo đề, gửi duyệt và chấm bài nộp của các đề bạn phụ trách.",
-    href: "/admin/assessments/tasks",
+    target: "admin-gradings",
+    title: "Chấm Writing / Speaking",
+    body: "Mở Chấm bài theo đề để nhận và chấm bài Writing/Speaking mà học viên nộp trong đề thi.",
+    href: "/admin/gradings",
   },
   {
     target: "admin-content",
@@ -110,10 +98,10 @@ export const ADMIN_TOUR: readonly TourStep[] = [
     href: null,
   },
   {
-    target: "admin-assessments",
-    title: "Duyệt đề và kiểm tra điểm",
-    body: "Mở Writing & Speaking để duyệt đề, theo dõi hàng chờ chấm và kiểm tra hoặc điều chỉnh kết quả.",
-    href: "/admin/assessments/tasks",
+    target: "admin-gradings",
+    title: "Theo dõi hàng chờ chấm",
+    body: "Mở Chấm bài theo đề để theo dõi hàng chờ chấm Writing/Speaking và kiểm tra hoặc điều chỉnh kết quả.",
+    href: "/admin/gradings",
   },
   {
     target: "admin-content",

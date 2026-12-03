@@ -4461,7 +4461,6 @@ export interface components {
             /** Format: uuid */
             quizQuestionId: string | null;
             /** Format: uuid */
-            assessmentAttemptId: string | null;
             /** Format: uuid */
             examAttemptId: string | null;
             /** Format: uuid */
@@ -5540,7 +5539,6 @@ export interface components {
             /** Format: uuid */
             quizQuestionId?: string;
             /** Format: uuid */
-            assessmentAttemptId?: string;
             /** Format: uuid */
             examAttemptId?: string;
             /** Format: uuid */
@@ -5756,7 +5754,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "FLASHCARD_SET" | "DICTATION_LESSON" | "QUIZ" | "SPEAKING_PROMPT" | "ASSESSMENT_TASK" | "EXAM_PART";
+            kind: "FLASHCARD_SET" | "DICTATION_LESSON" | "QUIZ" | "SPEAKING_PROMPT" | "EXAM_PART";
             /** Format: uuid */
             contentId: string;
             /** Format: uuid */

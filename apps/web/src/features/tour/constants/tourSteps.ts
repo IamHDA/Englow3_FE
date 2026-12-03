@@ -27,24 +27,6 @@ export const LEARNER_TOUR: readonly TourStep[] = [
       "Open your daily path here to choose your next task and see daily goals, XP and your study streak.",
   },
   {
-    target: "learner-writing",
-    titleVi: "Luyện viết và nhận góp ý",
-    titleEn: "Practise writing with feedback",
-    bodyVi:
-      "Bấm Luyện viết để chọn đề, lưu bài và nộp chấm. Khi có kết quả, xem điểm và góp ý theo từng tiêu chí.",
-    bodyEn:
-      "Choose Writing to pick a task, save your essay and submit it. Review scores and feedback for each criterion when results are ready.",
-  },
-  {
-    target: "learner-speaking",
-    titleVi: "Luyện nói bằng bản ghi âm",
-    titleEn: "Practise speaking with recordings",
-    bodyVi:
-      "Bấm Luyện nói để chọn câu hỏi, ghi âm và nộp bài. Nghe lại bản ghi và xem phản hồi trong lịch sử luyện tập.",
-    bodyEn:
-      "Choose Speaking to pick a prompt, record and submit your answer. Replay recordings and review feedback in your practice history.",
-  },
-  {
     target: "learner-flashcards",
     titleVi: "Ôn từ bằng thẻ ghi nhớ",
     titleEn: "Review words with flashcards",
@@ -76,9 +58,9 @@ export const LEARNER_TOUR: readonly TourStep[] = [
     titleVi: "Thi thử và xem kết quả",
     titleEn: "Take mock exams",
     bodyVi:
-      "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Kết quả được lưu để xem lại sau khi nộp.",
+      "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Với đề IELTS, bạn có thể luyện riêng từng phần Writing hoặc Speaking ngay trong trang đề. Kết quả được lưu để xem lại sau khi nộp.",
     bodyEn:
-      "Choose Mock exams to select a published paper, review its structure and start. Results are saved after submission.",
+      "Choose Mock exams to select a published paper, review its structure and start. On an IELTS paper you can also practise a single Writing or Speaking part from the paper page. Results are saved after submission.",
   },
   {
     target: "learner-profile",
@@ -103,14 +85,14 @@ export const STAFF_TOUR: readonly TourStep[] = [
       "My work opens an overview of your drafts and tasks that need attention.",
   },
   {
-    target: "admin-assessments",
+    target: "admin-gradings",
     placement: "right",
-    titleVi: "Soạn và chấm Writing / Speaking",
-    titleEn: "Author and assess Writing / Speaking",
+    titleVi: "Chấm Writing / Speaking",
+    titleEn: "Grade Writing / Speaking",
     bodyVi:
-      "Mở Writing & Speaking tại đây để tạo đề, gửi duyệt và chấm bài nộp của các đề bạn phụ trách.",
+      "Mở Chấm bài theo đề để nhận và chấm bài Writing/Speaking mà học viên nộp trong đề thi.",
     bodyEn:
-      "Open Writing & Speaking to create tasks, submit them for review and assess your learners' responses.",
+      "Open Exam answer grading to pick up and grade the Writing and Speaking answers learners hand in with exam papers.",
   },
   {
     target: "admin-content",
@@ -144,14 +126,14 @@ export const ADMIN_TOUR: readonly TourStep[] = [
     bodyEn: "Overview opens activity metrics and items awaiting attention.",
   },
   {
-    target: "admin-assessments",
+    target: "admin-gradings",
     placement: "right",
-    titleVi: "Duyệt đề và kiểm tra điểm",
-    titleEn: "Approve tasks and review grades",
+    titleVi: "Theo dõi hàng chờ chấm",
+    titleEn: "Monitor the grading queue",
     bodyVi:
-      "Mở Writing & Speaking để duyệt đề, theo dõi hàng chờ chấm và kiểm tra hoặc điều chỉnh kết quả.",
+      "Mở Chấm bài theo đề để theo dõi hàng chờ chấm Writing/Speaking và kiểm tra hoặc điều chỉnh kết quả.",
     bodyEn:
-      "Open Writing & Speaking to review tasks, monitor grading and inspect or correct results.",
+      "Open Exam answer grading to monitor the Writing and Speaking queue and inspect or correct results.",
   },
   {
     target: "admin-content",

@@ -52,7 +52,6 @@ export const tutorTypeDefs = /* GraphQL */ `
     useLearningContext: Boolean!
     quizAttemptId: ID
     quizQuestionId: ID
-    assessmentAttemptId: ID
     examAttemptId: ID
     examQuestionId: ID
   }
@@ -268,7 +267,6 @@ export const tutorTypeDefs = /* GraphQL */ `
       personalized: Boolean
       quizAttemptId: ID
       quizQuestionId: ID
-      assessmentAttemptId: ID
       examAttemptId: ID
       examQuestionId: ID
     ): TutorConversation!
