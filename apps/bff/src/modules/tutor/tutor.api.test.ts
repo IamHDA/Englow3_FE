@@ -51,3 +51,14 @@ it("does not turn an ownership refusal into a successful clear", async () => {
     code: "TUTOR_CONVERSATION_NOT_FOUND",
   });
 });
+
+it.each(["resources", "reports"] as const)(
+  "asks the backend for the same page size on the %s list",
+  async (list) => {
+    const get = vi.fn().mockResolvedValue({ items: [] });
+    await new TutorApi({ get } as unknown as BackendClient)[list]("OPEN", 2);
+    const query = new URLSearchParams(get.mock.calls[0][0].split("?")[1]);
+    expect(query.get("page")).toBe("2");
+    expect(query.get("size")).toBe("15");
+  },
+);

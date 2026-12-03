@@ -15,6 +15,9 @@ import type {
 
 const TUTOR_BASE_PATH = "/api/tutor";
 
+/** Rows per page of the back-office lists; the screen numbers rows from the size the backend answers with. */
+const ADMIN_TUTOR_PAGE_SIZE = 15;
+
 export class TutorApi {
   constructor(private readonly client: BackendClient) {}
   memory(
@@ -78,7 +81,7 @@ export class TutorApi {
     page: number,
   ): Promise<TutorPageResponse<TutorResourceResponse>> {
     return this.client.get(
-      `/api/admin/tutor/resources?${new URLSearchParams({ status, page: String(page), size: "15" })}`,
+      `/api/admin/tutor/resources?${new URLSearchParams({ status, page: String(page), size: String(ADMIN_TUTOR_PAGE_SIZE) })}`,
     );
   }
   resource(id: string): Promise<TutorResourceResponse> {
@@ -116,7 +119,7 @@ export class TutorApi {
     page: number,
   ): Promise<TutorPageResponse<TutorReportResponse>> {
     return this.client.get(
-      `/api/admin/tutor/reports?${new URLSearchParams({ status, page: String(page), size: "15" })}`,
+      `/api/admin/tutor/reports?${new URLSearchParams({ status, page: String(page), size: String(ADMIN_TUTOR_PAGE_SIZE) })}`,
     );
   }
   report(id: string): Promise<TutorReportResponse> {

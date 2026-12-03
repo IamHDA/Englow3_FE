@@ -86,14 +86,18 @@ describe("statusFilterOptions", () => {
 });
 
 describe("reportRowNumber", () => {
-  it("starts at 1 on the first page", () => {
-    expect(reportRowNumber(1, 0)).toBe(1);
-    expect(reportRowNumber(1, 14)).toBe(15);
+  it("starts at 1 on the first page, which the backend counts as page 0", () => {
+    expect(reportRowNumber({ page: 0, size: 15 }, 0)).toBe(1);
+    expect(reportRowNumber({ page: 0, size: 15 }, 14)).toBe(15);
   });
 
   it("carries on from the pages before it", () => {
-    expect(reportRowNumber(2, 0)).toBe(16);
-    expect(reportRowNumber(3, 4)).toBe(35);
+    expect(reportRowNumber({ page: 1, size: 15 }, 0)).toBe(16);
+    expect(reportRowNumber({ page: 2, size: 15 }, 4)).toBe(35);
+  });
+
+  it("counts by the size the backend cut the page to, not one of its own", () => {
+    expect(reportRowNumber({ page: 2, size: 10 }, 3)).toBe(24);
   });
 });
 

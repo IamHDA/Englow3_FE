@@ -102,7 +102,7 @@ export function TutorReportQueue({
                 <Table.Tr key={report.id}>
                   <Table.Td>
                     {tr("Câu trả lời cần kiểm tra", "Answer to review")}{" "}
-                    {reportRowNumber(page, index)}
+                    {reportRowNumber(reports, index)}
                   </Table.Td>
                   <Table.Td>
                     <Badge variant="light">

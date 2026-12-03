@@ -34,7 +34,11 @@ const revision: TutorResource = {
   rowVersion: 1,
 };
 
-function setup() {
+/**
+ * `filterMoves` is what `showStatus` answers: whether showing the drafts moved
+ * the list - true from any other status or page, false on page 1 of drafts.
+ */
+function setup({ filterMoves = true }: { filterMoves?: boolean } = {}) {
   const calls: string[] = [];
   /** The guarded runner the screen hands in: runs the task, says whether it finished. */
   const run = vi.fn(async (task: () => Promise<unknown>) => {
@@ -51,6 +55,7 @@ function setup() {
   });
   const showStatus = vi.fn((status: string) => {
     calls.push(`show:${status}`);
+    return filterMoves;
   });
   const hook = renderHook(() =>
     useTutorResourceActions({ run, onError, refetch, showStatus }),
@@ -242,8 +247,8 @@ describe("a decision that needs a reason", () => {
 });
 
 describe("a new version of a published resource", () => {
-  it("lists the drafts, opens the new version in the editor and reloads, in that order", async () => {
-    const { result, calls, onError } = setup();
+  it("lists the drafts and opens the new version in the editor, leaving the reload to the list that has moved", async () => {
+    const { result, calls, refetch, onError } = setup({ filterMoves: true });
     api.review.mockImplementation(async () => {
       calls.push("review");
       return { data: { reviewTutorResource: revision } };
@@ -256,9 +261,26 @@ describe("a new version of a published resource", () => {
     expect(api.review).toHaveBeenCalledWith({
       variables: { id: "res-1", input: { action: "REVISION" } },
     });
-    expect(calls).toEqual(["review", "show:DRAFT", "refetch"]);
+    expect(calls).toEqual(["review", "show:DRAFT"]);
+    expect(refetch).not.toHaveBeenCalled();
     expect(result.current.editor).toEqual(revision);
     expect(onError).toHaveBeenLastCalledWith(null);
+  });
+
+  it("reloads the list once, after the drafts are shown, when it was already on the first page of drafts", async () => {
+    const { result, calls, refetch } = setup({ filterMoves: false });
+    api.review.mockImplementation(async () => {
+      calls.push("review");
+      return { data: { reviewTutorResource: revision } };
+    });
+
+    await act(async () => {
+      await result.current.revise("res-1");
+    });
+
+    expect(calls).toEqual(["review", "show:DRAFT", "refetch"]);
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(result.current.editor).toEqual(revision);
   });
 
   it("opens no editor when the backend answers with nothing", async () => {
