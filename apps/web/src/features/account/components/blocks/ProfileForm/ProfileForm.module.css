@@ -1,5 +1,9 @@
 .formPaper {
-  background-color: var(--mantine-color-body);
+  background-color: var(--mantine-color-white);
+}
+
+.contact {
+  background-color: var(--mantine-color-ink-0);
 }
 
 .label {

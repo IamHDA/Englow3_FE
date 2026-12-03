@@ -10,6 +10,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Text,
   TextInput,
   Title,
 } from "@mantine/core";
@@ -18,6 +19,7 @@ import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import type { AccountProfile } from "../../../types";
+import { PROFILE_UI_COPY } from "../../../constants/profileUi";
 import { profileFormSchema, type ProfileFormValues } from "./schema";
 
 import classes from "./ProfileForm.module.css";
@@ -35,7 +37,8 @@ export function ProfileForm({
   isSubmitting,
   onSubmit,
 }: ProfileFormProps) {
-  const { t, isVi } = useLanguage();
+  const { t, isVi, language } = useLanguage();
+  const copy = PROFILE_UI_COPY[language];
   const defaultValues: ProfileFormValues = {
     fullName: profile.fullName ?? "",
     displayName: profile.displayName ?? "",
@@ -71,7 +74,12 @@ export function ProfileForm({
   };
 
   return (
-    <Paper radius="lg" withBorder p="xl" className={classes.formPaper}>
+    <Paper
+      radius="lg"
+      withBorder
+      p={{ base: "lg", sm: "xl" }}
+      className={classes.formPaper}
+    >
       <Flex
         component="form"
         direction="column"
@@ -86,6 +94,9 @@ export function ProfileForm({
           <Title order={3} fz={20} fw={700} c="ink.9">
             {t.account.personalInfoTab}
           </Title>
+          <Text size="sm" c="dimmed">
+            {copy.personalHint}
+          </Text>
         </Stack>
 
         <Divider />
@@ -138,45 +149,62 @@ export function ProfileForm({
           />
         </SimpleGrid>
 
-        <TextInput
-          label={t.account.email}
-          value={profile.email}
-          disabled
-          leftSection={<Mail size={16} aria-hidden="true" />}
-          description={t.account.emailFieldDescription}
-          classNames={{ input: classes.input, label: classes.label }}
-        />
+        <Paper withBorder p="md" radius="md" className={classes.contact}>
+          <Stack gap="sm">
+            <Text size="sm" fw={600} c="ink.8">
+              {copy.contact}
+            </Text>
+            <TextInput
+              label={t.account.email}
+              value={profile.email}
+              disabled
+              leftSection={<Mail size={16} aria-hidden="true" />}
+              description={t.account.emailFieldDescription}
+              classNames={{ input: classes.input, label: classes.label }}
+            />
+          </Stack>
+        </Paper>
 
         <Divider />
 
-        <Group justify="flex-end" gap="sm">
-          <Button
-            type="button"
-            variant="default"
-            radius="md"
-            h={42}
-            px="lg"
-            leftSection={<RotateCcw size={16} aria-hidden="true" />}
-            disabled={!isDirty || isSubmitting}
-            onClick={handleReset}
-          >
-            {t.common.reset}
-          </Button>
+        <Flex
+          direction={{ base: "column", sm: "row" }}
+          align={{ base: "stretch", sm: "center" }}
+          justify="space-between"
+          gap="md"
+        >
+          <Text size="xs" c="dimmed" flex={1}>
+            {copy.saveHint}
+          </Text>
+          <Group gap="sm" grow preventGrowOverflow={false}>
+            <Button
+              type="button"
+              variant="default"
+              radius="md"
+              mih={44}
+              px="lg"
+              leftSection={<RotateCcw size={16} aria-hidden="true" />}
+              disabled={!isDirty || isSubmitting}
+              onClick={handleReset}
+            >
+              {t.common.reset}
+            </Button>
 
-          <Button
-            type="submit"
-            color="orange"
-            radius="md"
-            h={42}
-            px="xl"
-            fw={700}
-            leftSection={<Save size={16} aria-hidden="true" />}
-            loading={isSubmitting}
-            disabled={!isDirty}
-          >
-            {t.account.saveChanges}
-          </Button>
-        </Group>
+            <Button
+              type="submit"
+              color="navy"
+              radius="md"
+              mih={44}
+              px="xl"
+              fw={700}
+              leftSection={<Save size={16} aria-hidden="true" />}
+              loading={isSubmitting}
+              disabled={!isDirty}
+            >
+              {t.account.saveChanges}
+            </Button>
+          </Group>
+        </Flex>
       </Flex>
     </Paper>
   );

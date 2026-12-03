@@ -83,7 +83,12 @@ export function ProfileSecurityTab({ profile }: ProfileSecurityTabProps) {
   return (
     <Stack gap="lg" className={classes.tabContainer}>
       {/* Password Reset Card */}
-      <Paper radius="lg" withBorder p="xl" className={classes.paper}>
+      <Paper
+        radius="lg"
+        withBorder
+        p={{ base: "lg", sm: "xl" }}
+        className={classes.paper}
+      >
         <Stack gap="md">
           <Group justify="space-between" align="center" wrap="wrap">
             <Group gap="xs">

@@ -48,7 +48,12 @@ export function ProfileLearningTab({ profile }: ProfileLearningTabProps) {
 
   return (
     <Stack gap="lg" className={classes.tabContainer}>
-      <Paper radius="lg" withBorder p="xl" className={classes.paper}>
+      <Paper
+        radius="lg"
+        withBorder
+        p={{ base: "lg", sm: "xl" }}
+        className={classes.paper}
+      >
         <Stack gap="lg">
           <Group justify="space-between" align="center" wrap="wrap">
             <Stack gap={4}>
