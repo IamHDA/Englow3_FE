@@ -1,6 +1,7 @@
 "use client";
 
 import type { TutorStudyContext } from "./tutorStudyContext";
+import type { TutorMode } from "../constants/tutorModes";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -25,7 +26,7 @@ import {
   POLL_TIMEOUT_MS,
 } from "../constants/tutorChat";
 
-export type TutorMode = "GENERAL" | "CORRECTION" | "CONVERSATION" | "PRACTICE";
+export type { TutorMode };
 type Delivery = {
   key: string;
   conversationId?: string;

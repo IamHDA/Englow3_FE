@@ -1,6 +1,7 @@
 import type {
   TutorConversationQuery,
   TutorConversationSummaryFieldsFragment,
+  TutorReplyHistoryQuery,
 } from "@/lib/graphql/generated/documents";
 
 /**
@@ -12,3 +13,6 @@ export type TutorMessage =
   TutorConversationQuery["tutorConversation"]["messages"][number];
 
 export type TutorConversationSummary = TutorConversationSummaryFieldsFragment;
+
+/** The versions of one reply, and whether the learner may still pick another. */
+export type TutorReplyHistory = TutorReplyHistoryQuery["tutorReplyHistory"];
