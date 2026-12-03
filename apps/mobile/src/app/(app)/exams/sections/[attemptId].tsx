@@ -4,9 +4,10 @@ import { Alert, View } from "react-native";
 import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
 import {
-  gradingFeedback,
+  awaitingAnswers,
   createSectionDraftWriter,
   isSubmittedAnswers,
+  writingTaskOf,
   type SectionSitting,
   type SectionState,
   type SectionType,
@@ -16,11 +17,26 @@ import {
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useCountdown } from "@/features/shared/useCountdown";
 import { formatDuration } from "@/features/shared/labels";
-import { useAttemptPaperQuery } from "@/lib/graphql/generated";
-import { rest, RestError } from "@/lib/rest";
+import {
+  ExamQuestionType,
+  useAttemptPaperQuery,
+} from "@/lib/graphql/generated";
+import { rest } from "@/lib/rest";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { ExamQuestion, Stimulus } from "@/features/exam/ExamQuestion";
 import { isTyped, type Paper, type ExamAnswer } from "@/features/exam/answers";
+import { ProductiveAnswerResult } from "@/features/exam/ProductiveAnswerResult";
+import {
+  SECTION_LABELS,
+  SECTION_STATUS_LABELS,
+  SITTING_POLL_INTERVAL_MS,
+  SITTING_STATUS_LABELS,
+} from "@/features/exam/sectionLabels";
+import {
+  sectionErrorMessage,
+  type SectionFailureContext,
+} from "@/features/exam/sectionErrors";
+import { SittingSummary } from "@/features/exam/SittingSummary";
 import { useRecorder, ClipPlayer, type Recording } from "@/ui/audio";
 import {
   AppText,
@@ -36,12 +52,6 @@ import {
   TextField,
 } from "@/ui/components";
 import { spacing } from "@/ui/theme";
-const labels: Record<SectionType, string> = {
-  LISTENING: "Nghe",
-  READING: "Đọc",
-  WRITING: "Viết",
-  SPEAKING: "Nói",
-};
 export default function SectionSittingScreen() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const [initial, setInitial] = useState<SectionSitting | null>(null),
@@ -88,7 +98,9 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const [data, setData] = useState(initial),
     [selected, setSelected] = useState<SectionType | null>(null),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState<string | null>(null);
+    [error, setError] = useState<{ message: string; save: boolean } | null>(
+      null,
+    );
   const pending = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefix = `/exam-attempts/${initial.attemptId}`;
@@ -111,7 +123,10 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       void rest<SectionSitting>(`${prefix}/sections`)
         .then(setData)
         .catch(() =>
-          setError("Chưa cập nhật được trạng thái hết giờ. Thử tải lại."),
+          setError({
+            message: "Chưa cập nhật được trạng thái hết giờ. Thử tải lại.",
+            save: false,
+          }),
         );
     },
   );
@@ -123,7 +138,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         )
           .then(setData)
           .catch(() => undefined);
-    }, 10000);
+    }, SITTING_POLL_INTERVAL_MS);
     return () => clearInterval(tick);
   }, [initial.attemptId]);
   useEffect(
@@ -132,10 +147,12 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     },
     [],
   );
-  function explain(f: unknown) {
-    return f instanceof RestError && f.code === "EXAM_DRAFT_CHANGED"
-      ? "Bản nháp đã đổi từ nơi khác. Mở lại lượt thi để tải bản mới nhất."
-      : "Chưa lưu được thay đổi. Kiểm tra mạng rồi bấm Lưu lại. Nháp trên thiết bị vẫn được giữ khi bộ nhớ khả dụng.";
+  function explain(f: unknown, context: SectionFailureContext = "save") {
+    return {
+      message: sectionErrorMessage(f, context),
+      // Only a failed save is helped by saving again.
+      save: context === "save",
+    };
   }
   async function flush() {
     if (timer.current) clearTimeout(timer.current);
@@ -170,7 +187,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setData(result);
       setSelected(type);
     } catch (f) {
-      setError(explain(f));
+      setError(explain(f, action === "open" ? "open" : "save"));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -188,11 +205,12 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const section = paper.data?.attemptPaper.sections.find(
     (s) => s.sectionType === selected,
   );
+  const awaiting = awaitingAnswers(data.answers, paper.data?.attemptPaper);
   return (
     <Screen>
       <Stack.Screen options={{ title: data.title }} />
       <AppText variant="heading">{data.title}</AppText>
-      <Badge label={data.status} />
+      <Badge label={SITTING_STATUS_LABELS[data.status]} />
       <AppText tone="muted">
         Hạn nộp:{" "}
         {data.deadlineAt
@@ -201,14 +219,14 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         . Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ hệ
         thống nộp nháp đã lưu cuối cùng.
       </AppText>
-      {data.overallBand != null ? (
-        <AppText variant="heading">
-          Band ước tính: {data.overallBand}
-          {data.status !== "SCORED" ? " · tạm thời" : ""}
-        </AppText>
-      ) : null}
-      <Notice message={error} />
-      {error ? (
+      <SittingSummary
+        overallBand={data.overallBand}
+        estimated={data.estimated}
+        gradingDeadlineAt={data.gradingDeadlineAt}
+        awaiting={awaiting}
+      />
+      <Notice message={error?.message} />
+      {error?.save ? (
         <Button
           title="Lưu lại"
           disabled={busy}
@@ -223,7 +241,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         {data.sections.map((s) => (
           <Chip
             key={s.id}
-            label={`${labels[s.type]} · ${s.status}${s.band != null ? ` · ${s.band}` : ""}`}
+            label={`${SECTION_LABELS[s.type]} · ${SECTION_STATUS_LABELS[s.status]}${awaiting.some((a) => a.place?.sectionType === s.type) ? " · đang chấm" : ""}${s.band != null ? ` · Band ${s.band.toFixed(1)}` : ""}`}
             selected={s.type === selected}
             onPress={() => {
               if (!busy) void act(s.type, "open");
@@ -251,12 +269,6 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           onChange={(v) => changed(current.type, v)}
           onSubmit={(v) => void act(current.type, "submit", v)}
           onBusy={setBusy}
-        />
-      ) : null}
-      {data.status === "AWAITING_GRADES" ? (
-        <Notice
-          tone="info"
-          message="Bài viết/nói đang chờ AI hoặc giáo viên chấm. Bạn có thể rời trang và quay lại xem phản hồi."
         />
       ) : null}
     </Screen>
@@ -304,8 +316,8 @@ function Editor({
       markSaved();
   }, [state.status, markSaved]);
   const answers = draft.value;
-  const locked =
-    busy || !draft.ready || state.status !== "IN_PROGRESS" || seconds === 0;
+  const handedIn = state.status !== "IN_PROGRESS";
+  const locked = busy || !draft.ready || handedIn || seconds === 0;
   function change(id: string, value: Partial<SubmittedAnswer>) {
     if (locked) return;
     const old = answers.find((v) => v.questionId === id) ?? {
@@ -328,7 +340,7 @@ function Editor({
   }
   return (
     <Section
-      title={`${labels[state.type]}${seconds != null ? ` · ${formatDuration(seconds)}` : ""}`}
+      title={`${SECTION_LABELS[state.type]}${seconds != null ? ` · ${formatDuration(seconds)}` : ""}`}
     >
       {draft.restored ? (
         <Notice
@@ -369,7 +381,24 @@ function Editor({
                     <AppText variant="label">
                       {q.numberFrom}. {q.content}
                     </AppText>
-                    {q.questionType === "WRITTEN_RESPONSE" ? (
+                    {handedIn &&
+                    (q.questionType === ExamQuestionType.WRITTEN_RESPONSE ||
+                      q.questionType === ExamQuestionType.SPOKEN_RESPONSE) ? (
+                      <ProductiveAnswerResult
+                        kind={
+                          q.questionType === ExamQuestionType.WRITTEN_RESPONSE
+                            ? "WRITING"
+                            : "SPEAKING"
+                        }
+                        task={
+                          q.questionType === ExamQuestionType.WRITTEN_RESPONSE
+                            ? writingTaskOf(q.numberFrom)
+                            : null
+                        }
+                        result={result}
+                        maxRawScore={q.maxRawScore}
+                      />
+                    ) : q.questionType === ExamQuestionType.WRITTEN_RESPONSE ? (
                       <>
                         <TextField
                           label="Bài viết"
@@ -391,7 +420,7 @@ function Editor({
                           từ
                         </AppText>
                       </>
-                    ) : q.questionType === "SPOKEN_RESPONSE" ? (
+                    ) : q.questionType === ExamQuestionType.SPOKEN_RESPONSE ? (
                       <RecordingInput
                         attemptId={attemptId}
                         questionId={q.id}
@@ -429,9 +458,6 @@ function Editor({
                         onChange={(v) => choice(q.id, v)}
                       />
                     )}
-                    {result?.report ? (
-                      <Feedback report={result.report} />
-                    ) : null}
                   </Card>
                 );
               })}
@@ -559,20 +585,6 @@ function RecordingInput({
         loading={sending}
         onPress={() => void upload()}
       />
-    </View>
-  );
-}
-function Feedback({ report }: { report: string }) {
-  const parsed = gradingFeedback(report);
-  if (!parsed) return null;
-  return (
-    <View>
-      <AppText>{parsed.summary}</AppText>
-      {parsed.criteria.map((c) => (
-        <AppText key={c.key} tone="muted">
-          {c.feedback}
-        </AppText>
-      ))}
     </View>
   );
 }
