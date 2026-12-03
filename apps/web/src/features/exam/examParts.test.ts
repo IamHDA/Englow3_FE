@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { FlatQuestionItem } from "./components/blocks/QuestionPalette";
 import {
+  flattenPaper,
   partIndexOf,
   partLabel,
   partsOf,
@@ -146,5 +147,127 @@ describe("progressByPart", () => {
       { id: "p1", label: "Listening · Part 1", answered: 2, total: 3 },
       { id: "p5", label: "Reading · Part 5", answered: 0, total: 1 },
     ]);
+  });
+});
+
+describe("flattenPaper", () => {
+  const paper = {
+    sections: [
+      {
+        sectionType: "LISTENING",
+        parts: [
+          {
+            title: "Part 1",
+            questionSets: [
+              {
+                questions: [
+                  { id: "q1", numberFrom: 1, numberTo: 1 },
+                  { id: "q2", numberFrom: 2, numberTo: 2 },
+                ],
+              },
+              {
+                questions: [{ id: "q3", numberFrom: 3, numberTo: 4 }],
+              },
+            ],
+          },
+          // A part with nothing to answer takes no number and leaves no gap.
+          { title: "Part 2", questionSets: [{ questions: [] }] },
+        ],
+      },
+      {
+        sectionType: "READING",
+        parts: [
+          {
+            title: "Passage 1",
+            questionSets: [
+              { questions: [{ id: "q4", numberFrom: 5, numberTo: 5 }] },
+            ],
+          },
+        ],
+      },
+    ],
+  } as unknown as ExamPaper;
+
+  it("lists every question in paper order with where it sits in the paper", () => {
+    const { flatQuestions } = flattenPaper(paper);
+
+    expect(flatQuestions).toEqual([
+      {
+        globalIndex: 0,
+        sectionIndex: 0,
+        partIndex: 0,
+        questionSetIndex: 0,
+        questionId: "q1",
+        sectionType: "LISTENING",
+        partTitle: "Part 1",
+        label: "1",
+      },
+      {
+        globalIndex: 1,
+        sectionIndex: 0,
+        partIndex: 0,
+        questionSetIndex: 0,
+        questionId: "q2",
+        sectionType: "LISTENING",
+        partTitle: "Part 1",
+        label: "2",
+      },
+      {
+        globalIndex: 2,
+        sectionIndex: 0,
+        partIndex: 0,
+        questionSetIndex: 1,
+        questionId: "q3",
+        sectionType: "LISTENING",
+        partTitle: "Part 1",
+        label: "3–4",
+      },
+      {
+        globalIndex: 3,
+        sectionIndex: 1,
+        partIndex: 0,
+        questionSetIndex: 0,
+        questionId: "q4",
+        sectionType: "READING",
+        partTitle: "Passage 1",
+        label: "5",
+      },
+    ]);
+  });
+
+  it("finds a question and its position by id", () => {
+    const { questionById, indexByQuestionId } = flattenPaper(paper);
+
+    expect([...questionById.keys()]).toEqual(["q1", "q2", "q3", "q4"]);
+    expect(questionById.get("q3")).toMatchObject({ numberFrom: 3 });
+    expect(questionById.get("missing")).toBeUndefined();
+    expect([...indexByQuestionId]).toEqual([
+      ["q1", 0],
+      ["q2", 1],
+      ["q3", 2],
+      ["q4", 3],
+    ]);
+  });
+
+  it("groups into the parts the tabs show, skipping the part with no question", () => {
+    const { flatQuestions } = flattenPaper(paper);
+
+    expect(partsOf(flatQuestions).map((part) => part.key)).toEqual([
+      "0:0",
+      "1:0",
+    ]);
+  });
+
+  it("has nothing for a paper not loaded yet, or one without questions", () => {
+    for (const none of [
+      undefined,
+      null,
+      { sections: [] } as unknown as ExamPaper,
+    ]) {
+      const flat = flattenPaper(none);
+      expect(flat.flatQuestions).toEqual([]);
+      expect(flat.questionById.size).toBe(0);
+      expect(flat.indexByQuestionId.size).toBe(0);
+    }
   });
 });

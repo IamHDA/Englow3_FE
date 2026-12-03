@@ -10,26 +10,11 @@ import React, {
 import { useApolloClient } from "@apollo/client/react";
 import {
   ExamDraftDocument,
-  ExamAttemptResultDocument,
   AttemptPaperDocument,
 } from "@/lib/graphql/generated/documents";
 import { useExamAutosave } from "../../../hooks/useExamAutosave";
 import { useRouter } from "next/navigation";
-import {
-  Alert,
-  Button,
-  Box,
-  Card,
-  Grid,
-  Group,
-  Loader,
-  LoadingOverlay,
-  Modal,
-  Portal,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Alert, Box, Card, Grid, Text } from "@mantine/core";
 
 import {
   useAttemptPaperQuery,
@@ -49,27 +34,35 @@ import { backendCodeOf } from "@/shared/network/loadError";
 import { FocusMode } from "@/shared/components/SiteHeader/FocusMode";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useExamTimer } from "../../../hooks/useExamTimer";
+import { useExamAnswers } from "../../../hooks/useExamAnswers";
+import { useExamNavigation } from "../../../hooks/useExamNavigation";
+import { useLeaveWarning } from "../../../hooks/useLeaveWarning";
+import { useServerResultPolling } from "../../../hooks/useServerResultPolling";
 import {
-  EXAM_LOCAL_STORAGE_PREFIX,
-  PART_SHEET_ANCHOR_ID,
-} from "../../../constants/examSitting";
-import {
+  flattenPaper,
   partIndexOf,
   partsOf,
   questionScrollAnchorId,
   type ExamPartEntry,
 } from "../../../examParts";
+import {
+  clearProgress,
+  readProgress,
+  restoreSitting,
+  saveProgress,
+} from "../../../examProgress";
 
 import { ExamOverview } from "../../blocks/ExamOverview";
 import { ExamOverviewSkeleton } from "../../blocks/ExamOverview/ExamOverviewSkeleton";
 import { ExamSittingHeader } from "../../blocks/ExamSittingHeader";
 import { PartSheet } from "../../blocks/PartSheet";
 import { PartTabs } from "../../blocks/PartTabs";
-import {
-  QuestionPalette,
-  type FlatQuestionItem,
-} from "../../blocks/QuestionPalette";
+import { QuestionPalette } from "../../blocks/QuestionPalette";
+import { ScoredWithoutPaperNotice } from "../../blocks/ScoredWithoutPaperNotice";
+import { SittingAlerts } from "../../blocks/SittingAlerts";
 import { SubmitModal } from "../../blocks/SubmitModal";
+import { SubmittingOverlay } from "../../blocks/SubmittingOverlay";
+import { UnfinishedAttemptModal } from "../../blocks/UnfinishedAttemptModal";
 import { useExamPresence } from "../../../hooks/useExamPresence";
 import { ExamResultView } from "../../blocks/ExamResultView";
 
@@ -79,57 +72,14 @@ import { Page } from "@/shared/components/Page";
 import {
   answerSlots,
   fromDraftAnswers,
-  isStoredExamAnswer,
-  questionNumberLabel,
   sanitizeExamAnswers,
   toAnswerInputs,
-  type ExamAnswers,
 } from "../../../examAnswers";
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
 
 interface ExamSittingViewProps {
   examId: string;
   /** Set when the daily path sent the learner to practise one part. */
   practicePartId?: string | null;
-}
-
-type StoredProgress = {
-  updatedAt?: number;
-  answers: ExamAnswers;
-  flaggedIds: string[];
-  currentIndex: number;
-};
-
-/**
- * Bản nháp cục bộ được khoá theo lượt thi chứ không theo đề: mỗi lượt là một
- * phiên riêng, dùng chung khoá thì bài làm của lượt trước sẽ chảy sang lượt sau.
- */
-function storageKey(attemptId: string): string {
-  return `${EXAM_LOCAL_STORAGE_PREFIX}${attemptId}`;
-}
-
-function readProgress(attemptId: string): StoredProgress | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const saved = sessionStorage.getItem(storageKey(attemptId));
-    if (!saved) return null;
-    const value = JSON.parse(saved);
-    if (
-      !value ||
-      !value.answers ||
-      typeof value.answers !== "object" ||
-      Array.isArray(value.answers) ||
-      !Object.values(value.answers).every(isStoredExamAnswer) ||
-      !Array.isArray(value.flaggedIds) ||
-      !value.flaggedIds.every((id: unknown) => typeof id === "string") ||
-      !Number.isInteger(value.currentIndex) ||
-      value.currentIndex < 0
-    )
-      return null;
-    return value as StoredProgress;
-  } catch {
-    return null;
-  }
 }
 
 export function ExamSittingView({
@@ -201,71 +151,41 @@ export function ExamSittingView({
   const paperQuestions = useMemo(() => answerSlots(paper), [paper]);
   const isPlacement = detailData?.exam?.examType === ExamType.PLACEMENT;
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  /**
-   * How the learner reached the part on screen: going on to it (Next part, or
-   * opening the attempt) starts its first clip; jumping to it with a tab or the
-   * palette does not, so a look ahead does not use up a clip heard once.
-   */
-  const [arrival, setArrival] = useState<"advance" | "jump">("advance");
-  /** Where to scroll once the page shows it: a question, or the part's top. */
-  const [scrollTarget, setScrollTarget] = useState<{
-    anchorId: string;
-    nonce: number;
-  } | null>(null);
-  const [answers, setAnswers] = useState<ExamAnswers>({});
-  const validAnswers = useMemo(
-    () => sanitizeExamAnswers(paperQuestions, answers),
-    [paperQuestions, answers],
-  );
-  const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
 
   // Flatten questions list for sequential navigation
-  const flatQuestions = useMemo<FlatQuestionItem[]>(() => {
-    if (!paper) return [];
-    const list: FlatQuestionItem[] = [];
-    let globalIdx = 0;
-
-    paper.sections.forEach((sec, sIdx) => {
-      sec.parts.forEach((part, pIdx) => {
-        part.questionSets.forEach((qs, qsIdx) => {
-          qs.questions.forEach((q) => {
-            list.push({
-              globalIndex: globalIdx++,
-              sectionIndex: sIdx,
-              partIndex: pIdx,
-              questionSetIndex: qsIdx,
-              questionId: q.id,
-              sectionType: sec.sectionType,
-              partTitle: part.title,
-              label: questionNumberLabel(q),
-            });
-          });
-        });
-      });
-    });
-    return list;
-  }, [paper]);
-
-  const parts = useMemo(() => partsOf(flatQuestions), [flatQuestions]);
-  const indexByQuestionId = useMemo(
-    () =>
-      new Map(flatQuestions.map((item) => [item.questionId, item.globalIndex])),
-    [flatQuestions],
-  );
-  const questionById = useMemo(
-    () =>
-      new Map(
-        (paper?.sections ?? []).flatMap((section) =>
-          section.parts.flatMap((part) =>
-            part.questionSets.flatMap((set) =>
-              set.questions.map((question) => [question.id, question] as const),
-            ),
-          ),
-        ),
-      ),
+  const { flatQuestions, questionById, indexByQuestionId } = useMemo(
+    () => flattenPaper(paper),
     [paper],
+  );
+  const parts = useMemo(() => partsOf(flatQuestions), [flatQuestions]);
+
+  const {
+    currentIndex,
+    arrival,
+    navigate,
+    openPart,
+    resetPosition,
+    focusQuestion,
+  } = useExamNavigation(indexByQuestionId);
+  const {
+    answers,
+    flaggedIds,
+    setAnswers,
+    setFlaggedIds,
+    handleSelectOption,
+    handleChangeText,
+    handleToggleFlag,
+  } = useExamAnswers({
+    questionById,
+    // `expired` is known only once the timer below has run, so it is read when
+    // the edit arrives.
+    isLocked: () => pending.current || expired,
+    focusQuestion,
+  });
+  const validAnswers = useMemo(
+    () => sanitizeExamAnswers(paperQuestions, answers),
+    [paperQuestions, answers],
   );
 
   const autosave = useExamAutosave(result ? null : attemptId, answers);
@@ -324,11 +244,7 @@ export function ExamSittingView({
       setSubmitCode(null);
 
       setResult(response.data.submitExamAttempt);
-      try {
-        sessionStorage.removeItem(storageKey(attemptId));
-      } catch {
-        // ignore storage errors
-      }
+      clearProgress(attemptId);
 
       // Chấm xong một đề xếp trình độ là backend vừa ghi trình độ và đẩy bước
       // onboarding. Đọc lại hồ sơ ngay, nếu không thì header và popup vẫn hiện
@@ -370,40 +286,11 @@ export function ExamSittingView({
   useExamPresence(attemptId, fullSitting, () => setEnded(true));
   const closedByServer = expired || ended;
 
-  useEffect(() => {
-    if (!closedByServer || !attemptId || result) return;
-    let active = true;
-    const readResult = async () => {
-      try {
-        const response = await client.query({
-          query: ExamAttemptResultDocument,
-          variables: { id: attemptId },
-          fetchPolicy: "network-only",
-        });
-        if (active && response.data) setResult(response.data.examAttempt);
-      } catch {
-        /* Keep the retry action visible while the server finalizes. */
-      }
-    };
-    void readResult();
-    const timer = setInterval(() => void readResult(), 3000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [closedByServer, attemptId, result, client]);
+  useServerResultPolling(attemptId, closedByServer, result !== null, setResult);
 
   // Rời trang giữa bài thi thật (đóng tab, tải lại, gõ địa chỉ khác) hoặc giữa lúc
   // đang nộp thì trình duyệt hỏi lại trước đã.
-  useEffect(() => {
-    if (!fullSitting && !savingAndSubmitting) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [fullSitting, savingAndSubmitting]);
+  useLeaveWarning(fullSitting || savingAndSubmitting);
 
   async function reloadServerDraft() {
     if (
@@ -500,38 +387,20 @@ export function ExamSittingView({
           throw new Error("Missing draft or paper");
         const questions = answerSlots(paperResponse.data.attemptPaper);
         const draft = response.data.examDraft;
-        const serverAnswers = fromDraftAnswers(draft.answers);
-        const restored = readProgress(attempt.id);
-        const useLocal =
-          restored && (restored.updatedAt ?? 0) > Date.parse(draft.savedAt);
-        const cleanServerAnswers = sanitizeExamAnswers(
+        const restored = restoreSitting(
           questions,
-          serverAnswers,
-        );
-        const currentAnswers = sanitizeExamAnswers(
-          questions,
-          useLocal ? restored.answers : serverAnswers,
+          draft,
+          readProgress(attempt.id),
         );
         autosave.initialize(
           attempt.id,
           draft.version,
-          cleanServerAnswers,
-          currentAnswers,
+          restored.serverAnswers,
+          restored.currentAnswers,
         );
-        setAnswers(currentAnswers);
-        const questionIds = new Set(questions.map((question) => question.id));
-        setFlaggedIds(
-          new Set(
-            (restored?.flaggedIds ?? []).filter((id) => questionIds.has(id)),
-          ),
-        );
-        setCurrentIndex(
-          Math.min(
-            restored?.currentIndex ?? 0,
-            Math.max(0, questions.length - 1),
-          ),
-        );
-        setArrival("advance");
+        setAnswers(restored.currentAnswers);
+        setFlaggedIds(restored.flaggedIds);
+        resetPosition(restored.currentIndex);
         setAttemptId(attempt.id);
         setExpiresAt(attempt.expiresAt);
       } catch {
@@ -541,25 +410,28 @@ export function ExamSittingView({
         setOpeningDraft(false);
       }
     },
-    [examId, startAttempt, resetStart, client, autosave, router],
+    [
+      examId,
+      startAttempt,
+      resetStart,
+      client,
+      autosave,
+      router,
+      setAnswers,
+      setFlaggedIds,
+      resetPosition,
+    ],
   );
 
   // Giữ bản nháp cục bộ để tải lại trang hay mất mạng không mất bài đang làm.
   useEffect(() => {
     if (attemptId === null || result !== null) return;
-    try {
-      sessionStorage.setItem(
-        storageKey(attemptId),
-        JSON.stringify({
-          answers,
-          updatedAt: Date.now(),
-          flaggedIds: Array.from(flaggedIds),
-          currentIndex,
-        }),
-      );
-    } catch {
-      // ignore
-    }
+    saveProgress(attemptId, {
+      answers,
+      updatedAt: Date.now(),
+      flaggedIds: Array.from(flaggedIds),
+      currentIndex,
+    });
   }, [attemptId, result, answers, flaggedIds, currentIndex]);
 
   // Current question references: the question the learner is on, and its part.
@@ -580,103 +452,6 @@ export function ExamSittingView({
   const currentPartEntry: ExamPartEntry | undefined =
     parts[currentPartPosition];
 
-  /** Moves to a question, the way the learner asked for it, and scrolls to it. */
-  const navigate = (
-    index: number,
-    how: "advance" | "jump",
-    anchorId: string,
-  ) => {
-    setArrival(how);
-    setCurrentIndex(index);
-    setScrollTarget((previous) => ({
-      anchorId,
-      nonce: (previous?.nonce ?? 0) + 1,
-    }));
-  };
-  const openPart = (part: ExamPartEntry, how: "advance" | "jump") =>
-    navigate(part.firstIndex, how, PART_SHEET_ANCHOR_ID);
-
-  // Scrolling is the browser's: once the page shows what was asked for, bring it
-  // into view under the sticky exam header (scroll-margin-top in the CSS).
-  useEffect(() => {
-    if (!scrollTarget) return;
-    document
-      .getElementById(scrollTarget.anchorId)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [scrollTarget]);
-
-  // The answer handlers keep their identity across renders: every question of a
-  // part is memoised, and a new handler would render all of them on each key.
-  /** Touching a question makes it the current one, without scrolling. */
-  const focusQuestion = useCallback(
-    (questionId: string) => {
-      const index = indexByQuestionId.get(questionId);
-      if (index !== undefined) setCurrentIndex(index);
-    },
-    [indexByQuestionId],
-  );
-
-  const handleSelectOption = useCallback(
-    (questionId: string, optionId: string) => {
-      if (pending.current || expired) return;
-      const question = questionById.get(questionId);
-      if (!question) return;
-      focusQuestion(questionId);
-      setAnswers((prev) => {
-        if (question.questionType !== ExamQuestionType.MULTIPLE_CHOICE)
-          return { ...prev, [questionId]: optionId };
-        const old = prev[questionId];
-        const chosen = Array.isArray(old)
-          ? old
-          : typeof old === "string"
-            ? [old]
-            : [];
-        // "Choose TWO": a third tick is refused rather than quietly swapping one,
-        // which the backend would also refuse (TOO_MANY_SELECTED_OPTIONS).
-        if (!chosen.includes(optionId) && chosen.length >= question.choiceLimit)
-          return prev;
-        const selected = chosen.includes(optionId)
-          ? chosen.filter((id) => id !== optionId)
-          : [...chosen, optionId];
-        const next = { ...prev };
-        if (selected.length) next[questionId] = selected;
-        else delete next[questionId];
-        return next;
-      });
-    },
-    [expired, questionById, focusQuestion],
-  );
-
-  const handleChangeText = useCallback(
-    (questionId: string, text: string) => {
-      if (pending.current || expired) return;
-      focusQuestion(questionId);
-      setAnswers((prev) => {
-        const next = { ...prev };
-        if (text.length) next[questionId] = { text };
-        else delete next[questionId];
-        return next;
-      });
-    },
-    [expired, focusQuestion],
-  );
-
-  const handleToggleFlag = useCallback(
-    (questionId: string) => {
-      focusQuestion(questionId);
-      setFlaggedIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(questionId)) {
-          next.delete(questionId);
-        } else {
-          next.add(questionId);
-        }
-        return next;
-      });
-    },
-    [focusQuestion],
-  );
-
   // Làm lại là mở một lượt mới - backend cấp id và hạn nộp mới, không tái dùng
   // lượt đã chấm.
   const handleRetake = () => {
@@ -690,8 +465,7 @@ export function ExamSittingView({
     setPractice(false);
     setAnswers({});
     setFlaggedIds(new Set());
-    setCurrentIndex(0);
-    setArrival("advance");
+    resetPosition();
   };
 
   const error =
@@ -723,29 +497,11 @@ export function ExamSittingView({
   if (result && !paper)
     return (
       <Page width="focus">
-        <Stack>
-          <Title order={1}>{isVi ? "Kết quả bài thi" : "Exam result"}</Title>
-          <Card withBorder>
-            <Text fw={700} size="xl">
-              {result.rawScore ?? 0} / {result.maxRawScore}
-            </Text>
-            <Text>
-              {result.correctAnswerCount ?? 0} / {result.questionCount}{" "}
-              {isVi ? "câu đúng" : "correct answers"}
-            </Text>
-          </Card>
-          <Alert color="blue">
-            {isVi
-              ? "Lượt thi đã được chấm trên máy chủ. Không tải được nội dung đề để hiển thị chi tiết câu hỏi."
-              : "The server has scored your attempt. The paper is unavailable for the detailed question review."}
-          </Alert>
-          <Button onClick={handleRetake}>
-            {isVi ? "Về màn bắt đầu" : "Return to exam briefing"}
-          </Button>
-          <Button variant="light" onClick={() => router.push("/exams")}>
-            {t.exam.returnToLibrary}
-          </Button>
-        </Stack>
+        <ScoredWithoutPaperNotice
+          result={result}
+          onRetake={handleRetake}
+          onReturnToLibrary={() => router.push("/exams")}
+        />
       </Page>
     );
   if (expired && !paper)
@@ -783,48 +539,19 @@ export function ExamSittingView({
           starting={starting || openingDraft}
           onStart={(choice, onOpen) => void handleStart(choice, onOpen)}
         />
-        <Modal
+        <UnfinishedAttemptModal
           opened={blockedChoice !== null}
-          onClose={() => setBlockedChoice(null)}
-          title={
-            isVi ? "Bạn đang có bài làm dở" : "You have an unfinished attempt"
+          loading={starting || openingDraft}
+          onCancel={() => setBlockedChoice(null)}
+          onResume={() =>
+            blockedChoice &&
+            void handleStart(blockedChoice, OpenAttemptChoice.RESUME)
           }
-          centered
-          radius="lg"
-        >
-          <Stack gap="md">
-            <Text size="sm">
-              {isVi
-                ? "Đề này còn một lượt làm dở khác. Bạn có thể làm tiếp lượt đó, hoặc nộp nó với các đáp án đã lưu rồi bắt đầu lượt mới."
-                : "This exam has another attempt still open. Continue it, or submit it with the answers saved so far and start a new one."}
-            </Text>
-            <Group justify="flex-end" gap="sm">
-              <Button variant="default" onClick={() => setBlockedChoice(null)}>
-                {isVi ? "Huỷ" : "Cancel"}
-              </Button>
-              <Button
-                variant="light"
-                loading={starting || openingDraft}
-                onClick={() =>
-                  blockedChoice &&
-                  void handleStart(blockedChoice, OpenAttemptChoice.RESUME)
-                }
-              >
-                {isVi ? "Làm tiếp bài dở" : "Continue that attempt"}
-              </Button>
-              <Button
-                color="orange"
-                loading={starting || openingDraft}
-                onClick={() =>
-                  blockedChoice &&
-                  void handleStart(blockedChoice, OpenAttemptChoice.REPLACE)
-                }
-              >
-                {isVi ? "Nộp bài đó, bắt đầu mới" : "Submit it and start new"}
-              </Button>
-            </Group>
-          </Stack>
-        </Modal>
+          onReplace={() =>
+            blockedChoice &&
+            void handleStart(blockedChoice, OpenAttemptChoice.REPLACE)
+          }
+        />
       </Box>
     );
   }
@@ -883,59 +610,17 @@ export function ExamSittingView({
       />
 
       <Page width="sitting">
-        {/* Saving is silent while it works: the learner only hears about it
-            when an answer did not reach the server and something must be done. */}
-        {(autosave.status === "error" || autosave.status === "conflict") && (
-          <Alert color="orange" mb="md" role="alert">
-            {autosave.status === "conflict"
-              ? isVi
-                ? "Tab khác đã thay đổi nháp. Tải lại để đọc phiên bản mới trước khi tiếp tục."
-                : "Another tab changed this draft. Reload the latest version before continuing."
-              : isVi
-                ? "Chưa lưu được lên máy chủ. Giữ trang mở và thử lưu lại trước hạn."
-                : "Could not sync. Keep this page open and retry before the deadline."}
-            <Button
-              variant="subtle"
-              onClick={() =>
-                autosave.status === "conflict"
-                  ? void reloadServerDraft()
-                  : void autosave.flush()
-              }
-            >
-              {isVi ? "Thử lại" : "Retry"}
-            </Button>
-          </Alert>
-        )}
-        {(sendFailed || submitError) && !expired && !result && (
-          <Alert color="red" role="alert" mb="md">
-            {isVi
-              ? "Chưa nộp được bài. Đáp án được giữ lại; kiểm tra kết nối rồi nộp lại."
-              : "Submission failed. Your answers are kept; check your connection and submit again."}
-            {submitCode &&
-              ` (${isVi ? "mã lỗi" : "error code"}: ${submitCode})`}
-            <Button
-              variant="subtle"
-              loading={submitting}
-              onClick={handleFinalSubmit}
-            >
-              {isVi ? "Nộp lại" : "Retry submission"}
-            </Button>
-          </Alert>
-        )}
-        {expired && (
-          <Alert color="orange" role="alert" mb="md">
-            {isVi
-              ? "Đã hết giờ. Hệ thống đang hoàn tất phần đáp án đã lưu trước hạn; đáp án chưa đồng bộ không được tính."
-              : "Time is up. The server is finalizing answers saved before the deadline; unsynced answers are not counted."}
-            <Button
-              variant="subtle"
-              loading={submitting}
-              onClick={() => void handleFinalSubmit()}
-            >
-              {isVi ? "Lấy kết quả" : "Get result"}
-            </Button>
-          </Alert>
-        )}
+        <SittingAlerts
+          autosaveStatus={autosave.status}
+          onRetrySave={() => void autosave.flush()}
+          onReloadDraft={() => void reloadServerDraft()}
+          submissionFailed={sendFailed || Boolean(submitError)}
+          submitCode={submitCode}
+          submitting={submitting}
+          onRetrySubmit={() => void handleFinalSubmit()}
+          expired={expired}
+          onGetResult={() => void handleFinalSubmit()}
+        />
         {parts.length > 1 && (
           <Box mb="md">
             <PartTabs
@@ -1023,34 +708,7 @@ export function ExamSittingView({
         }}
         onConfirmSubmit={handleFinalSubmit}
       />
-      {/* Đang nộp, hoặc phiên thi đã bị kết thúc: che toàn màn hình và chặn mọi thao
-          tác cho tới khi có kết quả, để không ai bỏ sang trang khác giữa chừng. */}
-      {(savingAndSubmitting || (ended && !result)) && (
-        <Portal>
-          <LoadingOverlay
-            visible
-            zIndex={4000}
-            overlayProps={{ blur: 2, backgroundOpacity: 0.8 }}
-            style={{ position: "fixed", inset: 0 }}
-            loaderProps={{
-              children: (
-                <Stack align="center" gap="sm" role="status">
-                  <Loader />
-                  <Text fw={600}>
-                    {ended && !savingAndSubmitting
-                      ? isVi
-                        ? "Phiên thi đã kết thúc. Đang lấy kết quả…"
-                        : "The sitting has ended. Fetching your result…"
-                      : isVi
-                        ? "Đang nộp bài, vui lòng không rời trang…"
-                        : "Submitting - please do not leave this page…"}
-                  </Text>
-                </Stack>
-              ),
-            }}
-          />
-        </Portal>
-      )}
+      <SubmittingOverlay submitting={savingAndSubmitting} ended={ended} />
     </Box>
   );
 }
