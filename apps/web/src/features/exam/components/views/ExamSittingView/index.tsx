@@ -458,6 +458,10 @@ export function ExamSittingView({
     if (pending.current) return;
     resetSubmit();
     setSendFailed(false);
+    setSubmitCode(null);
+    // Lượt trước có thể đã bị máy chủ kết thúc; lượt mới không được thừa hưởng
+    // trạng thái đó, nếu không nó mở ra đã thấy lớp phủ "đã kết thúc" và hỏi kết quả ngay.
+    setEnded(false);
     setResult(null);
     setAttemptId(null);
     setExpiresAt(null);
