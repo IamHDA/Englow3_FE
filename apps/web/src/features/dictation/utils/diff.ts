@@ -3,6 +3,7 @@ import type {
   DiffItem,
   DiffResult,
 } from "../types";
+import { type DictationToken, dictationTokens } from "./dictationTokens";
 
 /**
  * Cùng định nghĩa "một từ" với bộ chấm của backend (DictationScorer): bỏ mọi
@@ -54,20 +55,14 @@ export function computeDictationSessionScore(diffs: readonly DiffResult[]) {
   let alignmentOperations = 0;
 
   for (const diff of diffs) {
-    let actualWordsCount = 0;
     correctWordsCount += diff.correctWordsCount;
     for (const item of diff.items) {
       alignmentOperations++;
-      if (item.type === "missing") {
-        missingOperations++;
-        continue;
-      }
-
-      actualWordsCount++;
-      if (item.type === "ok") correctOperations++;
+      if (item.type === "missing") missingOperations++;
+      else if (item.type === "ok") correctOperations++;
       else wrongOperations++;
     }
-    totalWordsCount += Math.max(diff.totalWordsCount, actualWordsCount);
+    totalWordsCount += Math.max(diff.totalWordsCount, diff.actualWordsCount);
   }
 
   const operationCounts = [
@@ -111,69 +106,106 @@ export function computeDictationSessionScore(diffs: readonly DiffResult[]) {
   };
 }
 
+/** Những token của câu phủ từ thứ `word`, theo chỉ số token. */
+function tokensCovering(tokens: readonly DictationToken[], word: number) {
+  const indexes: number[] = [];
+  tokens.forEach((token, index) => {
+    if (token.from <= word && word <= token.to) indexes.push(index);
+  });
+  return indexes;
+}
+
 /**
  * Daily Dictation-style feedback: keep the correct prefix, reveal one next
  * word, and mask everything after it until the learner checks again.
+ *
+ * Phần đúng được đo trên token như bộ chấm, nên "9" gõ cho "nine" vẫn tính là
+ * đúng; rồi quy ngược về từ của câu để hiện ra.
  */
 export function computeProgressiveFeedback(
   expectedText: string,
   actualText: string,
 ): DictationProgressiveFeedback {
   const expectedWords = words(expectedText);
-  const actualWords = words(actualText);
+  const expected = dictationTokens(expectedText);
+  const actual = dictationTokens(actualText);
   let correctPrefix = 0;
 
   while (
-    correctPrefix < expectedWords.length &&
-    correctPrefix < actualWords.length &&
-    cleanWord(expectedWords[correctPrefix]) ===
-      cleanWord(actualWords[correctPrefix])
+    correctPrefix < expected.length &&
+    correctPrefix < actual.length &&
+    expected[correctPrefix].key === actual[correctPrefix].key
   ) {
     correctPrefix++;
   }
 
   const correct =
-    correctPrefix === expectedWords.length &&
-    actualWords.length === expectedWords.length;
+    correctPrefix === expected.length && actual.length === expected.length;
+
+  // Một từ đã xong khi mọi token phủ nó nằm trong phần đúng. Từ không có token
+  // nào (một gạch ngang "—") xong khi token đứng sau nó đã xong.
+  const done = expectedWords.map((_, index) => {
+    const covering = tokensCovering(expected, index);
+    if (covering.length > 0) {
+      return covering[covering.length - 1] < correctPrefix;
+    }
+    const next = expected.findIndex((token) => token.to >= index);
+    return (next === -1 ? expected.length : next) <= correctPrefix;
+  });
+  const hintIndex = done.indexOf(false);
 
   return {
     correct,
-    words: expectedWords.map((word, index) => ({
-      text:
-        correct || index <= correctPrefix
-          ? word
-          : Array.from(word, () => "*").join(""),
-      state:
-        correct || index < correctPrefix
+    words: expectedWords.map((word, index) => {
+      const state =
+        correct || hintIndex === -1 || index < hintIndex
           ? "correct"
-          : index === correctPrefix
+          : index === hintIndex
             ? "hint"
-            : "masked",
-    })),
+            : "masked";
+      return {
+        text: state === "masked" ? Array.from(word, () => "*").join("") : word,
+        state,
+      };
+    }),
   };
 }
 
+type Operation = {
+  type: DiffItem["type"];
+  actual?: DictationToken;
+  expected?: DictationToken;
+};
+
+function span(textWords: readonly string[], token: DictationToken) {
+  return textWords.slice(token.from, token.to + 1).join(" ");
+}
+
 /**
- * Word alignment using Longest Common Subsequence (LCS)
+ * Word alignment using Longest Common Subsequence (LCS), over the same tokens
+ * the backend scores, then grouped back into the words the learner typed: the
+ * two tokens of "3:30" are one item, shown against the sentence's "half past
+ * three".
  */
 export function computeWordDiff(
   expectedText: string,
   actualText: string,
 ): DiffResult {
-  // Một token chỉ toàn dấu câu (ví dụ "-") không phải từ, như phía backend.
-  const expectedTokens = words(expectedText);
-  const actualTokens = words(actualText);
+  const expectedWords = words(expectedText);
+  const actualWords = words(actualText);
+  const expected = dictationTokens(expectedText);
+  const actual = dictationTokens(actualText);
 
   // DP table for LCS
-  const n = actualTokens.length;
-  const m = expectedTokens.length;
+  const n = actual.length;
+  const m = expected.length;
   const dp: number[][] = Array.from({ length: n + 1 }, () =>
     Array(m + 1).fill(0),
   );
 
   for (let i = 1; i <= n; i++) {
     for (let j = 1; j <= m; j++) {
-      if (cleanWord(actualTokens[i - 1]) === cleanWord(expectedTokens[j - 1])) {
+      if (actual[i - 1].key === expected[j - 1].key) {
         dp[i][j] = dp[i - 1][j - 1] + 1;
       } else {
         dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
@@ -181,23 +213,17 @@ export function computeWordDiff(
     }
   }
 
-  // Backtrack to get aligned items
+  // Backtrack to get aligned token operations
   let i = n;
   let j = m;
-  const reversedItems: DiffItem[] = [];
-  const fixes: Array<{ from: string; to: string; strike: boolean }> = [];
+  const reversed: Operation[] = [];
 
   while (i > 0 || j > 0) {
-    if (
-      i > 0 &&
-      j > 0 &&
-      cleanWord(actualTokens[i - 1]) === cleanWord(expectedTokens[j - 1])
-    ) {
-      reversedItems.push({
-        text: actualTokens[i - 1],
+    if (i > 0 && j > 0 && actual[i - 1].key === expected[j - 1].key) {
+      reversed.push({
         type: "ok",
-        expected: expectedTokens[j - 1],
-        actual: actualTokens[i - 1],
+        actual: actual[i - 1],
+        expected: expected[j - 1],
       });
       i--;
       j--;
@@ -208,65 +234,91 @@ export function computeWordDiff(
       dp[i - 1][j - 1] >= dp[i][j - 1]
     ) {
       // Direct replacement/mismatch
-      reversedItems.push({
-        text: actualTokens[i - 1],
+      reversed.push({
         type: "bad",
-        expected: expectedTokens[j - 1],
-        actual: actualTokens[i - 1],
-      });
-      fixes.push({
-        from: actualTokens[i - 1],
-        to: expectedTokens[j - 1],
-        strike: true,
+        actual: actual[i - 1],
+        expected: expected[j - 1],
       });
       i--;
       j--;
     } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-      // Word is in expected but missing from actual
-      reversedItems.push({
-        text: `⌷ [${expectedTokens[j - 1]}]`,
-        type: "missing",
-        expected: expectedTokens[j - 1],
-      });
-      fixes.push({
-        from: "missing",
-        to: expectedTokens[j - 1],
-        strike: false,
-      });
+      // Token is in expected but missing from actual
+      reversed.push({ type: "missing", expected: expected[j - 1] });
       j--;
     } else {
-      // Extra word in actual
-      reversedItems.push({
-        text: actualTokens[i - 1],
-        type: "extra",
-        actual: actualTokens[i - 1],
-      });
-      fixes.push({
-        from: actualTokens[i - 1],
-        to: "(extra)",
-        strike: true,
-      });
+      // Extra token in actual
+      reversed.push({ type: "extra", actual: actual[i - 1] });
       i--;
     }
   }
+  const operations = reversed.reverse();
 
-  const items = reversedItems.reverse();
-  const correctCount = items.filter((it) => it.type === "ok").length;
+  // Group consecutive operations on the same typed words (or, for a missing
+  // stretch, the same words of the sentence) into one displayed item.
+  const groups: Operation[][] = [];
+  let lastKey: string | null = null;
+  for (const operation of operations) {
+    const source = operation.actual
+      ? `a${operation.actual.from}-${operation.actual.to}`
+      : `e${operation.expected!.from}-${operation.expected!.to}`;
+    if (source === lastKey) groups[groups.length - 1].push(operation);
+    else groups.push([operation]);
+    lastKey = source;
+  }
+
+  const items: DiffItem[] = [];
+  const fixes: DiffResult["fixes"] = [];
+  for (const group of groups) {
+    const typed = group.find((op) => op.actual)?.actual;
+    const actualSpan = typed ? span(actualWords, typed) : undefined;
+    const expectedSpans = [
+      ...new Set(
+        group
+          .filter((op) => op.expected)
+          .map((op) => span(expectedWords, op.expected!)),
+      ),
+    ];
+    const expectedSpan =
+      expectedSpans.length > 0 ? expectedSpans.join(" ") : undefined;
+
+    if (actualSpan === undefined) {
+      items.push({
+        text: `⌷ [${expectedSpan}]`,
+        type: "missing",
+        expected: expectedSpan,
+      });
+      fixes.push({ from: "missing", to: expectedSpan!, strike: false });
+    } else if (group.every((op) => op.type === "ok")) {
+      items.push({
+        text: actualSpan,
+        type: "ok",
+        expected: expectedSpan,
+        actual: actualSpan,
+      });
+    } else if (expectedSpan === undefined) {
+      items.push({ text: actualSpan, type: "extra", actual: actualSpan });
+      fixes.push({ from: actualSpan, to: "(extra)", strike: true });
+    } else {
+      items.push({
+        text: actualSpan,
+        type: "bad",
+        expected: expectedSpan,
+        actual: actualSpan,
+      });
+      fixes.push({ from: actualSpan, to: expectedSpan, strike: true });
+    }
+  }
+
+  const correctCount = operations.filter((op) => op.type === "ok").length;
   const mistakesCount = items.filter((it) => it.type !== "ok").length;
-  const totalCount = expectedTokens.length;
-
-  const accuracy = accuracyPercent(
-    correctCount,
-    totalCount,
-    actualTokens.length,
-  );
 
   return {
-    accuracyPercent: accuracy,
+    accuracyPercent: accuracyPercent(correctCount, m, n),
     correctWordsCount: correctCount,
-    totalWordsCount: totalCount,
+    totalWordsCount: m,
+    actualWordsCount: n,
     mistakesCount,
     items,
-    fixes: fixes.reverse(),
+    fixes,
   };
 }
