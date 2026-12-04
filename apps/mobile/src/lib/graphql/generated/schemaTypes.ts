@@ -730,7 +730,10 @@ export type DailyTask = {
   targetId: Scalars['ID']['output'];
   title: Scalars['String']['output'];
   unitsDoneToday: Scalars['Int']['output'];
-  /** Cards due, sentences left, or questions in the quiz. */
+  /**
+   * Cards due, sentences left, questions in the quiz, or sentences of a
+   * translation set not yet translated.
+   */
   unitsRemaining: Scalars['Int']['output'];
   /** What finishing it pays, from the same weights the counter pays from. */
   xpReward: Scalars['Int']['output'];
@@ -745,10 +748,18 @@ export enum DailyTaskKind {
    * roadmap page shows how to take it.
    */
   MILESTONE = 'MILESTONE',
-  /** A pronunciation prompt scheduled by the learner's roadmap. */
+  /**
+   * A pronunciation prompt scheduled by the learner's roadmap, or one assessed
+   * today.
+   */
   PRONUNCIATION = 'PRONUNCIATION',
   QUIZ = 'QUIZ',
   SPEAKING = 'SPEAKING',
+  /**
+   * A translation set scheduled by the learner's roadmap, or one with sentences
+   * translated today. unitsRemaining is the sentences not yet translated.
+   */
+  TRANSLATION = 'TRANSLATION',
   WRITING = 'WRITING'
 }
 
@@ -3476,7 +3487,9 @@ export enum RoadmapContentKind {
   EXAM_PART = 'EXAM_PART',
   FLASHCARD_SET = 'FLASHCARD_SET',
   QUIZ = 'QUIZ',
-  SPEAKING_PROMPT = 'SPEAKING_PROMPT'
+  SPEAKING_PROMPT = 'SPEAKING_PROMPT',
+  /** A set of Vietnamese sentences to translate into English: contentId is the set. */
+  TRANSLATION_SET = 'TRANSLATION_SET'
 }
 
 export enum RoadmapGoalType {
@@ -3487,8 +3500,8 @@ export enum RoadmapGoalType {
 export type RoadmapItem = {
   __typename?: 'RoadmapItem';
   /**
-   * The set, lesson, quiz, prompt, task or exam part to open; the link is built
-   * from this and the kind.
+   * The set, lesson, quiz, prompt, translation set or exam part to open; the link
+   * is built from this and the kind.
    */
   contentId: Scalars['ID']['output'];
   done: Scalars['Boolean']['output'];

@@ -4969,7 +4969,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "FLASHCARD_SET" | "DICTATION_LESSON" | "QUIZ" | "SPEAKING_PROMPT" | "EXAM_PART";
+            kind: "FLASHCARD_SET" | "DICTATION_LESSON" | "QUIZ" | "SPEAKING_PROMPT" | "EXAM_PART" | "TRANSLATION_SET";
             /** Format: uuid */
             contentId: string;
             /** Format: uuid */
@@ -6721,7 +6721,7 @@ export interface components {
         };
         "com.englow3.progress.dto.response.DailyPathResponse.DailyTaskResponse": {
             /** @enum {string} */
-            kind: "FLASHCARD_REVIEW" | "DICTATION" | "QUIZ" | "WRITING" | "SPEAKING" | "PRONUNCIATION" | "MILESTONE";
+            kind: "FLASHCARD_REVIEW" | "DICTATION" | "QUIZ" | "WRITING" | "SPEAKING" | "PRONUNCIATION" | "TRANSLATION" | "MILESTONE";
             /** @enum {string} */
             status: "COMPLETED" | "CURRENT" | "UPCOMING";
             /** Format: uuid */

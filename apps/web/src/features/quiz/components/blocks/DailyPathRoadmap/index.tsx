@@ -16,6 +16,8 @@ import {
   IconCheck,
   IconFlag,
   IconHeadphones,
+  IconLanguage,
+  IconMicrophone,
   IconPlayerPlay,
   IconRotateClockwise,
   IconSparkles,
@@ -30,6 +32,7 @@ import {
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import type { AppTranslations } from "@/shared/constants/translations";
 import {
+  completedAsScore,
   TASK_KIND_HREFS,
   taskKey,
   TASK_KIND_LABELS,
@@ -47,7 +50,8 @@ const KIND_ICONS = {
   [DailyTaskKind.QUIZ]: IconSparkles,
   [DailyTaskKind.WRITING]: IconBook,
   [DailyTaskKind.SPEAKING]: IconHeadphones,
-  [DailyTaskKind.PRONUNCIATION]: IconHeadphones,
+  [DailyTaskKind.PRONUNCIATION]: IconMicrophone,
+  [DailyTaskKind.TRANSLATION]: IconLanguage,
   [DailyTaskKind.MILESTONE]: IconFlag,
 };
 
@@ -67,7 +71,7 @@ function subtitleFor(
 
   if (task.status === DailyTaskStatus.COMPLETED) {
     const done = task.unitsDoneToday;
-    if (task.kind === DailyTaskKind.QUIZ) {
+    if (completedAsScore(task.kind)) {
       return task.completionPercent == null
         ? t.dailyPath.doneToday
         : t.dailyPath.doneTodayPercent.replace(

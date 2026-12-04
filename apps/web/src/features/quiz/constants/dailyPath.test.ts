@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { DailyTaskKind } from "@/lib/graphql/generated/schemaTypes";
 
-import { TASK_KIND_HREFS, taskKey } from "./dailyPath";
+import {
+  completedAsScore,
+  TASK_KIND_HREFS,
+  TASK_KIND_LABELS,
+  TASK_UNIT_LABELS,
+  taskKey,
+} from "./dailyPath";
 
 const PAPER = "12345678-1234-1234-1234-123456789012";
 const WRITING_PART = "aaaaaaaa-1234-1234-1234-123456789012";
@@ -37,6 +43,38 @@ describe("TASK_KIND_HREFS", () => {
     expect(TASK_KIND_HREFS[DailyTaskKind.MILESTONE]({ targetId: "m1" })).toBe(
       "/study/roadmap",
     );
+  });
+
+  it("opens a translation set and a pronunciation prompt on their practice screens", () => {
+    expect(TASK_KIND_HREFS[DailyTaskKind.TRANSLATION]({ targetId: "t1" })).toBe(
+      "/study/translation/t1",
+    );
+    expect(
+      TASK_KIND_HREFS[DailyTaskKind.PRONUNCIATION]({ targetId: "p1" }),
+    ).toBe("/study/pronunciation/p1");
+  });
+});
+
+describe("labels", () => {
+  it("names every kind in both languages", () => {
+    for (const kind of Object.values(DailyTaskKind)) {
+      expect(TASK_KIND_LABELS[kind].vi).not.toBe("");
+      expect(TASK_KIND_LABELS[kind].en).not.toBe("");
+      expect(TASK_UNIT_LABELS[kind].vi).not.toBe("");
+    }
+    expect(TASK_KIND_LABELS[DailyTaskKind.TRANSLATION].vi).toBe("Luyện dịch");
+    expect(TASK_UNIT_LABELS[DailyTaskKind.TRANSLATION].enPlural).toBe(
+      "sentences left",
+    );
+  });
+});
+
+describe("completedAsScore", () => {
+  it("sums up a finished quiz or prompt by its score and counts the rest", () => {
+    expect(completedAsScore(DailyTaskKind.QUIZ)).toBe(true);
+    expect(completedAsScore(DailyTaskKind.PRONUNCIATION)).toBe(true);
+    expect(completedAsScore(DailyTaskKind.TRANSLATION)).toBe(false);
+    expect(completedAsScore(DailyTaskKind.DICTATION)).toBe(false);
   });
 });
 
