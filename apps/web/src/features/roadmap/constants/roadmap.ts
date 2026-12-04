@@ -20,6 +20,8 @@ export function contentHref(
       return `/study/quiz/${contentId}`;
     case RoadmapContentKind.SPEAKING_PROMPT:
       return `/study/pronunciation/${contentId}`;
+    case RoadmapContentKind.TRANSLATION_SET:
+      return `/study/translation/${contentId}`;
     case RoadmapContentKind.EXAM_PART:
       // The paper's page lists its parts to practise; the roadmap starts the
       // practice of this one part straight away (`RoadmapItemLink`) and falls
@@ -36,6 +38,7 @@ export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, Words> = {
     en: "Knowledge check",
   },
   [RoadmapContentKind.SPEAKING_PROMPT]: { vi: "Phát âm", en: "Pronunciation" },
+  [RoadmapContentKind.TRANSLATION_SET]: { vi: "Luyện dịch", en: "Translation" },
   [RoadmapContentKind.EXAM_PART]: {
     vi: "Viết / Nói IELTS",
     en: "IELTS Writing / Speaking",

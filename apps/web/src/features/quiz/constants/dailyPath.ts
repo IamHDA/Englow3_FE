@@ -38,6 +38,7 @@ export const TASK_KIND_LABELS: Record<
   [DailyTaskKind.WRITING]: { vi: "Luyện viết", en: "Writing" },
   [DailyTaskKind.SPEAKING]: { vi: "Luyện nói", en: "Speaking" },
   [DailyTaskKind.PRONUNCIATION]: { vi: "Phát âm", en: "Pronunciation" },
+  [DailyTaskKind.TRANSLATION]: { vi: "Luyện dịch", en: "Translation" },
   [DailyTaskKind.MILESTONE]: { vi: "Kiểm tra giai đoạn", en: "Stage test" },
 };
 
@@ -61,6 +62,8 @@ export const TASK_KIND_HREFS: Record<
   [DailyTaskKind.SPEAKING]: examPartHref,
   [DailyTaskKind.PRONUNCIATION]: ({ targetId }) =>
     `/study/pronunciation/${targetId}`,
+  [DailyTaskKind.TRANSLATION]: ({ targetId }) =>
+    `/study/translation/${targetId}`,
   // The milestone's target is the milestone itself; the roadmap page says
   // which paper to sit or starts the level check.
   [DailyTaskKind.MILESTONE]: () => "/study/roadmap",
@@ -104,12 +107,26 @@ export const TASK_UNIT_LABELS: Record<
     en: "prompt",
     enPlural: "prompts",
   },
+  [DailyTaskKind.TRANSLATION]: {
+    vi: "câu chưa dịch",
+    en: "sentence left",
+    enPlural: "sentences left",
+  },
   [DailyTaskKind.MILESTONE]: {
     vi: "bài kiểm tra",
     en: "test",
     enPlural: "tests",
   },
 };
+
+/**
+ * Việc đã xong hôm nay được tóm bằng điểm tốt nhất ("Đã làm hôm nay - 72%")
+ * thay vì đếm đơn vị: một bài trắc nghiệm hay một câu phát âm là một việc, làm
+ * lại mấy lần cũng vậy. Các kiểu còn lại đếm thẻ hoặc câu đã làm.
+ */
+export function completedAsScore(kind: DailyTaskKind): boolean {
+  return kind === DailyTaskKind.QUIZ || kind === DailyTaskKind.PRONUNCIATION;
+}
 
 export const QUEST_LABELS: Record<DailyQuestKind, { vi: string; en: string }> =
   {

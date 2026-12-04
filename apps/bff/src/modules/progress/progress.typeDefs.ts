@@ -9,9 +9,15 @@ export const progressTypeDefs = /* GraphQL */ `
     WRITING
     SPEAKING
     """
-    A pronunciation prompt scheduled by the learner's roadmap.
+    A pronunciation prompt scheduled by the learner's roadmap, or one assessed
+    today.
     """
     PRONUNCIATION
+    """
+    A translation set scheduled by the learner's roadmap, or one with sentences
+    translated today. unitsRemaining is the sentences not yet translated.
+    """
+    TRANSLATION
     """
     The test closing the current roadmap stage. targetId is the milestone; the
     roadmap page shows how to take it.
@@ -54,7 +60,8 @@ export const progressTypeDefs = /* GraphQL */ `
     title: String!
     order: Int!
     """
-    Cards due, sentences left, or questions in the quiz.
+    Cards due, sentences left, questions in the quiz, or sentences of a
+    translation set not yet translated.
     """
     unitsRemaining: Int!
     unitsDoneToday: Int!
