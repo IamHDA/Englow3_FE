@@ -47,6 +47,8 @@ export interface DiffResult {
   accuracyPercent: number;
   correctWordsCount: number;
   totalWordsCount: number;
+  /** Số token người học gõ, mẫu số của điểm khi họ gõ thừa (như backend). */
+  actualWordsCount: number;
   mistakesCount: number;
   items: DiffItem[];
   fixes: Array<{

@@ -4,6 +4,7 @@ import {
   computeProgressiveFeedback,
   computeWordDiff,
 } from "./diff";
+import { dictationTokens } from "./dictationTokens";
 
 describe("computeWordDiff", () => {
   it("returns 100% accuracy on exact match ignoring punctuation and case", () => {
@@ -189,5 +190,193 @@ describe("computeProgressiveFeedback", () => {
 
     expect(feedback.correct).toBe(true);
     expect(feedback.words.every((word) => word.state === "correct")).toBe(true);
+  });
+});
+
+/**
+ * Cùng bảng với `DictationTokenizerTest` phía backend. Thêm một dòng ở đây mà
+ * không thêm ở đó là lúc màn hình và server bắt đầu chấm khác nhau.
+ */
+const SAME_SOUND: Array<[expected: string, typed: string]> = [
+  ["Let's meet at nine o'clock.", "Let's meet at 9 o'clock."],
+  ["Let's meet at nine o'clock.", "Let's meet at 9."],
+  ["Let's meet at nine o'clock.", "Let's meet at 9 AM."],
+  ["Let's meet at nine o'clock.", "Let's meet at 9 p.m."],
+  ["Let's meet at nine o'clock.", "Let's meet at 9:00."],
+  ["Let's meet at nine o'clock.", "Let's meet at 9am"],
+  ["Let's meet at nine.", "Let's meet at 9 PM"],
+  ["It is half past three.", "It is 3:30."],
+  ["It is half past three.", "It is half past 3."],
+  ["It starts at quarter past six.", "It starts at 6:15"],
+  ["It starts at quarter to six.", "It starts at 5:45"],
+  ["It closes at five thirty.", "It closes at 5:30 pm"],
+  ["It's thirty dollars.", "It's $30."],
+  ["It's thirty dollars.", "It's 30 dollars."],
+  ["It's one dollar.", "It's $1."],
+  ["That's twenty pounds.", "That's £20."],
+  ["Less than one percent.", "Less than 1%."],
+  ["Less than one per cent.", "Less than 1 percent."],
+  ["They planted two hundred trees.", "They planted 200 trees."],
+  ["Two hundred and fifty people.", "250 people."],
+  ["A hundred people came.", "100 people came."],
+  ["It has twenty-five rooms.", "It has 25 rooms."],
+  ["It has twenty five rooms.", "It has 25 rooms."],
+  ["Over two thousand years.", "Over 2,000 years."],
+  ["Read the first paragraph.", "Read the 1st paragraph."],
+  ["The twenty-first century.", "The 21st century."],
+  ["On the third floor.", "On the 3rd floor."],
+  ["First time buyers.", "First-time buyers."],
+  ["Rows twenty through thirty.", "Rows 20 through 30."],
+];
+
+const STILL_DIFFERENT: Array<[expected: string, typed: string]> = [
+  ["It is half past three.", "It is 3:15."],
+  ["Meet at nine.", "Meet at 10."],
+  ["It's thirty dollars.", "It's $13."],
+  ["Five thirty.", "35"],
+  ["Rows twenty thirty.", "Rows 50"],
+  ["The first one.", "The 1 one."],
+];
+
+describe("dictationTokens", () => {
+  it.each(SAME_SOUND)('"%s" is transcribed by "%s"', (expected, typed) => {
+    expect(dictationTokens(typed).map((t) => t.key)).toEqual(
+      dictationTokens(expected).map((t) => t.key),
+    );
+  });
+
+  it.each(STILL_DIFFERENT)(
+    '"%s" is not transcribed by "%s"',
+    (expected, typed) => {
+      expect(dictationTokens(typed).map((t) => t.key)).not.toEqual(
+        dictationTokens(expected).map((t) => t.key),
+      );
+    },
+  );
+
+  it("keeps the verb am and a quarter that is not a time", () => {
+    expect(dictationTokens("I am nine").map((t) => t.key)).toEqual([
+      "i",
+      "am",
+      "9",
+    ]);
+    expect(
+      dictationTokens("around a quarter of all species").map((t) => t.key),
+    ).toEqual(["around", "a", "quarter", "of", "all", "species"]);
+  });
+
+  it("remembers which words of the sentence a token stands for", () => {
+    expect(dictationTokens("It is half past three.")).toEqual([
+      { key: "it", from: 0, to: 0 },
+      { key: "is", from: 1, to: 1 },
+      { key: "3", from: 2, to: 4 },
+      { key: "30", from: 2, to: 4 },
+    ]);
+    expect(dictationTokens("Yes - two hundred.")).toEqual([
+      { key: "yes", from: 0, to: 0 },
+      { key: "200", from: 1, to: 2 },
+    ]);
+  });
+});
+
+describe("computeWordDiff with numbers", () => {
+  it.each(SAME_SOUND)('marks "%s" typed as "%s" fully right', (e, typed) => {
+    const diff = computeWordDiff(e, typed);
+
+    expect(diff.accuracyPercent).toBe(100);
+    expect(diff.mistakesCount).toBe(0);
+  });
+
+  it("shows the learner's own numeral against the sentence's words", () => {
+    const diff = computeWordDiff("It is half past three.", "It is 3:30.");
+
+    expect(diff.items).toEqual([
+      { text: "It", type: "ok", expected: "It", actual: "It" },
+      { text: "is", type: "ok", expected: "is", actual: "is" },
+      {
+        text: "3:30.",
+        type: "ok",
+        expected: "half past three.",
+        actual: "3:30.",
+      },
+    ]);
+  });
+
+  it("marks a wrong time as one wrong item, not two", () => {
+    const diff = computeWordDiff("It is half past three.", "It is 3:15.");
+
+    expect(diff.accuracyPercent).toBe(75);
+    expect(diff.mistakesCount).toBe(1);
+    expect(diff.items[2]).toEqual({
+      text: "3:15.",
+      type: "bad",
+      expected: "half past three.",
+      actual: "3:15.",
+    });
+    expect(diff.fixes).toEqual([
+      { from: "3:15.", to: "half past three.", strike: true },
+    ]);
+  });
+
+  it("lists a missing time phrase once", () => {
+    const diff = computeWordDiff("It is half past three.", "It is");
+
+    expect(diff.items[2]).toEqual({
+      text: "⌷ [half past three.]",
+      type: "missing",
+      expected: "half past three.",
+    });
+    expect(diff.mistakesCount).toBe(1);
+  });
+
+  it("scores a session on tokens, as the server does", () => {
+    const score = computeDictationSessionScore([
+      computeWordDiff("It's thirty dollars.", "It's $30."),
+    ]);
+
+    expect(score.correctWordsCount).toBe(3);
+    expect(score.totalWordsCount).toBe(3);
+    expect(score.accuracyPercent).toBe(100);
+  });
+});
+
+describe("computeProgressiveFeedback with numbers", () => {
+  it("accepts a numeral and reveals the next word", () => {
+    const feedback = computeProgressiveFeedback(
+      "Let's meet at nine o'clock tomorrow.",
+      "Let's meet at 9",
+    );
+
+    expect(feedback.correct).toBe(false);
+    expect(feedback.words.map((w) => w.state)).toEqual([
+      "correct",
+      "correct",
+      "correct",
+      "correct",
+      "correct",
+      "hint",
+    ]);
+  });
+
+  it("calls a sentence typed with numerals correct", () => {
+    expect(
+      computeProgressiveFeedback("It is half past three.", "It is 3:30")
+        .correct,
+    ).toBe(true);
+  });
+
+  it("does not reveal part of a time phrase as correct", () => {
+    const feedback = computeProgressiveFeedback(
+      "It is half past three.",
+      "It is 3:15",
+    );
+
+    expect(feedback.words.map((w) => w.state)).toEqual([
+      "correct",
+      "correct",
+      "hint",
+      "masked",
+      "masked",
+    ]);
   });
 });
