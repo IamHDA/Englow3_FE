@@ -1,377 +1,255 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Alert,
+  Badge,
   Button,
   Card,
+  Center,
+  Divider,
+  Flex,
   Group,
-  Loader,
   Modal,
-  NumberInput,
   Pagination,
   Select,
   Stack,
   Text,
-  Textarea,
+  ThemeIcon,
   Title,
 } from "@mantine/core";
-import {
-  gradingForm,
-  reviewPayload,
-  criterionLabels,
-  type GradingReview,
-  type PageResult,
-  type ReviewForm,
-} from "@englow3/contracts";
+import { ClipboardCheck, Mic, PenLine, RefreshCw } from "lucide-react";
+import type { GradingReview } from "@englow3/contracts";
 import { useCurrentUserQuery } from "@/lib/graphql/generated/hooks";
-import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { rest, RestError } from "@/shared/network/rest";
-import { Page } from "@/shared/components/Page";
+import { paginationControlProps } from "@/shared/a11y/paginationControls";
+import { rest } from "@/shared/network/rest";
+import { Page, PageHeader } from "@/shared/components/Page";
+import {
+  DEFAULT_GRADING_STATUS,
+  GRADING_QUEUE_COPY,
+  GRADING_STATUS_LABELS,
+  type GradingStatus,
+} from "./constants/queue";
+import { useGradingQueue } from "./hooks/useGradingQueue";
+import { GradingQueueSkeleton } from "./components/blocks/GradingQueueSkeleton";
+import { GradingReviewView } from "./components/views/GradingReviewView";
+import { GradingReviewSkeleton } from "./components/views/GradingReviewView/GradingReviewSkeleton";
+
 export function GradingQueueView() {
-  const me = useCurrentUserQuery().data?.me;
+  const currentUser = useCurrentUserQuery();
+  const me = currentUser.data?.me;
   const { isVi } = useLanguage();
-  const tr = (v: string, e: string) => (isVi ? v : e);
-  const [status, setStatus] = useState("NEEDS_REVIEW"),
-    [page, setPage] = useState(0),
-    [data, setData] = useState<PageResult<GradingReview> | null>(null),
-    [selected, setSelected] = useState<GradingReview | null>(null),
-    [error, setError] = useState<string | null>(null);
-  const load = useCallback(
-    () =>
-      rest<PageResult<GradingReview>>(
-        `/admin/gradings?status=${status}&page=${page}&size=20`,
-      )
-        .then(setData)
-        .catch(() =>
-          setError("Không tải được hàng chấm. Kiểm tra mạng rồi thử lại."),
-        ),
-    [status, page],
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const copy = GRADING_QUEUE_COPY[isVi ? "vi" : "en"];
+  const language = isVi ? "vi" : "en";
+  const [status, setStatus] = useState<GradingStatus>(DEFAULT_GRADING_STATUS);
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<GradingReview | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [openError, setOpenError] = useState(false);
+  const { data, loading, error, refresh } = useGradingQueue(status, page);
+
   async function open(id: string) {
+    if (openingId) return;
+    setOpeningId(id);
+    setOpenError(false);
     try {
       setSelected(await rest<GradingReview>(`/admin/gradings/${id}`));
-      setError(null);
     } catch {
-      setError("Không mở được bài. Bài có thể đã chuyển cho giáo viên khác.");
+      setOpenError(true);
+    } finally {
+      setOpeningId(null);
     }
   }
+
   return (
     <Page>
-      <Title order={1}>
-        {tr("Chấm bài theo đề thi", "Exam answer grading")}
-      </Title>
-      <Text c="dimmed">
-        {tr(
-          "Chấm Writing/Speaking theo tiêu chí. Mỗi lần sửa điểm được lưu thành một phiên bản lịch sử.",
-          "Review writing and speaking against the rubric. Each correction is retained as a new revision.",
-        )}
-      </Text>
-      <Group>
-        <Select
-          label={tr("Trạng thái", "Status")}
-          value={status}
-          data={[
-            {
-              value: "NEEDS_REVIEW",
-              label: tr("Chờ giáo viên", "Needs review"),
-            },
-            { value: "COMPLETED", label: tr("Đã chấm", "Completed") },
-            { value: "QUEUED", label: tr("Đang chấm AI", "AI queued") },
-            { value: "FAILED", label: tr("Lỗi", "Failed") },
-          ]}
-          onChange={(v) => {
-            setStatus(v ?? "NEEDS_REVIEW");
-            setPage(0);
-            setData(null);
-          }}
-        />
-        <Button onClick={() => void load()}>{tr("Tải lại", "Refresh")}</Button>
-      </Group>
-      {error ? <Alert color="red">{error}</Alert> : null}
-      {!data ? (
-        <Loader />
-      ) : data.items.length === 0 ? (
-        <Text>
-          {tr(
-            "Không có bài trong hàng chờ này.",
-            "No submissions in this queue.",
-          )}
-        </Text>
-      ) : (
-        <Stack>
-          {data.items.map((g) => (
-            <Card withBorder key={g.id}>
-              <Group justify="space-between">
-                <div>
-                  <Text fw={600}>
-                    {g.skill} ·{" "}
-                    {new Date(g.createdAt).toLocaleString(
-                      isVi ? "vi-VN" : "en-US",
-                    )}
-                  </Text>
-                  <Text size="sm">
-                    {g.status} · {tr("Phiên bản", "Revision")} {g.revision}
-                    {g.assignedTo ? ` · ${tr("Đã phân công", "Assigned")}` : ""}
-                  </Text>
-                </div>
-                <Button onClick={() => void open(g.id)}>
-                  {tr("Mở bài", "Open")}
-                </Button>
-              </Group>
-            </Card>
-          ))}
-          <Pagination
-            total={Math.max(1, data.totalPages)}
-            value={page + 1}
-            onChange={(v) => setPage(v - 1)}
-          />
-        </Stack>
-      )}
-      <Modal
-        opened={!!selected}
-        onClose={() => setSelected(null)}
-        title={tr("Đánh giá bài làm", "Review submission")}
-        size="xl"
-      >
-        {selected && me ? (
-          <ReviewEditor
-            key={`${selected.id}:${selected.revision}`}
-            grading={selected}
-            actor={me.id}
-            admin={me.role === "ADMIN"}
-            onChanged={(g) => {
-              setSelected(g);
-              void load();
+      <PageHeader title={copy.title} description={copy.description} />
+      <Card p="lg">
+        <Flex
+          direction={{ base: "column", sm: "row" }}
+          align={{ base: "stretch", sm: "flex-end" }}
+          justify="space-between"
+          gap="md"
+        >
+          <Select
+            label={copy.status}
+            value={status}
+            w={{ base: "100%", sm: 280 }}
+            allowDeselect={false}
+            data={Object.entries(GRADING_STATUS_LABELS).map(
+              ([value, labels]) => ({ value, label: labels[language] }),
+            )}
+            onChange={(value) => {
+              if (value) {
+                setStatus(value as GradingStatus);
+                setPage(0);
+                setOpenError(false);
+              }
             }}
           />
-        ) : null}
-      </Modal>
-    </Page>
-  );
-}
-function ReviewEditor({
-  grading,
-  actor,
-  admin,
-  onChanged,
-}: {
-  grading: GradingReview;
-  actor: string;
-  admin: boolean;
-  onChanged: (v: GradingReview) => void;
-}) {
-  const draft = useRecoverableForm<ReviewForm>(
-    `exam-grading:${grading.id}:${grading.revision}`,
-    gradingForm(grading),
-  );
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState<string | null>(null),
-    [reviewers, setReviewers] = useState<{ id: string; displayName: string }[]>(
-      [],
-    ),
-    [reviewer, setReviewer] = useState(actor);
-  const pending = useRef(false);
-  const canReview =
-    grading.status === "NEEDS_REVIEW" &&
-    (admin || grading.assignedTo === actor);
-  const correcting = grading.status === "COMPLETED" && admin;
-  useEffect(() => {
-    void rest<{ id: string; displayName: string }[]>(
-      "/admin/gradings/reviewers",
-    )
-      .then(setReviewers)
-      .catch(() => undefined);
-  }, []);
-  async function assign() {
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
-    setError(null);
-    try {
-      onChanged(
-        await rest<GradingReview>(`/admin/gradings/${grading.id}/assign`, {
-          method: "POST",
-          body: {
-            revision: grading.revision,
-            expectedAssignee: grading.assignedTo,
-            reviewer,
-            note: draft.value.note.trim() || "Nhận bài để chấm",
-          },
-        }),
-      );
-    } catch {
-      setError(
-        "Chưa phân công được. Tải lại bài để kiểm tra giáo viên hiện tại.",
-      );
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  }
-  async function save() {
-    if (pending.current) return;
-    let payload;
-    try {
-      payload = reviewPayload(draft.value, grading.revision);
-    } catch (f) {
-      setError((f as Error).message);
-      return;
-    }
-    pending.current = true;
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await rest<GradingReview>(
-        `/admin/gradings/${grading.id}/${correcting ? "correct" : "review"}`,
-        { method: "POST", body: payload },
-      );
-      draft.markSaved();
-      onChanged(result);
-    } catch (f) {
-      setError(
-        f instanceof RestError &&
-          [
-            "GRADE_CHANGED",
-            "GRADING_ASSIGNMENT_CHANGED",
-            "CONCURRENT_UPDATE",
-          ].includes(f.code)
-          ? "Bài hoặc điểm đã thay đổi. Giữ lại nhận xét rồi tải lại phiên bản mới."
-          : "Không lưu được đánh giá. Nội dung bạn nhập được giữ lại để thử lại.",
-      );
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  }
-  let prompt: {
-    instructions?: string;
-    rubricNotes?: string;
-    sampleAnswer?: string;
-  } = {};
-  try {
-    prompt = JSON.parse(grading.promptSnapshot);
-  } catch {
-    /* The service validates new snapshots. */
-  }
-  return (
-    <Stack>
-      <Text style={{ whiteSpace: "pre-wrap" }}>{prompt.instructions}</Text>
-      <Alert title="Hướng dẫn chấm">
-        <Text style={{ whiteSpace: "pre-wrap" }}>{prompt.rubricNotes}</Text>
-        <Text style={{ whiteSpace: "pre-wrap" }}>{prompt.sampleAnswer}</Text>
-      </Alert>
-      {grading.audioUrl ? (
-        <audio controls src={grading.audioUrl} />
-      ) : (
-        <Text style={{ whiteSpace: "pre-wrap" }}>{grading.answerText}</Text>
-      )}
-      {draft.restored ? (
-        <Alert>Đã khôi phục phần nhận xét chưa lưu trên thiết bị.</Alert>
-      ) : null}
-      {draft.storageError ? (
-        <Alert color="orange">Chưa lưu được bản nháp trên thiết bị.</Alert>
-      ) : null}
-      {grading.status === "NEEDS_REVIEW" ? (
-        <Group>
-          {admin ? (
-            <Select
-              label="Giáo viên"
-              value={reviewer}
-              data={reviewers.map((r) => ({
-                value: r.id,
-                label: r.displayName,
-              }))}
-              onChange={(v) => setReviewer(v ?? actor)}
-            />
-          ) : null}
-          <Button disabled={busy} onClick={() => void assign()}>
-            {grading.assignedTo === actor
-              ? "Giữ phân công hiện tại"
-              : "Nhận / phân công bài"}
+          <Button
+            onClick={refresh}
+            loading={loading}
+            variant="light"
+            leftSection={<RefreshCw size={16} aria-hidden="true" />}
+          >
+            {copy.refresh}
           </Button>
-        </Group>
-      ) : null}
-      {draft.value.criteria.map((c, index) => (
-        <Card withBorder key={c.key}>
-          <NumberInput
-            label={criterionLabels[c.key] ?? c.key}
-            min={0}
-            max={9}
-            step={0.5}
-            value={c.score}
-            disabled={busy || (!canReview && !correcting)}
-            onChange={(v) =>
-              draft.setValue((p) => ({
-                ...p,
-                criteria: p.criteria.map((old, i) =>
-                  i === index
-                    ? { ...old, score: typeof v === "number" ? v : 0 }
-                    : old,
-                ),
-              }))
-            }
-          />
-          <Textarea
-            label="Nhận xét có dẫn chứng"
-            maxLength={3000}
-            autosize
-            minRows={2}
-            value={c.feedback}
-            disabled={busy || (!canReview && !correcting)}
-            onChange={(e) => {
-              const feedback = e.currentTarget.value;
-              draft.setValue((p) => ({
-                ...p,
-                criteria: p.criteria.map((old, i) =>
-                  i === index ? { ...old, feedback } : old,
-                ),
-              }));
-            }}
-          />
-        </Card>
-      ))}
-      <Textarea
-        label="Nhận xét tổng quát"
-        maxLength={4000}
-        value={draft.value.summary}
-        disabled={busy || (!canReview && !correcting)}
-        onChange={(e) => {
-          const summary = e.currentTarget.value;
-          draft.setValue((p) => ({ ...p, summary }));
-        }}
-      />
-      {grading.skill === "SPEAKING" ? (
-        <Textarea
-          label="Bản chép lời đã kiểm tra"
-          maxLength={30000}
-          value={draft.value.transcript}
-          disabled={busy || (!canReview && !correcting)}
-          onChange={(e) => {
-            const transcript = e.currentTarget.value;
-            draft.setValue((p) => ({ ...p, transcript }));
+        </Flex>
+      </Card>
+      {openError && (
+        <Alert color="warn" role="alert">
+          {copy.openError}
+        </Alert>
+      )}
+      <Card p={{ base: "lg", sm: "xl" }}>
+        <Stack gap="lg">
+          <Group justify="space-between" gap="sm">
+            <Title order={2} size="h3">
+              {copy.queue}
+            </Title>
+            {data && (
+              <Badge variant="light" color="brand">
+                {copy.total.replace("{count}", String(data.totalItems))}
+              </Badge>
+            )}
+          </Group>
+          <Divider />
+          {loading ? (
+            <GradingQueueSkeleton />
+          ) : error ? (
+            <Alert color="warn" title={copy.queueErrorTitle} role="alert">
+              <Stack gap="sm" align="flex-start">
+                <Text size="sm">{copy.queueError}</Text>
+                <Button variant="light" onClick={refresh}>
+                  {copy.refresh}
+                </Button>
+              </Stack>
+            </Alert>
+          ) : data?.items.length === 0 ? (
+            <Center py={{ base: "xl", sm: 48 }}>
+              <Stack align="center" gap="md" maw={500}>
+                <ThemeIcon size={52} radius="xl" variant="light" color="brand">
+                  <ClipboardCheck size={26} aria-hidden="true" />
+                </ThemeIcon>
+                <Title order={3} size="h4" ta="center">
+                  {copy.emptyTitle}
+                </Title>
+                <Text size="sm" c="dimmed" ta="center">
+                  {copy.emptyDescription.replace(
+                    "{status}",
+                    GRADING_STATUS_LABELS[status][language],
+                  )}
+                </Text>
+              </Stack>
+            </Center>
+          ) : (
+            <Stack gap="lg">
+              {data?.items.map((grading, index) => (
+                <Stack gap="lg" key={grading.id}>
+                  {index > 0 && <Divider />}
+                  <Flex
+                    direction={{ base: "column", sm: "row" }}
+                    justify="space-between"
+                    align={{ base: "stretch", sm: "center" }}
+                    gap="md"
+                  >
+                    <Stack gap="xs" miw={0}>
+                      <Group gap="sm">
+                        <ThemeIcon variant="light" color="brand" radius="md">
+                          {grading.skill === "WRITING" ? (
+                            <PenLine size={17} aria-hidden="true" />
+                          ) : (
+                            <Mic size={17} aria-hidden="true" />
+                          )}
+                        </ThemeIcon>
+                        <Text fw={600} c="navy.9">
+                          {grading.skill === "WRITING"
+                            ? copy.writing
+                            : copy.speaking}
+                        </Text>
+                        <Badge
+                          variant="light"
+                          color={
+                            grading.status === "FAILED"
+                              ? "warn"
+                              : grading.status === "COMPLETED"
+                                ? "green"
+                                : "brand"
+                          }
+                        >
+                          {GRADING_STATUS_LABELS[grading.status][language]}
+                        </Badge>
+                      </Group>
+                      <Text size="sm" c="dimmed">
+                        {copy.submittedAt}:{" "}
+                        {new Date(grading.createdAt).toLocaleString(
+                          isVi ? "vi-VN" : "en-US",
+                        )}
+                      </Text>
+                      <Text size="sm" c="dimmed">
+                        {copy.revision} {grading.revision} ·{" "}
+                        {grading.assignedTo ? copy.assigned : copy.unassigned}
+                      </Text>
+                    </Stack>
+                    <Button
+                      loading={openingId === grading.id}
+                      disabled={openingId !== null && openingId !== grading.id}
+                      onClick={() => void open(grading.id)}
+                    >
+                      {copy.open}
+                    </Button>
+                  </Flex>
+                </Stack>
+              ))}
+              {data && data.totalPages > 1 && (
+                <Pagination
+                  getControlProps={paginationControlProps(isVi)}
+                  total={data.totalPages}
+                  value={page + 1}
+                  onChange={(value) => setPage(value - 1)}
+                />
+              )}
+            </Stack>
+          )}
+        </Stack>
+      </Card>
+      {selected && me ? (
+        <GradingReviewView
+          key={`${selected.id}:${selected.revision}`}
+          grading={selected}
+          actor={me.id}
+          admin={me.role === "ADMIN"}
+          onClose={() => setSelected(null)}
+          onChanged={(grading) => {
+            setSelected(grading);
+            refresh();
           }}
         />
-      ) : null}
-      <Textarea
-        label="Lý do / ghi chú đánh giá *"
-        maxLength={2000}
-        value={draft.value.note}
-        disabled={busy}
-        onChange={(e) => {
-          const note = e.currentTarget.value;
-          draft.setValue((p) => ({ ...p, note }));
-        }}
-      />
-      {error ? <Alert color="red">{error}</Alert> : null}
-      {canReview || correcting ? (
-        <Button loading={busy} onClick={() => void save()}>
-          {correcting ? "Lưu phiên bản sửa điểm" : "Hoàn tất đánh giá"}
-        </Button>
-      ) : null}
-    </Stack>
+      ) : (
+        <Modal
+          opened={!!selected}
+          onClose={() => setSelected(null)}
+          title={copy.reviewTitle}
+          size="xl"
+        >
+          {currentUser.loading ? (
+            <GradingReviewSkeleton />
+          ) : selected ? (
+            <Alert color="warn">
+              <Stack gap="sm">
+                <Text size="sm">{copy.userError}</Text>
+                <Button
+                  variant="light"
+                  onClick={() => void currentUser.refetch().catch(() => {})}
+                >
+                  {copy.refresh}
+                </Button>
+              </Stack>
+            </Alert>
+          ) : null}
+        </Modal>
+      )}
+    </Page>
   );
 }
