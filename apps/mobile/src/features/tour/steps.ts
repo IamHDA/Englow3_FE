@@ -38,12 +38,6 @@ export const LEARNER_TOUR: readonly TourStep[] = [
     href: "/study/dictation",
   },
   {
-    target: "learner-pronunciation",
-    title: "Luyện phát âm",
-    body: "Mở Phát âm để chọn bài luyện và ghi âm. Phân tích phát âm xuất hiện khi dịch vụ chấm giọng nói được bật.",
-    href: "/study/pronunciation",
-  },
-  {
     target: "learner-ai-tutor",
     title: "Hỏi gia sư AI",
     body: "Mở Gia sư AI để hỏi về tiếng Anh, luyện theo tình huống và xem lại lịch sử trao đổi.",

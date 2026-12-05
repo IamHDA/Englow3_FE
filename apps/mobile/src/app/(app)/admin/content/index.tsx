@@ -42,8 +42,6 @@ const KINDS: [ContentKind, string][] = [
   [ContentKind.FLASHCARD_SET, "Thẻ từ"],
   [ContentKind.QUIZ, "Quiz"],
   [ContentKind.DICTATION_LESSON, "Nghe chép"],
-  [ContentKind.SPEAKING_PROMPT, "Phát âm"],
-  [ContentKind.TRANSLATION_SET, "Dịch"],
 ];
 
 const STATUS_LABELS: Record<ContentStatus, string> = {

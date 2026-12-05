@@ -48,24 +48,6 @@ export function roleHistory(id: string) {
   );
 }
 
-export function grantPro(
-  email: string,
-  billingPeriod: "MONTHLY" | "YEARLY",
-  days: number,
-) {
-  return rest<unknown>("/admin/subscriptions", {
-    method: "PUT",
-    body: { email, billingPeriod, days },
-  });
-}
-
-export function revokePro(email: string) {
-  return rest<unknown>("/admin/subscriptions/revoke", {
-    method: "POST",
-    body: { email },
-  });
-}
-
 export type ScoreConversion = {
   id: number;
   sectionType: "LISTENING" | "READING";

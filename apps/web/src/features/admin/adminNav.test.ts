@@ -23,7 +23,7 @@ describe("isAdminNavActive", () => {
       isAdminNavActive("/admin/exam-score-conversions", "/admin/exams"),
     ).toBe(false);
     expect(isAdminNavActive("/admin/exams", "/admin/exams")).toBe(true);
-    expect(isAdminNavActive("/admin/blog/actions", "/admin/blog")).toBe(true);
+    expect(isAdminNavActive("/admin/blog/post/p1", "/admin/blog")).toBe(true);
     expect(isAdminNavActive("/admin/users", "/admin", true)).toBe(false);
     expect(isAdminNavActive("/admin", "/admin", true)).toBe(true);
   });

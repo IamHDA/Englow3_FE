@@ -1,10 +1,5 @@
 export type AuthoringKind =
-  | "FLASHCARD_SET"
-  | "QUIZ"
-  | "DICTATION_LESSON"
-  | "SPEAKING_PROMPT"
-  | "TRANSLATION_SET"
-  | "EXAM";
+  "FLASHCARD_SET" | "QUIZ" | "DICTATION_LESSON" | "EXAM";
 export type Metadata = {
   slug?: string;
   name?: string;
@@ -15,11 +10,6 @@ export type Metadata = {
   targetLevel?: string | null;
   timeLimitSeconds?: number;
   passingScorePercent?: number;
-  referenceText?: string;
-  ipaTranscript?: string;
-  translationVi?: string;
-  phonemeTarget?: string;
-  tips?: string[];
   examType?: string;
   certificateType?: string | null;
   certificateVariant?: string | null;

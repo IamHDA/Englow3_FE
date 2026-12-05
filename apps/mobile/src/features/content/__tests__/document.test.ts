@@ -26,7 +26,7 @@ describe("authoring documents", () => {
     expect(initialDocument("QUIZ").content?.questions).toHaveLength(1);
     expect(initialDocument("DICTATION_LESSON").sentences).toHaveLength(1);
     expect(initialDocument("EXAM").content?.sections).toEqual([]);
-    expect(initialDocument("SPEAKING_PROMPT").content).toBeUndefined();
+    expect(initialDocument("DICTATION_LESSON").content).toBeUndefined();
   });
 
   it("moves top-level cards and questions from the server under content", () => {

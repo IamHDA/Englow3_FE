@@ -199,27 +199,6 @@ export enum BlogModerationAction {
   RESTORE = "RESTORE",
 }
 
-export type BlogModerationActionPage = {
-  __typename?: "BlogModerationActionPage";
-  items: Array<BlogModerationActionRecord>;
-  page: Scalars["Int"]["output"];
-  size: Scalars["Int"]["output"];
-  totalItems: Scalars["Int"]["output"];
-  totalPages: Scalars["Int"]["output"];
-};
-
-/** One entry of the history of moderation, with what it was done to. */
-export type BlogModerationActionRecord = {
-  __typename?: "BlogModerationActionRecord";
-  action: BlogModerationAction;
-  createdAt: Scalars["DateTime"]["output"];
-  id: Scalars["ID"]["output"];
-  moderator?: Maybe<BlogAuthor>;
-  reason: Scalars["String"]["output"];
-  targetId: Scalars["ID"]["output"];
-  targetType: BlogTargetType;
-};
-
 /**
  * What a moderator is reading. For a comment, title and postId are those of the
  * post it is on, and images and tags are empty; for a post postId is null.
@@ -276,28 +255,18 @@ export type BlogModerationReport = {
 };
 
 /**
- * Reported content in any status, with every report about it and the history of
- * what was done. content and author are null once the author deleted it.
+ * Reported content in any status, with every report about it; a closed report
+ * carries the moderator's note. content and author are null once the author
+ * deleted it.
  */
 export type BlogModerationTarget = {
   __typename?: "BlogModerationTarget";
-  actions: Array<BlogModerationTargetAction>;
   author?: Maybe<BlogAuthor>;
   content?: Maybe<BlogModerationContent>;
   reports: Array<BlogModerationReport>;
   targetId: Scalars["ID"]["output"];
   targetStatus: BlogTargetStatus;
   targetType: BlogTargetType;
-};
-
-/** One thing a moderator did to the content in front of them. */
-export type BlogModerationTargetAction = {
-  __typename?: "BlogModerationTargetAction";
-  action: BlogModerationAction;
-  createdAt: Scalars["DateTime"]["output"];
-  id: Scalars["ID"]["output"];
-  moderator?: Maybe<BlogAuthor>;
-  reason: Scalars["String"]["output"];
 };
 
 /**
@@ -610,16 +579,14 @@ export type ChatSocketTicket = {
 };
 
 /**
- * The four kinds of authored content. They share one review workflow, so this
- * schema presents one surface over four backend resources rather than four
+ * The three kinds of authored content. They share one review workflow, so this
+ * schema presents one surface over three backend resources rather than three
  * copies of the same six operations.
  */
 export enum ContentKind {
   DICTATION_LESSON = "DICTATION_LESSON",
   FLASHCARD_SET = "FLASHCARD_SET",
   QUIZ = "QUIZ",
-  SPEAKING_PROMPT = "SPEAKING_PROMPT",
-  TRANSLATION_SET = "TRANSLATION_SET",
 }
 
 /**
@@ -631,12 +598,8 @@ export type ContentReview = {
   __typename?: "ContentReview";
   createdAt: Scalars["DateTime"]["output"];
   id: Scalars["ID"]["output"];
-  /**
-   * Cards, questions or sentences - whatever this kind is made of. Null for a
-   * speaking prompt, which is one sentence rather than a collection: "1 item"
-   * would be true and would tell a reviewer nothing.
-   */
-  itemCount?: Maybe<Scalars["Int"]["output"]>;
+  /** Cards, questions or sentences - whatever this kind is made of. */
+  itemCount: Scalars["Int"]["output"];
   publishedAt?: Maybe<Scalars["DateTime"]["output"]>;
   /** Why it came back, in the reviewer words. Required when rejecting. */
   reviewNote?: Maybe<Scalars["String"]["output"]>;
@@ -730,10 +693,7 @@ export type DailyTask = {
   targetId: Scalars["ID"]["output"];
   title: Scalars["String"]["output"];
   unitsDoneToday: Scalars["Int"]["output"];
-  /**
-   * Cards due, sentences left, questions in the quiz, or sentences of a
-   * translation set not yet translated.
-   */
+  /** Cards due, sentences left, or questions in the quiz. */
   unitsRemaining: Scalars["Int"]["output"];
   /** What finishing it pays, from the same weights the counter pays from. */
   xpReward: Scalars["Int"]["output"];
@@ -748,18 +708,8 @@ export enum DailyTaskKind {
    * roadmap page shows how to take it.
    */
   MILESTONE = "MILESTONE",
-  /**
-   * A pronunciation prompt scheduled by the learner's roadmap, or one assessed
-   * today.
-   */
-  PRONUNCIATION = "PRONUNCIATION",
   QUIZ = "QUIZ",
   SPEAKING = "SPEAKING",
-  /**
-   * A translation set scheduled by the learner's roadmap, or one with sentences
-   * translated today. unitsRemaining is the sentences not yet translated.
-   */
-  TRANSLATION = "TRANSLATION",
   WRITING = "WRITING",
 }
 
@@ -1954,12 +1904,6 @@ export type Mutation = {
    * backend enforces one live attempt per learner and quiz.
    */
   startQuizAttempt: QuizAttempt;
-  /**
-   * Opens an attempt and returns somewhere to PUT the recording. The format is
-   * checked now rather than at assessment time, so an unusable one is refused
-   * before the learner records anything.
-   */
-  startSpeakingAttempt: SpeakingUploadTicket;
   startSupportImageUpload: SupportImageUpload;
   /**
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators. Held
@@ -1990,18 +1934,6 @@ export type Mutation = {
    * than skipped, so the percentage means what it says.
    */
   submitQuizAttempt: QuizAttempt;
-  /**
-   * The upload is done; queue the assessment. Refused with
-   * extensions.backendCode SPEAKING_RECORDING_MISSING if the recording is not
-   * actually in storage.
-   */
-  submitSpeakingAttempt: SpeakingAttempt;
-  /**
-   * Records the translation and queues its grading. Refused with
-   * extensions.backendCode TRANSLATION_DAILY_LIMIT_REACHED once today's AI
-   * allowance is spent.
-   */
-  submitTranslation: TranslationAttempt;
   summarizeTutorConversation: TutorConversation;
   unblockUser: Scalars["Boolean"]["output"];
   unfriend: Scalars["Boolean"]["output"];
@@ -2328,12 +2260,6 @@ export type MutationStartQuizAttemptArgs = {
   quizId: Scalars["ID"]["input"];
 };
 
-export type MutationStartSpeakingAttemptArgs = {
-  contentLength: Scalars["Int"]["input"];
-  contentType: Scalars["String"]["input"];
-  promptId: Scalars["ID"]["input"];
-};
-
 export type MutationStartSupportImageUploadArgs = {
   contentLength: Scalars["Int"]["input"];
   contentType: Scalars["String"]["input"];
@@ -2362,15 +2288,6 @@ export type MutationSubmitExamForReviewArgs = {
 export type MutationSubmitQuizAttemptArgs = {
   answers: Array<QuizAnswerInput>;
   attemptId: Scalars["ID"]["input"];
-};
-
-export type MutationSubmitSpeakingAttemptArgs = {
-  attemptId: Scalars["ID"]["input"];
-};
-
-export type MutationSubmitTranslationArgs = {
-  itemId: Scalars["ID"]["input"];
-  response: Scalars["String"]["input"];
 };
 
 export type MutationSummarizeTutorConversationArgs = {
@@ -2482,14 +2399,16 @@ export type OverviewContentCounts = {
   published: Scalars["Int"]["output"];
 };
 
-/** Everything the overview counts: the four kinds of authored content, and exams. */
+/**
+ * Everything the overview counts: the three kinds of authored content, exams,
+ * and the AI writing and speaking assessments.
+ */
 export enum OverviewContentKind {
   DICTATION_LESSON = "DICTATION_LESSON",
   EXAM = "EXAM",
   FLASHCARD_SET = "FLASHCARD_SET",
   QUIZ = "QUIZ",
   SPEAKING_ASSESSMENT = "SPEAKING_ASSESSMENT",
-  SPEAKING_PROMPT = "SPEAKING_PROMPT",
   WRITING_ASSESSMENT = "WRITING_ASSESSMENT",
 }
 
@@ -2555,8 +2474,6 @@ export type PublicProfile = {
 export type Query = {
   __typename?: "Query";
   activeExamAttempt?: Maybe<ExamAttempt>;
-  /** Staff and Admin. What moderators did, newest first. */
-  adminBlogActions: BlogModerationActionPage;
   /**
    * Staff and Admin. Content with open reports, one entry for each however many
    * reports it has.
@@ -2726,18 +2643,6 @@ export type Query = {
    * SEARCH_TERM_TOO_SHORT below the backend's minimum length.
    */
   searchLearners: LearnerSearchPage;
-  /** What the screen polls while it waits for a score. */
-  speakingAttempt: SpeakingAttempt;
-  /** This learner's own attempts at one prompt, newest first. No word breakdown. */
-  speakingAttempts: Array<SpeakingAttempt>;
-  speakingPrompt: SpeakingPrompt;
-  speakingPrompts: SpeakingPromptPage;
-  /** What the practice screen polls while it waits for a grade. */
-  translationAttempt: TranslationAttempt;
-  /** This learner's own attempts, newest first. */
-  translationAttempts: TranslationAttemptPage;
-  translationSet: TranslationSetDetail;
-  translationSets: TranslationSetPage;
   tutorConversation: TutorConversation;
   tutorHistory: TutorHistoryPage;
   tutorMemory: TutorMemory;
@@ -2759,11 +2664,6 @@ export type Query = {
 export type QueryActiveExamAttemptArgs = {
   examId: Scalars["ID"]["input"];
   mode: ExamAttemptMode;
-};
-
-export type QueryAdminBlogActionsArgs = {
-  page?: InputMaybe<Scalars["Int"]["input"]>;
-  size?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type QueryAdminBlogQueueArgs = {
@@ -3006,45 +2906,6 @@ export type QuerySearchLearnersArgs = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   q: Scalars["String"]["input"];
   size?: InputMaybe<Scalars["Int"]["input"]>;
-};
-
-export type QuerySpeakingAttemptArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type QuerySpeakingAttemptsArgs = {
-  promptId: Scalars["ID"]["input"];
-};
-
-export type QuerySpeakingPromptArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type QuerySpeakingPromptsArgs = {
-  category?: InputMaybe<Scalars["String"]["input"]>;
-  page?: InputMaybe<Scalars["Int"]["input"]>;
-  size?: InputMaybe<Scalars["Int"]["input"]>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
-};
-
-export type QueryTranslationAttemptArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type QueryTranslationAttemptsArgs = {
-  page?: InputMaybe<Scalars["Int"]["input"]>;
-  size?: InputMaybe<Scalars["Int"]["input"]>;
-};
-
-export type QueryTranslationSetArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type QueryTranslationSetsArgs = {
-  page?: InputMaybe<Scalars["Int"]["input"]>;
-  size?: InputMaybe<Scalars["Int"]["input"]>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
-  topic?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryTutorConversationArgs = {
@@ -3352,9 +3213,6 @@ export enum RoadmapContentKind {
   EXAM_PART = "EXAM_PART",
   FLASHCARD_SET = "FLASHCARD_SET",
   QUIZ = "QUIZ",
-  SPEAKING_PROMPT = "SPEAKING_PROMPT",
-  /** A set of Vietnamese sentences to translate into English: contentId is the set. */
-  TRANSLATION_SET = "TRANSLATION_SET",
 }
 
 export enum RoadmapGoalType {
@@ -3365,8 +3223,8 @@ export enum RoadmapGoalType {
 export type RoadmapItem = {
   __typename?: "RoadmapItem";
   /**
-   * The set, lesson, quiz, prompt, translation set or exam part to open; the link
-   * is built from this and the kind.
+   * The set, lesson, quiz or exam part to open; the link is built from this and
+   * the kind.
    */
   contentId: Scalars["ID"]["output"];
   done: Scalars["Boolean"]["output"];
@@ -3479,110 +3337,6 @@ export type SavePersonalFlashcardSetInput = {
   visibility: FlashcardSetVisibility;
 };
 
-/**
- * One recording and its score.
- *
- * Every score is nullable and stays that way. The provider omits what it did
- * not measure - prosody unless asked for, accuracy on a recording of silence -
- * so a missing measurement is shown as missing. A zero would tell a learner
- * they scored nothing when nothing was measured.
- */
-export type SpeakingAttempt = {
-  __typename?: "SpeakingAttempt";
-  accuracyPercent?: Maybe<Scalars["Float"]["output"]>;
-  assessedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  /** Pre-signed and short-lived. */
-  audioUrl: Scalars["String"]["output"];
-  completenessPercent?: Maybe<Scalars["Float"]["output"]>;
-  createdAt: Scalars["DateTime"]["output"];
-  /** Why no score will arrive, when none will. */
-  errorCode?: Maybe<Scalars["String"]["output"]>;
-  fluencyPercent?: Maybe<Scalars["Float"]["output"]>;
-  id: Scalars["ID"]["output"];
-  promptTitle: Scalars["String"]["output"];
-  pronunciationPercent?: Maybe<Scalars["Float"]["output"]>;
-  prosodyPercent?: Maybe<Scalars["Float"]["output"]>;
-  /** What the provider heard. Null until assessed. */
-  recognizedText?: Maybe<Scalars["String"]["output"]>;
-  referenceText: Scalars["String"]["output"];
-  speakingPromptId: Scalars["ID"]["output"];
-  status: SpeakingAttemptStatus;
-  /** Empty while the assessment is still queued. */
-  words: Array<SpeakingWord>;
-};
-
-/**
- * Where one recording stands. There is no RUNNING: whether a worker currently
- * has the job in hand is the queue's business, and QUEUED is all a learner
- * watching a spinner needs to know.
- */
-export enum SpeakingAttemptStatus {
-  ASSESSED = "ASSESSED",
-  AWAITING_UPLOAD = "AWAITING_UPLOAD",
-  FAILED = "FAILED",
-  QUEUED = "QUEUED",
-}
-
-export type SpeakingPhonemeScore = {
-  __typename?: "SpeakingPhonemeScore";
-  accuracy?: Maybe<Scalars["Float"]["output"]>;
-  phoneme: Scalars["String"]["output"];
-};
-
-export type SpeakingPrompt = {
-  __typename?: "SpeakingPrompt";
-  /** Per learner. Null until they have finished one. */
-  bestScorePercent?: Maybe<Scalars["Float"]["output"]>;
-  category: Scalars["String"]["output"];
-  id: Scalars["ID"]["output"];
-  ipaTranscript?: Maybe<Scalars["String"]["output"]>;
-  /** The sound being drilled, e.g. "/iː/ vs /ɪ/". */
-  phonemeTarget?: Maybe<Scalars["String"]["output"]>;
-  /** What the learner is asked to say. The accuracy score is accuracy against this. */
-  referenceText: Scalars["String"]["output"];
-  slug: Scalars["String"]["output"];
-  targetLevel?: Maybe<Scalars["String"]["output"]>;
-  tips: Array<Scalars["String"]["output"]>;
-  title: Scalars["String"]["output"];
-  translationVi?: Maybe<Scalars["String"]["output"]>;
-};
-
-export type SpeakingPromptPage = {
-  __typename?: "SpeakingPromptPage";
-  items: Array<SpeakingPrompt>;
-  page: Scalars["Int"]["output"];
-  size: Scalars["Int"]["output"];
-  totalItems: Scalars["Int"]["output"];
-  totalPages: Scalars["Int"]["output"];
-};
-
-/** Where to put a recording, and for how long that offer stands. */
-export type SpeakingUploadTicket = {
-  __typename?: "SpeakingUploadTicket";
-  attemptId: Scalars["ID"]["output"];
-  contentType: Scalars["String"]["output"];
-  /** Told to the client so it can say "start again" rather than failing on an expired URL. */
-  expiresInSeconds: Scalars["Int"]["output"];
-  /**
-   * A presigned PUT straight to object storage. The browser uploads there, not
-   * through this BFF: a minute of audio through a request thread costs a thread
-   * for a minute and lands in the same bucket either way.
-   */
-  uploadUrl: Scalars["String"]["output"];
-};
-
-export type SpeakingWord = {
-  __typename?: "SpeakingWord";
-  accuracyPercent?: Maybe<Scalars["Float"]["output"]>;
-  durationMs?: Maybe<Scalars["Int"]["output"]>;
-  /** The provider's own label: Mispronunciation, Omission, Insertion, None. */
-  errorType?: Maybe<Scalars["String"]["output"]>;
-  offsetMs?: Maybe<Scalars["Int"]["output"]>;
-  orderNo: Scalars["Int"]["output"];
-  phonemes: Array<SpeakingPhonemeScore>;
-  word: Scalars["String"]["output"];
-};
-
 export type StartExamAttemptInput = {
   mode?: InputMaybe<ExamAttemptMode>;
   /**
@@ -3678,137 +3432,6 @@ export enum TargetLevel {
   B2 = "B2",
   C1 = "C1",
   C2 = "C2",
-}
-
-export type TranslationAttempt = {
-  __typename?: "TranslationAttempt";
-  createdAt: Scalars["DateTime"]["output"];
-  errorCode?: Maybe<Scalars["String"]["output"]>;
-  feedback?: Maybe<TranslationFeedback>;
-  gradedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  id: Scalars["ID"]["output"];
-  itemId: Scalars["ID"]["output"];
-  notes?: Maybe<Scalars["String"]["output"]>;
-  /** Null while the attempt is still waiting. */
-  referenceEn?: Maybe<Scalars["String"]["output"]>;
-  response: Scalars["String"]["output"];
-  /** 0 to 100. Null until graded. */
-  score?: Maybe<Scalars["Int"]["output"]>;
-  setId: Scalars["ID"]["output"];
-  sourceVi: Scalars["String"]["output"];
-  status: TranslationAttemptStatus;
-};
-
-export type TranslationAttemptPage = {
-  __typename?: "TranslationAttemptPage";
-  items: Array<TranslationAttempt>;
-  page: Scalars["Int"]["output"];
-  size: Scalars["Int"]["output"];
-  totalItems: Scalars["Int"]["output"];
-  totalPages: Scalars["Int"]["output"];
-};
-
-/**
- * Where one translation stands. There is no RUNNING: QUEUED - "we have it and
- * there is no grade yet" - is all a learner waiting needs to know.
- */
-export enum TranslationAttemptStatus {
-  FAILED = "FAILED",
-  GRADED = "GRADED",
-  QUEUED = "QUEUED",
-}
-
-export type TranslationFeedback = {
-  __typename?: "TranslationFeedback";
-  errors: Array<TranslationMistake>;
-  /** The learner's sentence corrected and made natural. */
-  improved: Scalars["String"]["output"];
-  parts: TranslationParts;
-  summary: Scalars["String"]["output"];
-  verdict: TranslationVerdict;
-};
-
-/**
- * One Vietnamese sentence to translate. The reference translation is not here:
- * it comes with a graded attempt, after the learner has answered.
- */
-export type TranslationItem = {
-  __typename?: "TranslationItem";
-  id: Scalars["ID"]["output"];
-  latestAttempt?: Maybe<TranslationLatestAttempt>;
-  orderNo: Scalars["Int"]["output"];
-  sourceVi: Scalars["String"]["output"];
-};
-
-export type TranslationLatestAttempt = {
-  __typename?: "TranslationLatestAttempt";
-  id: Scalars["ID"]["output"];
-  score?: Maybe<Scalars["Int"]["output"]>;
-  status: TranslationAttemptStatus;
-};
-
-export type TranslationMistake = {
-  __typename?: "TranslationMistake";
-  correction: Scalars["String"]["output"];
-  /** In Vietnamese. */
-  explanation: Scalars["String"]["output"];
-  /** The learner's own words. */
-  original: Scalars["String"]["output"];
-  type: TranslationMistakeType;
-};
-
-export enum TranslationMistakeType {
-  GRAMMAR = "GRAMMAR",
-  MEANING = "MEANING",
-  OTHER = "OTHER",
-  SPELLING = "SPELLING",
-  VOCABULARY = "VOCABULARY",
-  WORD_ORDER = "WORD_ORDER",
-}
-
-/** Points per part: meaning out of 40, grammar 30, vocabulary 20, naturalness 10. */
-export type TranslationParts = {
-  __typename?: "TranslationParts";
-  grammar: Scalars["Int"]["output"];
-  meaning: Scalars["Int"]["output"];
-  naturalness: Scalars["Int"]["output"];
-  vocabulary: Scalars["Int"]["output"];
-};
-
-export type TranslationSet = {
-  __typename?: "TranslationSet";
-  description?: Maybe<Scalars["String"]["output"]>;
-  /** Sentences this learner has a graded attempt at. */
-  gradedCount: Scalars["Int"]["output"];
-  id: Scalars["ID"]["output"];
-  itemCount: Scalars["Int"]["output"];
-  slug: Scalars["String"]["output"];
-  targetLevel?: Maybe<Scalars["String"]["output"]>;
-  title: Scalars["String"]["output"];
-  topic: Scalars["String"]["output"];
-};
-
-export type TranslationSetDetail = {
-  __typename?: "TranslationSetDetail";
-  items: Array<TranslationItem>;
-  set: TranslationSet;
-};
-
-export type TranslationSetPage = {
-  __typename?: "TranslationSetPage";
-  items: Array<TranslationSet>;
-  page: Scalars["Int"]["output"];
-  size: Scalars["Int"]["output"];
-  totalItems: Scalars["Int"]["output"];
-  totalPages: Scalars["Int"]["output"];
-};
-
-/** A band derived on the server from the total, never asked of the model. */
-export enum TranslationVerdict {
-  EXCELLENT = "EXCELLENT",
-  GOOD = "GOOD",
-  NEEDS_WORK = "NEEDS_WORK",
-  PARTIAL = "PARTIAL",
 }
 
 export type TutorConversation = {

@@ -1,8 +1,7 @@
 "use client";
 
-import { Button, Group, SegmentedControl, Stack, Text } from "@mantine/core";
-import { History, Inbox } from "lucide-react";
-import Link from "next/link";
+import { Group, SegmentedControl, Stack, Text } from "@mantine/core";
+import { Inbox } from "lucide-react";
 import { useState } from "react";
 
 import { BlogQueueSort, BlogTargetType } from "@/lib/graphql/generated";
@@ -12,7 +11,7 @@ import { PageHeader, PageTabs } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { errorCodeOf } from "@/shared/network/loadError";
 
-import { ADMIN_QUEUE_PAGE_SIZE, BLOG_ROUTES } from "../../../constants/blog";
+import { ADMIN_QUEUE_PAGE_SIZE } from "../../../constants/blog";
 import { ModerationQueueList } from "../../blocks/ModerationQueueList";
 import { ModerationQueueListSkeleton } from "../../blocks/ModerationQueueList/ModerationQueueListSkeleton";
 import { BlogEmptyState } from "../../parts/BlogEmptyState";
@@ -103,20 +102,7 @@ export function AdminBlogQueueView() {
 
   return (
     <>
-      <PageHeader
-        title={copy.title}
-        actions={
-          <Button
-            component={Link}
-            href={BLOG_ROUTES.adminActions}
-            variant="default"
-            fullWidth
-            leftSection={<History size={16} aria-hidden="true" />}
-          >
-            {copy.historyLink}
-          </Button>
-        }
-      />
+      <PageHeader title={copy.title} />
       <Text c="ink.6">{copy.subtitle}</Text>
 
       <PageTabs<Tab>

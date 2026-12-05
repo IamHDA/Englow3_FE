@@ -38,7 +38,6 @@ import { useBlogViewer } from "../../../hooks/useBlogViewer";
 import { MarkdownContent } from "../../blocks/MarkdownContent";
 import { ModerationActionForm } from "../../blocks/ModerationActionForm";
 import { ModerationActionFormSkeleton } from "../../blocks/ModerationActionForm/ModerationActionFormSkeleton";
-import { ModerationHistory } from "../../blocks/ModerationHistory";
 import { ModerationReportList } from "../../blocks/ModerationReportList";
 import { AuthorChip } from "../../parts/AuthorChip";
 import { BlogLoadError } from "../../parts/BlogLoadError";
@@ -56,7 +55,7 @@ type AdminBlogTargetViewProps = {
 
 /**
  * /admin/blog/[type]/[id]: one reported post or comment in any state - its
- * content, every report about it, the history of what was done - and the form
+ * content and every report about it, with how each was closed - and the form
  * to act on it. A post is drawn as readers see it (Markdown, its images); a
  * comment is plain text, as readers see that. The form offers the actions that
  * suit its state; the backend still decides. Content the moderator wrote
@@ -107,7 +106,7 @@ export function AdminBlogTargetView({ type, id }: AdminBlogTargetViewProps) {
           data: { adminBlogTarget: result.adminModerateBlog },
         });
       },
-      refetchQueries: ["AdminBlogQueue", "AdminBlogActions"],
+      refetchQueries: ["AdminBlogQueue"],
     });
     notifications.show({ color: "teal", message: t.blog.admin.form.done });
   }
@@ -237,22 +236,6 @@ export function AdminBlogTargetView({ type, id }: AdminBlogTargetViewProps) {
           {copy.reports}
         </Title>
         <ModerationReportList reports={target.reports} />
-      </Stack>
-
-      <Stack gap="sm">
-        <Title order={2} fz={20} c="navy.9">
-          {copy.history}
-        </Title>
-        <ModerationHistory
-          emptyText={copy.noHistory}
-          entries={target.actions.map((action) => ({
-            id: action.id,
-            action: action.action,
-            reason: action.reason,
-            createdAt: action.createdAt,
-            moderator: action.moderator,
-          }))}
-        />
       </Stack>
     </>
   );

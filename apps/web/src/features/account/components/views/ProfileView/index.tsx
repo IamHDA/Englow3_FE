@@ -33,7 +33,6 @@ import { ProfileForm } from "../../blocks/ProfileForm";
 import type { ProfileFormValues } from "../../blocks/ProfileForm/schema";
 import { ProfileHeader } from "../../blocks/ProfileHeader";
 import { ProfileLearningTab } from "../../blocks/ProfileLearningTab";
-import { ProfilePlanCard } from "../../blocks/ProfilePlanCard";
 import { ProfileSecurityTab } from "../../blocks/ProfileSecurityTab";
 import { ProfileSkeleton } from "../../blocks/ProfileSkeleton";
 import { ProfileTargetCard } from "../../blocks/ProfileTargetCard";
@@ -213,7 +212,6 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
         <Grid.Col span={{ base: 12, lg: 4 }}>
           <Stack gap="lg">
             <ProfileTargetCard profile={profile} />
-            <ProfilePlanCard />
           </Stack>
         </Grid.Col>
       </Grid>

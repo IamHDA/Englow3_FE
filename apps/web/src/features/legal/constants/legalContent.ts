@@ -11,7 +11,7 @@ const contact = CONTACT_EMAIL
 
 /**
  * Điều khoản sử dụng. Văn bản mẫu mô tả đúng những gì dịch vụ đang làm; đơn vị
- * vận hành cần rà soát với tư vấn pháp lý trước khi thu phí.
+ * vận hành cần rà soát với tư vấn pháp lý trước khi phát hành chính thức.
  */
 export const TERMS: LegalSection[] = [
   {
@@ -39,21 +39,13 @@ export const TERMS: LegalSection[] = [
   {
     title: "4. Tính năng dùng trí tuệ nhân tạo",
     blocks: [
-      "Chấm Writing và Speaking, đánh giá phát âm và gia sư AI do mô hình trí tuệ nhân tạo tạo ra. Kết quả có thể chưa chính xác hoặc chưa đầy đủ; hãy xem đây là gợi ý học tập, không phải đánh giá chính thức của giáo viên.",
-      "Mỗi tài khoản có hạn mức yêu cầu AI mỗi ngày tuỳ theo gói. Khi hết hạn mức, các tính năng khác vẫn dùng được và hạn mức được làm mới vào ngày hôm sau.",
+      "Chấm Writing và Speaking và gia sư AI do mô hình trí tuệ nhân tạo tạo ra. Kết quả có thể chưa chính xác hoặc chưa đầy đủ; hãy xem đây là gợi ý học tập, không phải đánh giá chính thức của giáo viên.",
+      "Mỗi tài khoản có cùng một hạn mức yêu cầu AI mỗi ngày. Khi hết hạn mức, các tính năng khác vẫn dùng được và hạn mức được làm mới vào ngày hôm sau.",
       "Nội dung bạn gửi để được chấm hoặc trả lời (văn bản, bản ghi âm) được chuyển tới nhà cung cấp mô hình AI để xử lý, như mô tả trong Chính sách bảo mật.",
     ],
   },
   {
-    title: "5. Gói dịch vụ và thanh toán",
-    blocks: [
-      "Englow3 có gói Miễn phí và gói Pro. Gói Pro nâng hạn mức yêu cầu AI mỗi ngày; chi tiết và giá hiển thị tại trang Bảng giá.",
-      "Thanh toán trực tuyến hiện chưa được mở. Khi mở, chúng tôi sẽ công bố phương thức thanh toán, chu kỳ gia hạn, cách huỷ và chính sách hoàn tiền trước khi bạn trả bất kỳ khoản phí nào.",
-      "Gói Pro có thời hạn. Hết hạn, tài khoản tự động trở về gói Miễn phí; dữ liệu học tập của bạn vẫn được giữ nguyên.",
-    ],
-  },
-  {
-    title: "6. Hành vi không được phép",
+    title: "5. Hành vi không được phép",
     blocks: [
       {
         list: [
@@ -66,33 +58,33 @@ export const TERMS: LegalSection[] = [
     ],
   },
   {
-    title: "7. Quyền sở hữu trí tuệ",
+    title: "6. Quyền sở hữu trí tuệ",
     blocks: [
       "Giao diện, học liệu, đề thi và phần mềm của Englow3 thuộc về đơn vị vận hành hoặc bên cấp phép. Bạn được dùng cho mục đích học tập cá nhân, không được khai thác thương mại.",
       "Nội dung do bạn tạo (bài viết, bản ghi âm, thẻ học) vẫn thuộc về bạn. Bạn cho phép Englow3 lưu trữ và xử lý nội dung đó chỉ để cung cấp dịch vụ cho bạn.",
     ],
   },
   {
-    title: "8. Tạm ngưng và chấm dứt",
+    title: "7. Tạm ngưng và chấm dứt",
     blocks: [
       "Chúng tôi có thể tạm ngưng hoặc chấm dứt tài khoản vi phạm điều khoản này, sau khi thông báo nếu có thể. Bạn có thể ngừng sử dụng và xoá tài khoản bất cứ lúc nào.",
     ],
   },
   {
-    title: "9. Giới hạn trách nhiệm",
+    title: "8. Giới hạn trách nhiệm",
     blocks: [
       "Dịch vụ được cung cấp trên cơ sở hiện có. Chúng tôi cố gắng duy trì hoạt động liên tục nhưng không bảo đảm dịch vụ không gián đoạn hay không có lỗi.",
       "Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm đối với thiệt hại gián tiếp, và trách nhiệm tối đa không vượt quá số tiền bạn đã thanh toán cho dịch vụ trong 12 tháng gần nhất.",
     ],
   },
   {
-    title: "10. Thay đổi điều khoản",
+    title: "9. Thay đổi điều khoản",
     blocks: [
       "Khi điều khoản thay đổi đáng kể, chúng tôi sẽ thông báo trong ứng dụng. Việc tiếp tục sử dụng sau thời điểm thay đổi có hiệu lực nghĩa là bạn chấp nhận bản mới.",
     ],
   },
   {
-    title: "11. Luật áp dụng và liên hệ",
+    title: "10. Luật áp dụng và liên hệ",
     blocks: [
       "Điều khoản này được điều chỉnh bởi pháp luật Việt Nam. Tranh chấp được ưu tiên giải quyết thông qua thương lượng.",
       contact,
@@ -116,7 +108,7 @@ export const PRIVACY: LegalSection[] = [
           "Tài khoản: email, họ tên, tên hiển thị, giới tính và ngày sinh (nếu bạn cung cấp), ảnh đại diện và ảnh bìa.",
           "Mục tiêu học: trình độ hiện tại, mục tiêu, kỹ năng muốn cải thiện, lý do học.",
           "Hoạt động học: kết quả và câu trả lời bài thi thử, bài kiểm tra, thẻ ghi nhớ, chép chính tả.",
-          "Nội dung bạn gửi để chấm: bài viết Writing, bản ghi âm Speaking và phát âm, hội thoại với gia sư AI (văn bản và giọng nói).",
+          "Nội dung bạn gửi để chấm: bài viết Writing, bản ghi âm Speaking, hội thoại với gia sư AI (văn bản và giọng nói).",
           "Kỹ thuật: nhật ký lỗi và truy cập cần thiết để vận hành và bảo vệ hệ thống.",
         ],
       },
@@ -130,7 +122,7 @@ export const PRIVACY: LegalSection[] = [
         list: [
           "Tạo và bảo vệ tài khoản của bạn.",
           "Chấm bài, tính điểm, hiển thị tiến độ và gợi ý lộ trình học.",
-          "Cung cấp phản hồi từ AI cho bài viết, phát âm và câu hỏi gửi gia sư.",
+          "Cung cấp phản hồi từ AI cho bài viết, bài nói và câu hỏi gửi gia sư.",
           "Vận hành, sửa lỗi và đảm bảo an toàn dịch vụ.",
         ],
       },

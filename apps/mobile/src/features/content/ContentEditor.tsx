@@ -25,7 +25,7 @@ import {
 import { spacing } from "@/ui/theme";
 
 import { isAuthoringDraft } from "./authoringDraft";
-import { PROMPT_CATEGORY_OPTIONS, QUIZ_CATEGORY_OPTIONS } from "./categories";
+import { QUIZ_CATEGORY_OPTIONS } from "./categories";
 import {
   editableDocument,
   ENTRY_LIMITS,
@@ -58,7 +58,7 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /**
  * Writes or reviews one piece of learning content - a vocabulary set, quiz,
- * dictation lesson, pronunciation prompt or exam - as the web's
+ * dictation lesson or exam - as the web's
  * ContentEditorView. `id` is "new" for a draft not yet on the server.
  */
 export function ContentEditor({
@@ -357,7 +357,7 @@ function Editor({
                 }))
               }
             />
-          ) : kind !== "SPEAKING_PROMPT" ? (
+          ) : (
             <>
               {entries.map((item, index) => {
                 const prefix = entryPrefix(kind, index);
@@ -544,7 +544,7 @@ function Editor({
                 }}
               />
             </>
-          ) : null}
+          )}
         </>
       ) : (
         <>
@@ -638,14 +638,11 @@ function MetadataForm({
           onChangeText={(text) => meta(field.key, text)}
         />
       ))}
-      {kind === "QUIZ" || kind === "SPEAKING_PROMPT" ? (
+      {kind === "QUIZ" ? (
         <>
           <AppText variant="label">Chủ đề *</AppText>
           <ChipRow>
-            {(kind === "QUIZ"
-              ? QUIZ_CATEGORY_OPTIONS
-              : PROMPT_CATEGORY_OPTIONS
-            ).map((option) => (
+            {QUIZ_CATEGORY_OPTIONS.map((option) => (
               <Chip
                 key={option.value}
                 label={option.label}
@@ -803,48 +800,6 @@ function MetadataForm({
             Tổng điểm từ câu hỏi:{" "}
             {doc.content?.sections?.reduce((n, s) => n + s.maxRawScore, 0) ?? 0}
           </AppText>
-        </View>
-      ) : null}
-
-      {kind === "SPEAKING_PROMPT" ? (
-        <View style={{ marginTop: spacing.sm }}>
-          <TextField
-            label="Câu tiếng Anh để đọc *"
-            value={m.referenceText ?? ""}
-            maxLength={2000}
-            multiline
-            editable={!disabled}
-            error={errors["metadata.referenceText"]}
-            onChangeText={(text) => meta("referenceText", text)}
-          />
-          <TextField
-            label="Bản dịch"
-            value={m.translationVi ?? ""}
-            multiline
-            editable={!disabled}
-            onChangeText={(text) => meta("translationVi", text)}
-          />
-          <TextField
-            label="Phiên âm IPA"
-            value={m.ipaTranscript ?? ""}
-            editable={!disabled}
-            onChangeText={(text) => meta("ipaTranscript", text)}
-          />
-          <TextField
-            label="Âm trọng tâm"
-            value={m.phonemeTarget ?? ""}
-            editable={!disabled}
-            onChangeText={(text) => meta("phonemeTarget", text)}
-          />
-          <TextField
-            label="Mẹo luyện (mỗi dòng một mẹo)"
-            value={m.tips?.join("\n") ?? ""}
-            multiline
-            editable={!disabled}
-            onChangeText={(text) =>
-              meta("tips", text.split("\n").filter(Boolean))
-            }
-          />
         </View>
       ) : null}
     </>

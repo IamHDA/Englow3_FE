@@ -8,8 +8,6 @@ import type {
   AdminOverviewResponse,
   ContentReviewPageResponse,
   ContentReviewResponse,
-  SpeakingPromptReviewPageResponse,
-  SpeakingPromptReviewResponse,
 } from "./contentManagement.types.js";
 
 /**
@@ -21,35 +19,7 @@ const ADMIN_CONTENT_PATHS: Record<ContentKind, string> = {
   FLASHCARD_SET: "/api/admin/flashcards/sets",
   QUIZ: "/api/admin/quizzes",
   DICTATION_LESSON: "/api/admin/dictation/lessons",
-  SPEAKING_PROMPT: "/api/admin/speaking/prompts",
-  TRANSLATION_SET: "/api/admin/translation/sets",
 };
-
-/**
- * Speaking prompts answer with the speaking module's own shape: the same
- * lifecycle fields plus a reference sentence, minus an item count. Everything
- * the review screen reads is there, so the difference is reconciled here rather
- * than by bending one backend module's record to match another's.
- */
-function toContentReview(
-  prompt: SpeakingPromptReviewResponse,
-): ContentReviewResponse {
-  return {
-    id: prompt.id,
-    slug: prompt.slug,
-    title: prompt.title,
-    status: prompt.status,
-    // A prompt is one sentence, not a collection of things. Null rather than 1,
-    // which would be true and tell a reviewer nothing.
-    itemCount: null,
-    createdAt: prompt.createdAt,
-    publishedAt: prompt.publishedAt,
-    submittedForReviewAt: prompt.submittedForReviewAt,
-    reviewedByUserId: prompt.reviewedByUserId,
-    reviewedAt: prompt.reviewedAt,
-    reviewNote: prompt.reviewNote,
-  };
-}
 
 export class ContentManagementApi {
   constructor(private readonly client: BackendClient) {}
@@ -69,14 +39,7 @@ export class ContentManagementApi {
       size: params.size ?? 20,
     });
 
-    const path = `${ADMIN_CONTENT_PATHS[params.kind]}?${query}`;
-    if (params.kind !== "SPEAKING_PROMPT") {
-      return this.client.get(path);
-    }
-
-    return this.client
-      .get<SpeakingPromptReviewPageResponse>(path)
-      .then((page) => ({ ...page, items: page.items.map(toContentReview) }));
+    return this.client.get(`${ADMIN_CONTENT_PATHS[params.kind]}?${query}`);
   }
 
   /** One helper behind all five review actions, so the mapping lives in one place. */
@@ -86,14 +49,10 @@ export class ContentManagementApi {
     action: string,
     body?: unknown,
   ): Promise<ContentReviewResponse> {
-    const path = `${ADMIN_CONTENT_PATHS[kind]}/${encodeURIComponent(id)}/${action}`;
-    if (kind !== "SPEAKING_PROMPT") {
-      return this.client.post(path, body);
-    }
-
-    return this.client
-      .post<SpeakingPromptReviewResponse>(path, body)
-      .then(toContentReview);
+    return this.client.post(
+      `${ADMIN_CONTENT_PATHS[kind]}/${encodeURIComponent(id)}/${action}`,
+      body,
+    );
   }
 
   submitContentForReview(

@@ -216,12 +216,4 @@ describe("BlogApi moderation", () => {
       { action: "HIDE", reason: "abusive" },
     );
   });
-
-  it("pages the history of actions", async () => {
-    const { api, get } = setup();
-    await api.adminActions({ page: 0, size: 50 });
-    expect(get).toHaveBeenCalledExactlyOnceWith(
-      "/api/admin/blog/actions?page=0&size=50",
-    );
-  });
 });

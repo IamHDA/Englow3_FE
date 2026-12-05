@@ -12,7 +12,6 @@ import type {
   BlogReportResponse,
   BlogSaveStateResponse,
   BlogTagCatalogueResponse,
-  ModerationActionPageResponse,
   ModerationActionRequest,
   ModerationQueuePageResponse,
   ModerationTargetResponse,
@@ -183,11 +182,5 @@ export class BlogApi {
     body: ModerationActionRequest,
   ): Promise<ModerationTargetResponse> {
     return this.client.post(`${targetPath(type, id)}/actions`, body);
-  }
-
-  adminActions(params: PageParams): Promise<ModerationActionPageResponse> {
-    return this.client.get(
-      `${ADMIN_BASE_PATH}/actions?${toQueryString(params)}`,
-    );
   }
 }

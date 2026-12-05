@@ -199,27 +199,6 @@ export type BlogModerationAction =
   | 'REMOVE'
   | 'RESTORE';
 
-export type BlogModerationActionPage = {
-  __typename?: 'BlogModerationActionPage';
-  items: Array<BlogModerationActionRecord>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-/** One entry of the history of moderation, with what it was done to. */
-export type BlogModerationActionRecord = {
-  __typename?: 'BlogModerationActionRecord';
-  action: BlogModerationAction;
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  moderator?: Maybe<BlogAuthor>;
-  reason: Scalars['String']['output'];
-  targetId: Scalars['ID']['output'];
-  targetType: BlogTargetType;
-};
-
 /**
  * What a moderator is reading. For a comment, title and postId are those of the
  * post it is on, and images and tags are empty; for a post postId is null.
@@ -276,28 +255,18 @@ export type BlogModerationReport = {
 };
 
 /**
- * Reported content in any status, with every report about it and the history of
- * what was done. content and author are null once the author deleted it.
+ * Reported content in any status, with every report about it; a closed report
+ * carries the moderator's note. content and author are null once the author
+ * deleted it.
  */
 export type BlogModerationTarget = {
   __typename?: 'BlogModerationTarget';
-  actions: Array<BlogModerationTargetAction>;
   author?: Maybe<BlogAuthor>;
   content?: Maybe<BlogModerationContent>;
   reports: Array<BlogModerationReport>;
   targetId: Scalars['ID']['output'];
   targetStatus: BlogTargetStatus;
   targetType: BlogTargetType;
-};
-
-/** One thing a moderator did to the content in front of them. */
-export type BlogModerationTargetAction = {
-  __typename?: 'BlogModerationTargetAction';
-  action: BlogModerationAction;
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  moderator?: Maybe<BlogAuthor>;
-  reason: Scalars['String']['output'];
 };
 
 /**
@@ -598,16 +567,14 @@ export type ChatSocketTicket = {
 };
 
 /**
- * The four kinds of authored content. They share one review workflow, so this
- * schema presents one surface over four backend resources rather than four
+ * The three kinds of authored content. They share one review workflow, so this
+ * schema presents one surface over three backend resources rather than three
  * copies of the same six operations.
  */
 export type ContentKind =
   | 'DICTATION_LESSON'
   | 'FLASHCARD_SET'
-  | 'QUIZ'
-  | 'SPEAKING_PROMPT'
-  | 'TRANSLATION_SET';
+  | 'QUIZ';
 
 /**
  * A piece of content as its author and reviewer see it. Never sent to a learner:
@@ -618,12 +585,8 @@ export type ContentReview = {
   __typename?: 'ContentReview';
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
-  /**
-   * Cards, questions or sentences - whatever this kind is made of. Null for a
-   * speaking prompt, which is one sentence rather than a collection: "1 item"
-   * would be true and would tell a reviewer nothing.
-   */
-  itemCount?: Maybe<Scalars['Int']['output']>;
+  /** Cards, questions or sentences - whatever this kind is made of. */
+  itemCount: Scalars['Int']['output'];
   publishedAt?: Maybe<Scalars['DateTime']['output']>;
   /** Why it came back, in the reviewer words. Required when rejecting. */
   reviewNote?: Maybe<Scalars['String']['output']>;
@@ -715,10 +678,7 @@ export type DailyTask = {
   targetId: Scalars['ID']['output'];
   title: Scalars['String']['output'];
   unitsDoneToday: Scalars['Int']['output'];
-  /**
-   * Cards due, sentences left, questions in the quiz, or sentences of a
-   * translation set not yet translated.
-   */
+  /** Cards due, sentences left, or questions in the quiz. */
   unitsRemaining: Scalars['Int']['output'];
   /** What finishing it pays, from the same weights the counter pays from. */
   xpReward: Scalars['Int']['output'];
@@ -733,18 +693,8 @@ export type DailyTaskKind =
    * roadmap page shows how to take it.
    */
   | 'MILESTONE'
-  /**
-   * A pronunciation prompt scheduled by the learner's roadmap, or one assessed
-   * today.
-   */
-  | 'PRONUNCIATION'
   | 'QUIZ'
   | 'SPEAKING'
-  /**
-   * A translation set scheduled by the learner's roadmap, or one with sentences
-   * translated today. unitsRemaining is the sentences not yet translated.
-   */
-  | 'TRANSLATION'
   | 'WRITING';
 
 /**
@@ -1917,12 +1867,6 @@ export type Mutation = {
    * backend enforces one live attempt per learner and quiz.
    */
   startQuizAttempt: QuizAttempt;
-  /**
-   * Opens an attempt and returns somewhere to PUT the recording. The format is
-   * checked now rather than at assessment time, so an unusable one is refused
-   * before the learner records anything.
-   */
-  startSpeakingAttempt: SpeakingUploadTicket;
   startSupportImageUpload: SupportImageUpload;
   /**
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators. Held
@@ -1953,18 +1897,6 @@ export type Mutation = {
    * than skipped, so the percentage means what it says.
    */
   submitQuizAttempt: QuizAttempt;
-  /**
-   * The upload is done; queue the assessment. Refused with
-   * extensions.backendCode SPEAKING_RECORDING_MISSING if the recording is not
-   * actually in storage.
-   */
-  submitSpeakingAttempt: SpeakingAttempt;
-  /**
-   * Records the translation and queues its grading. Refused with
-   * extensions.backendCode TRANSLATION_DAILY_LIMIT_REACHED once today's AI
-   * allowance is spent.
-   */
-  submitTranslation: TranslationAttempt;
   summarizeTutorConversation: TutorConversation;
   unblockUser: Scalars['Boolean']['output'];
   unfriend: Scalars['Boolean']['output'];
@@ -2354,13 +2286,6 @@ export type MutationStartQuizAttemptArgs = {
 };
 
 
-export type MutationStartSpeakingAttemptArgs = {
-  contentLength: Scalars['Int']['input'];
-  contentType: Scalars['String']['input'];
-  promptId: Scalars['ID']['input'];
-};
-
-
 export type MutationStartSupportImageUploadArgs = {
   contentLength: Scalars['Int']['input'];
   contentType: Scalars['String']['input'];
@@ -2394,17 +2319,6 @@ export type MutationSubmitExamForReviewArgs = {
 export type MutationSubmitQuizAttemptArgs = {
   answers: Array<QuizAnswerInput>;
   attemptId: Scalars['ID']['input'];
-};
-
-
-export type MutationSubmitSpeakingAttemptArgs = {
-  attemptId: Scalars['ID']['input'];
-};
-
-
-export type MutationSubmitTranslationArgs = {
-  itemId: Scalars['ID']['input'];
-  response: Scalars['String']['input'];
 };
 
 
@@ -2527,14 +2441,16 @@ export type OverviewContentCounts = {
   published: Scalars['Int']['output'];
 };
 
-/** Everything the overview counts: the four kinds of authored content, and exams. */
+/**
+ * Everything the overview counts: the three kinds of authored content, exams,
+ * and the AI writing and speaking assessments.
+ */
 export type OverviewContentKind =
   | 'DICTATION_LESSON'
   | 'EXAM'
   | 'FLASHCARD_SET'
   | 'QUIZ'
   | 'SPEAKING_ASSESSMENT'
-  | 'SPEAKING_PROMPT'
   | 'WRITING_ASSESSMENT';
 
 /** A card in the owner's editor: what they wrote, without study progress. */
@@ -2599,8 +2515,6 @@ export type PublicProfile = {
 export type Query = {
   __typename?: 'Query';
   activeExamAttempt?: Maybe<ExamAttempt>;
-  /** Staff and Admin. What moderators did, newest first. */
-  adminBlogActions: BlogModerationActionPage;
   /**
    * Staff and Admin. Content with open reports, one entry for each however many
    * reports it has.
@@ -2770,18 +2684,6 @@ export type Query = {
    * SEARCH_TERM_TOO_SHORT below the backend's minimum length.
    */
   searchLearners: LearnerSearchPage;
-  /** What the screen polls while it waits for a score. */
-  speakingAttempt: SpeakingAttempt;
-  /** This learner's own attempts at one prompt, newest first. No word breakdown. */
-  speakingAttempts: Array<SpeakingAttempt>;
-  speakingPrompt: SpeakingPrompt;
-  speakingPrompts: SpeakingPromptPage;
-  /** What the practice screen polls while it waits for a grade. */
-  translationAttempt: TranslationAttempt;
-  /** This learner's own attempts, newest first. */
-  translationAttempts: TranslationAttemptPage;
-  translationSet: TranslationSetDetail;
-  translationSets: TranslationSetPage;
   tutorConversation: TutorConversation;
   tutorHistory: TutorHistoryPage;
   tutorMemory: TutorMemory;
@@ -2804,12 +2706,6 @@ export type Query = {
 export type QueryActiveExamAttemptArgs = {
   examId: Scalars['ID']['input'];
   mode: ExamAttemptMode;
-};
-
-
-export type QueryAdminBlogActionsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -3096,53 +2992,6 @@ export type QuerySearchLearnersArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
   q: Scalars['String']['input'];
   size?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QuerySpeakingAttemptArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QuerySpeakingAttemptsArgs = {
-  promptId: Scalars['ID']['input'];
-};
-
-
-export type QuerySpeakingPromptArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QuerySpeakingPromptsArgs = {
-  category?: InputMaybe<Scalars['String']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-  title?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryTranslationAttemptArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryTranslationAttemptsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryTranslationSetArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryTranslationSetsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-  title?: InputMaybe<Scalars['String']['input']>;
-  topic?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3457,10 +3306,7 @@ export type RoadmapContentKind =
   /** A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper. */
   | 'EXAM_PART'
   | 'FLASHCARD_SET'
-  | 'QUIZ'
-  | 'SPEAKING_PROMPT'
-  /** A set of Vietnamese sentences to translate into English: contentId is the set. */
-  | 'TRANSLATION_SET';
+  | 'QUIZ';
 
 export type RoadmapGoalType =
   | 'CERTIFICATE'
@@ -3469,8 +3315,8 @@ export type RoadmapGoalType =
 export type RoadmapItem = {
   __typename?: 'RoadmapItem';
   /**
-   * The set, lesson, quiz, prompt, translation set or exam part to open; the link
-   * is built from this and the kind.
+   * The set, lesson, quiz or exam part to open; the link is built from this and
+   * the kind.
    */
   contentId: Scalars['ID']['output'];
   done: Scalars['Boolean']['output'];
@@ -3579,109 +3425,6 @@ export type SavePersonalFlashcardSetInput = {
   visibility: FlashcardSetVisibility;
 };
 
-/**
- * One recording and its score.
- *
- * Every score is nullable and stays that way. The provider omits what it did
- * not measure - prosody unless asked for, accuracy on a recording of silence -
- * so a missing measurement is shown as missing. A zero would tell a learner
- * they scored nothing when nothing was measured.
- */
-export type SpeakingAttempt = {
-  __typename?: 'SpeakingAttempt';
-  accuracyPercent?: Maybe<Scalars['Float']['output']>;
-  assessedAt?: Maybe<Scalars['DateTime']['output']>;
-  /** Pre-signed and short-lived. */
-  audioUrl: Scalars['String']['output'];
-  completenessPercent?: Maybe<Scalars['Float']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  /** Why no score will arrive, when none will. */
-  errorCode?: Maybe<Scalars['String']['output']>;
-  fluencyPercent?: Maybe<Scalars['Float']['output']>;
-  id: Scalars['ID']['output'];
-  promptTitle: Scalars['String']['output'];
-  pronunciationPercent?: Maybe<Scalars['Float']['output']>;
-  prosodyPercent?: Maybe<Scalars['Float']['output']>;
-  /** What the provider heard. Null until assessed. */
-  recognizedText?: Maybe<Scalars['String']['output']>;
-  referenceText: Scalars['String']['output'];
-  speakingPromptId: Scalars['ID']['output'];
-  status: SpeakingAttemptStatus;
-  /** Empty while the assessment is still queued. */
-  words: Array<SpeakingWord>;
-};
-
-/**
- * Where one recording stands. There is no RUNNING: whether a worker currently
- * has the job in hand is the queue's business, and QUEUED is all a learner
- * watching a spinner needs to know.
- */
-export type SpeakingAttemptStatus =
-  | 'ASSESSED'
-  | 'AWAITING_UPLOAD'
-  | 'FAILED'
-  | 'QUEUED';
-
-export type SpeakingPhonemeScore = {
-  __typename?: 'SpeakingPhonemeScore';
-  accuracy?: Maybe<Scalars['Float']['output']>;
-  phoneme: Scalars['String']['output'];
-};
-
-export type SpeakingPrompt = {
-  __typename?: 'SpeakingPrompt';
-  /** Per learner. Null until they have finished one. */
-  bestScorePercent?: Maybe<Scalars['Float']['output']>;
-  category: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  ipaTranscript?: Maybe<Scalars['String']['output']>;
-  /** The sound being drilled, e.g. "/iː/ vs /ɪ/". */
-  phonemeTarget?: Maybe<Scalars['String']['output']>;
-  /** What the learner is asked to say. The accuracy score is accuracy against this. */
-  referenceText: Scalars['String']['output'];
-  slug: Scalars['String']['output'];
-  targetLevel?: Maybe<Scalars['String']['output']>;
-  tips: Array<Scalars['String']['output']>;
-  title: Scalars['String']['output'];
-  translationVi?: Maybe<Scalars['String']['output']>;
-};
-
-export type SpeakingPromptPage = {
-  __typename?: 'SpeakingPromptPage';
-  items: Array<SpeakingPrompt>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-/** Where to put a recording, and for how long that offer stands. */
-export type SpeakingUploadTicket = {
-  __typename?: 'SpeakingUploadTicket';
-  attemptId: Scalars['ID']['output'];
-  contentType: Scalars['String']['output'];
-  /** Told to the client so it can say "start again" rather than failing on an expired URL. */
-  expiresInSeconds: Scalars['Int']['output'];
-  /**
-   * A presigned PUT straight to object storage. The browser uploads there, not
-   * through this BFF: a minute of audio through a request thread costs a thread
-   * for a minute and lands in the same bucket either way.
-   */
-  uploadUrl: Scalars['String']['output'];
-};
-
-export type SpeakingWord = {
-  __typename?: 'SpeakingWord';
-  accuracyPercent?: Maybe<Scalars['Float']['output']>;
-  durationMs?: Maybe<Scalars['Int']['output']>;
-  /** The provider's own label: Mispronunciation, Omission, Insertion, None. */
-  errorType?: Maybe<Scalars['String']['output']>;
-  offsetMs?: Maybe<Scalars['Int']['output']>;
-  orderNo: Scalars['Int']['output'];
-  phonemes: Array<SpeakingPhonemeScore>;
-  word: Scalars['String']['output'];
-};
-
 export type StartExamAttemptInput = {
   mode?: InputMaybe<ExamAttemptMode>;
   /**
@@ -3775,134 +3518,6 @@ export type TargetLevel =
   | 'B2'
   | 'C1'
   | 'C2';
-
-export type TranslationAttempt = {
-  __typename?: 'TranslationAttempt';
-  createdAt: Scalars['DateTime']['output'];
-  errorCode?: Maybe<Scalars['String']['output']>;
-  feedback?: Maybe<TranslationFeedback>;
-  gradedAt?: Maybe<Scalars['DateTime']['output']>;
-  id: Scalars['ID']['output'];
-  itemId: Scalars['ID']['output'];
-  notes?: Maybe<Scalars['String']['output']>;
-  /** Null while the attempt is still waiting. */
-  referenceEn?: Maybe<Scalars['String']['output']>;
-  response: Scalars['String']['output'];
-  /** 0 to 100. Null until graded. */
-  score?: Maybe<Scalars['Int']['output']>;
-  setId: Scalars['ID']['output'];
-  sourceVi: Scalars['String']['output'];
-  status: TranslationAttemptStatus;
-};
-
-export type TranslationAttemptPage = {
-  __typename?: 'TranslationAttemptPage';
-  items: Array<TranslationAttempt>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-/**
- * Where one translation stands. There is no RUNNING: QUEUED - "we have it and
- * there is no grade yet" - is all a learner waiting needs to know.
- */
-export type TranslationAttemptStatus =
-  | 'FAILED'
-  | 'GRADED'
-  | 'QUEUED';
-
-export type TranslationFeedback = {
-  __typename?: 'TranslationFeedback';
-  errors: Array<TranslationMistake>;
-  /** The learner's sentence corrected and made natural. */
-  improved: Scalars['String']['output'];
-  parts: TranslationParts;
-  summary: Scalars['String']['output'];
-  verdict: TranslationVerdict;
-};
-
-/**
- * One Vietnamese sentence to translate. The reference translation is not here:
- * it comes with a graded attempt, after the learner has answered.
- */
-export type TranslationItem = {
-  __typename?: 'TranslationItem';
-  id: Scalars['ID']['output'];
-  latestAttempt?: Maybe<TranslationLatestAttempt>;
-  orderNo: Scalars['Int']['output'];
-  sourceVi: Scalars['String']['output'];
-};
-
-export type TranslationLatestAttempt = {
-  __typename?: 'TranslationLatestAttempt';
-  id: Scalars['ID']['output'];
-  score?: Maybe<Scalars['Int']['output']>;
-  status: TranslationAttemptStatus;
-};
-
-export type TranslationMistake = {
-  __typename?: 'TranslationMistake';
-  correction: Scalars['String']['output'];
-  /** In Vietnamese. */
-  explanation: Scalars['String']['output'];
-  /** The learner's own words. */
-  original: Scalars['String']['output'];
-  type: TranslationMistakeType;
-};
-
-export type TranslationMistakeType =
-  | 'GRAMMAR'
-  | 'MEANING'
-  | 'OTHER'
-  | 'SPELLING'
-  | 'VOCABULARY'
-  | 'WORD_ORDER';
-
-/** Points per part: meaning out of 40, grammar 30, vocabulary 20, naturalness 10. */
-export type TranslationParts = {
-  __typename?: 'TranslationParts';
-  grammar: Scalars['Int']['output'];
-  meaning: Scalars['Int']['output'];
-  naturalness: Scalars['Int']['output'];
-  vocabulary: Scalars['Int']['output'];
-};
-
-export type TranslationSet = {
-  __typename?: 'TranslationSet';
-  description?: Maybe<Scalars['String']['output']>;
-  /** Sentences this learner has a graded attempt at. */
-  gradedCount: Scalars['Int']['output'];
-  id: Scalars['ID']['output'];
-  itemCount: Scalars['Int']['output'];
-  slug: Scalars['String']['output'];
-  targetLevel?: Maybe<Scalars['String']['output']>;
-  title: Scalars['String']['output'];
-  topic: Scalars['String']['output'];
-};
-
-export type TranslationSetDetail = {
-  __typename?: 'TranslationSetDetail';
-  items: Array<TranslationItem>;
-  set: TranslationSet;
-};
-
-export type TranslationSetPage = {
-  __typename?: 'TranslationSetPage';
-  items: Array<TranslationSet>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-/** A band derived on the server from the total, never asked of the model. */
-export type TranslationVerdict =
-  | 'EXCELLENT'
-  | 'GOOD'
-  | 'NEEDS_WORK'
-  | 'PARTIAL';
 
 export type TutorConversation = {
   __typename?: 'TutorConversation';
@@ -4285,14 +3900,11 @@ export type ResolversTypes = ResolversObject<{
   BlogImageUpload: ResolverTypeWrapper<BlogImageUpload>;
   BlogLikeState: ResolverTypeWrapper<BlogLikeState>;
   BlogModerationAction: BlogModerationAction;
-  BlogModerationActionPage: ResolverTypeWrapper<BlogModerationActionPage>;
-  BlogModerationActionRecord: ResolverTypeWrapper<BlogModerationActionRecord>;
   BlogModerationContent: ResolverTypeWrapper<BlogModerationContent>;
   BlogModerationQueueItem: ResolverTypeWrapper<BlogModerationQueueItem>;
   BlogModerationQueuePage: ResolverTypeWrapper<BlogModerationQueuePage>;
   BlogModerationReport: ResolverTypeWrapper<BlogModerationReport>;
   BlogModerationTarget: ResolverTypeWrapper<BlogModerationTarget>;
-  BlogModerationTargetAction: ResolverTypeWrapper<BlogModerationTargetAction>;
   BlogPost: ResolverTypeWrapper<BlogPost>;
   BlogPostPage: ResolverTypeWrapper<BlogPostPage>;
   BlogPostSort: BlogPostSort;
@@ -4454,13 +4066,6 @@ export type ResolversTypes = ResolversObject<{
   Role: Role;
   SaveBlogPostInput: SaveBlogPostInput;
   SavePersonalFlashcardSetInput: SavePersonalFlashcardSetInput;
-  SpeakingAttempt: ResolverTypeWrapper<SpeakingAttempt>;
-  SpeakingAttemptStatus: SpeakingAttemptStatus;
-  SpeakingPhonemeScore: ResolverTypeWrapper<SpeakingPhonemeScore>;
-  SpeakingPrompt: ResolverTypeWrapper<SpeakingPrompt>;
-  SpeakingPromptPage: ResolverTypeWrapper<SpeakingPromptPage>;
-  SpeakingUploadTicket: ResolverTypeWrapper<SpeakingUploadTicket>;
-  SpeakingWord: ResolverTypeWrapper<SpeakingWord>;
   StartExamAttemptInput: StartExamAttemptInput;
   StartedLevelCheck: ResolverTypeWrapper<StartedLevelCheck>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
@@ -4471,19 +4076,6 @@ export type ResolversTypes = ResolversObject<{
   SupportTicketStatus: SupportTicketStatus;
   TargetCertificate: TargetCertificate;
   TargetLevel: TargetLevel;
-  TranslationAttempt: ResolverTypeWrapper<TranslationAttempt>;
-  TranslationAttemptPage: ResolverTypeWrapper<TranslationAttemptPage>;
-  TranslationAttemptStatus: TranslationAttemptStatus;
-  TranslationFeedback: ResolverTypeWrapper<TranslationFeedback>;
-  TranslationItem: ResolverTypeWrapper<TranslationItem>;
-  TranslationLatestAttempt: ResolverTypeWrapper<TranslationLatestAttempt>;
-  TranslationMistake: ResolverTypeWrapper<TranslationMistake>;
-  TranslationMistakeType: TranslationMistakeType;
-  TranslationParts: ResolverTypeWrapper<TranslationParts>;
-  TranslationSet: ResolverTypeWrapper<TranslationSet>;
-  TranslationSetDetail: ResolverTypeWrapper<TranslationSetDetail>;
-  TranslationSetPage: ResolverTypeWrapper<TranslationSetPage>;
-  TranslationVerdict: TranslationVerdict;
   TutorConversation: ResolverTypeWrapper<TutorConversation>;
   TutorConversationSummary: ResolverTypeWrapper<TutorConversationSummary>;
   TutorFailureCount: ResolverTypeWrapper<TutorFailureCount>;
@@ -4529,14 +4121,11 @@ export type ResolversParentTypes = ResolversObject<{
   BlogImage: BlogImage;
   BlogImageUpload: BlogImageUpload;
   BlogLikeState: BlogLikeState;
-  BlogModerationActionPage: BlogModerationActionPage;
-  BlogModerationActionRecord: BlogModerationActionRecord;
   BlogModerationContent: BlogModerationContent;
   BlogModerationQueueItem: BlogModerationQueueItem;
   BlogModerationQueuePage: BlogModerationQueuePage;
   BlogModerationReport: BlogModerationReport;
   BlogModerationTarget: BlogModerationTarget;
-  BlogModerationTargetAction: BlogModerationTargetAction;
   BlogPost: BlogPost;
   BlogPostPage: BlogPostPage;
   BlogPostSummary: BlogPostSummary;
@@ -4648,12 +4237,6 @@ export type ResolversParentTypes = ResolversObject<{
   RoadmapStage: RoadmapStage;
   SaveBlogPostInput: SaveBlogPostInput;
   SavePersonalFlashcardSetInput: SavePersonalFlashcardSetInput;
-  SpeakingAttempt: SpeakingAttempt;
-  SpeakingPhonemeScore: SpeakingPhonemeScore;
-  SpeakingPrompt: SpeakingPrompt;
-  SpeakingPromptPage: SpeakingPromptPage;
-  SpeakingUploadTicket: SpeakingUploadTicket;
-  SpeakingWord: SpeakingWord;
   StartExamAttemptInput: StartExamAttemptInput;
   StartedLevelCheck: StartedLevelCheck;
   String: Scalars['String']['output'];
@@ -4661,16 +4244,6 @@ export type ResolversParentTypes = ResolversObject<{
   SupportImageUpload: SupportImageUpload;
   SupportTicket: SupportTicket;
   SupportTicketPage: SupportTicketPage;
-  TranslationAttempt: TranslationAttempt;
-  TranslationAttemptPage: TranslationAttemptPage;
-  TranslationFeedback: TranslationFeedback;
-  TranslationItem: TranslationItem;
-  TranslationLatestAttempt: TranslationLatestAttempt;
-  TranslationMistake: TranslationMistake;
-  TranslationParts: TranslationParts;
-  TranslationSet: TranslationSet;
-  TranslationSetDetail: TranslationSetDetail;
-  TranslationSetPage: TranslationSetPage;
   TutorConversation: TutorConversation;
   TutorConversationSummary: TutorConversationSummary;
   TutorFailureCount: TutorFailureCount;
@@ -4809,24 +4382,6 @@ export type BlogLikeStateResolvers<ContextType = GraphQLContext, ParentType exte
   liked?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 }>;
 
-export type BlogModerationActionPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogModerationActionPage'] = ResolversParentTypes['BlogModerationActionPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['BlogModerationActionRecord']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type BlogModerationActionRecordResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogModerationActionRecord'] = ResolversParentTypes['BlogModerationActionRecord']> = ResolversObject<{
-  action?: Resolver<ResolversTypes['BlogModerationAction'], ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  moderator?: Resolver<Maybe<ResolversTypes['BlogAuthor']>, ParentType, ContextType>;
-  reason?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  targetId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  targetType?: Resolver<ResolversTypes['BlogTargetType'], ParentType, ContextType>;
-}>;
-
 export type BlogModerationContentResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogModerationContent'] = ResolversParentTypes['BlogModerationContent']> = ResolversObject<{
   body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -4869,21 +4424,12 @@ export type BlogModerationReportResolvers<ContextType = GraphQLContext, ParentTy
 }>;
 
 export type BlogModerationTargetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogModerationTarget'] = ResolversParentTypes['BlogModerationTarget']> = ResolversObject<{
-  actions?: Resolver<Array<ResolversTypes['BlogModerationTargetAction']>, ParentType, ContextType>;
   author?: Resolver<Maybe<ResolversTypes['BlogAuthor']>, ParentType, ContextType>;
   content?: Resolver<Maybe<ResolversTypes['BlogModerationContent']>, ParentType, ContextType>;
   reports?: Resolver<Array<ResolversTypes['BlogModerationReport']>, ParentType, ContextType>;
   targetId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   targetStatus?: Resolver<ResolversTypes['BlogTargetStatus'], ParentType, ContextType>;
   targetType?: Resolver<ResolversTypes['BlogTargetType'], ParentType, ContextType>;
-}>;
-
-export type BlogModerationTargetActionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogModerationTargetAction'] = ResolversParentTypes['BlogModerationTargetAction']> = ResolversObject<{
-  action?: Resolver<ResolversTypes['BlogModerationAction'], ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  moderator?: Resolver<Maybe<ResolversTypes['BlogAuthor']>, ParentType, ContextType>;
-  reason?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type BlogPostResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogPost'] = ResolversParentTypes['BlogPost']> = ResolversObject<{
@@ -5020,7 +4566,7 @@ export type ChatSocketTicketResolvers<ContextType = GraphQLContext, ParentType e
 export type ContentReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ContentReview'] = ResolversParentTypes['ContentReview']> = ResolversObject<{
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  itemCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  itemCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   publishedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   reviewNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   reviewedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -5699,15 +5245,12 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   startExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationStartExamAttemptArgs, 'examId'>>;
   startLevelCheck?: Resolver<ResolversTypes['StartedLevelCheck'], ParentType, ContextType>;
   startQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationStartQuizAttemptArgs, 'quizId'>>;
-  startSpeakingAttempt?: Resolver<ResolversTypes['SpeakingUploadTicket'], ParentType, ContextType, RequireFields<MutationStartSpeakingAttemptArgs, 'contentLength' | 'contentType' | 'promptId'>>;
   startSupportImageUpload?: Resolver<ResolversTypes['SupportImageUpload'], ParentType, ContextType, RequireFields<MutationStartSupportImageUploadArgs, 'contentLength' | 'contentType'>>;
   submitContentForReview?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationSubmitContentForReviewArgs, 'id' | 'kind'>>;
   submitDictation?: Resolver<ResolversTypes['DictationSubmission'], ParentType, ContextType, RequireFields<MutationSubmitDictationArgs, 'response' | 'sentenceId'>>;
   submitExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationSubmitExamAttemptArgs, 'answers' | 'attemptId'>>;
   submitExamForReview?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationSubmitExamForReviewArgs, 'id'>>;
   submitQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationSubmitQuizAttemptArgs, 'answers' | 'attemptId'>>;
-  submitSpeakingAttempt?: Resolver<ResolversTypes['SpeakingAttempt'], ParentType, ContextType, RequireFields<MutationSubmitSpeakingAttemptArgs, 'attemptId'>>;
-  submitTranslation?: Resolver<ResolversTypes['TranslationAttempt'], ParentType, ContextType, RequireFields<MutationSubmitTranslationArgs, 'itemId' | 'response'>>;
   summarizeTutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationSummarizeTutorConversationArgs, 'clientMessageId' | 'conversationId'>>;
   unblockUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnblockUserArgs, 'userId'>>;
   unfriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnfriendArgs, 'userId'>>;
@@ -5780,7 +5323,6 @@ export type PublicProfileResolvers<ContextType = GraphQLContext, ParentType exte
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
   activeExamAttempt?: Resolver<Maybe<ResolversTypes['ExamAttempt']>, ParentType, ContextType, RequireFields<QueryActiveExamAttemptArgs, 'examId' | 'mode'>>;
-  adminBlogActions?: Resolver<ResolversTypes['BlogModerationActionPage'], ParentType, ContextType, Partial<QueryAdminBlogActionsArgs>>;
   adminBlogQueue?: Resolver<ResolversTypes['BlogModerationQueuePage'], ParentType, ContextType, Partial<QueryAdminBlogQueueArgs>>;
   adminBlogTarget?: Resolver<ResolversTypes['BlogModerationTarget'], ParentType, ContextType, RequireFields<QueryAdminBlogTargetArgs, 'id' | 'type'>>;
   adminContent?: Resolver<ResolversTypes['ContentReviewPage'], ParentType, ContextType, RequireFields<QueryAdminContentArgs, 'kind' | 'page' | 'size'>>;
@@ -5841,14 +5383,6 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   roadmap?: Resolver<Maybe<ResolversTypes['Roadmap']>, ParentType, ContextType>;
   savedBlogPosts?: Resolver<ResolversTypes['BlogPostPage'], ParentType, ContextType, Partial<QuerySavedBlogPostsArgs>>;
   searchLearners?: Resolver<ResolversTypes['LearnerSearchPage'], ParentType, ContextType, RequireFields<QuerySearchLearnersArgs, 'q'>>;
-  speakingAttempt?: Resolver<ResolversTypes['SpeakingAttempt'], ParentType, ContextType, RequireFields<QuerySpeakingAttemptArgs, 'id'>>;
-  speakingAttempts?: Resolver<Array<ResolversTypes['SpeakingAttempt']>, ParentType, ContextType, RequireFields<QuerySpeakingAttemptsArgs, 'promptId'>>;
-  speakingPrompt?: Resolver<ResolversTypes['SpeakingPrompt'], ParentType, ContextType, RequireFields<QuerySpeakingPromptArgs, 'id'>>;
-  speakingPrompts?: Resolver<ResolversTypes['SpeakingPromptPage'], ParentType, ContextType, RequireFields<QuerySpeakingPromptsArgs, 'page' | 'size'>>;
-  translationAttempt?: Resolver<ResolversTypes['TranslationAttempt'], ParentType, ContextType, RequireFields<QueryTranslationAttemptArgs, 'id'>>;
-  translationAttempts?: Resolver<ResolversTypes['TranslationAttemptPage'], ParentType, ContextType, RequireFields<QueryTranslationAttemptsArgs, 'page' | 'size'>>;
-  translationSet?: Resolver<ResolversTypes['TranslationSetDetail'], ParentType, ContextType, RequireFields<QueryTranslationSetArgs, 'id'>>;
-  translationSets?: Resolver<ResolversTypes['TranslationSetPage'], ParentType, ContextType, RequireFields<QueryTranslationSetsArgs, 'page' | 'size'>>;
   tutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<QueryTutorConversationArgs, 'id'>>;
   tutorHistory?: Resolver<ResolversTypes['TutorHistoryPage'], ParentType, ContextType, RequireFields<QueryTutorHistoryArgs, 'archived' | 'page' | 'search' | 'size'>>;
   tutorMemory?: Resolver<ResolversTypes['TutorMemory'], ParentType, ContextType, RequireFields<QueryTutorMemoryArgs, 'conversationId'>>;
@@ -6063,69 +5597,6 @@ export type RoadmapStageResolvers<ContextType = GraphQLContext, ParentType exten
   toLevel?: Resolver<ResolversTypes['CefrLevel'], ParentType, ContextType>;
 }>;
 
-export type SpeakingAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpeakingAttempt'] = ResolversParentTypes['SpeakingAttempt']> = ResolversObject<{
-  accuracyPercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  assessedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  audioUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  completenessPercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  errorCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  fluencyPercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  promptTitle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  pronunciationPercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  prosodyPercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  recognizedText?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  referenceText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  speakingPromptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['SpeakingAttemptStatus'], ParentType, ContextType>;
-  words?: Resolver<Array<ResolversTypes['SpeakingWord']>, ParentType, ContextType>;
-}>;
-
-export type SpeakingPhonemeScoreResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpeakingPhonemeScore'] = ResolversParentTypes['SpeakingPhonemeScore']> = ResolversObject<{
-  accuracy?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  phoneme?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type SpeakingPromptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpeakingPrompt'] = ResolversParentTypes['SpeakingPrompt']> = ResolversObject<{
-  bestScorePercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  category?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  ipaTranscript?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  phonemeTarget?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  referenceText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  targetLevel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  tips?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  translationVi?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type SpeakingPromptPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpeakingPromptPage'] = ResolversParentTypes['SpeakingPromptPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['SpeakingPrompt']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type SpeakingUploadTicketResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpeakingUploadTicket'] = ResolversParentTypes['SpeakingUploadTicket']> = ResolversObject<{
-  attemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  contentType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  expiresInSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  uploadUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type SpeakingWordResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpeakingWord'] = ResolversParentTypes['SpeakingWord']> = ResolversObject<{
-  accuracyPercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  durationMs?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  errorType?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  offsetMs?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  phonemes?: Resolver<Array<ResolversTypes['SpeakingPhonemeScore']>, ParentType, ContextType>;
-  word?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
 export type StartedLevelCheckResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['StartedLevelCheck'] = ResolversParentTypes['StartedLevelCheck']> = ResolversObject<{
   examAttemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   examId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -6154,89 +5625,6 @@ export type SupportTicketResolvers<ContextType = GraphQLContext, ParentType exte
 
 export type SupportTicketPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SupportTicketPage'] = ResolversParentTypes['SupportTicketPage']> = ResolversObject<{
   items?: Resolver<Array<ResolversTypes['SupportTicket']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type TranslationAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationAttempt'] = ResolversParentTypes['TranslationAttempt']> = ResolversObject<{
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  errorCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  feedback?: Resolver<Maybe<ResolversTypes['TranslationFeedback']>, ParentType, ContextType>;
-  gradedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  itemId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  notes?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  referenceEn?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  response?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  score?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  setId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  sourceVi?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['TranslationAttemptStatus'], ParentType, ContextType>;
-}>;
-
-export type TranslationAttemptPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationAttemptPage'] = ResolversParentTypes['TranslationAttemptPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['TranslationAttempt']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type TranslationFeedbackResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationFeedback'] = ResolversParentTypes['TranslationFeedback']> = ResolversObject<{
-  errors?: Resolver<Array<ResolversTypes['TranslationMistake']>, ParentType, ContextType>;
-  improved?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  parts?: Resolver<ResolversTypes['TranslationParts'], ParentType, ContextType>;
-  summary?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  verdict?: Resolver<ResolversTypes['TranslationVerdict'], ParentType, ContextType>;
-}>;
-
-export type TranslationItemResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationItem'] = ResolversParentTypes['TranslationItem']> = ResolversObject<{
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  latestAttempt?: Resolver<Maybe<ResolversTypes['TranslationLatestAttempt']>, ParentType, ContextType>;
-  orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  sourceVi?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type TranslationLatestAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationLatestAttempt'] = ResolversParentTypes['TranslationLatestAttempt']> = ResolversObject<{
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  score?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['TranslationAttemptStatus'], ParentType, ContextType>;
-}>;
-
-export type TranslationMistakeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationMistake'] = ResolversParentTypes['TranslationMistake']> = ResolversObject<{
-  correction?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  explanation?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  original?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  type?: Resolver<ResolversTypes['TranslationMistakeType'], ParentType, ContextType>;
-}>;
-
-export type TranslationPartsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationParts'] = ResolversParentTypes['TranslationParts']> = ResolversObject<{
-  grammar?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  meaning?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  naturalness?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  vocabulary?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type TranslationSetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationSet'] = ResolversParentTypes['TranslationSet']> = ResolversObject<{
-  description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  gradedCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  itemCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  targetLevel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  topic?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type TranslationSetDetailResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationSetDetail'] = ResolversParentTypes['TranslationSetDetail']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['TranslationItem']>, ParentType, ContextType>;
-  set?: Resolver<ResolversTypes['TranslationSet'], ParentType, ContextType>;
-}>;
-
-export type TranslationSetPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TranslationSetPage'] = ResolversParentTypes['TranslationSetPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['TranslationSet']>, ParentType, ContextType>;
   page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -6455,14 +5843,11 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   BlogImage?: BlogImageResolvers<ContextType>;
   BlogImageUpload?: BlogImageUploadResolvers<ContextType>;
   BlogLikeState?: BlogLikeStateResolvers<ContextType>;
-  BlogModerationActionPage?: BlogModerationActionPageResolvers<ContextType>;
-  BlogModerationActionRecord?: BlogModerationActionRecordResolvers<ContextType>;
   BlogModerationContent?: BlogModerationContentResolvers<ContextType>;
   BlogModerationQueueItem?: BlogModerationQueueItemResolvers<ContextType>;
   BlogModerationQueuePage?: BlogModerationQueuePageResolvers<ContextType>;
   BlogModerationReport?: BlogModerationReportResolvers<ContextType>;
   BlogModerationTarget?: BlogModerationTargetResolvers<ContextType>;
-  BlogModerationTargetAction?: BlogModerationTargetActionResolvers<ContextType>;
   BlogPost?: BlogPostResolvers<ContextType>;
   BlogPostPage?: BlogPostPageResolvers<ContextType>;
   BlogPostSummary?: BlogPostSummaryResolvers<ContextType>;
@@ -6562,26 +5947,10 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   RoadmapItem?: RoadmapItemResolvers<ContextType>;
   RoadmapMilestone?: RoadmapMilestoneResolvers<ContextType>;
   RoadmapStage?: RoadmapStageResolvers<ContextType>;
-  SpeakingAttempt?: SpeakingAttemptResolvers<ContextType>;
-  SpeakingPhonemeScore?: SpeakingPhonemeScoreResolvers<ContextType>;
-  SpeakingPrompt?: SpeakingPromptResolvers<ContextType>;
-  SpeakingPromptPage?: SpeakingPromptPageResolvers<ContextType>;
-  SpeakingUploadTicket?: SpeakingUploadTicketResolvers<ContextType>;
-  SpeakingWord?: SpeakingWordResolvers<ContextType>;
   StartedLevelCheck?: StartedLevelCheckResolvers<ContextType>;
   SupportImageUpload?: SupportImageUploadResolvers<ContextType>;
   SupportTicket?: SupportTicketResolvers<ContextType>;
   SupportTicketPage?: SupportTicketPageResolvers<ContextType>;
-  TranslationAttempt?: TranslationAttemptResolvers<ContextType>;
-  TranslationAttemptPage?: TranslationAttemptPageResolvers<ContextType>;
-  TranslationFeedback?: TranslationFeedbackResolvers<ContextType>;
-  TranslationItem?: TranslationItemResolvers<ContextType>;
-  TranslationLatestAttempt?: TranslationLatestAttemptResolvers<ContextType>;
-  TranslationMistake?: TranslationMistakeResolvers<ContextType>;
-  TranslationParts?: TranslationPartsResolvers<ContextType>;
-  TranslationSet?: TranslationSetResolvers<ContextType>;
-  TranslationSetDetail?: TranslationSetDetailResolvers<ContextType>;
-  TranslationSetPage?: TranslationSetPageResolvers<ContextType>;
   TutorConversation?: TutorConversationResolvers<ContextType>;
   TutorConversationSummary?: TutorConversationSummaryResolvers<ContextType>;
   TutorFailureCount?: TutorFailureCountResolvers<ContextType>;

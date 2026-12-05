@@ -15,14 +15,10 @@ export interface NavTranslations {
   study: string;
   exams: string;
   aiTutor: string;
-  pronunciation: string;
-  pronunciationDesc: string;
   flashcards: string;
   flashcardsDesc: string;
   dictation: string;
   dictationDesc: string;
-  translation: string;
-  translationDesc: string;
   dailyPath: string;
   dailyPathDesc: string;
   roadmap: string;
@@ -773,68 +769,6 @@ export interface ExamTranslations {
   loadListError: string;
 }
 
-export interface PronunciationTranslations {
-  title: string;
-  subtitle: string;
-  ipaBadge: string;
-  micReady: string;
-  startRecording: string;
-  stopRecording: string;
-  listening: string;
-  processingAI: string;
-  nativeAudio: string;
-  yourAudio: string;
-  waveformTitle: string;
-  phonemeBreakdown: string;
-  intonationScore: string;
-  fluencyScore: string;
-  overallScore: string;
-  excellent: string;
-  goodEffort: string;
-  needPractice: string;
-  tryAgain: string;
-  nextExercise: string;
-  vowels: string;
-  consonants: string;
-  diphthongs: string;
-  lessonsList: string;
-  allLessonsSegment: string;
-  noPromptsPublished: string;
-  soundPrefix: string;
-  bestScoreLabel: string;
-  practiceNowButton: string;
-  ipaChartTitle: string;
-  ipaChartSubtitle: string;
-  vowelsHeading: string;
-  consonantsHeading: string;
-  noPhonemeDetail: string;
-  pronunciationScoreTitle: string;
-  scoringExplanation: string;
-  recordAgainButton: string;
-  completenessLabel: string;
-  referenceLabel: string;
-  recognizedLabel: string;
-  wordByWordLabel: string;
-  hoverWordHint: string;
-  yourRecordingLabel: string;
-  yourRecordingFallback: string;
-  notScoredTitle: string;
-  uploadingLabel: string;
-  scoringLabel: string;
-  sayThisLabel: string;
-  hearItButton: string;
-  slowlyButton: string;
-  tipsLabel: string;
-  recordingBadge: string;
-  stopAndScoreButton: string;
-  playbackHint: string;
-  couldNotLoadPrompts: string;
-  backToPromptsButton: string;
-  backToLibraryButton: string;
-  notFinishedTitle: string;
-  checkResultAgainButton: string;
-}
-
 export interface FlashcardImportTranslations {
   title: string;
   sourceModeFile: string;
@@ -901,7 +835,6 @@ export interface FlashcardImportTranslations {
 }
 
 export interface AppTranslations {
-  pronunciation: PronunciationTranslations;
   nav: NavTranslations;
   common: CommonTranslations;
   account: AccountTranslations;

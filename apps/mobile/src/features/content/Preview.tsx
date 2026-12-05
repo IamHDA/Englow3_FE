@@ -60,16 +60,6 @@ export function ContentPreview({
           {doc.metadata.name || doc.metadata.title}
         </AppText>
         {block(doc.metadata.description)}
-        {kind === "SPEAKING_PROMPT" ? (
-          <>
-            {block(doc.metadata.referenceText)}
-            {block(doc.metadata.ipaTranscript)}
-            {block(doc.metadata.translationVi)}
-            {doc.metadata.tips?.map((tip, i) => (
-              <AppText key={i}>• {tip}</AppText>
-            ))}
-          </>
-        ) : null}
       </Card>
 
       {entries.map((entry, i) => (

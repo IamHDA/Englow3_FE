@@ -59,10 +59,6 @@ export function LegalDocument({
         <Link href={sibling.href} className={classes.link}>
           {sibling.label}
         </Link>
-        {" · "}
-        <Link href="/pricing" className={classes.link}>
-          Bảng giá
-        </Link>
       </Text>
     </Page>
   );

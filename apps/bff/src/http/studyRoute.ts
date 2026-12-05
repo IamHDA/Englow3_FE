@@ -9,8 +9,6 @@ const allowed: Record<string, RegExp[]> = {
     /^\/admin\/gradings$/,
     /^\/admin\/gradings\/reviewers$/,
     new RegExp(`^/admin/gradings/${uuid}$`),
-    /^\/account\/billing(?:\/orders)?$/,
-    new RegExp(`^/account/billing/orders/${uuid}$`),
   ],
   POST: [
     new RegExp(
@@ -19,7 +17,6 @@ const allowed: Record<string, RegExp[]> = {
     new RegExp(`^/exam-attempts/${uuid}/recordings$`),
     new RegExp(`^/exam-attempts/${uuid}/recordings/${uuid}/seal$`),
     new RegExp(`^/admin/gradings/${uuid}/(?:assign|review|correct)$`),
-    /^\/account\/billing\/orders$/,
   ],
   PUT: [new RegExp(`^/exam-attempts/${uuid}/sections/${section}/draft$`)],
 };

@@ -74,13 +74,6 @@ const ENTRIES: Entry[] = [
     href: "/admin/users",
     adminOnly: true,
   },
-  {
-    title: "Gói Pro",
-    subtitle: "Cấp hoặc thu hồi gói",
-    icon: "diamond-outline",
-    href: "/admin/subscriptions",
-    adminOnly: true,
-  },
 ];
 
 export default function AdminHomeScreen() {

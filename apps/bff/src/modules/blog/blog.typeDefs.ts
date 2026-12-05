@@ -327,19 +327,9 @@ export const blogTypeDefs = /* GraphQL */ `
   }
 
   """
-  One thing a moderator did to the content in front of them.
-  """
-  type BlogModerationTargetAction {
-    id: ID!
-    action: BlogModerationAction!
-    reason: String!
-    moderator: BlogAuthor
-    createdAt: DateTime!
-  }
-
-  """
-  Reported content in any status, with every report about it and the history of
-  what was done. content and author are null once the author deleted it.
+  Reported content in any status, with every report about it; a closed report
+  carries the moderator's note. content and author are null once the author
+  deleted it.
   """
   type BlogModerationTarget {
     targetType: BlogTargetType!
@@ -348,28 +338,6 @@ export const blogTypeDefs = /* GraphQL */ `
     content: BlogModerationContent
     author: BlogAuthor
     reports: [BlogModerationReport!]!
-    actions: [BlogModerationTargetAction!]!
-  }
-
-  """
-  One entry of the history of moderation, with what it was done to.
-  """
-  type BlogModerationActionRecord {
-    id: ID!
-    targetType: BlogTargetType!
-    targetId: ID!
-    action: BlogModerationAction!
-    reason: String!
-    moderator: BlogAuthor
-    createdAt: DateTime!
-  }
-
-  type BlogModerationActionPage {
-    items: [BlogModerationActionRecord!]!
-    page: Int!
-    size: Int!
-    totalItems: Int!
-    totalPages: Int!
   }
 
   extend type UserWall {
@@ -431,10 +399,6 @@ export const blogTypeDefs = /* GraphQL */ `
       size: Int
     ): BlogModerationQueuePage!
     adminBlogTarget(type: BlogTargetType!, id: ID!): BlogModerationTarget!
-    """
-    Staff and Admin. What moderators did, newest first.
-    """
-    adminBlogActions(page: Int, size: Int): BlogModerationActionPage!
   }
 
   extend type Mutation {

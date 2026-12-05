@@ -107,7 +107,7 @@ export const env = {
    *
    * Generous on purpose: this is a ceiling on scripted abuse, not a quality of
    * service control, and every real screen makes several calls to draw one
-   * page. The speaking practice screen alone polls while a speaking check runs.
+   * page.
    */
   rateLimitWindowMs: positiveInt(
     "RATE_LIMIT_WINDOW_MS",

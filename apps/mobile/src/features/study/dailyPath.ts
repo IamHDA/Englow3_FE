@@ -10,8 +10,6 @@ export const TASK_KIND_LABELS: Record<DailyTaskKind, string> = {
   [DailyTaskKind.QUIZ]: "Trắc nghiệm",
   [DailyTaskKind.WRITING]: "Luyện viết",
   [DailyTaskKind.SPEAKING]: "Luyện nói",
-  [DailyTaskKind.PRONUNCIATION]: "Phát âm",
-  [DailyTaskKind.TRANSLATION]: "Luyện dịch",
   [DailyTaskKind.MILESTONE]: "Kiểm tra giai đoạn",
 };
 
@@ -21,8 +19,6 @@ export const TASK_KIND_ICONS: Record<DailyTaskKind, IconName> = {
   [DailyTaskKind.QUIZ]: "checkbox-outline",
   [DailyTaskKind.WRITING]: "create-outline",
   [DailyTaskKind.SPEAKING]: "mic-outline",
-  [DailyTaskKind.PRONUNCIATION]: "chatbubble-ellipses-outline",
-  [DailyTaskKind.TRANSLATION]: "language-outline",
   [DailyTaskKind.MILESTONE]: "flag-outline",
 };
 
@@ -62,13 +58,6 @@ export function taskHref({ kind, targetId, partId }: TaskTarget): Href {
       return partId
         ? { pathname: "/exams/[id]", params: { id: targetId, part: partId } }
         : { pathname: "/exams/[id]", params: { id: targetId } };
-    case DailyTaskKind.PRONUNCIATION:
-      return {
-        pathname: "/study/pronunciation/[lessonId]",
-        params: { lessonId: targetId },
-      };
-    case DailyTaskKind.TRANSLATION:
-      return { pathname: "/study/translation/[id]", params: { id: targetId } };
     case DailyTaskKind.MILESTONE:
       return "/study/roadmap";
   }
@@ -80,8 +69,6 @@ export const TASK_UNIT_LABELS: Record<DailyTaskKind, string> = {
   [DailyTaskKind.WRITING]: "bài viết",
   [DailyTaskKind.SPEAKING]: "bài nói",
   [DailyTaskKind.QUIZ]: "câu hỏi",
-  [DailyTaskKind.PRONUNCIATION]: "bài phát âm",
-  [DailyTaskKind.TRANSLATION]: "câu chưa dịch",
   [DailyTaskKind.MILESTONE]: "bài kiểm tra",
 };
 

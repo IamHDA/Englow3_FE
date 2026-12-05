@@ -81,28 +81,6 @@ export type PageResult<T> = {
   totalItems: number;
   totalPages: number;
 };
-export type PaymentOrder = {
-  id: string;
-  billingPeriod: "MONTHLY" | "YEARLY";
-  amount: number;
-  currency: "VND";
-  status: "CREATING" | "PENDING" | "PAID" | "CANCELLED" | "EXPIRED";
-  checkoutUrl: string | null;
-  expiresAt: string;
-  paidAt: string | null;
-};
-export function checkoutDestination(value: string): string {
-  const target = new URL(value);
-  if (
-    target.protocol !== "https:" ||
-    target.hostname !== "pay.payos.vn" ||
-    target.username ||
-    target.password ||
-    (target.port && target.port !== "443")
-  )
-    throw new Error("Invalid checkout destination");
-  return target.href;
-}
 export const gradingCriteria = {
   WRITING: [
     "TASK_RESPONSE",

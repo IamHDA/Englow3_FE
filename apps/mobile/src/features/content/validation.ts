@@ -99,11 +99,9 @@ export function validateAuthoring(
     ? ["name", "topic"]
     : kind === "EXAM"
       ? ["title", "description"]
-      : kind === "SPEAKING_PROMPT"
-        ? ["title", "category", "referenceText"]
-        : kind === "QUIZ"
-          ? ["title", "category"]
-          : ["title", "topic"]) {
+      : kind === "QUIZ"
+        ? ["title", "category"]
+        : ["title", "topic"]) {
     if (!String(metadata[key as keyof typeof metadata] ?? "").trim())
       errors[`metadata.${key}`] = required;
   }

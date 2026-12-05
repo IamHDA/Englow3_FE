@@ -1,12 +1,8 @@
 import { router, useFocusEffect } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { Alert, View } from "react-native";
 
-import {
-  fetchSubscription,
-  type Subscription,
-} from "@/features/account/accountApi";
 import { useTour } from "@/features/tour/TourProvider";
 import { isBackOfficeRole, useAuth } from "@/features/auth/AuthProvider";
 import { Avatar } from "@/features/shared/Avatar";
@@ -27,19 +23,15 @@ import {
   Screen,
   Section,
 } from "@/ui/components";
-import { colors, spacing } from "@/ui/theme";
+import { spacing } from "@/ui/theme";
 
 export default function ProfileScreen() {
   const { me, signOut, refetchMe } = useAuth();
   const tour = useTour();
-  const [subscription, setSubscription] = useState<Subscription | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       void refetchMe();
-      fetchSubscription()
-        .then(setSubscription)
-        .catch(() => setSubscription(null));
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
@@ -61,12 +53,6 @@ export default function ProfileScreen() {
           </View>
         </Row>
         <Row gap={spacing.sm} style={{ marginTop: spacing.md }}>
-          {subscription ? (
-            <Badge
-              label={subscription.plan === "PRO" ? "Pro" : "Miễn phí"}
-              tone={subscription.plan === "PRO" ? "accent" : "neutral"}
-            />
-          ) : null}
           {isBackOfficeRole(me.role) ? (
             <Badge
               label={me.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
@@ -131,17 +117,6 @@ export default function ProfileScreen() {
       </Section>
 
       <Section title="Tài khoản">
-        <ListItem
-          icon="diamond-outline"
-          iconColor={colors.accent}
-          title="Gói dịch vụ"
-          subtitle={
-            subscription
-              ? `${subscription.plan === "PRO" ? "Pro" : "Miễn phí"} · AI ${subscription.aiRequestsToday}/${subscription.aiDailyRequestLimit} lượt hôm nay`
-              : undefined
-          }
-          onPress={() => router.push("/pricing")}
-        />
         <ListItem
           icon="person-outline"
           title="Trang cá nhân công khai"

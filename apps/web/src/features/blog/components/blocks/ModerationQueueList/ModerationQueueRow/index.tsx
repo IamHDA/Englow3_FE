@@ -98,7 +98,7 @@ export function ModerationQueueRow({
             size="sm"
             className={classes.link}
           >
-            {t.blog.admin.actions.open}
+            {t.blog.admin.queue.openContent}
           </Anchor>
         )}
 
