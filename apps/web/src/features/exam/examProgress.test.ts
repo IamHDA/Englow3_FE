@@ -126,9 +126,9 @@ describe("local progress", () => {
 
 describe("restoreSitting", () => {
   const questions: AnswerSlot[] = [
-    { id: "q1", typed: false, options: [{ id: "a" }, { id: "b" }] },
-    { id: "q2", typed: false, options: [{ id: "a" }, { id: "b" }] },
-    { id: "q3", typed: true, options: [] },
+    { id: "q1", kind: "choice", options: [{ id: "a" }, { id: "b" }] },
+    { id: "q2", kind: "choice", options: [{ id: "a" }, { id: "b" }] },
+    { id: "q3", kind: "text", options: [] },
   ];
   const savedAt = "2026-05-01T10:00:00.000Z";
   const savedAtMs = Date.parse(savedAt);

@@ -26,6 +26,10 @@ export interface ExamSittingHeaderProps {
   onSubmitClick: () => void;
   onExitClick: () => void;
   submitDisabled?: boolean;
+  /** Defaults to submitting the whole test; a section sitting hands in one section. */
+  submitLabel?: string;
+  /** Defaults to leaving the test; a section sitting goes back to its sections. */
+  exitLabel?: string;
 }
 
 export function ExamSittingHeader({
@@ -38,6 +42,8 @@ export function ExamSittingHeader({
   onSubmitClick,
   onExitClick,
   submitDisabled = false,
+  submitLabel,
+  exitLabel,
 }: ExamSittingHeaderProps) {
   const { t, isVi } = useLanguage();
   const progressPercent =
@@ -61,7 +67,7 @@ export function ExamSittingHeader({
               radius="xl"
               flex="none"
             >
-              {t.exam.exitExam}
+              {exitLabel ?? t.exam.exitExam}
             </Button>
             <Divider orientation="vertical" visibleFrom="sm" />
             <Stack gap={1} style={{ minWidth: 0 }}>
@@ -126,7 +132,7 @@ export function ExamSittingHeader({
               rightSection={<Send size={14} />}
               className={classes.submitBtn}
             >
-              {t.exam.submitExamCTA}
+              {submitLabel ?? t.exam.submitExamCTA}
             </Button>
           </Group>
         </Flex>

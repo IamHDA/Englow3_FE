@@ -27,6 +27,10 @@ export type SectionSitting = {
   title: string;
   status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED";
   sectioned: boolean;
+  /** FULL for the test as sat, PRACTICE for a practice of chosen parts. */
+  mode: "FULL" | "PRACTICE";
+  /** The clock the attempt was started with; null for an untimed practice, which shows no countdown. */
+  timeLimitSeconds: number | null;
   deadlineAt: string | null;
   gradingDeadlineAt: string | null;
   draftVersion: number;

@@ -9,6 +9,7 @@ import {
   Paper,
   Stack,
   Text,
+  Textarea,
   TextInput,
   ThemeIcon,
   UnstyledButton,
@@ -19,6 +20,7 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
 import classes from "./QuestionCard.module.css";
 import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
 import {
+  MAX_ESSAY_LENGTH,
   MAX_TEXT_ANSWER_LENGTH,
   chosenOptionIds,
   questionNumberLabel,
@@ -48,7 +50,15 @@ export interface QuestionCardProps {
   onSelectOption: (questionId: string, optionId: string) => void;
   onChangeText?: (questionId: string, text: string) => void;
   onToggleFlag: (questionId: string) => void;
+  /**
+   * Shown in place of the question's own answer control: the recorder of a
+   * spoken question, or the marked answer once its section is handed in.
+   */
+  response?: React.ReactNode;
 }
+
+const wordsIn = (text: string) =>
+  text.trim().split(/\s+/).filter(Boolean).length;
 
 /**
  * One question of a part: its number, the flag, the prompt and the way to
@@ -65,10 +75,14 @@ export const QuestionCard = memo(function QuestionCard({
   onSelectOption: selectOption,
   onChangeText: changeText,
   onToggleFlag: toggleFlag,
+  response,
 }: QuestionCardProps) {
   const { t, isVi } = useLanguage();
   const multiple = question.questionType === ExamQuestionType.MULTIPLE_CHOICE;
   const typed = question.questionType === ExamQuestionType.TEXT_ENTRY;
+  const essay = question.questionType === ExamQuestionType.WRITTEN_RESPONSE;
+  // A spoken question is answered with the recorder its sitting passes in.
+  const recorded = question.questionType === ExamQuestionType.SPOKEN_RESPONSE;
   // A matching question chooses one entry of the list its whole set shares,
   // labelled as the paper labels it (i, ii, iii or A, B, C).
   const choices =
@@ -124,11 +138,38 @@ export const QuestionCard = memo(function QuestionCard({
           </Button>
         </Group>
 
-        <Text fw={600} size="md" c="navy.9" lh={1.5}>
+        <Text
+          fw={600}
+          size="md"
+          c="navy.9"
+          lh={1.5}
+          style={{ whiteSpace: "pre-wrap" }}
+        >
           {question.content}
         </Text>
 
-        {typed && (
+        {response}
+
+        {!response && essay && (
+          <Textarea
+            label={isVi ? "Bài viết của bạn" : "Your answer"}
+            description={
+              isVi
+                ? `${wordsIn(textAnswer)} từ`
+                : `${wordsIn(textAnswer)} words`
+            }
+            inputWrapperOrder={["label", "input", "description"]}
+            value={textAnswer}
+            maxLength={MAX_ESSAY_LENGTH}
+            autosize
+            minRows={10}
+            onChange={(event) =>
+              changeText?.(question.id, event.currentTarget.value)
+            }
+          />
+        )}
+
+        {!response && typed && (
           <TextInput
             label={isVi ? "Câu trả lời của bạn" : "Your answer"}
             description={
@@ -146,7 +187,7 @@ export const QuestionCard = memo(function QuestionCard({
           />
         )}
 
-        {!typed && (
+        {!response && !typed && !essay && !recorded && (
           <Box
             role={multiple ? "group" : "radiogroup"}
             aria-label={question.content}

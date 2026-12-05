@@ -4,15 +4,19 @@ import {
   gapTargets,
   isExamAnswerPresent,
   questionNumberLabel,
+  MAX_ESSAY_LENGTH,
+  MAX_TEXT_ANSWER_LENGTH,
+  recordedUploadId,
   sanitizeExamAnswers,
   toAnswerInputs,
+  type AnswerSlot,
 } from "./examAnswers";
 
 it("restores only nonempty answers belonging to the current paper and its options", () => {
-  const questions = [
-    { id: "q1", typed: false, options: [{ id: "a" }, { id: "b" }] },
-    { id: "q2", typed: false, options: [{ id: "c" }] },
-    { id: "q3", typed: false, options: [{ id: "d" }] },
+  const questions: AnswerSlot[] = [
+    { id: "q1", kind: "choice", options: [{ id: "a" }, { id: "b" }] },
+    { id: "q2", kind: "choice", options: [{ id: "c" }] },
+    { id: "q3", kind: "choice", options: [{ id: "d" }] },
   ];
   expect(
     sanitizeExamAnswers(questions, {
@@ -28,9 +32,9 @@ it("restores only nonempty answers belonging to the current paper and its option
 });
 
 describe("typed answers", () => {
-  const questions = [
-    { id: "gap", typed: true, options: [] },
-    { id: "choice", typed: false, options: [{ id: "a" }] },
+  const questions: AnswerSlot[] = [
+    { id: "gap", kind: "text", options: [] },
+    { id: "choice", kind: "choice", options: [{ id: "a" }] },
   ];
 
   it("keeps what was typed on a text question and drops it on a choice question", () => {
@@ -93,4 +97,41 @@ it("points {{n}} at the n-th question of its set whatever orderNo the editor gav
   expect(targets.get(1)?.id).toBe("q11");
   expect(targets.get(2)?.id).toBe("q12");
   expect(targets.get(11)).toBeUndefined();
+});
+
+describe("written and spoken answers", () => {
+  const questions: AnswerSlot[] = [
+    { id: "gap", kind: "text", options: [] },
+    { id: "essay", kind: "essay", options: [] },
+    { id: "speech", kind: "recording", options: [] },
+  ];
+
+  it("keeps a whole essay, where a gap is cut to its short limit", () => {
+    const long = "word ".repeat(MAX_ESSAY_LENGTH);
+    const clean = sanitizeExamAnswers(questions, {
+      gap: { text: long },
+      essay: { text: long },
+    });
+    expect(clean.gap).toEqual({ text: long.slice(0, MAX_TEXT_ANSWER_LENGTH) });
+    expect(clean.essay).toEqual({ text: long.slice(0, MAX_ESSAY_LENGTH) });
+  });
+
+  it("keeps a recording only on a spoken question", () => {
+    expect(
+      sanitizeExamAnswers(questions, {
+        essay: { audioUploadId: "u1" },
+        speech: { audioUploadId: "u2" },
+      }),
+    ).toEqual({ speech: { audioUploadId: "u2" } });
+  });
+
+  it("sends a recording as its upload and restores it from a draft", () => {
+    const inputs = toAnswerInputs({ speech: { audioUploadId: "u2" } });
+    expect(inputs).toEqual([
+      { questionId: "speech", selectedOptionIds: [], audioUploadId: "u2" },
+    ]);
+    const restored = fromDraftAnswers(inputs);
+    expect(recordedUploadId(restored.speech)).toBe("u2");
+    expect(isExamAnswerPresent(restored.speech)).toBe(true);
+  });
 });

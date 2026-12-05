@@ -30,3 +30,15 @@ export const SITTING_STATUS_LABELS: Record<SectionSitting["status"], Labelled> =
 
 /** How often the sitting is read again while it is open or waiting for marks. */
 export const SITTING_POLL_INTERVAL_MS = 10_000;
+
+/** How long the sitting waits after the last keystroke before saving the draft. */
+export const DRAFT_SAVE_DELAY_MS = 600;
+
+/** A draft kept on this device older than this is not offered back. */
+export const LOCAL_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/** IELTS Speaking Part 2 is the long turn on a cue card, recorded in one go. */
+export const SPEAKING_LONG_TURN_PART_NO = 2;
+export const LONG_TURN_RECORDING_SECONDS = 120;
+/** Parts 1 and 3 are a conversation; each answer is recorded on its own. */
+export const SPEAKING_RECORDING_SECONDS = 180;

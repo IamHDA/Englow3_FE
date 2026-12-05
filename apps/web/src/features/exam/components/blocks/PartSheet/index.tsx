@@ -36,6 +36,7 @@ import classes from "./PartSheet.module.css";
 
 type Section = ExamPaper["sections"][number];
 type Part = Section["parts"][number];
+type Question = Part["questionSets"][number]["questions"][number];
 
 export interface PartSheetProps {
   section: Section;
@@ -50,6 +51,11 @@ export interface PartSheetProps {
   onSelectOption: (questionId: string, optionId: string) => void;
   onChangeText: (questionId: string, text: string) => void;
   onToggleFlag: (questionId: string) => void;
+  /**
+   * What replaces a question's own answer control, if anything: the recorder
+   * of a spoken question, or the marked answer of a handed-in one.
+   */
+  responseFor?: (question: Question) => React.ReactNode;
   /**
    * A real test: each clip is heard once. The attempt id is where what was
    * heard is remembered; left out, it is practice and the players are ordinary.
@@ -87,6 +93,7 @@ export function PartSheet({
   onSelectOption,
   onChangeText,
   onToggleFlag,
+  responseFor,
   audioOnceForAttempt,
   autoPlayFirstClip,
   onPrevPart,
@@ -176,6 +183,7 @@ export function PartSheet({
               onSelectOption={onSelectOption}
               onChangeText={onChangeText}
               onToggleFlag={onToggleFlag}
+              response={responseFor?.(question)}
             />
           ));
           if (!hasSetMaterial(questionSet)) {
