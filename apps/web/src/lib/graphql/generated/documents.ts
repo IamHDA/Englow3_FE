@@ -2324,7 +2324,6 @@ export type AdminExamFieldsFragment = {
   certificateVariant: Types.CertificateVariant | null;
   targetLevel: Types.TargetLevel | null;
   status: Types.ExamStatus;
-  versionNumber: number;
   createdByUserId: string;
   publishedAt: string | null;
   createdAt: string;
@@ -2354,7 +2353,6 @@ export type AdminExamsQuery = {
       certificateVariant: Types.CertificateVariant | null;
       targetLevel: Types.TargetLevel | null;
       status: Types.ExamStatus;
-      versionNumber: number;
       createdByUserId: string;
       publishedAt: string | null;
       createdAt: string;
@@ -2368,7 +2366,6 @@ export type AdminExamShellFieldsFragment = {
   id: string;
   title: string;
   status: Types.ExamStatus;
-  versionNumber: number;
   publishedAt: string | null;
   submittedForReviewAt: string | null;
   reviewedAt: string | null;
@@ -2384,7 +2381,6 @@ export type PublishExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2401,7 +2397,6 @@ export type RestoreExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2418,7 +2413,6 @@ export type ArchiveExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2435,7 +2429,6 @@ export type SubmitExamForReviewMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2452,7 +2445,6 @@ export type ApproveExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2470,7 +2462,6 @@ export type RejectExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2647,7 +2638,6 @@ export type AttemptPaperQuery = {
     durationSeconds: number;
     maxRawScore: number;
     passScore: number | null;
-    versionNumber: number;
     sections: Array<{
       id: string;
       sectionType: string;
@@ -5906,7 +5896,6 @@ export const AdminExamFieldsFragmentDoc = {
           },
           { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "createdByUserId" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
@@ -5936,7 +5925,6 @@ export const AdminExamShellFieldsFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -16344,7 +16332,6 @@ export const AdminExamsDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "createdByUserId" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
@@ -16417,7 +16404,6 @@ export const PublishExamDocument = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -16489,7 +16475,6 @@ export const RestoreExamDocument = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -16561,7 +16546,6 @@ export const ArchiveExamDocument = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -16633,7 +16617,6 @@ export const SubmitExamForReviewDocument = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -16708,7 +16691,6 @@ export const ApproveExamDocument = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -16799,7 +16781,6 @@ export const RejectExamDocument = {
           { kind: "Field", name: { kind: "Name", value: "id" } },
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "versionNumber" } },
           { kind: "Field", name: { kind: "Name", value: "publishedAt" } },
           {
             kind: "Field",
@@ -17298,10 +17279,6 @@ export const AttemptPaperDocument = {
                 },
                 { kind: "Field", name: { kind: "Name", value: "maxRawScore" } },
                 { kind: "Field", name: { kind: "Name", value: "passScore" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "versionNumber" },
-                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "sections" },

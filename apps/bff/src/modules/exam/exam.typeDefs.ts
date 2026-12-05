@@ -71,7 +71,11 @@ export const examTypeDefs = /* GraphQL */ `
     certificateVariant: CertificateVariant
     targetLevel: TargetLevel
     status: ExamStatus!
-    versionNumber: Int!
+    """
+    Always 1. The backend never moved this counter and dropped it; it stays only
+    so app builds that still select it keep working. Remove once they are gone.
+    """
+    versionNumber: Int @deprecated(reason: "Always 1; the backend dropped it.")
     createdByUserId: ID!
     publishedAt: DateTime
     createdAt: DateTime!
@@ -106,7 +110,11 @@ export const examTypeDefs = /* GraphQL */ `
     maxRawScore: Float!
     passScore: Float
     status: ExamStatus!
-    versionNumber: Int!
+    """
+    Always 1. The backend never moved this counter and dropped it; it stays only
+    so app builds that still select it keep working. Remove once they are gone.
+    """
+    versionNumber: Int @deprecated(reason: "Always 1; the backend dropped it.")
     createdByUserId: ID!
     publishedAt: DateTime
     submittedForReviewAt: DateTime
@@ -357,7 +365,11 @@ export const examTypeDefs = /* GraphQL */ `
     durationSeconds: Int!
     maxRawScore: Float!
     passScore: Float
-    versionNumber: Int!
+    """
+    Always 1. The backend never moved this counter and dropped it; it stays only
+    so app builds that still select it keep working. Remove once they are gone.
+    """
+    versionNumber: Int @deprecated(reason: "Always 1; the backend dropped it.")
     sections: [ExamSectionDetail!]!
   }
 

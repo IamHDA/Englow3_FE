@@ -6,7 +6,6 @@ fragment AdminExamFields on ExamListItem {
   certificateVariant
   targetLevel
   status
-  versionNumber
   createdByUserId
   publishedAt
   createdAt
@@ -42,7 +41,6 @@ fragment AdminExamShellFields on Exam {
   id
   title
   status
-  versionNumber
   publishedAt
   submittedForReviewAt
   reviewedAt

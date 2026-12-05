@@ -39,7 +39,6 @@ const paper = {
   durationSeconds: 0,
   maxRawScore: 0,
   passScore: null,
-  versionNumber: 1,
   sections: [
     {
       id: "s",
