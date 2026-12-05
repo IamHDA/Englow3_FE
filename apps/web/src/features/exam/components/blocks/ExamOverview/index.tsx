@@ -258,10 +258,16 @@ export function ExamOverview({
                   onStart={(partIds, timeLimitMinutes) =>
                     (!active ||
                       window.confirm(
-                        tr(
-                          "Làm bài mới sẽ nộp bài luyện tập dở với các đáp án đã lưu. Tiếp tục?",
-                          "Starting a new practice submits the saved answers of your unfinished practice. Continue?",
-                        ),
+                        // A practice handed in section by section is set aside, not marked.
+                        active.deadlineAt
+                          ? tr(
+                              "Làm bài mới sẽ đóng bài luyện tập dở: các phần chưa nộp sẽ không được chấm, phần đã nộp vẫn giữ kết quả. Tiếp tục?",
+                              "Starting a new practice closes your unfinished one: sections not handed in are not marked, those handed in keep their results. Continue?",
+                            )
+                          : tr(
+                              "Làm bài mới sẽ nộp bài luyện tập dở với các đáp án đã lưu. Tiếp tục?",
+                              "Starting a new practice submits the saved answers of your unfinished practice. Continue?",
+                            ),
                       )) &&
                     onStart(
                       { mode: "PRACTICE", partIds, timeLimitMinutes },
