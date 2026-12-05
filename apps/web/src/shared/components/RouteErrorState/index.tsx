@@ -13,8 +13,7 @@ type RouteErrorStateProps = {
 
 /**
  * What an `error.tsx` boundary shows. A boundary renders inside the layouts
- * above it, so one placed in an area with its own frame (the admin shell, the
- * chat list) keeps that frame and sends the person back to the start of the
+ * above it, so one placed in an area with its own frame (the admin shell) keeps that frame and sends the person back to the start of the
  * area rather than to the learner home page.
  */
 export function RouteErrorState({ reset, back }: RouteErrorStateProps) {

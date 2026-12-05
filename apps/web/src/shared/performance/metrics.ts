@@ -19,7 +19,6 @@ const families = new Set([
   "/ai-tutor",
   "/friends",
   "/people",
-  "/chat",
   "/blog",
   "/admin",
 ]);

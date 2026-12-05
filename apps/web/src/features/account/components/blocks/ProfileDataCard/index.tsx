@@ -46,7 +46,7 @@ const copy = {
     modalTitle: "Xoá tài khoản vĩnh viễn?",
     willDelete: "Sẽ bị xoá ngay và không thể khôi phục:",
     retained:
-      "Bài đăng, bình luận, tin nhắn đã gửi và ảnh kèm theo vẫn có thể được giữ lại cho người nhận/cộng đồng dưới tên người dùng đã xoá. Hãy xoá hoặc thu hồi nội dung nhạy cảm trước khi tiếp tục.",
+      "Bài đăng, bình luận và ảnh kèm theo vẫn có thể được giữ lại cho cộng đồng dưới tên người dùng đã xoá. Hãy xoá nội dung nhạy cảm trước khi tiếp tục.",
     items: [
       "Hồ sơ, mục tiêu và ảnh đại diện",
       "Kết quả bài thi, bài chấm Writing và Speaking, bản ghi âm",
@@ -85,7 +85,7 @@ const copy = {
     modalTitle: "Delete your account permanently?",
     willDelete: "This is deleted at once and cannot be recovered:",
     retained:
-      "Posts, comments, sent messages and attached images may remain for their recipients or the community, shown as a deleted user. Remove or recall sensitive content before continuing.",
+      "Posts, comments and attached images may remain for the community, shown as a deleted user. Remove sensitive content before continuing.",
     items: [
       "Your profile, goals and avatar",
       "Exam results, Writing and Speaking marking, recordings",

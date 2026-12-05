@@ -3,8 +3,6 @@ import { supportResolvers } from "../modules/support/support.resolvers.js";
 import { dateScalar, dateTimeScalar } from "./scalars.js";
 import { blogResolvers } from "../modules/blog/blog.resolvers.js";
 import { blogTypeDefs } from "../modules/blog/blog.typeDefs.js";
-import { chatResolvers } from "../modules/chat/chat.resolvers.js";
-import { chatTypeDefs } from "../modules/chat/chat.typeDefs.js";
 import { contentManagementResolvers } from "../modules/contentManagement/contentManagement.resolvers.js";
 import { contentManagementTypeDefs } from "../modules/contentManagement/contentManagement.typeDefs.js";
 import { dictationResolvers } from "../modules/dictation/dictation.resolvers.js";
@@ -54,7 +52,6 @@ export const typeDefs = [
   friendshipTypeDefs,
   // Extends UserWall with the owner's posts.
   blogTypeDefs,
-  chatTypeDefs,
   userTypeDefs,
   onboardingTypeDefs,
   examTypeDefs,
@@ -79,7 +76,6 @@ export const resolvers = {
     ...userResolvers.Query,
     ...friendshipResolvers.Query,
     ...blogResolvers.Query,
-    ...chatResolvers.Query,
     ...onboardingResolvers.Query,
     ...examResolvers.Query,
     ...generationResolvers.Query,
@@ -98,7 +94,6 @@ export const resolvers = {
     ...userResolvers.Mutation,
     ...friendshipResolvers.Mutation,
     ...blogResolvers.Mutation,
-    ...chatResolvers.Mutation,
     ...onboardingResolvers.Mutation,
     ...examResolvers.Mutation,
     ...generationResolvers.Mutation,

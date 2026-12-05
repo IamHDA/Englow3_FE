@@ -501,102 +501,6 @@ export type CertificateVariant =
   | 'GENERAL'
   | 'LR';
 
-export type ChatConversation = {
-  __typename?: 'ChatConversation';
-  /**
-   * Set only when one conversation is asked for or opened, null in the list.
-   * False once the two are no longer friends (history stays readable).
-   */
-  canSend?: Maybe<Scalars['Boolean']['output']>;
-  id: Scalars['ID']['output'];
-  /** Null for a conversation nobody has written in yet. */
-  lastMessage?: Maybe<ChatLastMessage>;
-  lastReadSeq: Scalars['Float']['output'];
-  lastSeq: Scalars['Float']['output'];
-  /**
-   * Null when the other person erased their account: the conversation stays,
-   * as "a deleted user".
-   */
-  otherUser?: Maybe<ChatOtherUser>;
-  /** max(0, lastSeq - lastReadSeq). */
-  unreadCount: Scalars['Float']['output'];
-};
-
-export type ChatConversationPage = {
-  __typename?: 'ChatConversationPage';
-  items: Array<ChatConversation>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-/**
- * Where to PUT the image bytes (with the same content type), then send a
- * message naming uploadId.
- */
-export type ChatImageUpload = {
-  __typename?: 'ChatImageUpload';
-  contentType: Scalars['String']['output'];
-  expiresInSeconds: Scalars['Int']['output'];
-  uploadId: Scalars['ID']['output'];
-  uploadUrl: Scalars['String']['output'];
-};
-
-export type ChatLastMessage = {
-  __typename?: 'ChatLastMessage';
-  hasImage: Scalars['Boolean']['output'];
-  /** Null once recalled, and for an image without text. */
-  preview?: Maybe<Scalars['String']['output']>;
-  recalled: Scalars['Boolean']['output'];
-  /** Null for a deleted user. */
-  senderId?: Maybe<Scalars['ID']['output']>;
-  sentAt: Scalars['DateTime']['output'];
-  seq: Scalars['Float']['output'];
-};
-
-export type ChatMessage = {
-  __typename?: 'ChatMessage';
-  /** Null once recalled. */
-  body?: Maybe<Scalars['String']['output']>;
-  /** Only on the caller's own messages. */
-  clientId?: Maybe<Scalars['String']['output']>;
-  conversationId: Scalars['ID']['output'];
-  id: Scalars['ID']['output'];
-  /** A link that expires after an hour. Null once recalled, and for text only. */
-  imageUrl?: Maybe<Scalars['String']['output']>;
-  recalled: Scalars['Boolean']['output'];
-  /** Null for a deleted user. */
-  senderId?: Maybe<Scalars['ID']['output']>;
-  sentAt: Scalars['DateTime']['output'];
-  seq: Scalars['Float']['output'];
-};
-
-/**
- * Every sequence number in this module - seq, lastSeq, lastReadSeq, upToSeq,
- * afterSeq, beforeSeq and the unread count (a difference of two of them) - is a
- * Float, on purpose. The backend counts them as 64-bit and GraphQL's Int is
- * 32-bit; a Float carries a whole number exactly up to 2^53, far more than a
- * conversation will ever hold. One choice for all of them, so a seq read from
- * one field can be sent back through another without a conversion.
- */
-export type ChatOtherUser = {
-  __typename?: 'ChatOtherUser';
-  avatarUrl?: Maybe<Scalars['String']['output']>;
-  displayName: Scalars['String']['output'];
-  userId: Scalars['ID']['output'];
-};
-
-/**
- * Opens one chat socket, once, within expiresInSeconds. A new one is made on
- * every call; never keep or log it.
- */
-export type ChatSocketTicket = {
-  __typename?: 'ChatSocketTicket';
-  expiresInSeconds: Scalars['Int']['output'];
-  ticket: Scalars['String']['output'];
-};
-
 /**
  * The four kinds of authored content. They share one review workflow, so this
  * schema presents one surface over four backend resources rather than four
@@ -1718,11 +1622,6 @@ export type Mutation = {
   branchTutorConversation: TutorConversation;
   cancelTutorReply: TutorMessage;
   /**
-   * A mutation, not a query: every call makes a new single-use ticket, which
-   * must never be served from a cache.
-   */
-  chatSocketTicket: ChatSocketTicket;
-  /**
    * Wears one of the preset pictures. Refused with extensions.backendCode
    * AVATAR_PRESET_UNKNOWN for an id that names none.
    */
@@ -1761,9 +1660,6 @@ export type Mutation = {
    */
   heartbeatExamAttempt: Scalars['Boolean']['output'];
   likeBlogPost: BlogLikeState;
-  markChatRead: Scalars['Boolean']['output'];
-  /** Opens the conversation with a friend, or returns the one they already have. */
-  openChat: ChatConversation;
   /** DRAFT -> PUBLISHED, skipping review. Administrators only. */
   publishContent: ContentReview;
   /**
@@ -1783,8 +1679,6 @@ export type Mutation = {
    * row on first sight, so browsing a set costs nothing until it is studied.
    */
   rateFlashcard: FlashcardReview;
-  /** Only the sender, once. Fails with CHAT_MESSAGE_ALREADY_RECALLED the second time. */
-  recallChatMessage: ChatMessage;
   /** A finished sitting of the current stage's mock paper. */
   recordMilestoneSitting: Roadmap;
   regenerateTutorReply: TutorConversation;
@@ -1856,12 +1750,6 @@ export type Mutation = {
    */
   selectTargetSkills: OnboardingState;
   selectTutorReply: TutorConversation;
-  /**
-   * Sends a message. clientId is chosen by the caller for each message and kept
-   * when it retries, so a retry returns the first message instead of sending a
-   * second. At least one of body and imageUploadId is needed.
-   */
-  sendChatMessage: ChatMessage;
   sendFriendRequest: FriendRequestOutcome;
   /**
    * Sends a question. Omit conversationId to start a new thread - whether one
@@ -1883,7 +1771,6 @@ export type Mutation = {
   /** Refuses with ONBOARDING_LEVEL_REQUIRED until the level step is done. */
   setLearningGoal: OnboardingState;
   startBlogImageUpload: BlogImageUpload;
-  startChatImageUpload: ChatImageUpload;
   /**
    * Opens an attempt, or returns the one already open with resumed: true. The
    * backend enforces one live attempt per learner, exam and mode, so calling this
@@ -2110,17 +1997,6 @@ export type MutationLikeBlogPostArgs = {
 };
 
 
-export type MutationMarkChatReadArgs = {
-  conversationId: Scalars['ID']['input'];
-  upToSeq: Scalars['Float']['input'];
-};
-
-
-export type MutationOpenChatArgs = {
-  friendId: Scalars['ID']['input'];
-};
-
-
 export type MutationPublishContentArgs = {
   id: Scalars['ID']['input'];
   kind: ContentKind;
@@ -2136,11 +2012,6 @@ export type MutationRateFlashcardArgs = {
   flashcardId: Scalars['ID']['input'];
   rating: ReviewRating;
   timeSpentSeconds: Scalars['Int']['input'];
-};
-
-
-export type MutationRecallChatMessageArgs = {
-  messageId: Scalars['ID']['input'];
 };
 
 
@@ -2273,14 +2144,6 @@ export type MutationSelectTutorReplyArgs = {
 };
 
 
-export type MutationSendChatMessageArgs = {
-  body?: InputMaybe<Scalars['String']['input']>;
-  clientId: Scalars['String']['input'];
-  conversationId: Scalars['ID']['input'];
-  imageUploadId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
 export type MutationSendFriendRequestArgs = {
   addresseeId: Scalars['ID']['input'];
 };
@@ -2318,13 +2181,6 @@ export type MutationSetLearningGoalArgs = {
 export type MutationStartBlogImageUploadArgs = {
   contentLength: Scalars['Int']['input'];
   contentType: Scalars['String']['input'];
-};
-
-
-export type MutationStartChatImageUploadArgs = {
-  contentLength: Scalars['Int']['input'];
-  contentType: Scalars['String']['input'];
-  conversationId: Scalars['ID']['input'];
 };
 
 
@@ -2640,24 +2496,6 @@ export type Query = {
   blogRecommendations: Array<BlogRecommendation>;
   blogTagCatalogue: BlogTagCatalogue;
   /**
-   * One conversation, with canSend. Fails with extensions.backendCode
-   * CHAT_CONVERSATION_NOT_FOUND when it does not exist or is not the caller's.
-   */
-  chatConversation: ChatConversation;
-  /** The caller's conversations that have a message, newest first. */
-  chatConversations: ChatConversationPage;
-  /**
-   * Messages in ascending seq order, at most 100. afterSeq catches up after a
-   * reconnect, beforeSeq scrolls back, neither gives the newest; giving both is
-   * refused (CHAT_HISTORY_CURSOR_CONFLICT).
-   */
-  chatMessages: Array<ChatMessage>;
-  /**
-   * How many conversations hold something unread - the badge, not a count of
-   * messages.
-   */
-  chatUnreadCount: Scalars['Int']['output'];
-  /**
    * The learner's own plan for today: streak, points, roadmap and goals. Takes
    * no argument because the only path anyone can read is their own.
    */
@@ -2873,25 +2711,6 @@ export type QueryBlogPostsArgs = {
 
 
 export type QueryBlogRecommendationsArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryChatConversationArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryChatConversationsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryChatMessagesArgs = {
-  afterSeq?: InputMaybe<Scalars['Float']['input']>;
-  beforeSeq?: InputMaybe<Scalars['Float']['input']>;
-  conversationId: Scalars['ID']['input'];
   limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -4300,13 +4119,6 @@ export type ResolversTypes = ResolversObject<{
   CefrLevel: CefrLevel;
   CertificateType: CertificateType;
   CertificateVariant: CertificateVariant;
-  ChatConversation: ResolverTypeWrapper<ChatConversation>;
-  ChatConversationPage: ResolverTypeWrapper<ChatConversationPage>;
-  ChatImageUpload: ResolverTypeWrapper<ChatImageUpload>;
-  ChatLastMessage: ResolverTypeWrapper<ChatLastMessage>;
-  ChatMessage: ResolverTypeWrapper<ChatMessage>;
-  ChatOtherUser: ResolverTypeWrapper<ChatOtherUser>;
-  ChatSocketTicket: ResolverTypeWrapper<ChatSocketTicket>;
   ContentKind: ContentKind;
   ContentReview: ResolverTypeWrapper<ContentReview>;
   ContentReviewPage: ResolverTypeWrapper<ContentReviewPage>;
@@ -4532,13 +4344,6 @@ export type ResolversParentTypes = ResolversObject<{
   BlogTagCatalogue: BlogTagCatalogue;
   BlogTagInput: BlogTagInput;
   Boolean: Scalars['Boolean']['output'];
-  ChatConversation: ChatConversation;
-  ChatConversationPage: ChatConversationPage;
-  ChatImageUpload: ChatImageUpload;
-  ChatLastMessage: ChatLastMessage;
-  ChatMessage: ChatMessage;
-  ChatOtherUser: ChatOtherUser;
-  ChatSocketTicket: ChatSocketTicket;
   ContentReview: ContentReview;
   ContentReviewPage: ContentReviewPage;
   CreateSupportTicketInput: CreateSupportTicketInput;
@@ -4943,63 +4748,6 @@ export type BlogTagCatalogueResolvers<ContextType = GraphQLContext, ParentType e
   certificates?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   levels?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   skills?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type ChatConversationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatConversation'] = ResolversParentTypes['ChatConversation']> = ResolversObject<{
-  canSend?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  lastMessage?: Resolver<Maybe<ResolversTypes['ChatLastMessage']>, ParentType, ContextType>;
-  lastReadSeq?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  lastSeq?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  otherUser?: Resolver<Maybe<ResolversTypes['ChatOtherUser']>, ParentType, ContextType>;
-  unreadCount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-}>;
-
-export type ChatConversationPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatConversationPage'] = ResolversParentTypes['ChatConversationPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['ChatConversation']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type ChatImageUploadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatImageUpload'] = ResolversParentTypes['ChatImageUpload']> = ResolversObject<{
-  contentType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  expiresInSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  uploadId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  uploadUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type ChatLastMessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatLastMessage'] = ResolversParentTypes['ChatLastMessage']> = ResolversObject<{
-  hasImage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  preview?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  recalled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  senderId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  sentAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  seq?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-}>;
-
-export type ChatMessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatMessage'] = ResolversParentTypes['ChatMessage']> = ResolversObject<{
-  body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  clientId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  conversationId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  imageUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  recalled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  senderId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  sentAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  seq?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-}>;
-
-export type ChatOtherUserResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatOtherUser'] = ResolversParentTypes['ChatOtherUser']> = ResolversObject<{
-  avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  userId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-}>;
-
-export type ChatSocketTicketResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChatSocketTicket'] = ResolversParentTypes['ChatSocketTicket']> = ResolversObject<{
-  expiresInSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  ticket?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type ContentReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ContentReview'] = ResolversParentTypes['ContentReview']> = ResolversObject<{
@@ -5628,7 +5376,6 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   blockUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockUserArgs, 'userId'>>;
   branchTutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationBranchTutorConversationArgs, 'clientMessageId' | 'conversationId' | 'message' | 'messageId'>>;
   cancelTutorReply?: Resolver<ResolversTypes['TutorMessage'], ParentType, ContextType, RequireFields<MutationCancelTutorReplyArgs, 'conversationId' | 'messageId'>>;
-  chatSocketTicket?: Resolver<ResolversTypes['ChatSocketTicket'], ParentType, ContextType>;
   chooseAvatar?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationChooseAvatarArgs, 'preset'>>;
   clearTutorMemory?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationClearTutorMemoryArgs, 'conversationId'>>;
   completeMyTour?: Resolver<ResolversTypes['UserTourStatus'], ParentType, ContextType>;
@@ -5646,12 +5393,9 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   handleSupportTicket?: Resolver<ResolversTypes['SupportTicket'], ParentType, ContextType, RequireFields<MutationHandleSupportTicketArgs, 'id' | 'input'>>;
   heartbeatExamAttempt?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationHeartbeatExamAttemptArgs, 'attemptId'>>;
   likeBlogPost?: Resolver<ResolversTypes['BlogLikeState'], ParentType, ContextType, RequireFields<MutationLikeBlogPostArgs, 'id'>>;
-  markChatRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkChatReadArgs, 'conversationId' | 'upToSeq'>>;
-  openChat?: Resolver<ResolversTypes['ChatConversation'], ParentType, ContextType, RequireFields<MutationOpenChatArgs, 'friendId'>>;
   publishContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationPublishContentArgs, 'id' | 'kind'>>;
   publishExam?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationPublishExamArgs, 'id'>>;
   rateFlashcard?: Resolver<ResolversTypes['FlashcardReview'], ParentType, ContextType, RequireFields<MutationRateFlashcardArgs, 'flashcardId' | 'rating' | 'timeSpentSeconds'>>;
-  recallChatMessage?: Resolver<ResolversTypes['ChatMessage'], ParentType, ContextType, RequireFields<MutationRecallChatMessageArgs, 'messageId'>>;
   recordMilestoneSitting?: Resolver<ResolversTypes['Roadmap'], ParentType, ContextType, RequireFields<MutationRecordMilestoneSittingArgs, 'examAttemptId' | 'milestoneId'>>;
   regenerateTutorReply?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationRegenerateTutorReplyArgs, 'clientMessageId' | 'conversationId' | 'messageId'>>;
   rejectContent?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationRejectContentArgs, 'id' | 'kind' | 'note'>>;
@@ -5673,14 +5417,12 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   selectLearningPurposes?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSelectLearningPurposesArgs, 'purposeIds'>>;
   selectTargetSkills?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSelectTargetSkillsArgs, 'skills'>>;
   selectTutorReply?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationSelectTutorReplyArgs, 'clientMessageId' | 'conversationId' | 'messageId' | 'revision'>>;
-  sendChatMessage?: Resolver<ResolversTypes['ChatMessage'], ParentType, ContextType, RequireFields<MutationSendChatMessageArgs, 'clientId' | 'conversationId'>>;
   sendFriendRequest?: Resolver<ResolversTypes['FriendRequestOutcome'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'addresseeId'>>;
   sendTutorMessage?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationSendTutorMessageArgs, 'message'>>;
   setCertificateTarget?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSetCertificateTargetArgs, 'certificateType'>>;
   setCurrentLevel?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSetCurrentLevelArgs, 'level'>>;
   setLearningGoal?: Resolver<ResolversTypes['OnboardingState'], ParentType, ContextType, RequireFields<MutationSetLearningGoalArgs, 'input'>>;
   startBlogImageUpload?: Resolver<ResolversTypes['BlogImageUpload'], ParentType, ContextType, RequireFields<MutationStartBlogImageUploadArgs, 'contentLength' | 'contentType'>>;
-  startChatImageUpload?: Resolver<ResolversTypes['ChatImageUpload'], ParentType, ContextType, RequireFields<MutationStartChatImageUploadArgs, 'contentLength' | 'contentType' | 'conversationId'>>;
   startExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationStartExamAttemptArgs, 'examId'>>;
   startLevelCheck?: Resolver<ResolversTypes['StartedLevelCheck'], ParentType, ContextType>;
   startQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationStartQuizAttemptArgs, 'quizId'>>;
@@ -5780,10 +5522,6 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   blogPosts?: Resolver<ResolversTypes['BlogPostPage'], ParentType, ContextType, Partial<QueryBlogPostsArgs>>;
   blogRecommendations?: Resolver<Array<ResolversTypes['BlogRecommendation']>, ParentType, ContextType, Partial<QueryBlogRecommendationsArgs>>;
   blogTagCatalogue?: Resolver<ResolversTypes['BlogTagCatalogue'], ParentType, ContextType>;
-  chatConversation?: Resolver<ResolversTypes['ChatConversation'], ParentType, ContextType, RequireFields<QueryChatConversationArgs, 'id'>>;
-  chatConversations?: Resolver<ResolversTypes['ChatConversationPage'], ParentType, ContextType, Partial<QueryChatConversationsArgs>>;
-  chatMessages?: Resolver<Array<ResolversTypes['ChatMessage']>, ParentType, ContextType, RequireFields<QueryChatMessagesArgs, 'conversationId'>>;
-  chatUnreadCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   dailyPath?: Resolver<ResolversTypes['DailyPath'], ParentType, ContextType>;
   dictationCatalogue?: Resolver<ResolversTypes['DictationCatalogue'], ParentType, ContextType, RequireFields<QueryDictationCatalogueArgs, 'order' | 'page' | 'size'>>;
   dictationLesson?: Resolver<ResolversTypes['DictationLessonDetail'], ParentType, ContextType, RequireFields<QueryDictationLessonArgs, 'id'>>;
@@ -6456,13 +6194,6 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   BlogSaveState?: BlogSaveStateResolvers<ContextType>;
   BlogTag?: BlogTagResolvers<ContextType>;
   BlogTagCatalogue?: BlogTagCatalogueResolvers<ContextType>;
-  ChatConversation?: ChatConversationResolvers<ContextType>;
-  ChatConversationPage?: ChatConversationPageResolvers<ContextType>;
-  ChatImageUpload?: ChatImageUploadResolvers<ContextType>;
-  ChatLastMessage?: ChatLastMessageResolvers<ContextType>;
-  ChatMessage?: ChatMessageResolvers<ContextType>;
-  ChatOtherUser?: ChatOtherUserResolvers<ContextType>;
-  ChatSocketTicket?: ChatSocketTicketResolvers<ContextType>;
   ContentReview?: ContentReviewResolvers<ContextType>;
   ContentReviewPage?: ContentReviewPageResolvers<ContextType>;
   DailyPath?: DailyPathResolvers<ContextType>;

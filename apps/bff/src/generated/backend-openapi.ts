@@ -1076,102 +1076,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/chat/socket-tickets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["issue"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chat/messages/{messageId}/recall": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["recall"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chat/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["conversations"];
-        put?: never;
-        post: operations["open"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chat/conversations/{id}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["markRead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chat/conversations/{id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["history"];
-        put?: never;
-        post: operations["send_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chat/conversations/{id}/image-uploads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["startImageUpload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/blog/posts": {
         parameters: {
             query?: never;
@@ -2427,7 +2331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_1"];
+        get: operations["history"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2587,7 +2491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_2"];
+        get: operations["history_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3083,7 +2987,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_3"];
+        get: operations["history_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3236,38 +3140,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/chat/unread-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["unreadCount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chat/conversations/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["conversation_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/blog/tags": {
         parameters: {
             query?: never;
@@ -3339,7 +3211,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_4"];
+        get: operations["history_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3965,6 +3837,10 @@ export interface components {
             /** @enum {string} */
             status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED";
             sectioned: boolean;
+            /** @enum {string} */
+            mode: "FULL" | "PRACTICE";
+            /** Format: int32 */
+            timeLimitSeconds: number | null;
             /** Format: date-time */
             deadlineAt: string;
             /** Format: date-time */
@@ -5284,84 +5160,6 @@ export interface components {
             /** Format: int32 */
             totalWordCount: number;
             cleared: boolean;
-        };
-        "com.englow3.chat.dto.response.ChatSocketTicketResponse": {
-            ticket: string;
-            /** Format: int64 */
-            expiresInSeconds: number;
-        };
-        "com.englow3.chat.dto.response.ChatMessageResponse": {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            conversationId: string;
-            /** Format: int64 */
-            seq: number;
-            /** Format: uuid */
-            senderId: string | null;
-            body: string | null;
-            imageUrl: string | null;
-            recalled: boolean;
-            /** Format: date-time */
-            sentAt: string;
-            clientId: string | null;
-        };
-        "com.englow3.chat.dto.request.OpenConversationRequest": {
-            /** Format: uuid */
-            friendId: string;
-        };
-        "com.englow3.chat.dto.response.ConversationSummaryResponse": {
-            /** Format: uuid */
-            id: string;
-            otherUser: components["schemas"]["com.englow3.chat.dto.response.ConversationSummaryResponse.OtherUser"] | null;
-            /** Format: int64 */
-            lastSeq: number;
-            /** Format: int64 */
-            lastReadSeq: number;
-            /** Format: int64 */
-            unreadCount: number;
-            lastMessage: components["schemas"]["com.englow3.chat.dto.response.ConversationSummaryResponse.LastMessage"] | null;
-            canSend: boolean | null;
-        };
-        "com.englow3.chat.dto.response.ConversationSummaryResponse.LastMessage": {
-            /** Format: int64 */
-            seq: number;
-            /** Format: uuid */
-            senderId: string | null;
-            preview: string | null;
-            hasImage: boolean;
-            recalled: boolean;
-            /** Format: date-time */
-            sentAt: string;
-        };
-        "com.englow3.chat.dto.response.ConversationSummaryResponse.OtherUser": {
-            /** Format: uuid */
-            userId: string;
-            displayName: string;
-            avatarUrl: string | null;
-        };
-        "com.englow3.chat.dto.request.MarkReadRequest": {
-            /** Format: int64 */
-            upToSeq: number;
-        };
-        "com.englow3.chat.dto.request.SendMessageRequest": {
-            clientId: string;
-            body?: string;
-            /** Format: uuid */
-            imageUploadId?: string;
-        };
-        "com.englow3.chat.dto.request.StartImageUploadRequest": {
-            contentType: string;
-            /** Format: int64 */
-            contentLength?: number;
-        };
-        "com.englow3.chat.dto.response.ChatImageUploadResponse": {
-            /** Format: uuid */
-            uploadId: string;
-            uploadUrl: string;
-            contentType: string;
-            /** Format: int64 */
-            expiresInSeconds: number;
         };
         "com.englow3.blog.dto.request.SavePostRequest": {
             title: string;
@@ -6739,21 +6537,6 @@ export interface components {
             completionPercent: number | null;
             /** Format: int64 */
             xpReward: number;
-        };
-        "com.englow3.chat.dto.response.CountResponse": {
-            /** Format: int64 */
-            count: number;
-        };
-        "com.englow3.shared.page.PageResponseCom.englow3.chat.dto.response.ConversationSummaryResponse": {
-            items: components["schemas"]["com.englow3.chat.dto.response.ConversationSummaryResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
         };
         "com.englow3.blog.dto.response.BlogTagCatalogueResponse": {
             skills: string[];
@@ -14435,651 +14218,6 @@ export interface operations {
             };
         };
     };
-    issue: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ChatSocketTicketResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    recall: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ChatMessageResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    conversations: {
-        parameters: {
-            query?: {
-                /** @description Zero-based page index (0..N) */
-                page?: number;
-                /** @description The size of the page to be returned */
-                size?: number;
-                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-                sort?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.chat.dto.response.ConversationSummaryResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    open: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.chat.dto.request.OpenConversationRequest"];
-            };
-        };
-        responses: {
-            /** @description The two already had a conversation */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ConversationSummaryResponse"];
-                };
-            };
-            /** @description A new conversation was created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ConversationSummaryResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    markRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.chat.dto.request.MarkReadRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    history: {
-        parameters: {
-            query?: {
-                afterSeq?: number;
-                beforeSeq?: number;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ChatMessageResponse"][];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    send_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.chat.dto.request.SendMessageRequest"];
-            };
-        };
-        responses: {
-            /** @description This clientId was already sent: the first message is returned */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ChatMessageResponse"];
-                };
-            };
-            /** @description The message was sent */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ChatMessageResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    startImageUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["com.englow3.chat.dto.request.StartImageUploadRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ChatImageUploadResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     list: {
         parameters: {
             query?: {
@@ -21623,7 +20761,7 @@ export interface operations {
             };
         };
     };
-    history_1: {
+    history: {
         parameters: {
             query?: {
                 search?: string;
@@ -22560,7 +21698,7 @@ export interface operations {
             };
         };
     };
-    history_2: {
+    history_1: {
         parameters: {
             query?: {
                 /** @description Zero-based page index (0..N) */
@@ -24980,7 +24118,7 @@ export interface operations {
             };
         };
     };
-    history_3: {
+    history_2: {
         parameters: {
             query?: {
                 /** @description Zero-based page index (0..N) */
@@ -25758,156 +24896,6 @@ export interface operations {
             };
         };
     };
-    unreadCount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.CountResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    conversation_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.chat.dto.response.ConversationSummaryResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
     tags: {
         parameters: {
             query?: never;
@@ -26218,7 +25206,7 @@ export interface operations {
             };
         };
     };
-    history_4: {
+    history_3: {
         parameters: {
             query?: never;
             header?: never;

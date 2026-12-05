@@ -1,6 +1,5 @@
 import type { AppTranslations } from "./index";
 import { blogEn } from "./blog.en";
-import { chatEn } from "./chat.en";
 import { friendsEn } from "./friends.en";
 
 /**
@@ -990,6 +989,5 @@ export const en: AppTranslations = {
     closeAria: "Close",
   },
   friends: friendsEn,
-  chat: chatEn,
   blog: blogEn,
 };

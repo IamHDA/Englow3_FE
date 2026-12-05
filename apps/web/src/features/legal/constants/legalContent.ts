@@ -162,7 +162,7 @@ export const PRIVACY: LegalSection[] = [
   {
     title: "7. Thời gian lưu trữ",
     blocks: [
-      "Dữ liệu được giữ trong thời gian bạn còn tài khoản. Khi bạn xoá tài khoản, hồ sơ và dữ liệu học tập bị xoá khỏi hệ thống đang vận hành. Bài đăng, bình luận, tin nhắn đã gửi và ảnh đính kèm có thể được giữ lại cho cộng đồng hoặc người nhận, hiển thị dưới tên người dùng đã xoá. Việc này không tự xoá thông tin cá nhân bạn đã viết trong nội dung; hãy sửa, xoá hoặc thu hồi trước khi xoá tài khoản. Bản sao lưu của nhà cung cấp hạ tầng được xoá theo chu kỳ sao lưu của họ.",
+      "Dữ liệu được giữ trong thời gian bạn còn tài khoản. Khi bạn xoá tài khoản, hồ sơ và dữ liệu học tập bị xoá khỏi hệ thống đang vận hành. Bài đăng, bình luận và ảnh đính kèm có thể được giữ lại cho cộng đồng, hiển thị dưới tên người dùng đã xoá. Việc này không tự xoá thông tin cá nhân bạn đã viết trong nội dung; hãy sửa hoặc xoá trước khi xoá tài khoản. Bản sao lưu của nhà cung cấp hạ tầng được xoá theo chu kỳ sao lưu của họ.",
     ],
   },
   {

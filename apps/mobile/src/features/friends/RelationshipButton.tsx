@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { Alert } from "react-native";
 
 import { errorMessage } from "@/lib/errors";
@@ -6,7 +5,6 @@ import {
   RelationshipStatus,
   useAcceptFriendRequestMutation,
   useBlockUserMutation,
-  useOpenChatMutation,
   useSendFriendRequestMutation,
   useUnblockUserMutation,
   useUnfriendMutation,
@@ -23,7 +21,7 @@ const FRIEND_ERRORS: Record<string, string> = {
 
 /**
  * Every action between two learners, from the status the backend reports:
- * add, cancel, accept, message, unfriend, block. `onChanged` re-reads whatever
+ * add, cancel, accept, unfriend, block. `onChanged` re-reads whatever
  * the screen shows.
  */
 export function RelationshipButton({
@@ -45,7 +43,6 @@ export function RelationshipButton({
   const [unfriend] = useUnfriendMutation();
   const [block] = useBlockUserMutation();
   const [unblock, unblockState] = useUnblockUserMutation();
-  const [openChat, chatState] = useOpenChatMutation();
   const size = compact ? "sm" : "md";
 
   const run = (operation: Promise<unknown>) =>
@@ -73,18 +70,14 @@ export function RelationshipButton({
         text: "Chặn",
         style: "destructive",
         onPress: () =>
-          Alert.alert(
-            "Chặn người này?",
-            "Hai bạn sẽ không thấy nhau và không nhắn tin được.",
-            [
-              { text: "Huỷ", style: "cancel" },
-              {
-                text: "Chặn",
-                style: "destructive",
-                onPress: () => run(block({ variables: { userId } })),
-              },
-            ],
-          ),
+          Alert.alert("Chặn người này?", "Hai bạn sẽ không thấy nhau nữa.", [
+            { text: "Huỷ", style: "cancel" },
+            {
+              text: "Chặn",
+              style: "destructive",
+              onPress: () => run(block({ variables: { userId } })),
+            },
+          ]),
       },
       { text: "Đóng", style: "cancel" },
     ]);
@@ -140,34 +133,16 @@ export function RelationshipButton({
         </Row>
       );
     case RelationshipStatus.FRIENDS:
+      // The only actions left between friends are in the menu (unfriend,
+      // block), so it is shown on compact rows too.
       return (
-        <Row gap={spacing.sm}>
-          <Button
-            title="Nhắn tin"
-            icon="chatbubble-outline"
-            size={size}
-            loading={chatState.loading}
-            onPress={() =>
-              void openChat({ variables: { friendId: userId } })
-                .then(({ data }) => {
-                  if (data)
-                    router.push({
-                      pathname: "/chat/[conversationId]",
-                      params: { conversationId: data.openChat.id },
-                    });
-                })
-                .catch((failure) =>
-                  Alert.alert(
-                    "Chưa mở được cuộc trò chuyện",
-                    errorMessage(failure),
-                  ),
-                )
-            }
-          />
-          {!compact ? (
-            <Button title="…" variant="ghost" size={size} onPress={more} />
-          ) : null}
-        </Row>
+        <Button
+          title="Bạn bè"
+          icon="checkmark-outline"
+          variant="secondary"
+          size={size}
+          onPress={more}
+        />
       );
     case RelationshipStatus.BLOCKED_BY_ME:
       return (

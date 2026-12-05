@@ -57,9 +57,9 @@ export default function AccountDataScreen() {
       <Card>
         <AppText variant="heading">Xuất dữ liệu tài khoản</AppText>
         <AppText>
-          Nhận tệp JSON gồm hồ sơ, lịch sử học, bộ thẻ cá nhân, bài viết, bình
-          luận và tin nhắn bạn đã gửi. Mỗi nhóm tối đa 20.000 bản ghi; thông tin
-          giới hạn nằm trong exportMetadata.
+          Nhận tệp JSON gồm hồ sơ, lịch sử học, bộ thẻ cá nhân, bài viết và bình
+          luận bạn đã gửi. Mỗi nhóm tối đa 20.000 bản ghi; thông tin giới hạn
+          nằm trong exportMetadata.
         </AppText>
         <AppText tone="muted">
           Tệp có thông tin riêng tư. Chọn Lưu vào tệp hoặc nơi lưu trữ bạn tin

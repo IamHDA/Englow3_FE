@@ -15,9 +15,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-// Through the chat's own narrow entry, not its barrel: the barrel carries the
-// socket and the image upload into the wall and the friends page.
-import { OpenChatButton } from "@/features/chat/openChat";
 import { RelationshipStatus } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -140,11 +137,6 @@ export function RelationshipActions({
     case RelationshipStatus.FRIENDS:
       return (
         <Group gap="xs" wrap="nowrap">
-          <OpenChatButton
-            friendId={target.userId}
-            friendName={target.displayName}
-            disabled={locked}
-          />
           <Menu position="bottom-end" disabled={locked}>
             <Menu.Target>
               <Button

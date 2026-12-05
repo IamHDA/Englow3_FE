@@ -1,6 +1,5 @@
 import type { AppTranslations } from "./index";
 import { blogVi } from "./blog";
-import { chatVi } from "./chat";
 import { friendsVi } from "./friends";
 
 /** Vietnamese, the default: shipped with every page. */
@@ -979,6 +978,5 @@ export const vi: AppTranslations = {
     closeAria: "Đóng",
   },
   friends: friendsVi,
-  chat: chatVi,
   blog: blogVi,
 };
