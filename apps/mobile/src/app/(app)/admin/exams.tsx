@@ -285,7 +285,6 @@ export default function AdminExamsScreen() {
                       exam.certificateType,
                       exam.certificateVariant,
                       exam.targetLevel,
-                      `v${exam.versionNumber}`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}

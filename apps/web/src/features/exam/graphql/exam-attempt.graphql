@@ -101,7 +101,6 @@ query AttemptPaper($attemptId: ID!) {
     durationSeconds
     maxRawScore
     passScore
-    versionNumber
     sections {
       id
       sectionType

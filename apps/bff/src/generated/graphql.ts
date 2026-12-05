@@ -928,7 +928,12 @@ export type Exam = {
   submittedForReviewAt?: Maybe<Scalars['DateTime']['output']>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
-  versionNumber: Scalars['Int']['output'];
+  /**
+   * Always 1. The backend never moved this counter and dropped it; it stays only
+   * so app builds that still select it keep working. Remove once they are gone.
+   * @deprecated Always 1; the backend dropped it.
+   */
+  versionNumber?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ExamAttempt = {
@@ -1030,7 +1035,12 @@ export type ExamListItem = {
   submittedForReviewAt?: Maybe<Scalars['DateTime']['output']>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
-  versionNumber: Scalars['Int']['output'];
+  /**
+   * Always 1. The backend never moved this counter and dropped it; it stays only
+   * so app builds that still select it keep working. Remove once they are gone.
+   * @deprecated Always 1; the backend dropped it.
+   */
+  versionNumber?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ExamOutline = {
@@ -1077,7 +1087,12 @@ export type ExamPaper = {
   sections: Array<ExamSectionDetail>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
-  versionNumber: Scalars['Int']['output'];
+  /**
+   * Always 1. The backend never moved this counter and dropped it; it stays only
+   * so app builds that still select it keep working. Remove once they are gone.
+   * @deprecated Always 1; the backend dropped it.
+   */
+  versionNumber?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ExamQuestion = {
@@ -5188,7 +5203,7 @@ export type ExamResolvers<ContextType = GraphQLContext, ParentType extends Resol
   submittedForReviewAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   targetLevel?: Resolver<Maybe<ResolversTypes['TargetLevel']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  versionNumber?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  versionNumber?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
 export type ExamAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamAttempt'] = ResolversParentTypes['ExamAttempt']> = ResolversObject<{
@@ -5248,7 +5263,7 @@ export type ExamListItemResolvers<ContextType = GraphQLContext, ParentType exten
   submittedForReviewAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   targetLevel?: Resolver<Maybe<ResolversTypes['TargetLevel']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  versionNumber?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  versionNumber?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
 export type ExamOutlineResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamOutline'] = ResolversParentTypes['ExamOutline']> = ResolversObject<{
@@ -5290,7 +5305,7 @@ export type ExamPaperResolvers<ContextType = GraphQLContext, ParentType extends 
   sections?: Resolver<Array<ResolversTypes['ExamSectionDetail']>, ParentType, ContextType>;
   targetLevel?: Resolver<Maybe<ResolversTypes['TargetLevel']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  versionNumber?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  versionNumber?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
 export type ExamQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamQuestion'] = ResolversParentTypes['ExamQuestion']> = ResolversObject<{

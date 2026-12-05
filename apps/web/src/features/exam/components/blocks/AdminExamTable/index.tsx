@@ -254,7 +254,6 @@ export function AdminExamTable({
             <Table.Th>{tr("Đề thi", "Exam")}</Table.Th>
             <Table.Th style={NO_WRAP}>{tr("Loại", "Type")}</Table.Th>
             <Table.Th style={NO_WRAP}>{tr("Trạng thái", "Status")}</Table.Th>
-            <Table.Th style={NO_WRAP}>{tr("Phiên bản", "Version")}</Table.Th>
             <Table.Th style={NO_WRAP}>{tr("Tạo lúc", "Created")}</Table.Th>
             <Table.Th style={NO_WRAP}>{tr("Phát hành", "Published")}</Table.Th>
             <Table.Th ta="right">{tr("Thao tác", "Actions")}</Table.Th>
@@ -318,11 +317,6 @@ export function AdminExamTable({
                       </Text>
                     )}
                   </Stack>
-                </Table.Td>
-                <Table.Td style={NO_WRAP}>
-                  <Text size="sm" c="ink.7">
-                    v{exam.versionNumber}
-                  </Text>
                 </Table.Td>
                 <Table.Td style={NO_WRAP}>
                   <Text size="sm" c="ink.7">

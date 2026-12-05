@@ -127,4 +127,9 @@ export const examResolvers = {
       return ctx.apis.examApi.rejectAsAdmin(args.id, args.note);
     },
   },
+  // Installed app builds still select versionNumber, and the backend no longer
+  // sends it. A constant keeps their queries answering until they are gone.
+  ExamListItem: { versionNumber: () => 1 },
+  Exam: { versionNumber: () => 1 },
+  ExamPaper: { versionNumber: () => 1 },
 } satisfies Resolvers;

@@ -945,7 +945,12 @@ export type Exam = {
   submittedForReviewAt?: Maybe<Scalars['DateTime']['output']>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
-  versionNumber: Scalars['Int']['output'];
+  /**
+   * Always 1. The backend never moved this counter and dropped it; it stays only
+   * so app builds that still select it keep working. Remove once they are gone.
+   * @deprecated Always 1; the backend dropped it.
+   */
+  versionNumber?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ExamAttempt = {
@@ -1049,7 +1054,12 @@ export type ExamListItem = {
   submittedForReviewAt?: Maybe<Scalars['DateTime']['output']>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
-  versionNumber: Scalars['Int']['output'];
+  /**
+   * Always 1. The backend never moved this counter and dropped it; it stays only
+   * so app builds that still select it keep working. Remove once they are gone.
+   * @deprecated Always 1; the backend dropped it.
+   */
+  versionNumber?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ExamOutline = {
@@ -1096,7 +1106,12 @@ export type ExamPaper = {
   sections: Array<ExamSectionDetail>;
   targetLevel?: Maybe<TargetLevel>;
   title: Scalars['String']['output'];
-  versionNumber: Scalars['Int']['output'];
+  /**
+   * Always 1. The backend never moved this counter and dropped it; it stays only
+   * so app builds that still select it keep working. Remove once they are gone.
+   * @deprecated Always 1; the backend dropped it.
+   */
+  versionNumber?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ExamQuestion = {

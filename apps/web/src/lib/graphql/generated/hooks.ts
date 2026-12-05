@@ -2327,7 +2327,6 @@ export type AdminExamFieldsFragment = {
   certificateVariant: Types.CertificateVariant | null;
   targetLevel: Types.TargetLevel | null;
   status: Types.ExamStatus;
-  versionNumber: number;
   createdByUserId: string;
   publishedAt: string | null;
   createdAt: string;
@@ -2357,7 +2356,6 @@ export type AdminExamsQuery = {
       certificateVariant: Types.CertificateVariant | null;
       targetLevel: Types.TargetLevel | null;
       status: Types.ExamStatus;
-      versionNumber: number;
       createdByUserId: string;
       publishedAt: string | null;
       createdAt: string;
@@ -2371,7 +2369,6 @@ export type AdminExamShellFieldsFragment = {
   id: string;
   title: string;
   status: Types.ExamStatus;
-  versionNumber: number;
   publishedAt: string | null;
   submittedForReviewAt: string | null;
   reviewedAt: string | null;
@@ -2387,7 +2384,6 @@ export type PublishExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2404,7 +2400,6 @@ export type RestoreExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2421,7 +2416,6 @@ export type ArchiveExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2438,7 +2432,6 @@ export type SubmitExamForReviewMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2455,7 +2448,6 @@ export type ApproveExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2473,7 +2465,6 @@ export type RejectExamMutation = {
     id: string;
     title: string;
     status: Types.ExamStatus;
-    versionNumber: number;
     publishedAt: string | null;
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
@@ -2650,7 +2641,6 @@ export type AttemptPaperQuery = {
     durationSeconds: number;
     maxRawScore: number;
     passScore: number | null;
-    versionNumber: number;
     sections: Array<{
       id: string;
       sectionType: string;
@@ -5310,7 +5300,6 @@ export const AdminExamFieldsFragmentDoc = gql`
     certificateVariant
     targetLevel
     status
-    versionNumber
     createdByUserId
     publishedAt
     createdAt
@@ -5323,7 +5312,6 @@ export const AdminExamShellFieldsFragmentDoc = gql`
     id
     title
     status
-    versionNumber
     publishedAt
     submittedForReviewAt
     reviewedAt
@@ -13422,7 +13410,6 @@ export const AttemptPaperDocument = gql`
       durationSeconds
       maxRawScore
       passScore
-      versionNumber
       sections {
         id
         sectionType

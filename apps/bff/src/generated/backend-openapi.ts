@@ -3965,6 +3965,10 @@ export interface components {
             /** @enum {string} */
             status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED";
             sectioned: boolean;
+            /** @enum {string} */
+            mode: "FULL" | "PRACTICE";
+            /** Format: int32 */
+            timeLimitSeconds: number | null;
             /** Format: date-time */
             deadlineAt: string;
             /** Format: date-time */
@@ -5642,8 +5646,6 @@ export interface components {
             passScore: number | null;
             /** @enum {string} */
             status: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-            /** Format: int32 */
-            versionNumber: number;
             /** Format: uuid */
             createdByUserId: string;
             /** Format: date-time */
@@ -6455,8 +6457,6 @@ export interface components {
             durationSeconds: number;
             maxRawScore: number;
             passScore: number | null;
-            /** Format: int32 */
-            versionNumber: number;
             sections: components["schemas"]["com.englow3.exam.dto.response.LearnerExamPaperResponse.ExamSectionResponse"][];
         };
         "com.englow3.exam.dto.response.LearnerExamPaperResponse.ExamSectionResponse": {
@@ -7081,8 +7081,6 @@ export interface components {
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | null;
             /** @enum {string} */
             status: "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
-            /** Format: int32 */
-            versionNumber: number;
             /** Format: uuid */
             createdByUserId: string;
             /** Format: date-time */

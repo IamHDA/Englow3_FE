@@ -447,3 +447,13 @@ describe("Mutation.heartbeatExamAttempt", () => {
     expect(heartbeat).not.toHaveBeenCalled();
   });
 });
+
+describe("versionNumber", () => {
+  // The backend stopped sending it; installed app builds still select it.
+  it.each(["ExamListItem", "Exam", "ExamPaper"] as const)(
+    "answers 1 on %s without asking the backend",
+    (type) => {
+      expect(examResolvers[type].versionNumber()).toBe(1);
+    },
+  );
+});
