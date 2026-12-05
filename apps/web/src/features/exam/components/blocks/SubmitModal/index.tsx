@@ -25,6 +25,10 @@ export interface SubmitModalProps {
   error?: boolean;
   onClose: () => void;
   onConfirmSubmit: () => void;
+  /** Defaults to submitting the whole test; a section sitting hands in one section. */
+  title?: string;
+  /** What submitting does, under the counts. */
+  explanation?: string;
 }
 
 export function SubmitModal({
@@ -36,6 +40,8 @@ export function SubmitModal({
   error = false,
   onClose,
   onConfirmSubmit,
+  title,
+  explanation,
 }: SubmitModalProps) {
   const { t, isVi } = useLanguage();
   const unansweredCount = totalQuestions - answeredCount;
@@ -52,7 +58,7 @@ export function SubmitModal({
       withCloseButton={!submitting}
       title={
         <Text fw={700} size="md" c="navy.9">
-          {t.exam.confirmModalTitle}
+          {title ?? t.exam.confirmModalTitle}
         </Text>
       }
       centered
@@ -149,7 +155,7 @@ export function SubmitModal({
         </SimpleGrid>
 
         <Text size="xs" c="ink.6">
-          {t.exam.submitExplanation}
+          {explanation ?? t.exam.submitExplanation}
         </Text>
 
         <Group justify="flex-end" gap="xs" pt="sm">

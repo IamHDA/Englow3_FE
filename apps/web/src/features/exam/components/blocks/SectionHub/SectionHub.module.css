@@ -1,0 +1,33 @@
+.breadcrumbLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mantine-color-ink-5);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.breadcrumbLink:hover {
+  color: var(--mantine-color-navy-9);
+}
+
+.heroCard {
+  background-color: var(--mantine-color-white);
+  border-color: var(--mantine-color-ink-2);
+  box-shadow: none;
+}
+
+.sectionCard {
+  background-color: var(--mantine-color-white);
+  border-color: var(--mantine-color-ink-2);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.sectionCard:hover {
+  box-shadow: none;
+  border-color: var(--mantine-color-navy-3);
+}

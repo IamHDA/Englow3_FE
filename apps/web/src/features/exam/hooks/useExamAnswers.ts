@@ -17,6 +17,8 @@ interface UseExamAnswersOptions {
   isLocked: () => boolean;
   /** Touching a question makes it the current one. */
   focusQuestion: (questionId: string) => void;
+  /** The answers already saved when the sitting is shown. */
+  initialAnswers?: ExamAnswers;
 }
 
 /** The answers and flags of a sitting, and the edits the learner makes to them. */
@@ -24,8 +26,9 @@ export function useExamAnswers({
   questionById,
   isLocked,
   focusQuestion,
+  initialAnswers,
 }: UseExamAnswersOptions) {
-  const [answers, setAnswers] = useState<ExamAnswers>({});
+  const [answers, setAnswers] = useState<ExamAnswers>(initialAnswers ?? {});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
 
   const locked = useRef(isLocked);
