@@ -44,15 +44,6 @@ describe("TASK_KIND_HREFS", () => {
       "/study/roadmap",
     );
   });
-
-  it("opens a translation set and a pronunciation prompt on their practice screens", () => {
-    expect(TASK_KIND_HREFS[DailyTaskKind.TRANSLATION]({ targetId: "t1" })).toBe(
-      "/study/translation/t1",
-    );
-    expect(
-      TASK_KIND_HREFS[DailyTaskKind.PRONUNCIATION]({ targetId: "p1" }),
-    ).toBe("/study/pronunciation/p1");
-  });
 });
 
 describe("labels", () => {
@@ -62,19 +53,18 @@ describe("labels", () => {
       expect(TASK_KIND_LABELS[kind].en).not.toBe("");
       expect(TASK_UNIT_LABELS[kind].vi).not.toBe("");
     }
-    expect(TASK_KIND_LABELS[DailyTaskKind.TRANSLATION].vi).toBe("Luyện dịch");
-    expect(TASK_UNIT_LABELS[DailyTaskKind.TRANSLATION].enPlural).toBe(
+    expect(TASK_KIND_LABELS[DailyTaskKind.DICTATION].vi).toBe("Nghe chép");
+    expect(TASK_UNIT_LABELS[DailyTaskKind.DICTATION].enPlural).toBe(
       "sentences left",
     );
   });
 });
 
 describe("completedAsScore", () => {
-  it("sums up a finished quiz or prompt by its score and counts the rest", () => {
+  it("sums up a finished quiz by its score and counts the rest", () => {
     expect(completedAsScore(DailyTaskKind.QUIZ)).toBe(true);
-    expect(completedAsScore(DailyTaskKind.PRONUNCIATION)).toBe(true);
-    expect(completedAsScore(DailyTaskKind.TRANSLATION)).toBe(false);
     expect(completedAsScore(DailyTaskKind.DICTATION)).toBe(false);
+    expect(completedAsScore(DailyTaskKind.FLASHCARD_REVIEW)).toBe(false);
   });
 });
 

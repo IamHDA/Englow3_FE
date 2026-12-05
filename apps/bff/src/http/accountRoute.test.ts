@@ -142,21 +142,7 @@ describe("account route", () => {
     ).toBe(400);
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("serves the price list to a visitor with no token", async () => {
-    const fetcher = backendAnswering(200, '[{"code":"FREE"}]');
-    const base = await start(fetcher);
-
-    const result = await call(base, "GET", "/plans");
-
-    expect(result.status).toBe(200);
-    expect(result.body).toBe('[{"code":"FREE"}]');
-    const [url, init] = (fetcher as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(url).toBe(`${BACKEND}/api/plans`);
-    expect((init as RequestInit).headers).not.toHaveProperty("authorization");
-  });
-
   it.each([
-    ["GET", "/account/subscription"],
     ["GET", "/account/export"],
     ["POST", "/account/erase"],
   ])("turns away %s %s without a bearer token", async (method, path) => {
@@ -259,77 +245,11 @@ describe("account route", () => {
     }) as unknown as typeof fetch;
     const base = await start(fetcher);
 
-    const result = await call(base, "GET", "/plans");
+    const result = await call(base, "GET", "/account/export", {
+      token: "Bearer learner",
+    });
 
     expect(result.status).toBe(502);
     expect(result.body).toContain("BACKEND_UNAVAILABLE");
-  });
-});
-
-describe("administrator plan routes", () => {
-  it("passes a well-formed grant to the backend with the caller's token", async () => {
-    const fetcher = backendAnswering(204);
-    const base = await start(fetcher);
-
-    const result = await call(base, "PUT", "/admin/subscriptions", {
-      token: "Bearer admin",
-      body: { email: " a@b.co ", billingPeriod: "MONTHLY", days: 30 },
-    });
-
-    expect(result.status).toBe(204);
-    const [url, init] = (fetcher as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(url).toBe(`${BACKEND}/api/admin/subscriptions`);
-    expect((init as RequestInit).method).toBe("PUT");
-    expect(JSON.parse((init as RequestInit).body as string)).toEqual({
-      email: "a@b.co",
-      billingPeriod: "MONTHLY",
-      days: 30,
-    });
-  });
-
-  it.each([
-    { email: "a@b.co", billingPeriod: "WEEKLY", days: 30 },
-    { email: "a@b.co", billingPeriod: "MONTHLY", days: 0 },
-    { email: "a@b.co", billingPeriod: "MONTHLY", days: 99999 },
-    { email: "a@b.co", billingPeriod: "MONTHLY", days: 1.5 },
-    { email: "", billingPeriod: "MONTHLY", days: 30 },
-  ])("refuses a malformed grant (%j)", async (body) => {
-    const fetcher = backendAnswering(204);
-    const base = await start(fetcher);
-
-    const result = await call(base, "PUT", "/admin/subscriptions", {
-      token: "Bearer admin",
-      body,
-    });
-
-    expect(result.status).toBe(400);
-    expect(fetcher).not.toHaveBeenCalled();
-  });
-
-  it("revokes by sending the email to the backend's DELETE", async () => {
-    const fetcher = backendAnswering(204);
-    const base = await start(fetcher);
-
-    const result = await call(base, "POST", "/admin/subscriptions/revoke", {
-      token: "Bearer admin",
-      body: { email: "a@b.co" },
-    });
-
-    expect(result.status).toBe(204);
-    const [url, init] = (fetcher as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(url).toBe(`${BACKEND}/api/admin/subscriptions?email=a%40b.co`);
-    expect((init as RequestInit).method).toBe("DELETE");
-  });
-
-  it("turns away a request with no token", async () => {
-    const fetcher = backendAnswering(204);
-    const base = await start(fetcher);
-
-    const result = await call(base, "PUT", "/admin/subscriptions", {
-      body: { email: "a@b.co", billingPeriod: "MONTHLY", days: 30 },
-    });
-
-    expect(result.status).toBe(401);
-    expect(fetcher).not.toHaveBeenCalled();
   });
 });

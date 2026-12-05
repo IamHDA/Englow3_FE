@@ -47,18 +47,6 @@ const SKILLS: Entry[] = [
     href: "/study/dictation",
   },
   {
-    title: "Luyện phát âm",
-    subtitle: "AI chấm từng âm",
-    icon: "chatbubble-ellipses-outline",
-    href: "/study/pronunciation",
-  },
-  {
-    title: "Luyện dịch",
-    subtitle: "Việt → Anh, AI nhận xét",
-    icon: "language-outline",
-    href: "/study/translation",
-  },
-  {
     title: "Luyện Viết & Nói IELTS",
     subtitle: "Chọn đề IELTS, luyện riêng từng phần",
     icon: "create-outline",

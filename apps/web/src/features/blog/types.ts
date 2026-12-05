@@ -1,5 +1,4 @@
 import type {
-  AdminBlogActionsQuery,
   AdminBlogQueueQuery,
   BlogAuthorFieldsFragment,
   BlogCommentFieldsFragment,
@@ -37,9 +36,6 @@ export type ModerationQueueItemData =
   AdminBlogQueueQuery["adminBlogQueue"]["items"][number];
 
 export type ModerationTargetData = BlogModerationTargetFieldsFragment;
-
-export type ModerationActionRecordData =
-  AdminBlogActionsQuery["adminBlogActions"]["items"][number];
 
 /** A post with the reason it is recommended. */
 export type BlogRecommendationData =

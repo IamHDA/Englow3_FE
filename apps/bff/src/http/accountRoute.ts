@@ -3,15 +3,13 @@ import express, { Router, type Response } from "express";
 import { env } from "../config/env.js";
 
 const BEARER = /^Bearer \S+$/;
-const PERIODS = ["MONTHLY", "YEARLY"];
-const MAX_GRANT_DAYS = 3650;
 
 /** The longest an email address can be (RFC 5321), so a confirmation cannot be used to push a large body through. */
 const MAX_EMAIL_LENGTH = 254;
 
 /**
- * A person's own account over REST: a copy of their data, its erasure, their
- * plan, and the public price list.
+ * A person's own account over REST: a copy of their data and its erasure, plus
+ * the administrator's list of accounts and their roles.
  *
  * REST rather than GraphQL because two of these answer with a file or with no
  * body at all, and because none of them is something the Apollo cache should
@@ -69,7 +67,6 @@ export function accountRoute(
     return authorization;
   }
 
-  // Public: the pricing page reads this before anyone has an account.
   const userIdPattern =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const roles = new Set(["LEARNER", "STAFF", "ADMIN"]);
@@ -144,20 +141,6 @@ export function accountRoute(
     },
   );
 
-  router.get("/plans", async (_req, res) => {
-    await relay(res, "/api/plans", { method: "GET", timeoutMs: 10_000 });
-  });
-
-  router.get("/account/subscription", async (req, res) => {
-    const authorization = signedIn(req, res);
-    if (!authorization) return;
-    await relay(res, "/api/user/me/subscription", {
-      method: "GET",
-      authorization,
-      timeoutMs: 15_000,
-    });
-  });
-
   router.get("/account/export", async (req, res) => {
     const authorization = signedIn(req, res);
     if (!authorization) return;
@@ -192,62 +175,6 @@ export function accountRoute(
         body: JSON.stringify({ confirmEmail: confirmEmail.trim() }),
         timeoutMs: 30_000,
       });
-    },
-  );
-
-  // Administrators put a learner on the paid plan by hand until a payment
-  // provider is connected. The backend checks the ADMIN role on every call;
-  // what is checked here is only that the request is well formed.
-  router.put(
-    "/admin/subscriptions",
-    express.json({ limit: "2kb" }),
-    async (req, res) => {
-      const authorization = signedIn(req, res);
-      if (!authorization) return;
-      const { email, billingPeriod, days } = req.body ?? {};
-      if (
-        typeof email !== "string" ||
-        email.trim() === "" ||
-        email.length > MAX_EMAIL_LENGTH ||
-        !PERIODS.includes(billingPeriod) ||
-        !Number.isInteger(days) ||
-        days < 1 ||
-        days > MAX_GRANT_DAYS
-      ) {
-        res.status(400).json({ code: "BAD_USER_INPUT" });
-        return;
-      }
-      await relay(res, "/api/admin/subscriptions", {
-        method: "PUT",
-        authorization,
-        body: JSON.stringify({ email: email.trim(), billingPeriod, days }),
-        timeoutMs: 15_000,
-      });
-    },
-  );
-
-  // A POST rather than a DELETE: the web route that fronts this carries a
-  // body but not a query string, and the email has to travel somewhere.
-  router.post(
-    "/admin/subscriptions/revoke",
-    express.json({ limit: "2kb" }),
-    async (req, res) => {
-      const authorization = signedIn(req, res);
-      if (!authorization) return;
-      const email: unknown = req.body?.email;
-      if (
-        typeof email !== "string" ||
-        email.trim() === "" ||
-        email.length > MAX_EMAIL_LENGTH
-      ) {
-        res.status(400).json({ code: "BAD_USER_INPUT" });
-        return;
-      }
-      await relay(
-        res,
-        `/api/admin/subscriptions?${new URLSearchParams({ email: email.trim() })}`,
-        { method: "DELETE", authorization, timeoutMs: 15_000 },
-      );
     },
   );
 

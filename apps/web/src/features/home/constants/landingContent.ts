@@ -155,7 +155,7 @@ const vi = {
         "Nghe từng đoạn, tự nhập câu trả lời và đối chiếu những từ mình còn nghe thiếu.",
     },
     {
-      title: "Speaking & phát âm",
+      title: "Luyện Speaking",
       description:
         "Thực hành ghi âm, xem lại bài nói và nhận phản hồi để luyện có trọng tâm.",
     },
@@ -190,7 +190,6 @@ const vi = {
   login: "Đăng nhập",
   footerNote: "Học đều đặn. Tiến bộ mỗi ngày.",
   legalNav: "Thông tin pháp lý",
-  pricingNav: "Bảng giá",
   termsNav: "Điều khoản sử dụng",
   privacyNav: "Chính sách bảo mật",
 };
@@ -351,7 +350,7 @@ const en: typeof vi = {
         "Listen to a passage, type your answer and compare the words you missed.",
     },
     {
-      title: "Speaking & pronunciation",
+      title: "Speaking practice",
       description:
         "Record your practice, revisit your response and use feedback to focus your next attempt.",
     },
@@ -386,7 +385,6 @@ const en: typeof vi = {
   login: "Sign in",
   footerNote: "Learn consistently. Grow every day.",
   legalNav: "Legal",
-  pricingNav: "Pricing",
   termsNav: "Terms of service",
   privacyNav: "Privacy policy",
 };

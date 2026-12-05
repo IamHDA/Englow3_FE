@@ -13,7 +13,6 @@ import {
   Stack,
   Tabs,
   Text,
-  Textarea,
   TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -48,18 +47,13 @@ import {
   sumExamScores,
   withSubmissionWindowDefault,
 } from "../../examDocument";
-import {
-  PROMPT_CATEGORY_OPTIONS,
-  QUIZ_CATEGORY_OPTIONS,
-} from "@/shared/constants/contentCategories";
+import { QUIZ_CATEGORY_OPTIONS } from "@/shared/constants/contentCategories";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
 const names: Record<AuthoringKind, [string, string]> = {
   FLASHCARD_SET: ["Bộ từ vựng", "Vocabulary set"],
   QUIZ: ["Quiz", "Quiz"],
   DICTATION_LESSON: ["Bài nghe chép chính tả", "Dictation lesson"],
-  SPEAKING_PROMPT: ["Bài phát âm — đọc theo mẫu", "Pronunciation — read aloud"],
-  TRANSLATION_SET: ["Bộ câu luyện dịch", "Translation set"],
   EXAM: ["Đề thi", "Exam"],
 };
 const makeEntry = (kind: AuthoringKind): Entry =>
@@ -111,11 +105,6 @@ function initialDocument(kind: AuthoringKind): AuthoringDocument {
     targetLevel: null,
     timeLimitSeconds: 600,
     passingScorePercent: 60,
-    referenceText: "",
-    ipaTranscript: "",
-    translationVi: "",
-    phonemeTarget: "",
-    tips: [],
     examType: "MOCK",
     certificateType: null,
     certificateVariant: null,
@@ -435,9 +424,8 @@ function Editor({
             ? []
             : [
                 {
-                  key: (kind === "QUIZ" || kind === "SPEAKING_PROMPT"
-                    ? "category"
-                    : "topic") as "category" | "topic",
+                  key: (kind === "QUIZ" ? "category" : "topic") as
+                    "category" | "topic",
                   vi: "Chủ đề",
                   en: "Topic",
                   required: true,
@@ -578,22 +566,15 @@ function Editor({
                         onChange={(e) => meta(f.key, e.currentTarget.value)}
                       />
                     ))}
-                  {(kind === "QUIZ" || kind === "SPEAKING_PROMPT") && (
+                  {kind === "QUIZ" && (
                     <Select
                       label={t("Chủ đề", "Category")}
                       required
                       allowDeselect={false}
-                      data={
-                        kind === "QUIZ"
-                          ? QUIZ_CATEGORY_OPTIONS.map((o) => ({
-                              value: o.value,
-                              label: isVi ? o.vi : o.en,
-                            }))
-                          : PROMPT_CATEGORY_OPTIONS.map((o) => ({
-                              value: o.value,
-                              label: isVi ? o.vi : o.en,
-                            }))
-                      }
+                      data={QUIZ_CATEGORY_OPTIONS.map((o) => ({
+                        value: o.value,
+                        label: isVi ? o.vi : o.en,
+                      }))}
                       value={String(doc.metadata.category ?? "") || null}
                       disabled={disabled}
                       error={errors["metadata.category"]}
@@ -778,64 +759,6 @@ function Editor({
                       </Text>
                     </>
                   )}
-                  {kind === "SPEAKING_PROMPT" && (
-                    <>
-                      <Textarea
-                        label={t(
-                          "Câu tiếng Anh để đọc",
-                          "English reference text",
-                        )}
-                        required
-                        maxLength={2000}
-                        autosize
-                        minRows={3}
-                        disabled={disabled}
-                        value={doc.metadata.referenceText ?? ""}
-                        error={errors["metadata.referenceText"]}
-                        onChange={(e) =>
-                          meta("referenceText", e.currentTarget.value)
-                        }
-                      />
-                      <Textarea
-                        label={t("Bản dịch", "Translation")}
-                        disabled={disabled}
-                        value={doc.metadata.translationVi ?? ""}
-                        onChange={(e) =>
-                          meta("translationVi", e.currentTarget.value)
-                        }
-                      />
-                      <TextInput
-                        label={t("Phiên âm IPA", "IPA transcript")}
-                        disabled={disabled}
-                        value={doc.metadata.ipaTranscript ?? ""}
-                        onChange={(e) =>
-                          meta("ipaTranscript", e.currentTarget.value)
-                        }
-                      />
-                      <TextInput
-                        label={t("Âm trọng tâm", "Target phoneme")}
-                        disabled={disabled}
-                        value={doc.metadata.phonemeTarget ?? ""}
-                        onChange={(e) =>
-                          meta("phonemeTarget", e.currentTarget.value)
-                        }
-                      />
-                      <Textarea
-                        label={t(
-                          "Mẹo luyện (mỗi dòng một mẹo)",
-                          "Coaching tips (one per line)",
-                        )}
-                        disabled={disabled}
-                        value={doc.metadata.tips?.join("\n") ?? ""}
-                        onChange={(e) =>
-                          meta(
-                            "tips",
-                            e.currentTarget.value.split("\n").filter(Boolean),
-                          )
-                        }
-                      />
-                    </>
-                  )}
                 </Stack>
               </Card>
               {kind === "EXAM" ? (
@@ -859,183 +782,178 @@ function Editor({
                   }
                 />
               ) : (
-                kind !== "SPEAKING_PROMPT" && (
-                  <>
-                    <Accordion multiple defaultValue={["0"]}>
-                      {entries.map((e, i) => {
-                        const prefix =
-                          kind === "DICTATION_LESSON"
-                            ? `sentences[${i}]`
-                            : `content.${kind === "QUIZ" ? "questions" : "cards"}[${i}]`;
-                        return (
-                          <Accordion.Item key={i} value={String(i)}>
-                            <Accordion.Control>
-                              {i + 1}.{" "}
-                              {e.lemma ||
-                                e.title ||
-                                e.text ||
-                                t("Nội dung mới", "New item")}
-                            </Accordion.Control>
-                            <Accordion.Panel>
-                              <Stack>
-                                {kind === "QUIZ" ? (
-                                  <QuizFields
-                                    value={e}
-                                    change={(v) => entry(i, v)}
-                                    errors={errors}
-                                    prefix={prefix}
-                                    disabled={disabled}
-                                  />
-                                ) : (
-                                  <Fields
-                                    fields={
-                                      kind === "FLASHCARD_SET"
-                                        ? cardFields
-                                        : sentenceFields
-                                    }
-                                    value={e}
-                                    change={(v) => entry(i, v)}
-                                    errors={errors}
-                                    prefix={prefix}
-                                    disabled={disabled}
-                                  />
-                                )}
-                                {kind === "FLASHCARD_SET" && (
-                                  <Select
-                                    label={t(
-                                      "Trình độ từ (tùy chọn)",
-                                      "Word level (optional)",
-                                    )}
-                                    clearable
-                                    data={["A1", "A2", "B1", "B2", "C1", "C2"]}
-                                    value={e.cefrLevel ?? null}
-                                    disabled={disabled}
-                                    onChange={(v) =>
-                                      entry(i, { ...e, cefrLevel: v })
-                                    }
-                                  />
-                                )}
-                                {kind === "FLASHCARD_SET" && (
-                                  <Group grow align="flex-start">
-                                    {(["Us", "Uk"] as const).map((accent) => (
-                                      <AuthoringMedia
-                                        onBusyChange={mediaBusy}
-                                        key={accent}
-                                        kind="FLASHCARD_SET"
-                                        label={t(
-                                          `Tải audio ${accent.toUpperCase()}`,
-                                          `Upload ${accent.toUpperCase()} audio`,
-                                        )}
-                                        disabled={disabled}
-                                        url={
-                                          e[`audio${accent}Url`] ??
-                                          doc.media?.[
-                                            e[`audio${accent}ObjectKey`] ?? ""
-                                          ]
-                                        }
-                                        onUploaded={(key, url) =>
-                                          entry(i, {
-                                            ...e,
-                                            [`audio${accent}ObjectKey`]: key,
-                                            [`audio${accent}Url`]: url,
-                                          })
-                                        }
-                                      />
-                                    ))}
-                                  </Group>
-                                )}
-                                {kind === "DICTATION_LESSON" && (
-                                  <>
+                <>
+                  <Accordion multiple defaultValue={["0"]}>
+                    {entries.map((e, i) => {
+                      const prefix =
+                        kind === "DICTATION_LESSON"
+                          ? `sentences[${i}]`
+                          : `content.${kind === "QUIZ" ? "questions" : "cards"}[${i}]`;
+                      return (
+                        <Accordion.Item key={i} value={String(i)}>
+                          <Accordion.Control>
+                            {i + 1}.{" "}
+                            {e.lemma ||
+                              e.title ||
+                              e.text ||
+                              t("Nội dung mới", "New item")}
+                          </Accordion.Control>
+                          <Accordion.Panel>
+                            <Stack>
+                              {kind === "QUIZ" ? (
+                                <QuizFields
+                                  value={e}
+                                  change={(v) => entry(i, v)}
+                                  errors={errors}
+                                  prefix={prefix}
+                                  disabled={disabled}
+                                />
+                              ) : (
+                                <Fields
+                                  fields={
+                                    kind === "FLASHCARD_SET"
+                                      ? cardFields
+                                      : sentenceFields
+                                  }
+                                  value={e}
+                                  change={(v) => entry(i, v)}
+                                  errors={errors}
+                                  prefix={prefix}
+                                  disabled={disabled}
+                                />
+                              )}
+                              {kind === "FLASHCARD_SET" && (
+                                <Select
+                                  label={t(
+                                    "Trình độ từ (tùy chọn)",
+                                    "Word level (optional)",
+                                  )}
+                                  clearable
+                                  data={["A1", "A2", "B1", "B2", "C1", "C2"]}
+                                  value={e.cefrLevel ?? null}
+                                  disabled={disabled}
+                                  onChange={(v) =>
+                                    entry(i, { ...e, cefrLevel: v })
+                                  }
+                                />
+                              )}
+                              {kind === "FLASHCARD_SET" && (
+                                <Group grow align="flex-start">
+                                  {(["Us", "Uk"] as const).map((accent) => (
                                     <AuthoringMedia
                                       onBusyChange={mediaBusy}
-                                      kind="DICTATION_LESSON"
+                                      key={accent}
+                                      kind="FLASHCARD_SET"
+                                      label={t(
+                                        `Tải audio ${accent.toUpperCase()}`,
+                                        `Upload ${accent.toUpperCase()} audio`,
+                                      )}
                                       disabled={disabled}
                                       url={
-                                        e.audioUrl ??
-                                        (e.audioObjectKey
-                                          ? doc.media?.[e.audioObjectKey]
-                                          : undefined)
+                                        e[`audio${accent}Url`] ??
+                                        doc.media?.[
+                                          e[`audio${accent}ObjectKey`] ?? ""
+                                        ]
                                       }
-                                      onUploaded={(key, url, seconds) =>
+                                      onUploaded={(key, url) =>
                                         entry(i, {
                                           ...e,
-                                          audioObjectKey: key,
-                                          audioUrl: url,
-                                          audioDurationSeconds: seconds ?? 1,
-                                          audioStartMs: null,
-                                          audioEndMs: null,
+                                          [`audio${accent}ObjectKey`]: key,
+                                          [`audio${accent}Url`]: url,
                                         })
                                       }
                                     />
-                                    {errors[`${prefix}.audioObjectKey`] && (
-                                      <Text c="red" role="alert">
-                                        {errors[`${prefix}.audioObjectKey`]}
-                                      </Text>
-                                    )}
-                                    {e.audioStartMs != null && (
-                                      <Text c="dimmed">
-                                        {t(
-                                          "Đoạn audio được giữ:",
-                                          "Preserved audio segment:",
-                                        )}{" "}
-                                        {e.audioStartMs / 1000}–
-                                        {(e.audioEndMs ?? 0) / 1000}s
-                                      </Text>
-                                    )}
-                                  </>
-                                )}
-                                <Button
-                                  variant="subtle"
-                                  color="red"
-                                  disabled={disabled || entries.length === 1}
-                                  onClick={async () => {
-                                    if (
-                                      await confirm({
-                                        title: t(
-                                          "Xóa mục này?",
-                                          "Remove this item?",
-                                        ),
-                                        body: t(
-                                          "Mục này và nội dung của nó sẽ bị xóa khỏi bản nháp.",
-                                          "The item and its content are removed from the draft.",
-                                        ),
-                                        confirmLabel: t(
-                                          "Xóa mục",
-                                          "Remove item",
-                                        ),
-                                        danger: true,
+                                  ))}
+                                </Group>
+                              )}
+                              {kind === "DICTATION_LESSON" && (
+                                <>
+                                  <AuthoringMedia
+                                    onBusyChange={mediaBusy}
+                                    kind="DICTATION_LESSON"
+                                    disabled={disabled}
+                                    url={
+                                      e.audioUrl ??
+                                      (e.audioObjectKey
+                                        ? doc.media?.[e.audioObjectKey]
+                                        : undefined)
+                                    }
+                                    onUploaded={(key, url, seconds) =>
+                                      entry(i, {
+                                        ...e,
+                                        audioObjectKey: key,
+                                        audioUrl: url,
+                                        audioDurationSeconds: seconds ?? 1,
+                                        audioStartMs: null,
+                                        audioEndMs: null,
                                       })
-                                    )
-                                      setEntries(
-                                        entries.filter((_, j) => i !== j),
-                                      );
-                                  }}
-                                >
-                                  {t("Xóa mục", "Remove item")}
-                                </Button>
-                              </Stack>
-                            </Accordion.Panel>
-                          </Accordion.Item>
-                        );
-                      })}
-                    </Accordion>
-                    <Button
-                      variant="light"
-                      disabled={
-                        disabled ||
-                        entries.length >=
-                          (kind === "QUIZ"
-                            ? 100
-                            : kind === "DICTATION_LESSON"
-                              ? 200
-                              : 500)
-                      }
-                      onClick={() => setEntries([...entries, makeEntry(kind)])}
-                    >
-                      {t("Thêm nội dung", "Add item")}
-                    </Button>
-                  </>
-                )
+                                    }
+                                  />
+                                  {errors[`${prefix}.audioObjectKey`] && (
+                                    <Text c="red" role="alert">
+                                      {errors[`${prefix}.audioObjectKey`]}
+                                    </Text>
+                                  )}
+                                  {e.audioStartMs != null && (
+                                    <Text c="dimmed">
+                                      {t(
+                                        "Đoạn audio được giữ:",
+                                        "Preserved audio segment:",
+                                      )}{" "}
+                                      {e.audioStartMs / 1000}–
+                                      {(e.audioEndMs ?? 0) / 1000}s
+                                    </Text>
+                                  )}
+                                </>
+                              )}
+                              <Button
+                                variant="subtle"
+                                color="red"
+                                disabled={disabled || entries.length === 1}
+                                onClick={async () => {
+                                  if (
+                                    await confirm({
+                                      title: t(
+                                        "Xóa mục này?",
+                                        "Remove this item?",
+                                      ),
+                                      body: t(
+                                        "Mục này và nội dung của nó sẽ bị xóa khỏi bản nháp.",
+                                        "The item and its content are removed from the draft.",
+                                      ),
+                                      confirmLabel: t("Xóa mục", "Remove item"),
+                                      danger: true,
+                                    })
+                                  )
+                                    setEntries(
+                                      entries.filter((_, j) => i !== j),
+                                    );
+                                }}
+                              >
+                                {t("Xóa mục", "Remove item")}
+                              </Button>
+                            </Stack>
+                          </Accordion.Panel>
+                        </Accordion.Item>
+                      );
+                    })}
+                  </Accordion>
+                  <Button
+                    variant="light"
+                    disabled={
+                      disabled ||
+                      entries.length >=
+                        (kind === "QUIZ"
+                          ? 100
+                          : kind === "DICTATION_LESSON"
+                            ? 200
+                            : 500)
+                    }
+                    onClick={() => setEntries([...entries, makeEntry(kind)])}
+                  >
+                    {t("Thêm nội dung", "Add item")}
+                  </Button>
+                </>
               )}
             </Stack>
           </Tabs.Panel>
@@ -1142,16 +1060,6 @@ function ContentPreview({
           {doc.metadata.name || doc.metadata.title}
         </Text>
         {block(doc.metadata.description)}
-        {kind === "SPEAKING_PROMPT" && (
-          <>
-            {block(doc.metadata.referenceText)}
-            {block(doc.metadata.ipaTranscript)}
-            {block(doc.metadata.translationVi)}
-            {doc.metadata.tips?.map((tip, i) => (
-              <Text key={i}>• {tip}</Text>
-            ))}
-          </>
-        )}
       </Card>
       {entries.map((e, i) => (
         <Card key={i} withBorder>

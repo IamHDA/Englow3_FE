@@ -5,7 +5,6 @@
 // view or block, not through this barrel, which also pulls the views (client)
 // into the server's module graph. The same goes for `parseListFilters`, which
 // the /blog route calls on the server: it comes from its own plain module.
-export { AdminBlogActionsView } from "./components/views/AdminBlogActionsView";
 export { AdminBlogQueueView } from "./components/views/AdminBlogQueueView";
 export { AdminBlogTargetView } from "./components/views/AdminBlogTargetView";
 export { BlogEditorView } from "./components/views/BlogEditorView";

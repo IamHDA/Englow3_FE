@@ -10,8 +10,6 @@ export const KIND_NAMES: Record<AuthoringKind, string> = {
   FLASHCARD_SET: "Bộ từ vựng",
   QUIZ: "Quiz",
   DICTATION_LESSON: "Bài nghe chép chính tả",
-  SPEAKING_PROMPT: "Bài phát âm — đọc theo mẫu",
-  TRANSLATION_SET: "Bộ câu luyện dịch",
   EXAM: "Đề thi",
 };
 
@@ -78,11 +76,6 @@ export function initialDocument(kind: AuthoringKind): AuthoringDocument {
     targetLevel: null,
     timeLimitSeconds: 600,
     passingScorePercent: 60,
-    referenceText: "",
-    ipaTranscript: "",
-    translationVi: "",
-    phonemeTarget: "",
-    tips: [],
     examType: "MOCK",
     certificateType: null,
     certificateVariant: null,
@@ -174,7 +167,7 @@ export function metadataFields(kind: AuthoringKind): MetadataField[] {
       required: true,
       maxLength: kind === "EXAM" ? 100 : 200,
     },
-    ...(kind === "DICTATION_LESSON" || kind === "TRANSLATION_SET"
+    ...(kind === "DICTATION_LESSON"
       ? [
           {
             key: "topic" as const,

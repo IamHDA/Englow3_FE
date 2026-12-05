@@ -30,15 +30,6 @@ fragment BlogModerationTargetFields on BlogModerationTarget {
       ...BlogAuthorFields
     }
   }
-  actions {
-    id
-    action
-    reason
-    createdAt
-    moderator {
-      ...BlogAuthorFields
-    }
-  }
 }
 
 query AdminBlogTarget($type: BlogTargetType!, $id: ID!) {

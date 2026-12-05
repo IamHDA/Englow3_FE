@@ -24,16 +24,6 @@ export function contentHref(
         pathname: "/study/quiz/[quizId]",
         params: { quizId: contentId },
       };
-    case RoadmapContentKind.SPEAKING_PROMPT:
-      return {
-        pathname: "/study/pronunciation/[lessonId]",
-        params: { lessonId: contentId },
-      };
-    case RoadmapContentKind.TRANSLATION_SET:
-      return {
-        pathname: "/study/translation/[id]",
-        params: { id: contentId },
-      };
     case RoadmapContentKind.EXAM_PART:
       // The paper's page lists its parts to practise; the roadmap screen starts
       // the practice of this one part straight away and falls back to this page.
@@ -47,9 +37,7 @@ export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, string> = {
   [RoadmapContentKind.FLASHCARD_SET]: "Thẻ từ",
   [RoadmapContentKind.DICTATION_LESSON]: "Nghe chép",
   [RoadmapContentKind.QUIZ]: "Trắc nghiệm",
-  [RoadmapContentKind.SPEAKING_PROMPT]: "Phát âm",
   [RoadmapContentKind.EXAM_PART]: "Viết / Nói IELTS",
-  [RoadmapContentKind.TRANSLATION_SET]: "Luyện dịch",
 };
 
 export const ADJUSTMENT_LABELS: Record<AdjustmentReason, string> = {

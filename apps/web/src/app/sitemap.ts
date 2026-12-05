@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/config/siteUrl";
 
 /** The pages a visitor can read without an account. */
-const PUBLIC_PATHS = ["/", "/welcome", "/pricing", "/terms", "/privacy"];
+const PUBLIC_PATHS = ["/", "/welcome", "/terms", "/privacy"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();

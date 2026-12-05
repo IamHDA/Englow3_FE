@@ -2,7 +2,6 @@
 const families = new Set([
   "/",
   "/auth",
-  "/pricing",
   "/terms",
   "/privacy",
   "/welcome",
@@ -14,8 +13,6 @@ const families = new Set([
   "/study/quiz",
   "/study/flashcards",
   "/study/dictation",
-  "/study/pronunciation",
-  "/study/translation",
   "/ai-tutor",
   "/friends",
   "/people",

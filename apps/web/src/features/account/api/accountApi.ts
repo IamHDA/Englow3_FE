@@ -2,15 +2,6 @@ import { CSRF_HEADER, CSRF_VALUE } from "@/lib/security/csrf";
 
 const HEADERS = { [CSRF_HEADER]: CSRF_VALUE };
 
-/** What the backend says about the signed-in learner's plan. */
-export type Subscription = {
-  plan: "FREE" | "PRO";
-  billingPeriod: "MONTHLY" | "YEARLY" | null;
-  currentPeriodEnd: string | null;
-  aiDailyRequestLimit: number;
-  aiRequestsToday: number;
-};
-
 /** A refusal the learner can act on, as the code the backend gave it. */
 export class AccountApiError extends Error {
   constructor(
@@ -32,17 +23,6 @@ async function failure(response: Response): Promise<AccountApiError> {
       ? body.code
       : "UNKNOWN";
   return new AccountApiError(code, response.status);
-}
-
-export async function fetchSubscription(
-  signal?: AbortSignal,
-): Promise<Subscription> {
-  const response = await fetch("/api/bff/rest/account/subscription", {
-    headers: HEADERS,
-    signal,
-  });
-  if (!response.ok) throw await failure(response);
-  return (await response.json()) as Subscription;
 }
 
 /** The whole export as a file's worth of text. */

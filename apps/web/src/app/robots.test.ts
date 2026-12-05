@@ -41,7 +41,6 @@ describe("sitemap.xml", () => {
     expect(urls).toEqual([
       "https://englow3.example",
       "https://englow3.example/welcome",
-      "https://englow3.example/pricing",
       "https://englow3.example/terms",
       "https://englow3.example/privacy",
     ]);

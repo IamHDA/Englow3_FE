@@ -51,10 +51,6 @@ const withoutToken: Array<[string, () => unknown]> = [
       ),
   ],
   [
-    "adminBlogActions",
-    () => blogResolvers.Query.adminBlogActions({}, {}, noToken()),
-  ],
-  [
     "createBlogPost",
     () =>
       blogResolvers.Mutation.createBlogPost(
@@ -612,15 +608,6 @@ describe("moderation", () => {
       status: 403,
       code: "BLOG_MODERATION_OWN_CONTENT",
     });
-  });
-
-  it("pages the history of actions", async () => {
-    const adminActions = vi.fn().mockResolvedValue({ items: [] });
-    const ctx = makeContext({ apis: { blogApi: { adminActions } } });
-
-    await blogResolvers.Query.adminBlogActions({}, { page: 2 }, ctx);
-
-    expect(adminActions).toHaveBeenCalledWith({ page: 2, size: 20 });
   });
 });
 

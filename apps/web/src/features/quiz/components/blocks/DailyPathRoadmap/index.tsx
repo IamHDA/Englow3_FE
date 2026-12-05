@@ -16,8 +16,6 @@ import {
   IconCheck,
   IconFlag,
   IconHeadphones,
-  IconLanguage,
-  IconMicrophone,
   IconPlayerPlay,
   IconRotateClockwise,
   IconSparkles,
@@ -50,8 +48,6 @@ const KIND_ICONS = {
   [DailyTaskKind.QUIZ]: IconSparkles,
   [DailyTaskKind.WRITING]: IconBook,
   [DailyTaskKind.SPEAKING]: IconHeadphones,
-  [DailyTaskKind.PRONUNCIATION]: IconMicrophone,
-  [DailyTaskKind.TRANSLATION]: IconLanguage,
   [DailyTaskKind.MILESTONE]: IconFlag,
 };
 

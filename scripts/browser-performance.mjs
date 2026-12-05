@@ -111,7 +111,7 @@ try {
     : ["desktop", "mobile"]) {
     for (const path of process.env.PERFORMANCE_PATH
       ? [process.env.PERFORMANCE_PATH]
-      : ["/", "/pricing", "/auth/login"]) {
+      : ["/", "/welcome", "/auth/login"]) {
       const destination = new URL(path, base);
       if (destination.origin !== base.origin)
         throw new Error(

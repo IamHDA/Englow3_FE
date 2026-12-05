@@ -62,8 +62,6 @@ const KIND_TABS = [
   ContentKind.FLASHCARD_SET,
   ContentKind.QUIZ,
   ContentKind.DICTATION_LESSON,
-  ContentKind.SPEAKING_PROMPT,
-  ContentKind.TRANSLATION_SET,
 ];
 
 function statusOptions(isVi: boolean) {

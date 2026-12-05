@@ -83,7 +83,6 @@ export const BLOG_ROUTES = {
    */
   friendsSearch: (q: string) => `/friends?q=${enc(q)}`,
   adminQueue: "/admin/blog",
-  adminActions: "/admin/blog/actions",
   /** The path says the type in lower case, the way the backend's own routes do. */
   adminTarget: (type: BlogTargetType, id: string) =>
     `/admin/blog/${type.toLowerCase()}/${enc(id)}`,
@@ -141,5 +140,4 @@ export const POST_QUERY_NAMES: ReadonlySet<string> = new Set([
 export const ADMIN_QUERY_NAMES: ReadonlySet<string> = new Set([
   "AdminBlogQueue",
   "AdminBlogTarget",
-  "AdminBlogActions",
 ]);

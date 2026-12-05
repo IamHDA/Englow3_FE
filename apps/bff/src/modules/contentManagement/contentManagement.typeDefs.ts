@@ -1,12 +1,12 @@
 export const contentManagementTypeDefs = /* GraphQL */ `
   """
-  Everything the overview counts: the four kinds of authored content, and exams.
+  Everything the overview counts: the three kinds of authored content, exams,
+  and the AI writing and speaking assessments.
   """
   enum OverviewContentKind {
     FLASHCARD_SET
     QUIZ
     DICTATION_LESSON
-    SPEAKING_PROMPT
     EXAM
     WRITING_ASSESSMENT
     SPEAKING_ASSESSMENT
@@ -49,16 +49,14 @@ export const contentManagementTypeDefs = /* GraphQL */ `
   }
 
   """
-  The four kinds of authored content. They share one review workflow, so this
-  schema presents one surface over four backend resources rather than four
+  The three kinds of authored content. They share one review workflow, so this
+  schema presents one surface over three backend resources rather than three
   copies of the same six operations.
   """
   enum ContentKind {
     FLASHCARD_SET
     QUIZ
     DICTATION_LESSON
-    SPEAKING_PROMPT
-    TRANSLATION_SET
   }
 
   """
@@ -85,11 +83,9 @@ export const contentManagementTypeDefs = /* GraphQL */ `
     title: String!
     status: ContentStatus!
     """
-    Cards, questions or sentences - whatever this kind is made of. Null for a
-    speaking prompt, which is one sentence rather than a collection: "1 item"
-    would be true and would tell a reviewer nothing.
+    Cards, questions or sentences - whatever this kind is made of.
     """
-    itemCount: Int
+    itemCount: Int!
     createdAt: DateTime!
     publishedAt: DateTime
     submittedForReviewAt: DateTime

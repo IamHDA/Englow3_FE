@@ -29,25 +29,13 @@ export const CONTENT_KIND_LABELS: Record<ContentKind, Words> = {
   [ContentKind.FLASHCARD_SET]: { vi: "Bộ thẻ từ", en: "Flashcard sets" },
   [ContentKind.QUIZ]: { vi: "Bài trắc nghiệm", en: "Quizzes" },
   [ContentKind.DICTATION_LESSON]: { vi: "Bài nghe chép", en: "Dictation" },
-  [ContentKind.SPEAKING_PROMPT]: { vi: "Câu luyện nói", en: "Pronunciation" },
-  [ContentKind.TRANSLATION_SET]: {
-    vi: "Bộ câu luyện dịch",
-    en: "Translation sets",
-  },
 };
 
-/**
- * `itemCount` đếm thứ khác nhau tuỳ loại - "12 thẻ" chứ không phải "12 mục".
- *
- * Câu luyện nói không có nhãn vì không có gì để đếm: nó là một câu, không phải
- * một tập hợp. Backend trả null và bảng hiện dấu gạch ngang.
- */
-export const CONTENT_ITEM_LABELS: Record<ContentKind, Words | null> = {
+/** `itemCount` đếm thứ khác nhau tuỳ loại - "12 thẻ" chứ không phải "12 mục". */
+export const CONTENT_ITEM_LABELS: Record<ContentKind, Words> = {
   [ContentKind.FLASHCARD_SET]: { vi: "thẻ", en: "cards" },
   [ContentKind.QUIZ]: { vi: "câu hỏi", en: "questions" },
   [ContentKind.DICTATION_LESSON]: { vi: "câu", en: "sentences" },
-  [ContentKind.SPEAKING_PROMPT]: null,
-  [ContentKind.TRANSLATION_SET]: { vi: "câu", en: "sentences" },
 };
 
 /**
@@ -214,56 +202,6 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
   DICTATION_LESSON_NOT_ARCHIVED: {
     vi: "Chỉ khôi phục được bài đã lưu trữ.",
     en: "Only an archived lesson can be restored.",
-  },
-
-  SPEAKING_PROMPT_NO_REFERENCE_TEXT: {
-    vi: "Câu luyện nói phải có câu mẫu để người học đọc theo.",
-    en: "A speaking prompt needs a model sentence for the learner to read.",
-  },
-  SPEAKING_PROMPT_NOT_DRAFT: {
-    vi: "Chỉ phát hành được câu đang là bản nháp.",
-    en: "Only a draft can be published.",
-  },
-  SPEAKING_PROMPT_NOT_SUBMITTABLE: {
-    vi: "Chỉ gửi duyệt được câu đang là bản nháp hoặc bị trả lại.",
-    en: "Only a draft or returned prompt can be submitted.",
-  },
-  SPEAKING_PROMPT_NOT_PENDING_REVIEW: {
-    vi: "Câu này không còn chờ duyệt - có thể ai đó vừa xử lý.",
-    en: "This prompt is no longer awaiting review - someone may have just handled it.",
-  },
-  SPEAKING_PROMPT_ALREADY_ARCHIVED: {
-    vi: "Câu này đã được lưu trữ từ trước.",
-    en: "This prompt was already archived.",
-  },
-  SPEAKING_PROMPT_NOT_ARCHIVED: {
-    vi: "Chỉ khôi phục được câu đã lưu trữ.",
-    en: "Only an archived prompt can be restored.",
-  },
-
-  TRANSLATION_SET_EMPTY: {
-    vi: "Bộ câu luyện dịch chưa có câu nào.",
-    en: "The translation set has no sentences yet.",
-  },
-  TRANSLATION_SET_NOT_DRAFT: {
-    vi: "Chỉ phát hành được bộ câu đang là bản nháp.",
-    en: "Only a draft can be published.",
-  },
-  TRANSLATION_SET_NOT_SUBMITTABLE: {
-    vi: "Chỉ gửi duyệt được bộ câu đang là bản nháp hoặc bị trả lại.",
-    en: "Only a draft or returned set can be submitted.",
-  },
-  TRANSLATION_SET_NOT_PENDING_REVIEW: {
-    vi: "Bộ câu này không còn chờ duyệt - có thể ai đó vừa xử lý.",
-    en: "This set is no longer awaiting review - someone may have just handled it.",
-  },
-  TRANSLATION_SET_ALREADY_ARCHIVED: {
-    vi: "Bộ câu này đã được lưu trữ từ trước.",
-    en: "This set was already archived.",
-  },
-  TRANSLATION_SET_NOT_ARCHIVED: {
-    vi: "Chỉ khôi phục được bộ câu đã lưu trữ.",
-    en: "Only an archived set can be restored.",
   },
 };
 

@@ -1,7 +1,6 @@
 import type { paths } from "../../generated/backend-openapi.js";
 import type {
   BlogCommentStatus,
-  BlogModerationAction,
   BlogPostStatus,
   BlogRecommendationKind,
   BlogReportReason,
@@ -19,7 +18,7 @@ import type {
 //    `enum.name()` (or a computed value, for a target's status), so the
 //    generated type loses the set: a post's and a comment's `status`, a tag's
 //    `kind`, a report's `reason` and `status`, and a moderation target's
-//    `targetType` and `targetStatus`, the actions' `action`. The unions come
+//    `targetType` and `targetStatus`. The unions come
 //    from the GraphQL schema's enums, which mirror the Java ones.
 // 2. `| null` is dropped from a field whose type is another record, even when
 //    the Java record marks it @Schema(nullable = true): it can only attach
@@ -165,10 +164,9 @@ export type ModerationQueuePageResponse = Omit<
 type RawTargetResponse =
   paths["/api/admin/blog/targets/{type}/{id}"]["get"]["responses"][200]["content"]["application/json"];
 type RawTargetReport = RawTargetResponse["reports"][number];
-type RawTargetAction = RawTargetResponse["actions"][number];
 export type ModerationTargetResponse = Omit<
   RawTargetResponse,
-  "targetType" | "targetStatus" | "content" | "author" | "reports" | "actions"
+  "targetType" | "targetStatus" | "content" | "author" | "reports"
 > & {
   targetType: BlogTargetType;
   targetStatus: BlogTargetStatus;
@@ -185,29 +183,6 @@ export type ModerationTargetResponse = Omit<
       status: BlogReportStatus;
     }
   >;
-  actions: Array<
-    Omit<RawTargetAction, "moderator" | "action"> & {
-      moderator: BlogAuthorResponse;
-      action: BlogModerationAction;
-    }
-  >;
 };
 export type ModerationActionRequest =
   paths["/api/admin/blog/targets/{type}/{id}/actions"]["post"]["requestBody"]["content"]["application/json"];
-
-// GET /api/admin/blog/actions
-type RawActionPageResponse =
-  paths["/api/admin/blog/actions"]["get"]["responses"][200]["content"]["application/json"];
-type RawActionResponse = RawActionPageResponse["items"][number];
-export type ModerationActionResponse = Omit<
-  RawActionResponse,
-  "targetType" | "action" | "moderator"
-> & {
-  targetType: BlogTargetType;
-  action: BlogModerationAction;
-  moderator: BlogAuthorResponse;
-};
-export type ModerationActionPageResponse = Omit<
-  RawActionPageResponse,
-  "items"
-> & { items: ModerationActionResponse[] };

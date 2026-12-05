@@ -35,19 +35,8 @@ type RawContentReviewResponse = RawContentReviewPageResponse["items"][number];
  * separate Java types with identical values, so springdoc can't narrow it.
  * The GraphQL enum above is what actually validates it.
  */
-export type ContentReviewResponse = Omit<
-  RawContentReviewResponse,
-  "status" | "itemCount"
-> & {
+export type ContentReviewResponse = Omit<RawContentReviewResponse, "status"> & {
   status: ContentStatus;
-  /**
-   * Cards, questions or sentences - whatever this kind is made of. Null for a
-   * speaking prompt, which is one sentence rather than a collection of things:
-   * "1 item" would be true and tell a reviewer nothing. (Real on quiz/flashcard/
-   * dictation; forced to null when a SpeakingPromptReviewResponse is
-   * reconciled into this shape - see contentManagement.api.ts.)
-   */
-  itemCount: number | null;
 };
 
 export type ContentReviewPageResponse = Omit<
@@ -56,15 +45,3 @@ export type ContentReviewPageResponse = Omit<
 > & {
   items: ContentReviewResponse[];
 };
-
-/**
- * The speaking module's own review shape. It is not ContentReviewResponse and
- * cannot be: that record lives in the backend's learning module, and a
- * persistence-adjacent type does not cross a module boundary there.
- *
- * Reconciling the two is a per-client concern, so it happens here.
- */
-export type SpeakingPromptReviewPageResponse =
-  paths["/api/admin/speaking/prompts"]["get"]["responses"][200]["content"]["application/json"];
-export type SpeakingPromptReviewResponse =
-  SpeakingPromptReviewPageResponse["items"][number];

@@ -29,11 +29,8 @@ export const roadmapTypeDefs = /* GraphQL */ `
     FLASHCARD_SET
     DICTATION_LESSON
     QUIZ
-    SPEAKING_PROMPT
     "A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper."
     EXAM_PART
-    "A set of Vietnamese sentences to translate into English: contentId is the set."
-    TRANSLATION_SET
   }
 
   enum MilestoneKind {
@@ -80,8 +77,8 @@ export const roadmapTypeDefs = /* GraphQL */ `
     id: ID!
     kind: RoadmapContentKind!
     """
-    The set, lesson, quiz, prompt, translation set or exam part to open; the link
-    is built from this and the kind.
+    The set, lesson, quiz or exam part to open; the link is built from this and
+    the kind.
     """
     contentId: ID!
     "The paper an EXAM_PART item belongs to; null for every other kind."

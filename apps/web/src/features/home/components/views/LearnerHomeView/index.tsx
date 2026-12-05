@@ -23,7 +23,6 @@ import {
   Flag,
   Flame,
   Headphones,
-  Languages,
   Layers,
   Mic,
   PenLine,
@@ -59,8 +58,6 @@ const TASK_ICONS: Record<DailyTaskKind, LucideIcon> = {
   [DailyTaskKind.QUIZ]: Sparkles,
   [DailyTaskKind.WRITING]: PenLine,
   [DailyTaskKind.SPEAKING]: Mic,
-  [DailyTaskKind.PRONUNCIATION]: Mic,
-  [DailyTaskKind.TRANSLATION]: Languages,
   [DailyTaskKind.MILESTONE]: Flag,
 };
 

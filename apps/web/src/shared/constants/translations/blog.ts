@@ -327,7 +327,6 @@ export interface BlogTranslations {
       subtitle: string;
       tabs: { all: string; post: string; comment: string };
       sort: { label: string; oldest: string; mostReported: string };
-      historyLink: string;
       emptyTitle: string;
       emptyDescription: string;
       loadErrorTitle: string;
@@ -342,6 +341,7 @@ export interface BlogTranslations {
       deletedByAuthor: string;
       noExcerpt: string;
       commentOn: string;
+      openContent: string;
     };
     target: {
       title: string;
@@ -352,8 +352,6 @@ export interface BlogTranslations {
       commentOn: string;
       reports: string;
       noReports: string;
-      history: string;
-      noHistory: string;
       reportedBy: string;
       note: string;
       resolution: string;
@@ -383,20 +381,6 @@ export interface BlogTranslations {
       actions: Record<"hide" | "restore" | "remove" | "dismiss", string>;
       actionHelp: Record<"hide" | "restore" | "remove" | "dismiss", string>;
       confirmRemove: ConfirmCopy;
-    };
-    actions: {
-      title: string;
-      subtitle: string;
-      back: string;
-      emptyTitle: string;
-      emptyDescription: string;
-      loadErrorTitle: string;
-      loadErrorDescription: string;
-      retry: string;
-      on: string;
-      by: string;
-      reason: string;
-      open: string;
     };
   };
 }
@@ -729,7 +713,6 @@ export const blogVi: BlogTranslations = {
         oldest: "Báo cáo lâu nhất",
         mostReported: "Nhiều báo cáo nhất",
       },
-      historyLink: "Lịch sử xử lý",
       emptyTitle: "Không có nội dung nào cần xem xét",
       emptyDescription:
         "Khi có người báo cáo bài viết hoặc bình luận, nội dung sẽ hiện ở đây.",
@@ -745,19 +728,17 @@ export const blogVi: BlogTranslations = {
       deletedByAuthor: "Nội dung đã bị tác giả xóa",
       noExcerpt: "(không có trích đoạn)",
       commentOn: "Trong bài",
+      openContent: "Mở nội dung",
     },
     target: {
       title: "Chi tiết nội dung",
       back: "Về hàng đợi",
       thing: "nội dung",
       content: "Nội dung",
-      contentGone:
-        "Nội dung đã bị tác giả xóa. Báo cáo và lịch sử xử lý vẫn còn.",
+      contentGone: "Nội dung đã bị tác giả xóa. Các báo cáo vẫn còn.",
       commentOn: "Bình luận trong bài",
       reports: "Báo cáo",
       noReports: "Chưa có báo cáo nào.",
-      history: "Lịch sử xử lý",
-      noHistory: "Chưa có thao tác nào.",
       reportedBy: "Người báo cáo",
       note: "Ghi chú",
       resolution: "Kết quả",
@@ -811,21 +792,6 @@ export const blogVi: BlogTranslations = {
         confirmLabel: "Gỡ vĩnh viễn",
         cancelLabel: "Quay lại",
       },
-    },
-    actions: {
-      title: "Lịch sử xử lý",
-      subtitle: "Những gì đội ngũ kiểm duyệt đã làm gần đây, mới nhất ở trên.",
-      back: "Về hàng đợi",
-      emptyTitle: "Chưa có thao tác nào",
-      emptyDescription:
-        "Các thao tác ẩn, khôi phục, gỡ và bỏ qua báo cáo sẽ hiện ở đây.",
-      loadErrorTitle: "Không tải được lịch sử",
-      loadErrorDescription: "Máy chủ chưa trả lời. Hãy thử lại sau ít phút.",
-      retry: "Thử lại",
-      on: "Với",
-      by: "Bởi",
-      reason: "Lý do",
-      open: "Mở nội dung",
     },
   },
 };

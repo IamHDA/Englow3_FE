@@ -56,12 +56,6 @@ export const OVERVIEW_KINDS: Record<
     href: "/admin/content?kind=DICTATION_LESSON",
     statusFilter: true,
   },
-  [OverviewContentKind.SPEAKING_PROMPT]: {
-    label: { vi: "Câu luyện nói", en: "Pronunciation prompts" },
-    unit: { vi: "câu luyện nói", en: "prompts" },
-    href: "/admin/content?kind=SPEAKING_PROMPT",
-    statusFilter: true,
-  },
   [OverviewContentKind.EXAM]: {
     label: { vi: "Đề thi", en: "Exams" },
     unit: { vi: "đề thi", en: "exams" },

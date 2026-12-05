@@ -75,10 +75,6 @@ export const blogResolvers = {
       ctx.requireToken();
       return ctx.apis.blogApi.adminTarget(type, id);
     },
-    adminBlogActions: (_, args, ctx) => {
-      ctx.requireToken();
-      return ctx.apis.blogApi.adminActions(pageParams(args));
-    },
   },
   Mutation: {
     createBlogPost: (_, { input }, ctx) => {

@@ -16,7 +16,6 @@ import {
   ArrowLeft,
   ClipboardList,
   CircleHelp,
-  CreditCard,
   Layers,
   LifeBuoy,
   LayoutDashboard,
@@ -95,7 +94,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       label: isVi ? "Ticket hỗ trợ" : "Support tickets",
       icon: LifeBuoy,
     },
-    // Changing a plan is the administrator's alone.
+    // Roles and the score conversion are the administrator's alone.
     ...(admin
       ? [
           {
@@ -107,11 +106,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
             href: "/admin/exam-score-conversions",
             label: isVi ? "Quy đổi điểm" : "Score conversion",
             icon: Scale,
-          },
-          {
-            href: "/admin/subscriptions",
-            label: isVi ? "Gói dịch vụ" : "Plans",
-            icon: CreditCard,
           },
         ]
       : []),
