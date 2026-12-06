@@ -96,26 +96,13 @@ export function accountRoute(
       timeoutMs: 10_000,
     });
   });
-  router.get("/admin/users/:id/role-history", async (req, res) => {
-    const authorization = signedIn(req, res);
-    if (!authorization) return;
-    if (!userIdPattern.test(req.params.id)) {
-      res.status(400).json({ code: "INVALID_REQUEST" });
-      return;
-    }
-    await relay(res, "/api/admin/users/" + req.params.id + "/role-history", {
-      method: "GET",
-      authorization,
-      timeoutMs: 10_000,
-    });
-  });
   router.put(
     "/admin/users/:id/role",
     express.json({ limit: "12kb" }),
     async (req, res) => {
       const authorization = signedIn(req, res);
       if (!authorization) return;
-      const { expectedRole, role, reason } = (req.body ?? {}) as Record<
+      const { expectedRole, role } = (req.body ?? {}) as Record<
         string,
         unknown
       >;
@@ -124,10 +111,7 @@ export function accountRoute(
         typeof expectedRole !== "string" ||
         !roles.has(expectedRole) ||
         typeof role !== "string" ||
-        !roles.has(role) ||
-        typeof reason !== "string" ||
-        !reason.trim() ||
-        reason.length > 2000
+        !roles.has(role)
       ) {
         res.status(400).json({ code: "INVALID_REQUEST" });
         return;
@@ -135,7 +119,7 @@ export function accountRoute(
       await relay(res, "/api/admin/users/" + req.params.id + "/role", {
         method: "PUT",
         authorization,
-        body: JSON.stringify({ expectedRole, role, reason: reason.trim() }),
+        body: JSON.stringify({ expectedRole, role }),
         timeoutMs: 10_000,
       });
     },

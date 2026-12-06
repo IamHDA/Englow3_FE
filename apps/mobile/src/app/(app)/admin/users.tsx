@@ -4,15 +4,12 @@ import { Alert, View } from "react-native";
 
 import {
   changeUserRole,
-  roleHistory,
   searchUsers,
   type AdminUser,
-  type RoleChange,
   type UserPage,
   type UserRole,
 } from "@/features/admin/adminApi";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { formatDateTime } from "@/features/shared/labels";
 import { RestError } from "@/lib/rest";
 import {
   AppText,
@@ -30,7 +27,6 @@ import {
   Screen,
   TextField,
 } from "@/ui/components";
-import { usePrompt } from "@/ui/usePrompt";
 import { spacing } from "@/ui/theme";
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -56,11 +52,6 @@ export default function AdminUsersScreen() {
   const [data, setData] = useState<UserPage | null>(null);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [history, setHistory] = useState<{
-    userId: string;
-    items: RoleChange[];
-  } | null>(null);
-  const prompt = usePrompt();
 
   const [reload, setReload] = useState(0);
 
@@ -105,31 +96,20 @@ export default function AdminUsersScreen() {
         ...options.map((value) => ({
           text: ROLE_LABELS[value],
           onPress: () =>
-            void prompt
-              .ask({
-                title: `Đổi thành ${ROLE_LABELS[value]}`,
-                message: "Lý do được lưu vào lịch sử vai trò.",
-                placeholder: "Lý do",
-                confirmLabel: "Đổi",
+            void changeUserRole(user, value)
+              .then(() => {
+                setNotice(
+                  `Đã đổi ${user.displayName} thành ${ROLE_LABELS[value]}.`,
+                );
+                load();
               })
-              .then((reason) => {
-                if (!reason) return;
-                changeUserRole(user, value, reason)
-                  .then(() => {
-                    setNotice(
-                      `Đã đổi ${user.displayName} thành ${ROLE_LABELS[value]}.`,
-                    );
-                    load();
-                  })
-                  .catch((failure) =>
-                    setNotice(
-                      failure instanceof RestError
-                        ? (ROLE_ERRORS[failure.code] ??
-                            "Chưa đổi được vai trò.")
-                        : "Chưa đổi được vai trò.",
-                    ),
-                  );
-              }),
+              .catch((failure) =>
+                setNotice(
+                  failure instanceof RestError
+                    ? (ROLE_ERRORS[failure.code] ?? "Chưa đổi được vai trò.")
+                    : "Chưa đổi được vai trò.",
+                ),
+              ),
         })),
         { text: "Huỷ", style: "cancel" },
       ],
@@ -138,7 +118,6 @@ export default function AdminUsersScreen() {
 
   return (
     <Screen>
-      {prompt.element}
       <Stack.Screen options={{ title: "Người dùng" }} />
       <Notice
         message={notice}
@@ -206,32 +185,7 @@ export default function AdminUsersScreen() {
                     onPress={() => changeRole(user)}
                   />
                 ) : null}
-                <Button
-                  title="Lịch sử"
-                  size="sm"
-                  variant="ghost"
-                  onPress={() =>
-                    void roleHistory(user.id)
-                      .then((items) => setHistory({ userId: user.id, items }))
-                      .catch(() => setNotice("Chưa tải được lịch sử vai trò."))
-                  }
-                />
               </Row>
-              {history?.userId === user.id ? (
-                history.items.length === 0 ? (
-                  <AppText variant="caption" tone="muted">
-                    Chưa từng đổi vai trò.
-                  </AppText>
-                ) : (
-                  history.items.map((change) => (
-                    <AppText key={change.id} variant="caption" tone="muted">
-                      {formatDateTime(change.createdAt)}:{" "}
-                      {ROLE_LABELS[change.previousRole]} →{" "}
-                      {ROLE_LABELS[change.newRole]} ({change.reason})
-                    </AppText>
-                  ))
-                )
-              ) : null}
             </Card>
           ))}
           <Pager

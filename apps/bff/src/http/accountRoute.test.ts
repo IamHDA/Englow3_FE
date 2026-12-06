@@ -93,7 +93,7 @@ describe("account route", () => {
     expect((await call(base, "GET", "/admin/users")).status).toBe(401);
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("forwards expected role and a bounded audit reason", async () => {
+  it("forwards the expected role and the new role", async () => {
     const fetcher = backendAnswering(403, '{"code":"ROLE_CHANGED"}');
     const base = await start(fetcher);
     const response = await call(
@@ -105,7 +105,6 @@ describe("account route", () => {
         body: {
           expectedRole: "LEARNER",
           role: "STAFF",
-          reason: "  Editorial assignment  ",
         },
       },
     );
@@ -114,7 +113,6 @@ describe("account route", () => {
     expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({
       expectedRole: "LEARNER",
       role: "STAFF",
-      reason: "Editorial assignment",
     });
   });
   it("refuses unbounded user searches and unknown roles before contacting the backend", async () => {
@@ -135,7 +133,7 @@ describe("account route", () => {
           "/admin/users/00000000-0000-0000-0000-000000000001/role",
           {
             token: "Bearer admin",
-            body: { expectedRole: "LEARNER", role: "SUPERUSER", reason: "No" },
+            body: { expectedRole: "LEARNER", role: "SUPERUSER" },
           },
         )
       ).status,

@@ -15,14 +15,13 @@ it("sends the expected role and CSRF header with a role change", async () => {
       new Response(JSON.stringify({ ...user, role: "STAFF" }), { status: 200 }),
     );
   vi.stubGlobal("fetch", fetcher);
-  await changeUserRole(user, "STAFF", "Assign editor");
+  await changeUserRole(user, "STAFF");
   const options = fetcher.mock.calls[0][1];
   expect(options.headers[CSRF_HEADER]).toBe(CSRF_VALUE);
   expect(options.credentials).toBe("same-origin");
   expect(JSON.parse(options.body)).toEqual({
     expectedRole: "LEARNER",
     role: "STAFF",
-    reason: "Assign editor",
   });
 });
 it("retains the stale-update code so the UI can request a reload", async () => {
@@ -34,7 +33,7 @@ it("retains the stale-update code so the UI can request a reload", async () => {
         new Response('{"code":"USER_ROLE_CHANGED"}', { status: 409 }),
       ),
   );
-  await expect(changeUserRole(user, "STAFF", "Assign editor")).rejects.toEqual(
+  await expect(changeUserRole(user, "STAFF")).rejects.toEqual(
     new UserAdminError("USER_ROLE_CHANGED"),
   );
 });

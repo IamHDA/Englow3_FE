@@ -15,15 +15,6 @@ export type UserPage = {
   totalPages: number;
   totalItems: number;
 };
-export type RoleChange = {
-  id: string;
-  actorId: string | null;
-  previousRole: UserRole;
-  newRole: UserRole;
-  reason: string;
-  createdAt: string;
-};
-
 export function searchUsers(term: string, role: string, page: number) {
   const query = new URLSearchParams({ term, page: String(page), size: "20" });
   if (role) query.set("role", role);
@@ -31,21 +22,11 @@ export function searchUsers(term: string, role: string, page: number) {
 }
 
 /** `expectedRole` guards against two administrators changing the same person at once. */
-export function changeUserRole(
-  user: AdminUser,
-  role: UserRole,
-  reason: string,
-) {
+export function changeUserRole(user: AdminUser, role: UserRole) {
   return rest<AdminUser>(`/admin/users/${encodeURIComponent(user.id)}/role`, {
     method: "PUT",
-    body: { expectedRole: user.role, role, reason },
+    body: { expectedRole: user.role, role },
   });
-}
-
-export function roleHistory(id: string) {
-  return rest<RoleChange[]>(
-    `/admin/users/${encodeURIComponent(id)}/role-history`,
-  );
 }
 
 export type ScoreConversion = {

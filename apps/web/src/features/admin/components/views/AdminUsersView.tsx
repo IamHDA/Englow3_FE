@@ -11,7 +11,6 @@ import {
   Stack,
   Table,
   Text,
-  Textarea,
   TextInput,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
@@ -22,59 +21,12 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
 import {
   searchUsers,
   changeUserRole,
-  roleHistory,
   UserAdminError,
   type UserPage,
   type AdminUser,
   type UserRole,
-  type RoleChange,
 } from "../../api/users";
 
-function RoleHistory({ id, isVi }: { id: string; isVi: boolean }) {
-  const [state, setState] = useState<{
-    entries?: RoleChange[];
-    failed?: boolean;
-  }>({});
-  useEffect(() => {
-    const abort = new AbortController();
-    void roleHistory(id, abort.signal)
-      .then((entries) => {
-        if (!abort.signal.aborted) setState({ entries });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setState({ failed: true });
-      });
-    return () => abort.abort();
-  }, [id]);
-  if (state.failed)
-    return (
-      <Text c="red" role="alert">
-        {isVi ? "Không tải được lịch sử." : "Could not load history."}
-      </Text>
-    );
-  if (!state.entries) return <Skeleton height={40} />;
-  return (
-    <Stack gap="xs">
-      {state.entries.length === 0 ? (
-        <Text size="sm">
-          {isVi ? "Chưa có thay đổi được ghi nhận." : "No recorded changes."}
-        </Text>
-      ) : (
-        state.entries.map((e) => (
-          <div key={e.id}>
-            <Text size="sm">
-              {e.previousRole} → {e.newRole} ·{" "}
-              {new Date(e.createdAt).toLocaleString(isVi ? "vi-VN" : "en-GB")}
-            </Text>
-            <Text size="sm" c="dimmed">
-              {e.reason}
-            </Text>
-          </div>
-        ))
-      )}
-    </Stack>
-  );
-}
 export function AdminUsersView() {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
@@ -91,7 +43,6 @@ export function AdminUsersView() {
   }>({ key: "" });
   const [selected, setSelected] = useState<AdminUser | null>(null);
   const [nextRole, setNextRole] = useState<UserRole>("LEARNER");
-  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -116,7 +67,7 @@ export function AdminUsersView() {
     setBusy(true);
     setError(null);
     try {
-      await changeUserRole(selected, nextRole, reason.trim());
+      await changeUserRole(selected, nextRole);
       setSelected(null);
       setRevision((v) => v + 1);
     } catch (failure) {
@@ -219,11 +170,10 @@ export function AdminUsersView() {
                           onClick={() => {
                             setSelected(user);
                             setNextRole(user.role);
-                            setReason("");
                             setError(null);
                           }}
                         >
-                          {tr("Quyền / lịch sử", "Role / history")}
+                          {tr("Đổi quyền", "Change role")}
                         </Button>
                       </Table.Td>
                     </Table.Tr>
@@ -257,8 +207,8 @@ export function AdminUsersView() {
             <Stack>
               <Alert>
                 {tr(
-                  "Thay đổi được ghi lịch sử. Quyền quản trị cũ bị chặn ngay tại backend; người dùng cần đăng nhập lại để nhận quyền mới.",
-                  "Changes are audited. Old privileged access is blocked by the backend immediately; the user must sign in again to receive the new role.",
+                  "Quyền quản trị cũ bị chặn ngay tại backend; người dùng cần đăng nhập lại để nhận quyền mới.",
+                  "Old privileged access is blocked by the backend immediately; the user must sign in again to receive the new role.",
                 )}
               </Alert>
               <Select
@@ -269,13 +219,6 @@ export function AdminUsersView() {
                 allowDeselect={false}
                 disabled={busy}
               />
-              <Textarea
-                label={tr("Lý do", "Reason")}
-                maxLength={2000}
-                value={reason}
-                onChange={(e) => setReason(e.currentTarget.value)}
-                disabled={busy}
-              />
               {error && (
                 <Alert color="orange" role="alert">
                   {error}
@@ -283,13 +226,11 @@ export function AdminUsersView() {
               )}
               <Button
                 loading={busy}
-                disabled={!reason.trim() || nextRole === selected.role}
+                disabled={nextRole === selected.role}
                 onClick={() => void save()}
               >
                 {tr("Lưu thay đổi quyền", "Save role change")}
               </Button>
-              <Text fw={600}>{tr("Lịch sử gần nhất", "Recent history")}</Text>
-              <RoleHistory key={selected.id} id={selected.id} isVi={isVi} />
             </Stack>
           )}
         </Modal>

@@ -2420,22 +2420,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/users/{id}/role-history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["history_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/tutor/staff": {
         parameters: {
             query?: never;
@@ -3075,7 +3059,6 @@ export interface components {
             expectedRole: "LEARNER" | "ADMIN" | "STAFF";
             /** @enum {string} */
             role: "LEARNER" | "ADMIN" | "STAFF";
-            reason: string;
         };
         "com.englow3.user.dto.response.AdminUserResponse": {
             /** Format: uuid */
@@ -5010,19 +4993,6 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
-        };
-        "com.englow3.user.dto.response.UserRoleChangeResponse": {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            actorId: string;
-            /** @enum {string} */
-            previousRole: "LEARNER" | "ADMIN" | "STAFF";
-            /** @enum {string} */
-            newRole: "LEARNER" | "ADMIN" | "STAFF";
-            reason: string;
-            /** Format: date-time */
-            createdAt: string;
         };
         "com.englow3.user.api.UserDirectory.StaffMember": {
             /** Format: uuid */
@@ -18981,82 +18951,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.user.dto.response.AdminUserResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    history_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.user.dto.response.UserRoleChangeResponse"][];
                 };
             };
             /** @description Invalid request */

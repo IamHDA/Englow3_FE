@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { roleHistory, searchUsers } from "@/features/admin/api/users";
+import { searchUsers } from "@/features/admin/api/users";
 import { scoreConversions } from "@/features/exam/api/scoreConversions";
 import { refuseCrossSite } from "./csrf";
 
@@ -7,7 +7,6 @@ afterEach(() => vi.unstubAllGlobals());
 
 it.each([
   ["user search", (signal: AbortSignal) => searchUsers("", "", 0, signal)],
-  ["role history", (signal: AbortSignal) => roleHistory("user-id", signal)],
   ["score conversions", scoreConversions],
 ] as const)(
   "allows the %s client through the web proxy security check",

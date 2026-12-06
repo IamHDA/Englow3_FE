@@ -12,14 +12,6 @@ export type UserPage = {
   totalPages: number;
   totalItems: number;
 };
-export type RoleChange = {
-  id: string;
-  actorId: string | null;
-  previousRole: UserRole;
-  newRole: UserRole;
-  reason: string;
-  createdAt: string;
-};
 const base = "/api/bff/rest/admin/users";
 export class UserAdminError extends Error {
   constructor(readonly code: string) {
@@ -51,11 +43,7 @@ export async function searchUsers(
     }),
   );
 }
-export async function changeUserRole(
-  user: AdminUser,
-  role: UserRole,
-  reason: string,
-) {
+export async function changeUserRole(user: AdminUser, role: UserRole) {
   return read<AdminUser>(
     await fetch(`${base}/${encodeURIComponent(user.id)}/role`, {
       method: "PUT",
@@ -65,17 +53,7 @@ export async function changeUserRole(
         "content-type": "application/json",
         [CSRF_HEADER]: CSRF_VALUE,
       },
-      body: JSON.stringify({ expectedRole: user.role, role, reason }),
-    }),
-  );
-}
-export async function roleHistory(id: string, signal: AbortSignal) {
-  return read<RoleChange[]>(
-    await fetch(`${base}/${encodeURIComponent(id)}/role-history`, {
-      headers: { [CSRF_HEADER]: CSRF_VALUE },
-      signal,
-      cache: "no-store",
-      credentials: "same-origin",
+      body: JSON.stringify({ expectedRole: user.role, role }),
     }),
   );
 }
