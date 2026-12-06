@@ -3334,6 +3334,7 @@ export type LearningPurposesQuery = {
 export type OnboardingStateFieldsFragment = {
   step: Types.OnboardingStep;
   learningPurposeIds: Array<number>;
+  primaryPurposeId: number | null;
   certificateLearner: boolean;
   targetCertificateType: string | null;
   currentLevel: Types.CefrLevel | null;
@@ -3347,12 +3348,14 @@ export type OnboardingStateFieldsFragment = {
 
 export type SelectLearningPurposesMutationVariables = Exact<{
   purposeIds: Array<number> | number;
+  primaryPurposeId?: number | null | undefined;
 }>;
 
 export type SelectLearningPurposesMutation = {
   selectLearningPurposes: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3373,6 +3376,7 @@ export type SetCertificateTargetMutation = {
   setCertificateTarget: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3393,6 +3397,7 @@ export type SetCurrentLevelMutation = {
   setCurrentLevel: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3413,6 +3418,7 @@ export type SetLearningGoalMutation = {
   setLearningGoal: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3433,6 +3439,7 @@ export type SelectTargetSkillsMutation = {
   selectTargetSkills: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3453,6 +3460,7 @@ export type CompleteOnboardingMutation = {
   completeOnboarding: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -4363,6 +4371,7 @@ export const OnboardingStateFieldsFragmentDoc = gql`
   fragment OnboardingStateFields on OnboardingState {
     step
     learningPurposeIds
+    primaryPurposeId
     certificateLearner
     targetCertificateType
     currentLevel
@@ -14550,8 +14559,14 @@ export type LearningPurposesQueryResult = ApolloReactCommon.QueryResult<
   LearningPurposesQueryVariables
 >;
 export const SelectLearningPurposesDocument = gql`
-  mutation SelectLearningPurposes($purposeIds: [Int!]!) {
-    selectLearningPurposes(purposeIds: $purposeIds) {
+  mutation SelectLearningPurposes(
+    $purposeIds: [Int!]!
+    $primaryPurposeId: Int
+  ) {
+    selectLearningPurposes(
+      purposeIds: $purposeIds
+      primaryPurposeId: $primaryPurposeId
+    ) {
       ...OnboardingStateFields
     }
   }
@@ -14578,6 +14593,7 @@ export type SelectLearningPurposesMutationFn = (
  * const [selectLearningPurposesMutation, { data, loading, error }] = useSelectLearningPurposesMutation({
  *   variables: {
  *      purposeIds: // value for 'purposeIds'
+ *      primaryPurposeId: // value for 'primaryPurposeId'
  *   },
  * });
  */

@@ -2804,6 +2804,8 @@ export interface components {
             /** @enum {string} */
             step: "LEARNING_PURPOSES" | "CERTIFICATE_TARGET" | "CURRENT_LEVEL" | "LEARNING_GOAL" | "TARGET_SKILLS" | "COMPLETED";
             learningPurposeIds: number[];
+            /** Format: int32 */
+            primaryPurposeId: number | null;
             certificateLearner: boolean;
             /** @enum {string|null} */
             targetCertificateType: "IELTS" | "TOEIC" | null;
@@ -2822,6 +2824,11 @@ export interface components {
         };
         "com.englow3.user.dto.request.SelectLearningPurposesRequest": {
             purposeIds: number[];
+            /**
+             * Format: int32
+             * @description The purpose that comes first; required when more than one is chosen
+             */
+            primaryPurposeId?: number | null;
         };
         "com.englow3.user.dto.request.SetLearningGoalRequest": {
             /** @enum {string} */
@@ -3229,6 +3236,11 @@ export interface components {
             passScore?: number;
             /** Format: int32 */
             submissionWindowSeconds?: number;
+            /**
+             * @description The learners a LEVEL_CHECK paper is written for; null is the general paper
+             * @enum {string|null}
+             */
+            learningPurpose?: "COMMUNICATION" | "WORK" | "STUDY_ABROAD" | "SCHOOL" | "TRAVEL" | null;
         };
         "com.englow3.exam.dto.request.SaveAuthoringRequest": {
             /** Format: int64 */
@@ -3347,6 +3359,8 @@ export interface components {
             passScore: number;
             /** Format: int32 */
             submissionWindowSeconds: number;
+            /** @enum {string} */
+            learningPurpose: "COMMUNICATION" | "WORK" | "STUDY_ABROAD" | "SCHOOL" | "TRAVEL";
         };
         "com.englow3.exam.dto.command.UpdateExamContentCommand": {
             /** Format: uuid */
@@ -4094,6 +4108,11 @@ export interface components {
              * @description Seconds a learner has, from starting, to hand in every section; null is a single sitting
              */
             submissionWindowSeconds: number | null;
+            /**
+             * @description The learners a LEVEL_CHECK paper is written for; null is the general paper
+             * @enum {string|null}
+             */
+            learningPurpose: "COMMUNICATION" | "WORK" | "STUDY_ABROAD" | "SCHOOL" | "TRAVEL" | null;
         };
         "com.englow3.exam.dto.request.RejectExamRequest": {
             note: string;

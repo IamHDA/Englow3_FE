@@ -36,6 +36,11 @@ export const onboardingTypeDefs = /* GraphQL */ `
     """
     step: OnboardingStep!
     learningPurposeIds: [Int!]!
+    """
+    The purpose that comes first; it decides which level-check paper the
+    learner sits. Null before any purpose is chosen.
+    """
+    primaryPurposeId: Int
     certificateLearner: Boolean!
     targetCertificateType: String
     currentLevel: CefrLevel
@@ -93,8 +98,14 @@ export const onboardingTypeDefs = /* GraphQL */ `
     backend's decision: a learner who picked the certificate purpose goes to
     CERTIFICATE_TARGET, everyone else skips straight to CURRENT_LEVEL. Read the
     new step from the result's step rather than assuming either branch.
+
+    primaryPurposeId is required when more than one purpose is chosen
+    (PRIMARY_PURPOSE_REQUIRED) and must be one of them.
     """
-    selectLearningPurposes(purposeIds: [Int!]!): OnboardingState!
+    selectLearningPurposes(
+      purposeIds: [Int!]!
+      primaryPurposeId: Int
+    ): OnboardingState!
 
     """
     Only valid for a certificate learner - the backend answers

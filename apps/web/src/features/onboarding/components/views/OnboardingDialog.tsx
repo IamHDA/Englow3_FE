@@ -28,6 +28,7 @@ import { OnboardingStep, TargetCertificate } from "@/lib/graphql/generated";
 import { useLearningPurposesQuery } from "@/lib/graphql/generated/hooks";
 
 import classes from "./OnboardingDialog.module.css";
+import type { PurposeSelection } from "@/features/onboarding/purposeSelection";
 
 type StepActions = ReturnType<typeof useOnboardingActions>;
 type OnboardingState = NonNullable<AccountProfile>["onboardingState"];
@@ -129,7 +130,7 @@ function renderOnboardingStep(
 type LearningPurposeStepContentProps = {
   pending: boolean;
   errorMessage: string | null;
-  onContinue: (purposeIds: number[]) => void;
+  onContinue: (selection: PurposeSelection) => void;
 };
 
 function LearningPurposeStepContent({

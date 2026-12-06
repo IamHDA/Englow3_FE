@@ -10,6 +10,10 @@ import {
   SKILL_LABELS,
 } from "@/features/shared/labels";
 import { pickIeltsMockPaper } from "@/features/onboarding/ieltsMockPaper";
+import {
+  purposeSelection,
+  type PurposeSelection,
+} from "@/features/onboarding/purposeSelection";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
 import {
   CefrLevel,
@@ -204,8 +208,8 @@ export default function OnboardingScreen() {
       {step === OnboardingStep.LEARNING_PURPOSES ? (
         <PurposesStep
           pending={pending}
-          onContinue={(purposeIds) =>
-            run(() => selectPurposes({ variables: { purposeIds } }))
+          onContinue={(selection) =>
+            run(() => selectPurposes({ variables: selection }))
           }
         />
       ) : null}
@@ -291,10 +295,15 @@ function PurposesStep({
   onContinue,
 }: {
   pending: boolean;
-  onContinue: (ids: number[]) => void;
+  onContinue: (selection: PurposeSelection) => void;
 }) {
   const purposes = useLearningPurposesQuery();
   const [selected, setSelected] = useState<number[]>([]);
+  const [primaryId, setPrimaryId] = useState<number | null>(null);
+  const selection = purposeSelection(selected, primaryId);
+  const chosen = (purposes.data?.learningPurposes ?? []).filter((purpose) =>
+    selected.includes(purpose.id),
+  );
   return (
     <>
       <StepTitle
@@ -324,12 +333,28 @@ function PurposesStep({
           ))
         }
       </QueryView>
+      {chosen.length > 1 ? (
+        <View style={{ marginTop: spacing.lg }}>
+          <StepTitle
+            title="Mục đích nào quan trọng nhất?"
+            subtitle="Lộ trình và bài kiểm tra trình độ sẽ ưu tiên mục đích này."
+          />
+          {chosen.map((purpose) => (
+            <Choice
+              key={purpose.id}
+              label={purpose.displayName}
+              selected={primaryId === purpose.id}
+              onPress={() => setPrimaryId(purpose.id)}
+            />
+          ))}
+        </View>
+      ) : null}
       <Spacer />
       <Button
         title="Tiếp tục"
         loading={pending}
-        disabled={selected.length === 0}
-        onPress={() => onContinue(selected)}
+        disabled={selection === null}
+        onPress={() => selection && onContinue(selection)}
       />
     </>
   );

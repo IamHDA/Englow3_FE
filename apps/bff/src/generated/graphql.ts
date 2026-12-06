@@ -745,6 +745,11 @@ export type Exam = {
   durationSeconds: Scalars['Int']['output'];
   examType: ExamType;
   id: Scalars['ID']['output'];
+  /**
+   * The learners a LEVEL_CHECK paper is written for, by their primary purpose.
+   * Null is the general paper, and always null on other types.
+   */
+  learningPurpose?: Maybe<ExamPurpose>;
   maxRawScore: Scalars['Float']['output'];
   passScore?: Maybe<Scalars['Float']['output']>;
   publishedAt?: Maybe<Scalars['DateTime']['output']>;
@@ -927,6 +932,13 @@ export type ExamPaper = {
    */
   versionNumber?: Maybe<Scalars['Int']['output']>;
 };
+
+export type ExamPurpose =
+  | 'COMMUNICATION'
+  | 'SCHOOL'
+  | 'STUDY_ABROAD'
+  | 'TRAVEL'
+  | 'WORK';
 
 export type ExamQuestion = {
   __typename?: 'ExamQuestion';
@@ -1606,6 +1618,9 @@ export type Mutation = {
    * backend's decision: a learner who picked the certificate purpose goes to
    * CERTIFICATE_TARGET, everyone else skips straight to CURRENT_LEVEL. Read the
    * new step from the result's step rather than assuming either branch.
+   *
+   * primaryPurposeId is required when more than one purpose is chosen
+   * (PRIMARY_PURPOSE_REQUIRED) and must be one of them.
    */
   selectLearningPurposes: OnboardingState;
   /**
@@ -1947,6 +1962,7 @@ export type MutationSaveExamDraftArgs = {
 
 
 export type MutationSelectLearningPurposesArgs = {
+  primaryPurposeId?: InputMaybe<Scalars['Int']['input']>;
   purposeIds: Array<Scalars['Int']['input']>;
 };
 
@@ -2116,6 +2132,11 @@ export type OnboardingState = {
    * learner chose their level themselves or has not taken the test.
    */
   placementAttemptId?: Maybe<Scalars['ID']['output']>;
+  /**
+   * The purpose that comes first; it decides which level-check paper the
+   * learner sits. Null before any purpose is chosen.
+   */
+  primaryPurposeId?: Maybe<Scalars['Int']['output']>;
   /**
    * The step after this write. Every onboarding write answers with it, so the
    * client can move to the next screen without reading Me again.
@@ -3410,6 +3431,7 @@ export type ResolversTypes = ResolversObject<{
   ExamOutlineSection: ResolverTypeWrapper<ExamOutlineSection>;
   ExamPage: ResolverTypeWrapper<ExamPage>;
   ExamPaper: ResolverTypeWrapper<ExamPaper>;
+  ExamPurpose: ExamPurpose;
   ExamQuestion: ResolverTypeWrapper<ExamQuestion>;
   ExamQuestionSet: ResolverTypeWrapper<ExamQuestionSet>;
   ExamQuestionType: ExamQuestionType;
@@ -4065,6 +4087,7 @@ export type ExamResolvers<ContextType = GraphQLContext, ParentType extends Resol
   durationSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   examType?: Resolver<ResolversTypes['ExamType'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  learningPurpose?: Resolver<Maybe<ResolversTypes['ExamPurpose']>, ParentType, ContextType>;
   maxRawScore?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   passScore?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   publishedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -4552,6 +4575,7 @@ export type OnboardingStateResolvers<ContextType = GraphQLContext, ParentType ex
   dailyStudyMinutes?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   learningPurposeIds?: Resolver<Array<ResolversTypes['Int']>, ParentType, ContextType>;
   placementAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  primaryPurposeId?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   step?: Resolver<ResolversTypes['OnboardingStep'], ParentType, ContextType>;
   targetCertificateType?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   targetDate?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;

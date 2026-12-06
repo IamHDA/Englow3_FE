@@ -1,6 +1,7 @@
 fragment OnboardingStateFields on OnboardingState {
   step
   learningPurposeIds
+  primaryPurposeId
   certificateLearner
   targetCertificateType
   currentLevel
@@ -12,8 +13,11 @@ fragment OnboardingStateFields on OnboardingState {
   placementAttemptId
 }
 
-mutation SelectLearningPurposes($purposeIds: [Int!]!) {
-  selectLearningPurposes(purposeIds: $purposeIds) {
+mutation SelectLearningPurposes($purposeIds: [Int!]!, $primaryPurposeId: Int) {
+  selectLearningPurposes(
+    purposeIds: $purposeIds
+    primaryPurposeId: $primaryPurposeId
+  ) {
     ...OnboardingStateFields
   }
 }

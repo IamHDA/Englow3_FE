@@ -3331,6 +3331,7 @@ export type LearningPurposesQuery = {
 export type OnboardingStateFieldsFragment = {
   step: Types.OnboardingStep;
   learningPurposeIds: Array<number>;
+  primaryPurposeId: number | null;
   certificateLearner: boolean;
   targetCertificateType: string | null;
   currentLevel: Types.CefrLevel | null;
@@ -3344,12 +3345,14 @@ export type OnboardingStateFieldsFragment = {
 
 export type SelectLearningPurposesMutationVariables = Exact<{
   purposeIds: Array<number> | number;
+  primaryPurposeId?: number | null | undefined;
 }>;
 
 export type SelectLearningPurposesMutation = {
   selectLearningPurposes: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3370,6 +3373,7 @@ export type SetCertificateTargetMutation = {
   setCertificateTarget: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3390,6 +3394,7 @@ export type SetCurrentLevelMutation = {
   setCurrentLevel: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3410,6 +3415,7 @@ export type SetLearningGoalMutation = {
   setLearningGoal: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3430,6 +3436,7 @@ export type SelectTargetSkillsMutation = {
   selectTargetSkills: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -3450,6 +3457,7 @@ export type CompleteOnboardingMutation = {
   completeOnboarding: {
     step: Types.OnboardingStep;
     learningPurposeIds: Array<number>;
+    primaryPurposeId: number | null;
     certificateLearner: boolean;
     targetCertificateType: string | null;
     currentLevel: Types.CefrLevel | null;
@@ -5152,6 +5160,7 @@ export const OnboardingStateFieldsFragmentDoc = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },
@@ -18582,6 +18591,14 @@ export const SelectLearningPurposesDocument = {
             },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "primaryPurposeId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -18596,6 +18613,14 @@ export const SelectLearningPurposesDocument = {
                 value: {
                   kind: "Variable",
                   name: { kind: "Name", value: "purposeIds" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "primaryPurposeId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "primaryPurposeId" },
                 },
               },
             ],
@@ -18627,6 +18652,7 @@ export const SelectLearningPurposesDocument = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },
@@ -18720,6 +18746,7 @@ export const SetCertificateTargetDocument = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },
@@ -18813,6 +18840,7 @@ export const SetCurrentLevelDocument = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },
@@ -18906,6 +18934,7 @@ export const SetLearningGoalDocument = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },
@@ -19005,6 +19034,7 @@ export const SelectTargetSkillsDocument = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },
@@ -19072,6 +19102,7 @@ export const CompleteOnboardingDocument = {
             kind: "Field",
             name: { kind: "Name", value: "learningPurposeIds" },
           },
+          { kind: "Field", name: { kind: "Name", value: "primaryPurposeId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "certificateLearner" },

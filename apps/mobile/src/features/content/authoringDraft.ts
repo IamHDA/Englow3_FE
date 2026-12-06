@@ -121,6 +121,7 @@ const metadata = z
     maxRawScore: z.number().optional(),
     passScore: z.number().nullable().optional(),
     submissionWindowSeconds: z.number().nullable().optional(),
+    learningPurpose: text,
   })
   .passthrough();
 const document = z

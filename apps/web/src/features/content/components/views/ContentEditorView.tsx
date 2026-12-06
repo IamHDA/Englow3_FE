@@ -42,6 +42,19 @@ import {
 } from "../../examDocument";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
+/** The purposes a level-check paper can be written for, as the backend's ExamPurpose. */
+const LEVEL_CHECK_PURPOSES = [
+  { value: "WORK", vi: "Công việc", en: "Work" },
+  {
+    value: "COMMUNICATION",
+    vi: "Giao tiếp hằng ngày",
+    en: "Everyday communication",
+  },
+  { value: "TRAVEL", vi: "Du lịch", en: "Travel" },
+  { value: "STUDY_ABROAD", vi: "Du học", en: "Study abroad" },
+  { value: "SCHOOL", vi: "Học tốt trên trường", en: "School" },
+];
+
 const names: Record<AuthoringKind, [string, string]> = {
   FLASHCARD_SET: ["Bộ từ vựng", "Vocabulary set"],
   DICTATION_LESSON: ["Bài nghe chép chính tả", "Dictation lesson"],
@@ -79,6 +92,7 @@ function initialDocument(kind: AuthoringKind): AuthoringDocument {
     maxRawScore: 1,
     passScore: null,
     submissionWindowSeconds: null,
+    learningPurpose: null,
   };
   return {
     version: 0,
@@ -568,7 +582,20 @@ function Editor({
                           value={doc.metadata.examType}
                           disabled={disabled}
                           allowDeselect={false}
-                          onChange={(v) => meta("examType", v ?? "MOCK")}
+                          onChange={(v) =>
+                            draft.setValue((d) => ({
+                              ...d,
+                              metadata: {
+                                ...d.metadata,
+                                examType: v ?? "MOCK",
+                                // Only a level check is chosen by purpose.
+                                learningPurpose:
+                                  v === "LEVEL_CHECK"
+                                    ? (d.metadata.learningPurpose ?? null)
+                                    : null,
+                              },
+                            }))
+                          }
                         />
                         {/* In minutes, as a paper's time is thought of (92, not
                             5520); stored in seconds as the backend keeps it. */}
@@ -595,6 +622,24 @@ function Editor({
                           }
                         />
                       </Group>
+                      {doc.metadata.examType === "LEVEL_CHECK" && (
+                        <Select
+                          label={t("Dành cho mục đích học", "Learning purpose")}
+                          description={t(
+                            "Người học có mục đích chính này sẽ được ưu tiên đề này. Để trống là đề chung.",
+                            "Learners whose main goal is this get this paper first. Leave empty for the general paper.",
+                          )}
+                          placeholder={t("Đề chung", "General paper")}
+                          data={LEVEL_CHECK_PURPOSES.map((purpose) => ({
+                            value: purpose.value,
+                            label: t(purpose.vi, purpose.en),
+                          }))}
+                          clearable
+                          value={doc.metadata.learningPurpose ?? null}
+                          disabled={disabled}
+                          onChange={(v) => meta("learningPurpose", v)}
+                        />
+                      )}
                       <Group grow>
                         <Select
                           label={t(

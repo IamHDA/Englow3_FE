@@ -55,6 +55,16 @@ import { validateAuthoring } from "./validation";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
+/** The purposes a level-check paper can be written for (the backend's ExamPurpose); null is the general paper. */
+const LEVEL_CHECK_PURPOSES: [string | null, string][] = [
+  [null, "Đề chung"],
+  ["WORK", "Công việc"],
+  ["COMMUNICATION", "Giao tiếp hằng ngày"],
+  ["TRAVEL", "Du lịch"],
+  ["STUDY_ABROAD", "Du học"],
+  ["SCHOOL", "Học tốt trên trường"],
+];
+
 /**
  * Writes or reviews one piece of learning content - a vocabulary set,
  * dictation lesson or exam - as the web's
@@ -675,10 +685,39 @@ function MetadataForm({
                 key={value}
                 label={label ?? ""}
                 selected={m.examType === value}
-                onPress={() => !disabled && meta("examType", value)}
+                onPress={() =>
+                  !disabled &&
+                  update((current) => ({
+                    ...current,
+                    metadata: {
+                      ...current.metadata,
+                      examType: value,
+                      // Only a level check is chosen by purpose.
+                      learningPurpose:
+                        value === "LEVEL_CHECK"
+                          ? (current.metadata.learningPurpose ?? null)
+                          : null,
+                    },
+                  }))
+                }
               />
             ))}
           </ChipRow>
+          {m.examType === "LEVEL_CHECK" ? (
+            <>
+              <AppText variant="label">Dành cho mục đích học</AppText>
+              <ChipRow>
+                {LEVEL_CHECK_PURPOSES.map(([value, label]) => (
+                  <Chip
+                    key={value ?? "general"}
+                    label={label}
+                    selected={(m.learningPurpose ?? null) === value}
+                    onPress={() => !disabled && meta("learningPurpose", value)}
+                  />
+                ))}
+              </ChipRow>
+            </>
+          ) : null}
           {numberField("durationSeconds", "Thời gian làm bài (giây)")}
           <AppText variant="label">Chứng chỉ (tùy chọn)</AppText>
           <ChipRow>

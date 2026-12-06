@@ -14,6 +14,8 @@ export type Metadata = {
   passScore?: number | null;
   /** Seconds to hand in every section; null is a single sitting. */
   submissionWindowSeconds?: number | null;
+  /** The learners a LEVEL_CHECK paper is written for; null is the general paper. */
+  learningPurpose?: string | null;
 };
 export type Option = {
   label: string;

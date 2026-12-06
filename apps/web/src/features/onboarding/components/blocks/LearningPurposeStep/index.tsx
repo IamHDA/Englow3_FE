@@ -2,10 +2,14 @@
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
-import { Box, SimpleGrid } from "@mantine/core";
+import { Box, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 
 import { LEARNING_PURPOSE_COPY } from "@/features/onboarding/constants/onboardingSteps";
+import {
+  purposeSelection,
+  type PurposeSelection,
+} from "@/features/onboarding/purposeSelection";
 
 import { OnboardingChoiceTile } from "../../parts/OnboardingChoiceTile";
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
@@ -21,7 +25,7 @@ type LearningPurposeStepProps = {
   purposes: LearningPurpose[];
   pending: boolean;
   errorMessage: string | null;
-  onContinue: (purposeIds: number[]) => void;
+  onContinue: (selection: PurposeSelection) => void;
 };
 
 export function LearningPurposeStep({
@@ -36,6 +40,10 @@ export function LearningPurposeStep({
   // Backend lưu `learningPurposeIds` là mảng nên chọn được nhiều. State cục bộ
   // của bước này, không đưa lên global.
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [primaryId, setPrimaryId] = useState<number | null>(null);
+
+  const chosen = purposes.filter((purpose) => selectedIds.includes(purpose.id));
+  const selection = purposeSelection(selectedIds, primaryId);
 
   function togglePurpose(id: number) {
     setSelectedIds((current) =>
@@ -54,30 +62,62 @@ export function LearningPurposeStep({
         <OnboardingStepFooter
           pending={pending}
           errorMessage={errorMessage}
-          disabled={selectedIds.length === 0}
-          onContinue={() => onContinue(selectedIds)}
+          disabled={selection === null}
+          onContinue={() => selection && onContinue(selection)}
         />
       }
     >
-      <Box
-        role="group"
-        aria-label={tr(
-          "Mục đích học tiếng Anh",
-          "Why you are learning English",
+      <Stack gap={28}>
+        <Box
+          role="group"
+          aria-label={tr(
+            "Mục đích học tiếng Anh",
+            "Why you are learning English",
+          )}
+        >
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={20}>
+            {purposes.map((purpose) => (
+              <OnboardingChoiceTile
+                key={purpose.id}
+                label={purpose.displayName}
+                selected={selectedIds.includes(purpose.id)}
+                disabled={pending}
+                onSelect={() => togglePurpose(purpose.id)}
+              />
+            ))}
+          </SimpleGrid>
+        </Box>
+
+        {chosen.length > 1 && (
+          <Stack gap={12}>
+            <Text fw={600}>
+              {tr("Mục đích nào quan trọng nhất?", "Which goal matters most?")}
+            </Text>
+            <Text size="sm" c="dimmed">
+              {tr(
+                "Lộ trình và bài kiểm tra trình độ sẽ ưu tiên mục đích này.",
+                "Your roadmap and level check put this goal first.",
+              )}
+            </Text>
+            <SimpleGrid
+              role="group"
+              aria-label={tr("Mục đích chính", "Main goal")}
+              cols={{ base: 1, sm: 2 }}
+              spacing={12}
+            >
+              {chosen.map((purpose) => (
+                <OnboardingChoiceTile
+                  key={purpose.id}
+                  label={purpose.displayName}
+                  selected={primaryId === purpose.id}
+                  disabled={pending}
+                  onSelect={() => setPrimaryId(purpose.id)}
+                />
+              ))}
+            </SimpleGrid>
+          </Stack>
         )}
-      >
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={20}>
-          {purposes.map((purpose) => (
-            <OnboardingChoiceTile
-              key={purpose.id}
-              label={purpose.displayName}
-              selected={selectedIds.includes(purpose.id)}
-              disabled={pending}
-              onSelect={() => togglePurpose(purpose.id)}
-            />
-          ))}
-        </SimpleGrid>
-      </Box>
+      </Stack>
     </OnboardingStepShell>
   );
 }

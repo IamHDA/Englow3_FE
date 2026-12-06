@@ -57,6 +57,7 @@ export function initialDocument(kind: AuthoringKind): AuthoringDocument {
     maxRawScore: 1,
     passScore: null,
     submissionWindowSeconds: null,
+    learningPurpose: null,
   };
   return {
     version: 0,

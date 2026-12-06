@@ -77,3 +77,34 @@ describe("Query.learningPurposes", () => {
     expect(getLearningPurposes).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Mutation.selectLearningPurposes", () => {
+  it("passes the purpose that comes first, and null when it was left out", async () => {
+    const selectLearningPurposes = vi
+      .fn()
+      .mockResolvedValue({ step: "CURRENT_LEVEL" });
+    const ctx = makeContext({
+      apis: { onboardingApi: { selectLearningPurposes } },
+    });
+
+    await onboardingResolvers.Mutation.selectLearningPurposes(
+      {},
+      { purposeIds: [2, 3], primaryPurposeId: 3 },
+      ctx,
+    );
+    await onboardingResolvers.Mutation.selectLearningPurposes(
+      {},
+      { purposeIds: [6] },
+      ctx,
+    );
+
+    expect(selectLearningPurposes).toHaveBeenNthCalledWith(1, {
+      purposeIds: [2, 3],
+      primaryPurposeId: 3,
+    });
+    expect(selectLearningPurposes).toHaveBeenNthCalledWith(2, {
+      purposeIds: [6],
+      primaryPurposeId: null,
+    });
+  });
+});

@@ -762,6 +762,11 @@ export type Exam = {
   durationSeconds: Scalars["Int"]["output"];
   examType: ExamType;
   id: Scalars["ID"]["output"];
+  /**
+   * The learners a LEVEL_CHECK paper is written for, by their primary purpose.
+   * Null is the general paper, and always null on other types.
+   */
+  learningPurpose?: Maybe<ExamPurpose>;
   maxRawScore: Scalars["Float"]["output"];
   passScore?: Maybe<Scalars["Float"]["output"]>;
   publishedAt?: Maybe<Scalars["DateTime"]["output"]>;
@@ -946,6 +951,14 @@ export type ExamPaper = {
    */
   versionNumber?: Maybe<Scalars["Int"]["output"]>;
 };
+
+export enum ExamPurpose {
+  COMMUNICATION = "COMMUNICATION",
+  SCHOOL = "SCHOOL",
+  STUDY_ABROAD = "STUDY_ABROAD",
+  TRAVEL = "TRAVEL",
+  WORK = "WORK",
+}
 
 export type ExamQuestion = {
   __typename?: "ExamQuestion";
@@ -1641,6 +1654,9 @@ export type Mutation = {
    * backend's decision: a learner who picked the certificate purpose goes to
    * CERTIFICATE_TARGET, everyone else skips straight to CURRENT_LEVEL. Read the
    * new step from the result's step rather than assuming either branch.
+   *
+   * primaryPurposeId is required when more than one purpose is chosen
+   * (PRIMARY_PURPOSE_REQUIRED) and must be one of them.
    */
   selectLearningPurposes: OnboardingState;
   /**
@@ -1938,6 +1954,7 @@ export type MutationSaveExamDraftArgs = {
 };
 
 export type MutationSelectLearningPurposesArgs = {
+  primaryPurposeId?: InputMaybe<Scalars["Int"]["input"]>;
   purposeIds: Array<Scalars["Int"]["input"]>;
 };
 
@@ -2081,6 +2098,11 @@ export type OnboardingState = {
    * learner chose their level themselves or has not taken the test.
    */
   placementAttemptId?: Maybe<Scalars["ID"]["output"]>;
+  /**
+   * The purpose that comes first; it decides which level-check paper the
+   * learner sits. Null before any purpose is chosen.
+   */
+  primaryPurposeId?: Maybe<Scalars["Int"]["output"]>;
   /**
    * The step after this write. Every onboarding write answers with it, so the
    * client can move to the next screen without reading Me again.

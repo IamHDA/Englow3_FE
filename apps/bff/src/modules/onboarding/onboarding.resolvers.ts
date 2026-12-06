@@ -8,9 +8,12 @@ export const onboardingResolvers = {
     },
   },
   Mutation: {
-    selectLearningPurposes: (_, { purposeIds }, ctx) => {
+    selectLearningPurposes: (_, { purposeIds, primaryPurposeId }, ctx) => {
       ctx.requireToken();
-      return ctx.apis.onboardingApi.selectLearningPurposes({ purposeIds });
+      return ctx.apis.onboardingApi.selectLearningPurposes({
+        purposeIds,
+        primaryPurposeId: primaryPurposeId ?? null,
+      });
     },
     setCertificateTarget: (_, { certificateType }, ctx) => {
       ctx.requireToken();

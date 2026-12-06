@@ -127,6 +127,19 @@ export const examTypeDefs = /* GraphQL */ `
     section cannot be published without one (EXAM_PRODUCTIVE_NEEDS_WINDOW).
     """
     submissionWindowSeconds: Int
+    """
+    The learners a LEVEL_CHECK paper is written for, by their primary purpose.
+    Null is the general paper, and always null on other types.
+    """
+    learningPurpose: ExamPurpose
+  }
+
+  enum ExamPurpose {
+    COMMUNICATION
+    WORK
+    STUDY_ABROAD
+    SCHOOL
+    TRAVEL
   }
 
   type LearnerExamItem {

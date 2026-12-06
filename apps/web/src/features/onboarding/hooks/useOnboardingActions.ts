@@ -39,6 +39,7 @@ import type {
   OnboardingStateFieldsFragment,
   TargetCertificate,
 } from "@/lib/graphql/generated";
+import type { PurposeSelection } from "@/features/onboarding/purposeSelection";
 
 /**
  * Mã miền BFF gửi kèm ở `extensions.backendCode`. Thông báo gốc của Spring đã
@@ -177,11 +178,11 @@ export function useOnboardingActions() {
     startingTest,
     errorMessage,
     submitLearningPurposes: useCallback(
-      (purposeIds: number[]) =>
+      (selection: PurposeSelection) =>
         run(
           async () => {
             const { data } = await selectPurposes({
-              variables: { purposeIds },
+              variables: selection,
             });
             return data?.selectLearningPurposes;
           },
