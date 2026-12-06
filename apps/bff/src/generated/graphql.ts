@@ -1642,10 +1642,11 @@ export type Mutation = {
    */
   setCertificateTarget: OnboardingState;
   /**
-   * Non-null on purpose: the backend accepts a null level only to route the
-   * learner into a placement test or a level-check paper, and neither is offered
-   * yet, so it answers PLACEMENT_NOT_AVAILABLE / LEVEL_CHECK_NOT_AVAILABLE. Offering the field
-   * as nullable here would advertise a path that always fails.
+   * Non-null on purpose: a learner who does not know their level takes the
+   * placement test (certificate learners) or the level check (everyone else)
+   * instead, and its result sets the level and moves onboarding on. The backend
+   * answers a null level with PLACEMENT_NOT_AVAILABLE / LEVEL_CHECK_NOT_AVAILABLE,
+   * so offering the field as nullable here would advertise a path that always fails.
    */
   setCurrentLevel: OnboardingState;
   /** Refuses with ONBOARDING_LEVEL_REQUIRED until the level step is done. */
