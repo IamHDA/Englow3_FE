@@ -36,7 +36,7 @@ const copy = {
       "Bạn sở hữu dữ liệu học của mình: tải về một bản sao hoặc xoá hẳn tài khoản bất cứ lúc nào.",
     export: "Tải dữ liệu của tôi",
     exportHint:
-      "Một tệp JSON gồm hồ sơ, bài thi, bài chấm, thẻ học và hội thoại.",
+      "Một tệp JSON gồm hồ sơ, bài thi, bài chấm, thẻ học và hội thoại với gia sư AI.",
     exporting: "Đang tổng hợp dữ liệu…",
     exported: "Đã tải dữ liệu của bạn",
     exportFailed: "Không tải được dữ liệu. Thử lại sau ít phút.",
@@ -46,12 +46,12 @@ const copy = {
     modalTitle: "Xoá tài khoản vĩnh viễn?",
     willDelete: "Sẽ bị xoá ngay và không thể khôi phục:",
     retained:
-      "Bài đăng, bình luận, tin nhắn đã gửi và ảnh kèm theo vẫn có thể được giữ lại cho người nhận/cộng đồng dưới tên người dùng đã xoá. Hãy xoá hoặc thu hồi nội dung nhạy cảm trước khi tiếp tục.",
+      "Bài đăng, bình luận và ảnh kèm theo vẫn có thể được giữ lại cho cộng đồng dưới tên người dùng đã xoá. Hãy xoá nội dung nhạy cảm trước khi tiếp tục.",
     items: [
       "Hồ sơ, mục tiêu và ảnh đại diện",
       "Kết quả bài thi, bài chấm Writing và Speaking, bản ghi âm",
       "Thẻ ghi nhớ, tiến độ chép chính tả và bài kiểm tra",
-      "Hội thoại với gia sư AI và gói đang dùng (nếu có)",
+      "Hội thoại với gia sư AI",
     ],
     typeEmail: (email: string) => `Nhập ${email} để xác nhận`,
     emailLabel: "Email của tài khoản",
@@ -75,7 +75,7 @@ const copy = {
       "Your learning data is yours: download a copy or delete the account at any time.",
     export: "Download my data",
     exportHint:
-      "One JSON file with your profile, exams, marked work, cards and conversations.",
+      "One JSON file with your profile, exams, marked work, cards and AI tutor conversations.",
     exporting: "Gathering your data…",
     exported: "Your data has been downloaded",
     exportFailed: "Could not download your data. Try again in a few minutes.",
@@ -85,12 +85,12 @@ const copy = {
     modalTitle: "Delete your account permanently?",
     willDelete: "This is deleted at once and cannot be recovered:",
     retained:
-      "Posts, comments, sent messages and attached images may remain for their recipients or the community, shown as a deleted user. Remove or recall sensitive content before continuing.",
+      "Posts, comments and attached images may remain for the community, shown as a deleted user. Remove sensitive content before continuing.",
     items: [
       "Your profile, goals and avatar",
       "Exam results, Writing and Speaking marking, recordings",
       "Flashcards, dictation progress and quizzes",
-      "AI tutor conversations and your current plan, if any",
+      "AI tutor conversations",
     ],
     typeEmail: (email: string) => `Type ${email} to confirm`,
     emailLabel: "Account email",

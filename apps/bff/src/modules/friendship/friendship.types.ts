@@ -47,10 +47,6 @@ export type IncomingRequestCountResponse =
 export type FriendRequestPageResponse =
   paths["/api/friends/requests/incoming"]["get"]["responses"][200]["content"]["application/json"];
 
-// GET /api/friends/blocks
-export type BlockedUserPageResponse =
-  paths["/api/friends/blocks"]["get"]["responses"][200]["content"]["application/json"];
-
 // POST /api/friends/requests answers 201 (new) or 200 (already there, or the
 // other learner's request answered); POST .../{requestId}/accept answers 200.
 // All three carry the same body.

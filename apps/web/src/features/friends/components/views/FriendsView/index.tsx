@@ -20,7 +20,6 @@ import { FriendsLearnersOnly } from "../../blocks/FriendsLearnersOnly";
 import { LearnerSearch } from "../../blocks/LearnerSearch";
 import { RelationshipConfirmModal } from "../../blocks/RelationshipConfirmModal";
 
-import { BlockedPanel } from "./BlockedPanel";
 import { FriendsNav } from "./FriendsNav";
 import { FriendsPanel } from "./FriendsPanel";
 import { RequestsPanel } from "./RequestsPanel";
@@ -34,7 +33,7 @@ type FriendsViewProps = {
 };
 
 /**
- * /friends: a search box and a menu of four lists on the left, the open list
+ * /friends: a search box and a menu of three lists on the left, the open list
  * on the right - or, while something is typed in the box, what it finds. Each
  * list fetches itself when it is the one shown. An account that is not a
  * learner gets a notice and no request at all: the backend refuses every
@@ -100,10 +99,6 @@ export function FriendsView({ initialTab, initialQuery }: FriendsViewProps) {
             pending={actions.pending}
             onAction={actions.perform}
           />
-        );
-      case "blocked":
-        return (
-          <BlockedPanel pending={actions.pending} onAction={actions.perform} />
         );
       default: {
         const unreachable: never = section;

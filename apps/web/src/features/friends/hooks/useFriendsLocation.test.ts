@@ -26,7 +26,7 @@ describe("opening the page", () => {
     expect(result.current.focusSearchOnMount).toBe(false);
   });
 
-  it.each(["friends", "requests", "sent", "blocked"] as const)(
+  it.each(["friends", "requests", "sent"] as const)(
     "opens the %s list from ?tab=%s",
     (tab) => {
       expect(setup({ tab }).result.current.section).toBe(tab);
@@ -53,6 +53,11 @@ describe("opening the page", () => {
     expect(setup({ tab: "wall" }).result.current.section).toBe("friends");
   });
 
+  /** The blocked list is gone; an old link to it opens the friends list. */
+  it("opens the default list for the old ?tab=blocked", () => {
+    expect(setup({ tab: "blocked" }).result.current.section).toBe("friends");
+  });
+
   /** The blog's search dropdown links to /friends?q=<term>. */
   it("opens with the search box filled in from ?q=", () => {
     const { result } = setup({ q: "an" });
@@ -63,14 +68,14 @@ describe("opening the page", () => {
   });
 
   it("keeps the list a search was opened on top of", () => {
-    const { result } = setup({ tab: "blocked", q: "an" });
+    const { result } = setup({ tab: "sent", q: "an" });
 
-    expect(result.current.section).toBe("blocked");
+    expect(result.current.section).toBe("sent");
     expect(result.current.query).toBe("an");
   });
 
   it("takes the first of a parameter given twice", () => {
-    const { result } = setup({ tab: ["sent", "blocked"], q: ["an", "ba"] });
+    const { result } = setup({ tab: ["sent", "requests"], q: ["an", "ba"] });
 
     expect(result.current.section).toBe("sent");
     expect(result.current.query).toBe("an");
@@ -88,8 +93,8 @@ describe("choosing a list", () => {
   });
 
   it("leaves the default list out of the address", () => {
-    open("?tab=blocked");
-    const { result } = setup({ tab: "blocked" });
+    open("?tab=sent");
+    const { result } = setup({ tab: "sent" });
 
     act(() => result.current.selectSection("friends"));
 
@@ -101,10 +106,10 @@ describe("choosing a list", () => {
     open("?tab=requests&q=an");
     const { result } = setup({ tab: "requests", q: "an" });
 
-    act(() => result.current.selectSection("blocked"));
+    act(() => result.current.selectSection("sent"));
 
     expect(result.current.query).toBe("");
-    expect(window.location.search).toBe("?tab=blocked");
+    expect(window.location.search).toBe("?tab=sent");
   });
 
   it("drops the old ?tab=search from the address once a list is chosen", () => {
@@ -169,7 +174,7 @@ describe("the history", () => {
 
     act(() => result.current.setQuery("a"));
     act(() => result.current.setQuery("an"));
-    act(() => result.current.selectSection("blocked"));
+    act(() => result.current.selectSection("sent"));
 
     expect(replace).toHaveBeenCalledTimes(3);
     expect(push).not.toHaveBeenCalled();

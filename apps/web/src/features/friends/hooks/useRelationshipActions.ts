@@ -10,9 +10,7 @@ import {
 } from "@/lib/graphql/generated";
 import {
   useAcceptFriendRequestMutation,
-  useBlockUserMutation,
   useSendFriendRequestMutation,
-  useUnblockUserMutation,
   useUnfriendMutation,
   useWithdrawFriendRequestMutation,
 } from "@/lib/graphql/generated/hooks";
@@ -48,13 +46,11 @@ function isConfirmable(
 ): kind is ConfirmableActionKind {
   switch (kind) {
     case "unfriend":
-    case "block":
       return true;
     case "send":
     case "accept":
     case "decline":
     case "cancel":
-    case "unblock":
       return false;
     default: {
       const unreachable: never = kind;
@@ -77,8 +73,8 @@ function messageFor(error: unknown, copy: FriendsTranslations): string {
 }
 
 /**
- * Everything a button on a person's row or wall can do: the six friendship
- * mutations, the "are you sure" step for the two that take something away, the
+ * Everything a button on a person's row or wall can do: the four friendship
+ * mutations, the "are you sure" step for the one that takes something away, the
  * toast for what happened and a refresh of the screens that show who stands
  * where. One action at a time - a second tap while one is in flight is ignored.
  *
@@ -93,8 +89,6 @@ export function useRelationshipActions() {
   const [acceptRequest] = useAcceptFriendRequestMutation();
   const [withdrawRequest] = useWithdrawFriendRequestMutation();
   const [unfriend] = useUnfriendMutation();
-  const [blockUser] = useBlockUserMutation();
-  const [unblockUser] = useUnblockUserMutation();
 
   const [pending, setPending] = useState<PendingRelationshipAction | null>(
     null,
@@ -177,12 +171,6 @@ export function useRelationshipActions() {
         case "unfriend":
           await unfriend({ variables: { userId: target.userId } });
           break;
-        case "block":
-          await blockUser({ variables: { userId: target.userId } });
-          break;
-        case "unblock":
-          await unblockUser({ variables: { userId: target.userId } });
-          break;
         default: {
           const unreachable: never = kind;
           return unreachable;
@@ -190,15 +178,7 @@ export function useRelationshipActions() {
       }
       return kind;
     },
-    [
-      sendRequest,
-      acceptRequest,
-      withdrawRequest,
-      unfriend,
-      blockUser,
-      unblockUser,
-      findSentRequestId,
-    ],
+    [sendRequest, acceptRequest, withdrawRequest, unfriend, findSentRequestId],
   );
 
   const execute = useCallback(

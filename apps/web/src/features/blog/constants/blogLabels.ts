@@ -201,16 +201,14 @@ export const REPORT_STATUS_COLOR = {
 
 /**
  * What a person in the search results is to the viewer, as the key of its
- * words; null for who needs none (a stranger, or someone who cannot be reached).
+ * words; null for who needs none (a stranger, or an account with no friends).
  */
 export const RELATIONSHIP_KEY = {
   [RelationshipStatus.FRIENDS]: "friends",
   [RelationshipStatus.REQUEST_SENT]: "requestSent",
   [RelationshipStatus.REQUEST_RECEIVED]: "requestReceived",
-  [RelationshipStatus.BLOCKED_BY_ME]: "blockedByMe",
   [RelationshipStatus.SELF]: "self",
   [RelationshipStatus.NONE]: null,
-  [RelationshipStatus.UNAVAILABLE]: null,
   [RelationshipStatus.NOT_APPLICABLE]: null,
 } as const satisfies Record<
   RelationshipStatus,
@@ -222,7 +220,6 @@ export const RELATIONSHIP_COLOR = {
   friends: "green",
   requestSent: "ink",
   requestReceived: "orange",
-  blockedByMe: "warn",
   self: "brand",
 } as const satisfies Record<
   keyof BlogTranslations["search"]["relationship"],

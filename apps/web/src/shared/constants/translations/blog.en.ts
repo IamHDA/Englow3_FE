@@ -130,7 +130,6 @@ export const blogEn: BlogTranslations = {
       friends: "Friends",
       requestSent: "Request sent",
       requestReceived: "Wants to be friends",
-      blockedByMe: "Blocked",
       self: "You",
     },
   },

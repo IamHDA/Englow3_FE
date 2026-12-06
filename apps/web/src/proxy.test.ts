@@ -41,8 +41,6 @@ describe("pages that need an account", () => {
     "/friends",
     "/friends?tab=requests",
     "/people/67136874-3a1b-40fa-90c1-7411689b42e3",
-    "/chat",
-    "/chat/0b1b5d1e-7d6e-4a43-8a63-0c6f6b7f3f10",
     "/blog",
     "/blog?sort=MOST_LIKED&page=2",
     "/blog/new",
@@ -65,8 +63,6 @@ describe("pages that need an account", () => {
     "/support",
     "/friends",
     "/people/67136874-3a1b-40fa-90c1-7411689b42e3",
-    "/chat",
-    "/chat/0b1b5d1e-7d6e-4a43-8a63-0c6f6b7f3f10",
     "/blog",
     "/blog/new",
     "/blog/0b1b5d1e-7d6e-4a43-8a63-0c6f6b7f3f10",
@@ -79,7 +75,7 @@ describe("pages that need an account", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it.each(["/friendship-tips", "/chatter", "/blogging"])(
+  it.each(["/friendship-tips", "/peoples", "/blogging"])(
     "does not treat %s, which merely starts with the same letters, as member-only",
     async (path) => {
       const response = await visit(path);

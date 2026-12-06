@@ -149,18 +149,14 @@ export const blogResolvers = {
   },
   UserWall: {
     // Nullable on purpose: a failure here nulls only this field (graphql-js),
-    // the rest of the wall still renders. Nothing is asked for a wall that is
-    // unavailable - the friendship module's relationship call has already
-    // decided that, and the backend would leave out a blocked person's posts
-    // anyway. Which posts the viewer may see (their own wall also holds their
-    // hidden and removed ones) is the backend's, decided from authorId.
+    // the rest of the wall still renders. Which posts the viewer may see (their
+    // own wall also holds their hidden and removed ones) is the backend's,
+    // decided from authorId.
     posts: (wall, args, ctx) =>
-      wall.available
-        ? ctx.apis.blogApi.list({
-            authorId: wall.userId,
-            sort: "NEWEST",
-            ...pageParams(args),
-          })
-        : null,
+      ctx.apis.blogApi.list({
+        authorId: wall.userId,
+        sort: "NEWEST",
+        ...pageParams(args),
+      }),
   },
 } satisfies Resolvers;

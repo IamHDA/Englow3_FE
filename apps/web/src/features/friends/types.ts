@@ -1,5 +1,4 @@
 import type {
-  BlockedUsersQuery,
   FriendsQuery,
   IncomingFriendRequestsQuery,
   SearchLearnersQuery,
@@ -11,23 +10,18 @@ export type FriendRequestItem =
   IncomingFriendRequestsQuery["incomingFriendRequests"]["items"][number];
 export type LearnerSearchItem =
   SearchLearnersQuery["searchLearners"]["items"][number];
-export type BlockedUserItem =
-  BlockedUsersQuery["blockedUsers"]["items"][number];
 export type WallProfile = NonNullable<UserWallQuery["userWall"]["profile"]>;
 
 /**
- * What a button on someone's row or wall can ask for. Seven wishes, six
+ * What a button on someone's row or wall can ask for. Five wishes, four
  * mutations: declining a request someone sent and cancelling one you sent are
  * both a withdrawal on the backend, but they say different things to the person.
  */
 export type RelationshipActionKind =
-  "send" | "accept" | "decline" | "cancel" | "unfriend" | "block" | "unblock";
+  "send" | "accept" | "decline" | "cancel" | "unfriend";
 
-/** The kinds that ask "are you sure?" first: the ones that take something away. */
-export type ConfirmableActionKind = Extract<
-  RelationshipActionKind,
-  "unfriend" | "block"
->;
+/** The kinds that ask "are you sure?" first: the one that takes something away. */
+export type ConfirmableActionKind = Extract<RelationshipActionKind, "unfriend">;
 
 /** What the person has been asked to confirm, and about whom. */
 export type RelationshipConfirmation = {

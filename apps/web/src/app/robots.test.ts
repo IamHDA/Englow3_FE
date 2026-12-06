@@ -18,7 +18,6 @@ describe("robots.txt", () => {
         "/profile",
         "/friends",
         "/people",
-        "/chat",
         "/blog",
       ]),
     );

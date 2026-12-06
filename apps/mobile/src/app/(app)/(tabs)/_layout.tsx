@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import type { ColorValue } from "react-native";
 
-import { useChatUnreadCountQuery } from "@/lib/graphql/generated";
 import { colors } from "@/ui/theme";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -31,13 +30,6 @@ function icon(name: IconName, focusedName: IconName) {
 }
 
 export default function TabsLayout() {
-  // A light poll for the badge; the chat screen itself refreshes on focus.
-  const unread = useChatUnreadCountQuery({
-    pollInterval: 60_000,
-    fetchPolicy: "cache-and-network",
-  });
-  const unreadCount = unread.data?.chatUnreadCount ?? 0;
-
   return (
     <Tabs
       screenOptions={{
@@ -70,12 +62,6 @@ export default function TabsLayout() {
         options={{
           title: "Cộng đồng",
           tabBarIcon: icon("people-outline", "people"),
-          tabBarBadge:
-            unreadCount > 0
-              ? unreadCount > 99
-                ? "99+"
-                : unreadCount
-              : undefined,
         }}
       />
       <Tabs.Screen

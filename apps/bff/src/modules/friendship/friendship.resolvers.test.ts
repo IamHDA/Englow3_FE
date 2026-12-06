@@ -60,7 +60,7 @@ describe("Query.relationship", () => {
   });
 });
 
-/** The wall as the two modules resolve it: userWall decides, then each field runs. */
+/** The wall as the two modules resolve it: userWall first, then each field. */
 async function resolveWall(relationship: RelationshipResponse) {
   const relationshipCall = vi.fn().mockResolvedValue(relationship);
   const friendCount = vi.fn().mockResolvedValue({ count: 7 });
@@ -103,36 +103,9 @@ describe("Query.userWall", () => {
     expect(relationship).not.toHaveBeenCalled();
   });
 
-  /**
-   * The REST body says `{ relationship: "UNAVAILABLE" }`. This is the case that
-   * went wrong when the block rule read `.status` off the raw body: it never
-   * matched, and a blocked wall rendered a name and a friend count.
-   */
-  it("is unavailable, and fetches nothing else, when the other side blocked the viewer", async () => {
-    const result = await resolveWall(restRelationship("UNAVAILABLE"));
-
-    expect(result.wall).toMatchObject({ userId: "u2", available: false });
-    expect(result.friendCountResult).toBeNull();
-    expect(result.profileResult).toBeNull();
-    expect(result.friendCount).not.toHaveBeenCalled();
-    expect(result.publicProfile).not.toHaveBeenCalled();
-  });
-
-  it("is unavailable, and fetches nothing else, when the viewer blocked the other side", async () => {
-    const result = await resolveWall(restRelationship("BLOCKED_BY_ME"));
-
-    expect(result.wall).toMatchObject({ available: false });
-    expect(result.wall.relationship.status).toBe("BLOCKED_BY_ME");
-    expect(result.friendCountResult).toBeNull();
-    expect(result.profileResult).toBeNull();
-    expect(result.friendCount).not.toHaveBeenCalled();
-    expect(result.publicProfile).not.toHaveBeenCalled();
-  });
-
   it("skips the friend count for NOT_APPLICABLE but still loads the profile", async () => {
     const result = await resolveWall(restRelationship("NOT_APPLICABLE"));
 
-    expect(result.wall).toMatchObject({ available: true });
     expect(result.friendCountResult).toBeNull();
     expect(result.friendCount).not.toHaveBeenCalled();
     expect(result.publicProfile).toHaveBeenCalledExactlyOnceWith("u2");
@@ -142,7 +115,6 @@ describe("Query.userWall", () => {
   it("asks for the relationship once, then the friend count and the profile once each", async () => {
     const result = await resolveWall(restRelationship("FRIENDS"));
 
-    expect(result.wall).toMatchObject({ available: true });
     expect(result.wall.relationship.status).toBe("FRIENDS");
     expect(result.relationshipCall).toHaveBeenCalledExactlyOnceWith("u2");
     expect(result.friendCount).toHaveBeenCalledExactlyOnceWith("u2");
@@ -151,10 +123,12 @@ describe("Query.userWall", () => {
   });
 
   it.each(["NONE", "REQUEST_SENT", "REQUEST_RECEIVED", "SELF"] as const)(
-    "is available for %s",
+    "loads the friend count and the profile for %s",
     async (status) => {
-      const { wall } = await resolveWall(restRelationship(status));
-      expect(wall).toMatchObject({ available: true });
+      const result = await resolveWall(restRelationship(status));
+      expect(result.wall.relationship.status).toBe(status);
+      expect(result.friendCountResult).toBe(7);
+      expect(result.profileResult).toEqual({ userId: "u2" });
     },
   );
 
@@ -164,7 +138,6 @@ describe("Query.userWall", () => {
     const ctx = makeContext({ apis: { friendshipApi: { friendCount } } });
     const wall = {
       userId: "u2",
-      available: true,
       relationship: toRelationship(restRelationship("NONE")),
     };
 
@@ -223,10 +196,8 @@ describe("mutations", () => {
   it("answers true once the backend has answered 204", async () => {
     const withdraw = vi.fn().mockResolvedValue(undefined);
     const unfriend = vi.fn().mockResolvedValue(undefined);
-    const block = vi.fn().mockResolvedValue(undefined);
-    const unblock = vi.fn().mockResolvedValue(undefined);
     const ctx = makeContext({
-      apis: { friendshipApi: { withdraw, unfriend, block, unblock } },
+      apis: { friendshipApi: { withdraw, unfriend } },
     });
 
     expect(
@@ -239,16 +210,8 @@ describe("mutations", () => {
     expect(
       await friendshipResolvers.Mutation.unfriend({}, { userId: "u2" }, ctx),
     ).toBe(true);
-    expect(
-      await friendshipResolvers.Mutation.blockUser({}, { userId: "u2" }, ctx),
-    ).toBe(true);
-    expect(
-      await friendshipResolvers.Mutation.unblockUser({}, { userId: "u2" }, ctx),
-    ).toBe(true);
     expect(withdraw).toHaveBeenCalledWith("r1");
     expect(unfriend).toHaveBeenCalledWith("u2");
-    expect(block).toHaveBeenCalledWith("u2");
-    expect(unblock).toHaveBeenCalledWith("u2");
   });
 
   it("does not answer true when the backend refuses", async () => {
@@ -258,8 +221,7 @@ describe("mutations", () => {
       "FRIEND_REQUEST_NOT_ALLOWED",
     );
     const send = vi.fn().mockRejectedValue(refusal);
-    const block = vi.fn().mockRejectedValue(refusal);
-    const ctx = makeContext({ apis: { friendshipApi: { send, block } } });
+    const ctx = makeContext({ apis: { friendshipApi: { send } } });
 
     await expect(
       friendshipResolvers.Mutation.sendFriendRequest(
@@ -267,9 +229,6 @@ describe("mutations", () => {
         { addresseeId: "u2" },
         ctx,
       ),
-    ).rejects.toBe(refusal);
-    await expect(
-      friendshipResolvers.Mutation.blockUser({}, { userId: "u2" }, ctx),
     ).rejects.toBe(refusal);
   });
 });
@@ -279,11 +238,10 @@ describe("lists", () => {
     const friends = vi.fn().mockResolvedValue({ items: [] });
     const incoming = vi.fn().mockResolvedValue({ items: [] });
     const outgoing = vi.fn().mockResolvedValue({ items: [] });
-    const blocked = vi.fn().mockResolvedValue({ items: [] });
     const search = vi.fn().mockResolvedValue({ items: [] });
     const ctx = makeContext({
       apis: {
-        friendshipApi: { friends, incoming, outgoing, blocked, search },
+        friendshipApi: { friends, incoming, outgoing, search },
       },
     });
 
@@ -294,7 +252,6 @@ describe("lists", () => {
       { page: 3, size: 10 },
       ctx,
     );
-    await friendshipResolvers.Query.blockedUsers({}, { size: 51 }, ctx);
     await friendshipResolvers.Query.searchLearners(
       {},
       { q: "an", page: 1 },
@@ -304,7 +261,6 @@ describe("lists", () => {
     expect(friends).toHaveBeenCalledWith({ page: 0, size: 50 });
     expect(incoming).toHaveBeenCalledWith({ page: 0, size: 20 });
     expect(outgoing).toHaveBeenCalledWith({ page: 3, size: 10 });
-    expect(blocked).toHaveBeenCalledWith({ page: 0, size: 50 });
     expect(search).toHaveBeenCalledWith({ q: "an", page: 1, size: 20 });
   });
 

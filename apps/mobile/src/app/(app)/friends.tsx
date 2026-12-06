@@ -7,7 +7,6 @@ import { Avatar } from "@/features/shared/Avatar";
 import { formatDate } from "@/features/shared/labels";
 import {
   RelationshipStatus,
-  useBlockedUsersQuery,
   useFriendsQuery,
   useIncomingFriendRequestsQuery,
   useOutgoingFriendRequestsQuery,
@@ -27,7 +26,7 @@ import {
 import { QueryView } from "@/ui/QueryView";
 import { spacing } from "@/ui/theme";
 
-type Tab = "friends" | "incoming" | "outgoing" | "search" | "blocked";
+type Tab = "friends" | "incoming" | "outgoing" | "search";
 
 function Person({
   userId,
@@ -93,17 +92,11 @@ export default function FriendsScreen() {
           selected={tab === "search"}
           onPress={() => setTab("search")}
         />
-        <Chip
-          label="Đã chặn"
-          selected={tab === "blocked"}
-          onPress={() => setTab("blocked")}
-        />
       </ChipRow>
       {tab === "friends" ? <FriendList /> : null}
       {tab === "incoming" ? <Requests incoming /> : null}
       {tab === "outgoing" ? <Requests incoming={false} /> : null}
       {tab === "search" ? <Search /> : null}
-      {tab === "blocked" ? <Blocked /> : null}
     </Screen>
   );
 }
@@ -286,50 +279,5 @@ function Search() {
         </QueryView>
       )}
     </>
-  );
-}
-
-function Blocked() {
-  const [page, setPage] = useState(0);
-  const query = useBlockedUsersQuery({
-    variables: { page, size: 20 },
-    fetchPolicy: "cache-and-network",
-  });
-  return (
-    <QueryView
-      loading={query.loading}
-      error={query.error}
-      data={query.data?.blockedUsers}
-      onRetry={() => void query.refetch()}
-      isEmpty={(data) => data.items.length === 0}
-      empty={<EmptyState icon="ban-outline" title="Bạn chưa chặn ai" />}
-    >
-      {(data) => (
-        <>
-          {data.items.map((user) => (
-            <Person
-              key={user.userId}
-              userId={user.userId}
-              name={user.displayName}
-              avatar={user.avatarUrl}
-              subtitle={`Chặn từ ${formatDate(user.blockedAt)}`}
-              action={
-                <RelationshipButton
-                  userId={user.userId}
-                  status={RelationshipStatus.BLOCKED_BY_ME}
-                  onChanged={() => void query.refetch()}
-                  compact
-                />
-              }
-            />
-          ))}
-          <Pager
-            page={data.page}
-            totalPages={data.totalPages}
-            onChange={setPage}
-          />
-        </>
-      )}
-    </QueryView>
   );
 }

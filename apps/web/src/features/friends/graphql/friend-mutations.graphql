@@ -25,11 +25,3 @@ mutation WithdrawFriendRequest($requestId: ID!) {
 mutation Unfriend($userId: ID!) {
   unfriend(userId: $userId)
 }
-
-mutation BlockUser($userId: ID!) {
-  blockUser(userId: $userId)
-}
-
-mutation UnblockUser($userId: ID!) {
-  unblockUser(userId: $userId)
-}

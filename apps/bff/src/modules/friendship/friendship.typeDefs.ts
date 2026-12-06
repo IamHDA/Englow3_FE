@@ -1,17 +1,13 @@
 export const friendshipTypeDefs = /* GraphQL */ `
   """
   How the viewer stands with one account. Only NONE offers "add friend"; the
-  last three offer nothing. UNAVAILABLE is the other side having blocked the
-  viewer - it never says why, so a block is not revealed to the person it was
-  placed on.
+  last two offer nothing.
   """
   enum RelationshipStatus {
     NONE
     FRIENDS
     REQUEST_SENT
     REQUEST_RECEIVED
-    BLOCKED_BY_ME
-    UNAVAILABLE
     SELF
     NOT_APPLICABLE
   }
@@ -46,21 +42,6 @@ export const friendshipTypeDefs = /* GraphQL */ `
 
   type FriendRequestPage {
     items: [FriendRequest!]!
-    page: Int!
-    size: Int!
-    totalItems: Int!
-    totalPages: Int!
-  }
-
-  type BlockedUser {
-    userId: ID!
-    displayName: String!
-    avatarUrl: String
-    blockedAt: DateTime!
-  }
-
-  type BlockedUserPage {
-    items: [BlockedUser!]!
     page: Int!
     size: Int!
     totalItems: Int!
@@ -109,15 +90,9 @@ export const friendshipTypeDefs = /* GraphQL */ `
   """
   type UserWall {
     userId: ID!
-    """
-    False when either side blocked the other. userId and relationship stay set
-    (BLOCKED_BY_ME is what offers the viewer "unblock"); friendCount and profile
-    are then null, and nothing else is fetched.
-    """
-    available: Boolean!
     relationship: Relationship!
     """
-    Null for staff and when unavailable.
+    Null for staff, or when the count failed.
     """
     friendCount: Int
   }
@@ -132,7 +107,6 @@ export const friendshipTypeDefs = /* GraphQL */ `
     SEARCH_TERM_TOO_SHORT below the backend's minimum length.
     """
     searchLearners(q: String!, page: Int, size: Int): LearnerSearchPage!
-    blockedUsers(page: Int, size: Int): BlockedUserPage!
     relationship(userId: ID!): Relationship!
     userWall(userId: ID!): UserWall!
   }
@@ -145,7 +119,5 @@ export const friendshipTypeDefs = /* GraphQL */ `
     """
     withdrawFriendRequest(requestId: ID!): Boolean!
     unfriend(userId: ID!): Boolean!
-    blockUser(userId: ID!): Boolean!
-    unblockUser(userId: ID!): Boolean!
   }
 `;

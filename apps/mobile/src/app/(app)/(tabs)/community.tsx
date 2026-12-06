@@ -6,7 +6,6 @@ import {
   BlogPostSort,
   useBlogPostsQuery,
   useBlogTagCatalogueQuery,
-  useChatUnreadCountQuery,
   useIncomingFriendRequestCountQuery,
 } from "@/lib/graphql/generated";
 import {
@@ -31,7 +30,6 @@ export default function CommunityScreen() {
   const [sort, setSort] = useState<BlogPostSort>(BlogPostSort.NEWEST);
   const [skill, setSkill] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const unread = useChatUnreadCountQuery({ fetchPolicy: "cache-and-network" });
   const requests = useIncomingFriendRequestCountQuery({
     fetchPolicy: "cache-and-network",
   });
@@ -49,7 +47,6 @@ export default function CommunityScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const unreadCount = unread.data?.chatUnreadCount ?? 0;
   const requestCount = requests.data?.incomingFriendRequestCount ?? 0;
 
   return (
@@ -57,20 +54,9 @@ export default function CommunityScreen() {
       refreshing={posts.loading && Boolean(posts.data)}
       onRefresh={() => {
         void posts.refetch();
-        void unread.refetch();
         void requests.refetch();
       }}
     >
-      <ListItem
-        icon="chatbubbles-outline"
-        title="Tin nhắn"
-        right={
-          unreadCount > 0 ? (
-            <Badge label={String(unreadCount)} tone="accent" />
-          ) : undefined
-        }
-        onPress={() => router.push("/chat")}
-      />
       <ListItem
         icon="people-outline"
         title="Bạn bè"

@@ -23,9 +23,9 @@ describe("FriendshipApi reads", () => {
 
   it("keeps page 0 in the query string rather than dropping it as empty", async () => {
     const { api, get } = setup();
-    await api.blocked({ page: 0, size: 20 });
+    await api.incoming({ page: 0, size: 20 });
     expect(get).toHaveBeenCalledExactlyOnceWith(
-      "/api/friends/blocks?page=0&size=20",
+      "/api/friends/requests/incoming?page=0&size=20",
     );
   });
 
@@ -79,15 +79,9 @@ describe("FriendshipApi writes", () => {
     expect(del).toHaveBeenCalledExactlyOnceWith("/api/friends/requests/r%2F1");
   });
 
-  it("unfriends, blocks and unblocks by user id, encoded", async () => {
-    const { api, put, del } = setup();
+  it("unfriends by user id, encoded", async () => {
+    const { api, del } = setup();
     await api.unfriend("u/1");
-    await api.block("u/1");
-    await api.unblock("u/1");
-    expect(put).toHaveBeenCalledExactlyOnceWith("/api/friends/blocks/u%2F1");
-    expect(del.mock.calls.map(([path]) => path)).toEqual([
-      "/api/friends/u%2F1",
-      "/api/friends/blocks/u%2F1",
-    ]);
+    expect(del).toHaveBeenCalledExactlyOnceWith("/api/friends/u%2F1");
   });
 });

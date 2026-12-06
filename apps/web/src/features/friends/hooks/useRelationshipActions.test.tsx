@@ -11,8 +11,6 @@ const mutations = vi.hoisted(() => ({
   accept: vi.fn(),
   withdraw: vi.fn(),
   unfriend: vi.fn(),
-  block: vi.fn(),
-  unblock: vi.fn(),
 }));
 const client = vi.hoisted(() => ({ refetchQueries: vi.fn(), query: vi.fn() }));
 const toast = vi.hoisted(() => ({ show: vi.fn() }));
@@ -22,8 +20,6 @@ vi.mock("@/lib/graphql/generated/hooks", () => ({
   useAcceptFriendRequestMutation: () => [mutations.accept],
   useWithdrawFriendRequestMutation: () => [mutations.withdraw],
   useUnfriendMutation: () => [mutations.unfriend],
-  useBlockUserMutation: () => [mutations.block],
-  useUnblockUserMutation: () => [mutations.unblock],
 }));
 vi.mock("@apollo/client/react", () => ({ useApolloClient: () => client }));
 vi.mock("@mantine/notifications", () => ({
@@ -58,8 +54,6 @@ beforeEach(() => {
     mutations.accept,
     mutations.withdraw,
     mutations.unfriend,
-    mutations.block,
-    mutations.unblock,
   ]) {
     mutate.mockResolvedValue({ data: {} });
   }
@@ -122,19 +116,6 @@ describe("the mutation each action calls", () => {
     });
     expect(client.query).not.toHaveBeenCalled();
   });
-
-  it("unblocks at once, with nothing to confirm", async () => {
-    const { result } = renderHook(() => useRelationshipActions());
-
-    await perform(result, "unblock", PERSON);
-
-    await waitFor(() =>
-      expect(mutations.unblock).toHaveBeenCalledExactlyOnceWith({
-        variables: { userId: "u2" },
-      }),
-    );
-    expect(result.current.confirmation.confirming).toBeNull();
-  });
 });
 
 /**
@@ -189,41 +170,35 @@ describe("cancelling a request the screen has no id for", () => {
 });
 
 describe("confirming what takes something away", () => {
-  it.each([
-    ["unfriend", "unfriend"],
-    ["block", "block"],
-  ] as const)(
-    "asks before %s and calls nothing until confirmed",
-    async (kind, mutation) => {
-      const { result } = renderHook(() => useRelationshipActions());
+  it("asks before unfriending and calls nothing until confirmed", async () => {
+    const { result } = renderHook(() => useRelationshipActions());
 
-      await perform(result, kind, PERSON);
+    await perform(result, "unfriend", PERSON);
 
-      expect(result.current.confirmation.confirming).toEqual({
-        kind,
-        target: PERSON,
-      });
-      expect(mutations[mutation]).not.toHaveBeenCalled();
+    expect(result.current.confirmation.confirming).toEqual({
+      kind: "unfriend",
+      target: PERSON,
+    });
+    expect(mutations.unfriend).not.toHaveBeenCalled();
 
-      await act(async () => {
-        await result.current.confirmation.onConfirm();
-      });
+    await act(async () => {
+      await result.current.confirmation.onConfirm();
+    });
 
-      expect(mutations[mutation]).toHaveBeenCalledExactlyOnceWith({
-        variables: { userId: "u2" },
-      });
-      expect(result.current.confirmation.confirming).toBeNull();
-    },
-  );
+    expect(mutations.unfriend).toHaveBeenCalledExactlyOnceWith({
+      variables: { userId: "u2" },
+    });
+    expect(result.current.confirmation.confirming).toBeNull();
+  });
 
   it("calls nothing when the person backs out", async () => {
     const { result } = renderHook(() => useRelationshipActions());
-    await perform(result, "block", PERSON);
+    await perform(result, "unfriend", PERSON);
 
     act(() => result.current.confirmation.onCancel());
 
     expect(result.current.confirmation.confirming).toBeNull();
-    expect(mutations.block).not.toHaveBeenCalled();
+    expect(mutations.unfriend).not.toHaveBeenCalled();
     expect(client.refetchQueries).not.toHaveBeenCalled();
   });
 });
@@ -291,16 +266,16 @@ describe("a refusal", () => {
   });
 
   it("closes the confirmation after a refusal, with its sentence shown", async () => {
-    mutations.block.mockRejectedValue(refusal("BLOCK_SELF"));
+    mutations.unfriend.mockRejectedValue(refusal("FRIENDSHIP_NOT_FOUND"));
     const { result } = renderHook(() => useRelationshipActions());
-    await perform(result, "block", PERSON);
+    await perform(result, "unfriend", PERSON);
 
     await act(async () => {
       await result.current.confirmation.onConfirm();
     });
 
     expect(toast.show).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Bạn không thể tự chặn mình." }),
+      expect.objectContaining({ message: "Hai bạn không còn là bạn bè." }),
     );
     expect(result.current.confirmation.confirming).toBeNull();
   });
@@ -320,8 +295,12 @@ describe("while an action runs", () => {
     expect(result.current.pending).toEqual({ kind: "send", userId: "u2" });
     expect(result.current.confirmation.loading).toBe(true);
 
-    await perform(result, "unblock", { userId: "u3", displayName: "Bình" });
-    expect(mutations.unblock).not.toHaveBeenCalled();
+    await perform(result, "accept", {
+      userId: "u3",
+      displayName: "Bình",
+      requestId: "r3",
+    });
+    expect(mutations.accept).not.toHaveBeenCalled();
 
     await act(async () => {
       finish({ data: { sendFriendRequest: { status: "PENDING" } } });
@@ -352,7 +331,6 @@ describe("what is refreshed afterwards", () => {
       "IncomingFriendRequests",
       "OutgoingFriendRequests",
       "IncomingFriendRequestCount",
-      "BlockedUsers",
       "SearchLearners",
     ]) {
       expect(options.onQueryUpdated({ queryName: name })).toBe(true);

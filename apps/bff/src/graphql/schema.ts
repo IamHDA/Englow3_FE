@@ -3,16 +3,12 @@ import { supportResolvers } from "../modules/support/support.resolvers.js";
 import { dateScalar, dateTimeScalar } from "./scalars.js";
 import { blogResolvers } from "../modules/blog/blog.resolvers.js";
 import { blogTypeDefs } from "../modules/blog/blog.typeDefs.js";
-import { chatResolvers } from "../modules/chat/chat.resolvers.js";
-import { chatTypeDefs } from "../modules/chat/chat.typeDefs.js";
 import { contentManagementResolvers } from "../modules/contentManagement/contentManagement.resolvers.js";
 import { contentManagementTypeDefs } from "../modules/contentManagement/contentManagement.typeDefs.js";
 import { dictationResolvers } from "../modules/dictation/dictation.resolvers.js";
 import { dictationTypeDefs } from "../modules/dictation/dictation.typeDefs.js";
 import { examResolvers } from "../modules/exam/exam.resolvers.js";
 import { examTypeDefs } from "../modules/exam/exam.typeDefs.js";
-import { generationResolvers } from "../modules/generation/generation.resolvers.js";
-import { generationTypeDefs } from "../modules/generation/generation.typeDefs.js";
 import { flashcardResolvers } from "../modules/flashcard/flashcard.resolvers.js";
 import { flashcardTypeDefs } from "../modules/flashcard/flashcard.typeDefs.js";
 import { friendshipResolvers } from "../modules/friendship/friendship.resolvers.js";
@@ -50,11 +46,9 @@ export const typeDefs = [
   friendshipTypeDefs,
   // Extends UserWall with the owner's posts.
   blogTypeDefs,
-  chatTypeDefs,
   userTypeDefs,
   onboardingTypeDefs,
   examTypeDefs,
-  generationTypeDefs,
   flashcardTypeDefs,
   quizTypeDefs,
   dictationTypeDefs,
@@ -73,10 +67,8 @@ export const resolvers = {
     ...userResolvers.Query,
     ...friendshipResolvers.Query,
     ...blogResolvers.Query,
-    ...chatResolvers.Query,
     ...onboardingResolvers.Query,
     ...examResolvers.Query,
-    ...generationResolvers.Query,
     ...flashcardResolvers.Query,
     ...quizResolvers.Query,
     ...dictationResolvers.Query,
@@ -90,10 +82,8 @@ export const resolvers = {
     ...userResolvers.Mutation,
     ...friendshipResolvers.Mutation,
     ...blogResolvers.Mutation,
-    ...chatResolvers.Mutation,
     ...onboardingResolvers.Mutation,
     ...examResolvers.Mutation,
-    ...generationResolvers.Mutation,
     ...flashcardResolvers.Mutation,
     ...quizResolvers.Mutation,
     ...dictationResolvers.Mutation,
@@ -104,8 +94,8 @@ export const resolvers = {
   Me: {
     ...onboardingResolvers.Me,
   },
-  // One type, fields from three modules: the wall's block rule and friend count
-  // come from friendship, its profile from user, its posts from blog.
+  // One type, fields from three modules: the wall's relationship and friend
+  // count come from friendship, its profile from user, its posts from blog.
   UserWall: {
     ...friendshipResolvers.UserWall,
     ...userResolvers.UserWall,

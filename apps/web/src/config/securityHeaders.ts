@@ -52,14 +52,10 @@ export function contentSecurityPolicy({
     : localPreview
       ? " http://localhost:9000 http://127.0.0.1:9000"
       : "";
-  // The chat socket goes straight to the backend. A deployed page reaches it
-  // through "wss:"; locally it is plain ws on the backend's own port, which a
-  // production build previewed on loopback needs as much as `next dev` does.
-  const websocket = development
-    ? " ws://localhost:* ws://127.0.0.1:*"
-    : localPreview
-      ? " ws://localhost:8080 ws://127.0.0.1:8080"
-      : "";
+  // `next dev` reloads the page over a WebSocket on its own port, and not
+  // every browser counts ws: as 'self'. Nothing else opens a socket: the chat
+  // that did is gone, so a deployed page gets no ws: or wss: at all.
+  const websocket = development ? " ws://localhost:* ws://127.0.0.1:*" : "";
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
@@ -71,7 +67,7 @@ export function contentSecurityPolicy({
     "font-src 'self' data:",
     // The Excel reader's trusted decompression worker is generated from the bundled code.
     "worker-src 'self' blob:",
-    `connect-src 'self' https: wss:${local}${websocket}`,
+    `connect-src 'self' https:${local}${websocket}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

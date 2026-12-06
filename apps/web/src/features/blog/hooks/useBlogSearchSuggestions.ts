@@ -38,7 +38,7 @@ export function useBlogSearchSuggestions(
   const people = useSearchLearnersQuery({
     variables: { q: term ?? "", size: SUGGESTED_PEOPLE },
     skip: term === null || !includePeople,
-    // A relationship moves as people are befriended or blocked.
+    // A relationship moves as people are befriended or unfriended.
     fetchPolicy: "cache-and-network",
   });
 

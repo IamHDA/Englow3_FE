@@ -23,10 +23,4 @@ export const env = {
   ),
   bffUrl: required("EXPO_PUBLIC_BFF_URL", process.env.EXPO_PUBLIC_BFF_URL),
   webUrl: required("EXPO_PUBLIC_WEB_URL", process.env.EXPO_PUBLIC_WEB_URL),
-  /**
-   * The backend's chat WebSocket origin (wss://...), the web's
-   * NEXT_PUBLIC_CHAT_WS_URL. Optional: without it chat polls instead.
-   */
-  chatWsUrl:
-    process.env.EXPO_PUBLIC_CHAT_WS_URL?.trim().replace(/\/+$/, "") || null,
 } as const;

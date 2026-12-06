@@ -46,11 +46,11 @@ export default function UserWallScreen() {
         onRetry={() => void wall.refetch()}
       >
         {(data) =>
-          !data.available || !data.profile ? (
+          !data.profile ? (
             <EmptyState
               icon="person-remove-outline"
               title="Không xem được trang này"
-              message="Người này không tồn tại hoặc không muốn hiển thị với bạn."
+              message="Người này không tồn tại, hoặc hồ sơ chưa tải được."
             />
           ) : (
             <>

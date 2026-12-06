@@ -1,4 +1,4 @@
-import { Ban, Send, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { Send, UserPlus, Users, type LucideIcon } from "lucide-react";
 
 import type { FriendsSection } from "./friends";
 
@@ -7,5 +7,4 @@ export const FRIENDS_SECTION_ICONS: Record<FriendsSection, LucideIcon> = {
   friends: Users,
   requests: UserPlus,
   sent: Send,
-  blocked: Ban,
 };

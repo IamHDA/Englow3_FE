@@ -22,7 +22,6 @@ export type FriendsBackendCode =
   | "FRIEND_REQUEST_NOT_PENDING"
   | "FRIEND_REQUEST_NOT_ADDRESSEE"
   | "FRIENDSHIP_SELF"
-  | "BLOCK_SELF"
   | "LEARNER_NOT_FOUND";
 
 type ConfirmCopy = {
@@ -40,7 +39,6 @@ export interface FriendsTranslations {
     friends: string;
     requests: string;
     sent: string;
-    blocked: string;
   };
   /** Names the side menu for a screen reader. */
   navLabel: string;
@@ -51,12 +49,8 @@ export interface FriendsTranslations {
     decline: string;
     friends: string;
     unfriend: string;
-    block: string;
-    unblock: string;
     editProfile: string;
     friendsPage: string;
-    /** The "..." button beside a person's main button. */
-    moreFor: string;
     /** The menu button of a friend; its visible text stays "friends". */
     friendMenuFor: string;
   };
@@ -67,15 +61,12 @@ export interface FriendsTranslations {
     decline: string;
     cancel: string;
     unfriend: string;
-    block: string;
-    unblock: string;
     /** Sending a request to someone who had already asked answers theirs instead. */
     nowFriends: string;
   };
   actionErrorTitle: string;
   confirm: {
     unfriend: ConfirmCopy;
-    block: ConfirmCopy;
   };
   /** A sentence for a backend refusal, by the backend's own code. */
   backendErrors: Record<FriendsBackendCode, string>;
@@ -95,12 +86,9 @@ export interface FriendsTranslations {
     incomingEmptyDescription: string;
     outgoingEmptyTitle: string;
     outgoingEmptyDescription: string;
-    blockedEmptyTitle: string;
-    blockedEmptyDescription: string;
     friendsSince: string;
     requestReceived: string;
     requestSent: string;
-    blockedSince: string;
   };
   search: {
     /** The heading of what a search finds. */
@@ -134,8 +122,6 @@ export interface FriendsTranslations {
     /** What the not-found page says is missing: "Không tìm thấy người dùng". */
     thing: string;
     notFoundDescription: string;
-    unavailableTitle: string;
-    unavailableDescription: string;
     staffBadge: string;
     joined: string;
     friendCountOne: string;
@@ -156,7 +142,6 @@ export const friendsVi: FriendsTranslations = {
     friends: "Bạn bè",
     requests: "Lời mời nhận được",
     sent: "Lời mời đã gửi",
-    blocked: "Đã chặn",
   },
   navLabel: "Mục bạn bè",
   actions: {
@@ -166,11 +151,8 @@ export const friendsVi: FriendsTranslations = {
     decline: "Từ chối",
     friends: "Bạn bè",
     unfriend: "Hủy kết bạn",
-    block: "Chặn",
-    unblock: "Bỏ chặn",
     editProfile: "Chỉnh sửa hồ sơ",
     friendsPage: "Bạn bè",
-    moreFor: "Thêm tùy chọn cho {name}",
     friendMenuFor: "Bạn bè với {name}",
   },
   success: {
@@ -179,8 +161,6 @@ export const friendsVi: FriendsTranslations = {
     decline: "Đã từ chối lời mời.",
     cancel: "Đã hủy lời mời.",
     unfriend: "Đã hủy kết bạn.",
-    block: "Đã chặn người này.",
-    unblock: "Đã bỏ chặn.",
     nowFriends: "Hai bạn đã trở thành bạn bè.",
   },
   actionErrorTitle: "Không thực hiện được",
@@ -190,12 +170,6 @@ export const friendsVi: FriendsTranslations = {
       body: "Hai bạn sẽ không còn là bạn bè. Bạn có thể gửi lại lời mời bất cứ lúc nào.",
       confirmLabel: "Hủy kết bạn",
       cancelLabel: "Giữ lại",
-    },
-    block: {
-      title: "Chặn {name}?",
-      body: "Hai bạn sẽ không thấy trang cá nhân của nhau và không gửi được lời mời cho nhau. Nếu đang là bạn bè hoặc có lời mời chờ, chúng sẽ bị xóa. Bạn có thể bỏ chặn bất cứ lúc nào.",
-      confirmLabel: "Chặn",
-      cancelLabel: "Không chặn",
     },
   },
   backendErrors: {
@@ -210,7 +184,6 @@ export const friendsVi: FriendsTranslations = {
     FRIEND_REQUEST_NOT_ADDRESSEE:
       "Chỉ người được mời mới chấp nhận được lời mời.",
     FRIENDSHIP_SELF: "Bạn không thể kết bạn với chính mình.",
-    BLOCK_SELF: "Bạn không thể tự chặn mình.",
     LEARNER_NOT_FOUND: "Không tìm thấy học viên này.",
   },
   genericError: "Có lỗi xảy ra. Vui lòng thử lại.",
@@ -228,13 +201,9 @@ export const friendsVi: FriendsTranslations = {
     outgoingEmptyTitle: "Bạn chưa gửi lời mời nào",
     outgoingEmptyDescription:
       "Lời mời bạn đã gửi và đang chờ trả lời sẽ hiện ở đây.",
-    blockedEmptyTitle: "Bạn chưa chặn ai",
-    blockedEmptyDescription:
-      "Người bạn chặn sẽ hiện ở đây để bạn có thể bỏ chặn.",
     friendsSince: "Bạn bè từ",
     requestReceived: "Gửi lời mời ngày",
     requestSent: "Bạn đã gửi ngày",
-    blockedSince: "Chặn từ",
   },
   search: {
     title: "Tìm learner",
@@ -262,8 +231,6 @@ export const friendsVi: FriendsTranslations = {
     thing: "người dùng",
     notFoundDescription:
       "Người dùng này không tồn tại, hoặc đường dẫn bị sai. Thử tìm bạn theo tên.",
-    unavailableTitle: "Trang này không khả dụng",
-    unavailableDescription: "Hiện bạn không thể xem trang này.",
     staffBadge: "Nhân viên",
     joined: "Tham gia",
     friendCountOne: "{count} bạn bè",

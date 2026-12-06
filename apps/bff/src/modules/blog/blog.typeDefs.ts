@@ -342,9 +342,9 @@ export const blogTypeDefs = /* GraphQL */ `
 
   extend type UserWall {
     """
-    Posts by the wall's owner. Null when the wall is unavailable (blocked either
-    way) or the call failed. On the viewer's own wall the backend also lists
-    their hidden and removed posts, with their status.
+    Posts by the wall's owner. Null when the call failed. On the viewer's own
+    wall the backend also lists their hidden and removed posts, with their
+    status.
     """
     posts(page: Int, size: Int): BlogPostPage
   }
@@ -367,8 +367,8 @@ export const blogTypeDefs = /* GraphQL */ `
       size: Int
     ): BlogPostPage!
     """
-    One post. A post that does not exist, is hidden from the viewer or is by
-    someone they have a block with is the same BLOG_POST_NOT_FOUND.
+    One post. A post that does not exist or is hidden from the viewer is the
+    same BLOG_POST_NOT_FOUND.
     """
     blogPost(id: ID!): BlogPost!
     """

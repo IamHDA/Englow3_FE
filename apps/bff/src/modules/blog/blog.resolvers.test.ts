@@ -7,12 +7,11 @@ import { blogResolvers } from "./blog.resolvers.js";
 const noToken = (apis: Parameters<typeof makeContext>[0] = {}) =>
   makeContext({ ...apis, token: null });
 
-const wall = (available: boolean) => ({
+const wall = () => ({
   userId: "u2",
-  available,
   relationship: {
     userId: "u2",
-    status: available ? ("FRIENDS" as const) : ("UNAVAILABLE" as const),
+    status: "FRIENDS" as const,
     requestId: null,
   },
 });
@@ -618,7 +617,7 @@ describe("UserWall.posts", () => {
     const ctx = makeContext({ apis: { blogApi: { list } } });
 
     expect(
-      await blogResolvers.UserWall.posts(wall(true), { page: 1, size: 5 }, ctx),
+      await blogResolvers.UserWall.posts(wall(), { page: 1, size: 5 }, ctx),
     ).toBe(page);
     expect(list).toHaveBeenCalledWith({
       authorId: "u2",
@@ -628,20 +627,12 @@ describe("UserWall.posts", () => {
     });
   });
 
-  it("asks the backend for nothing when the wall is unavailable", async () => {
-    const list = vi.fn();
-    const ctx = makeContext({ apis: { blogApi: { list } } });
-
-    expect(await blogResolvers.UserWall.posts(wall(false), {}, ctx)).toBeNull();
-    expect(list).not.toHaveBeenCalled();
-  });
-
   it("defaults to 20 and caps at 50 like every other list", async () => {
     const list = vi.fn().mockResolvedValue({ items: [] });
     const ctx = makeContext({ apis: { blogApi: { list } } });
 
-    await blogResolvers.UserWall.posts(wall(true), {}, ctx);
-    await blogResolvers.UserWall.posts(wall(true), { size: 900 }, ctx);
+    await blogResolvers.UserWall.posts(wall(), {}, ctx);
+    await blogResolvers.UserWall.posts(wall(), { size: 900 }, ctx);
 
     expect(list.mock.calls.map(([params]) => params.size)).toEqual([20, 50]);
   });

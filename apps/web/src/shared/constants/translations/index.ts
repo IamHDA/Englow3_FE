@@ -1,5 +1,4 @@
 import type { BlogTranslations } from "./blog";
-import type { ChatTranslations } from "./chat";
 import type { FriendsTranslations } from "./friends";
 
 // The strings themselves are in ./vi (shipped with every page) and ./en
@@ -8,7 +7,6 @@ import type { FriendsTranslations } from "./friends";
 export type Language = "vi" | "en";
 
 export type { BlogBackendCode, BlogTranslations } from "./blog";
-export type { ChatBackendCode, ChatTranslations } from "./chat";
 export type { FriendsBackendCode, FriendsTranslations } from "./friends";
 
 export interface NavTranslations {
@@ -846,6 +844,5 @@ export interface AppTranslations {
   home: HomeTranslations;
   auth: AuthTranslations;
   friends: FriendsTranslations;
-  chat: ChatTranslations;
   blog: BlogTranslations;
 }

@@ -17,7 +17,7 @@
   Settled promises are removed. No TTL or cross-request identity cache is added.
 - Exam-section and checkout status polling is serialized, pauses while hidden
   or offline, backs off failures, and stops at terminal states. Writes are never
-  replayed by the recovery or polling helpers. Existing roadmap/chat visibility
+  replayed by the recovery or polling helpers. Existing roadmap visibility
   handling remains in place.
 - Dictation charts and the opened user tour load dynamically. TOEIC audio
   preloads only the next recording during the answer gap: five seconds per group

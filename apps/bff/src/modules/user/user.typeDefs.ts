@@ -75,9 +75,8 @@ export const userTypeDefs = /* GraphQL */ `
 
   extend type UserWall {
     """
-    Null when the wall is unavailable (blocked either way), or when the profile
-    call failed. An id that names no account fails with extensions.backendCode
-    USER_NOT_FOUND.
+    Null when the profile call failed. An id that names no account fails with
+    extensions.backendCode USER_NOT_FOUND.
     """
     profile: PublicProfile
   }

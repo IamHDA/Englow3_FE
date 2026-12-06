@@ -1,7 +1,6 @@
 import type { BackendClient } from "../../shared/http/backendClient.js";
 import { toQueryString } from "../../shared/http/queryParams.js";
 import type {
-  BlockedUserPageResponse,
   FriendCountResponse,
   FriendPageResponse,
   FriendRequestOutcomeResponse,
@@ -13,7 +12,6 @@ import type {
 } from "./friendship.types.js";
 
 const FRIENDS_BASE_PATH = "/api/friends";
-const BLOCKS_BASE_PATH = `${FRIENDS_BASE_PATH}/blocks`;
 const REQUESTS_BASE_PATH = `${FRIENDS_BASE_PATH}/requests`;
 
 type PageParams = { page: number; size: number };
@@ -83,22 +81,6 @@ export class FriendshipApi {
   async unfriend(userId: string): Promise<void> {
     await this.client.delete(
       `${FRIENDS_BASE_PATH}/${encodeURIComponent(userId)}`,
-    );
-  }
-
-  blocked(params: PageParams): Promise<BlockedUserPageResponse> {
-    return this.client.get(`${BLOCKS_BASE_PATH}?${toQueryString(params)}`);
-  }
-
-  /** 204 */
-  async block(userId: string): Promise<void> {
-    await this.client.put(`${BLOCKS_BASE_PATH}/${encodeURIComponent(userId)}`);
-  }
-
-  /** 204 */
-  async unblock(userId: string): Promise<void> {
-    await this.client.delete(
-      `${BLOCKS_BASE_PATH}/${encodeURIComponent(userId)}`,
     );
   }
 }

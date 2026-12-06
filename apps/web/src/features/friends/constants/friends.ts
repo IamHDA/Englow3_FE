@@ -3,12 +3,7 @@
  * the ones the viewer received, "sent" the ones the viewer sent. Their labels
  * are copy: `t.friends.sections`.
  */
-export const FRIENDS_SECTIONS = [
-  "friends",
-  "requests",
-  "sent",
-  "blocked",
-] as const;
+export const FRIENDS_SECTIONS = ["friends", "requests", "sent"] as const;
 
 export type FriendsSection = (typeof FRIENDS_SECTIONS)[number];
 
@@ -58,7 +53,6 @@ export const AFFECTED_QUERY_NAMES: ReadonlySet<string> = new Set([
   "IncomingFriendRequests",
   "OutgoingFriendRequests",
   "IncomingFriendRequestCount",
-  "BlockedUsers",
   "SearchLearners",
 ]);
 

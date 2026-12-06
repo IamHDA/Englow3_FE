@@ -1,14 +1,10 @@
-import { router } from "expo-router";
 import { Alert } from "react-native";
 
 import { errorMessage } from "@/lib/errors";
 import {
   RelationshipStatus,
   useAcceptFriendRequestMutation,
-  useBlockUserMutation,
-  useOpenChatMutation,
   useSendFriendRequestMutation,
-  useUnblockUserMutation,
   useUnfriendMutation,
   useWithdrawFriendRequestMutation,
 } from "@/lib/graphql/generated";
@@ -18,13 +14,12 @@ import { spacing } from "@/ui/theme";
 const FRIEND_ERRORS: Record<string, string> = {
   FRIEND_REQUEST_LIMIT: "Bạn đã gửi quá nhiều lời mời. Hãy thử lại sau.",
   FRIEND_LIMIT: "Danh sách bạn bè đã đầy.",
-  USER_BLOCKED: "Không thể kết bạn với người này.",
 };
 
 /**
  * Every action between two learners, from the status the backend reports:
- * add, cancel, accept, message, unfriend, block. `onChanged` re-reads whatever
- * the screen shows.
+ * add, cancel, accept, decline, unfriend. `onChanged` re-reads whatever the
+ * screen shows.
  */
 export function RelationshipButton({
   userId,
@@ -42,10 +37,7 @@ export function RelationshipButton({
   const [send, sendState] = useSendFriendRequestMutation();
   const [accept, acceptState] = useAcceptFriendRequestMutation();
   const [withdraw, withdrawState] = useWithdrawFriendRequestMutation();
-  const [unfriend] = useUnfriendMutation();
-  const [block] = useBlockUserMutation();
-  const [unblock, unblockState] = useUnblockUserMutation();
-  const [openChat, chatState] = useOpenChatMutation();
+  const [unfriend, unfriendState] = useUnfriendMutation();
   const size = compact ? "sm" : "md";
 
   const run = (operation: Promise<unknown>) =>
@@ -58,53 +50,31 @@ export function RelationshipButton({
         ),
       );
 
-  function more() {
-    Alert.alert("Tuỳ chọn", undefined, [
-      ...(status === RelationshipStatus.FRIENDS
-        ? [
-            {
-              text: "Huỷ kết bạn",
-              style: "destructive" as const,
-              onPress: () => run(unfriend({ variables: { userId } })),
-            },
-          ]
-        : []),
-      {
-        text: "Chặn",
-        style: "destructive",
-        onPress: () =>
-          Alert.alert(
-            "Chặn người này?",
-            "Hai bạn sẽ không thấy nhau và không nhắn tin được.",
-            [
-              { text: "Huỷ", style: "cancel" },
-              {
-                text: "Chặn",
-                style: "destructive",
-                onPress: () => run(block({ variables: { userId } })),
-              },
-            ],
-          ),
-      },
-      { text: "Đóng", style: "cancel" },
-    ]);
+  function confirmUnfriend() {
+    Alert.alert(
+      "Huỷ kết bạn?",
+      "Hai bạn sẽ không còn là bạn bè. Bạn có thể gửi lại lời mời bất cứ lúc nào.",
+      [
+        { text: "Giữ lại", style: "cancel" },
+        {
+          text: "Huỷ kết bạn",
+          style: "destructive",
+          onPress: () => run(unfriend({ variables: { userId } })),
+        },
+      ],
+    );
   }
 
   switch (status) {
     case RelationshipStatus.NONE:
       return (
-        <Row gap={spacing.sm}>
-          <Button
-            title="Kết bạn"
-            icon="person-add-outline"
-            size={size}
-            loading={sendState.loading}
-            onPress={() => run(send({ variables: { addresseeId: userId } }))}
-          />
-          {!compact ? (
-            <Button title="…" variant="ghost" size={size} onPress={more} />
-          ) : null}
-        </Row>
+        <Button
+          title="Kết bạn"
+          icon="person-add-outline"
+          size={size}
+          loading={sendState.loading}
+          onPress={() => run(send({ variables: { addresseeId: userId } }))}
+        />
       );
     case RelationshipStatus.REQUEST_SENT:
       return (
@@ -140,43 +110,15 @@ export function RelationshipButton({
         </Row>
       );
     case RelationshipStatus.FRIENDS:
-      return (
-        <Row gap={spacing.sm}>
-          <Button
-            title="Nhắn tin"
-            icon="chatbubble-outline"
-            size={size}
-            loading={chatState.loading}
-            onPress={() =>
-              void openChat({ variables: { friendId: userId } })
-                .then(({ data }) => {
-                  if (data)
-                    router.push({
-                      pathname: "/chat/[conversationId]",
-                      params: { conversationId: data.openChat.id },
-                    });
-                })
-                .catch((failure) =>
-                  Alert.alert(
-                    "Chưa mở được cuộc trò chuyện",
-                    errorMessage(failure),
-                  ),
-                )
-            }
-          />
-          {!compact ? (
-            <Button title="…" variant="ghost" size={size} onPress={more} />
-          ) : null}
-        </Row>
-      );
-    case RelationshipStatus.BLOCKED_BY_ME:
-      return (
+      // A list of friends shows no button: unfriending is done from the wall.
+      return compact ? null : (
         <Button
-          title="Bỏ chặn"
+          title="Huỷ kết bạn"
+          icon="person-remove-outline"
           variant="secondary"
           size={size}
-          loading={unblockState.loading}
-          onPress={() => run(unblock({ variables: { userId } }))}
+          loading={unfriendState.loading}
+          onPress={confirmUnfriend}
         />
       );
     default:

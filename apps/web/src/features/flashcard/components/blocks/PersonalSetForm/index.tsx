@@ -287,8 +287,8 @@ export function PersonalSetForm({
                           </Text>
                           <Text fz="xs" c="dimmed">
                             {tr(
-                              "Mọi học viên đều tìm thấy và học được, trừ người đã chặn hoặc bị bạn chặn.",
-                              "Every learner can find and study it, except anyone you blocked or who blocked you.",
+                              "Mọi học viên đều tìm thấy và học được.",
+                              "Every learner can find and study it.",
                             )}
                           </Text>
                         </Stack>

@@ -31,12 +31,6 @@ const ENTRIES: Entry[] = [
     href: "/admin/gradings",
   },
   {
-    title: "Tạo đề bằng AI",
-    subtitle: "Bộ IELTS full test nháp, chờ duyệt",
-    icon: "flash-outline",
-    href: "/admin/generation",
-  },
-  {
     title: "Kiểm duyệt blog",
     subtitle: "Bài và bình luận bị báo cáo",
     icon: "flag-outline",

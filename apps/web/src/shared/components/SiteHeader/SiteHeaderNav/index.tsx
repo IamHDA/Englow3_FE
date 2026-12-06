@@ -19,9 +19,8 @@ import { Fragment, useState, type MouseEvent, type ReactNode } from "react";
 
 import { useAccountProfile } from "@/features/account";
 import { AuthModal, isBackOfficeRole, useAuth } from "@/features/auth";
-// Through each feature's header entry, not its barrel: this component is on every
-// page, and a barrel would pull the chat socket and the friends screens with it.
-import { ChatUnreadIndicator } from "@/features/chat/header";
+// Through the feature's header entry, not its barrel: this component is on every
+// page, and a barrel would pull the friends screens with it.
 import { IncomingRequestsBadge } from "@/features/friends/header";
 import { useOnboarding } from "@/features/onboarding";
 import { LanguageSwitcher } from "@/shared/components/LanguageSwitcher";
@@ -209,12 +208,6 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
         </Group>
 
         <Group gap={8} wrap="nowrap">
-          {/* One instance for every screen width: it polls, so it is not drawn
-              twice (once in the bar, once in the drawer). Learners only - staff
-              have no chat, and a guest has no one to hear from. */}
-          {session && !isBackOfficeRole(session.role) ? (
-            <ChatUnreadIndicator />
-          ) : null}
           <Group visibleFrom="lg" gap={12}>
             <LanguageSwitcher />
             {session ? (

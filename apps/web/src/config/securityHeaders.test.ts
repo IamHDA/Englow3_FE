@@ -19,9 +19,7 @@ describe("contentSecurityPolicy", () => {
   it("lets a production page talk only to https services", () => {
     const policy = production();
 
-    expect(directive(policy, "connect-src")).toBe(
-      "connect-src 'self' https: wss:",
-    );
+    expect(directive(policy, "connect-src")).toBe("connect-src 'self' https:");
     expect(policy).not.toContain("localhost");
     expect(policy).not.toContain("unsafe-eval");
     expect(policy).toContain("upgrade-insecure-requests");
@@ -49,18 +47,26 @@ describe("contentSecurityPolicy", () => {
     expect(policy).not.toContain("upgrade-insecure-requests");
   });
 
-  it("opens no plain ws:// socket to a deployed page, which has wss: only", () => {
-    expect(directive(production(), "connect-src")).not.toContain("ws://");
-    expect(
-      contentSecurityPolicy({
-        nonce: "abc123",
-        development: false,
-        pageUrl: "https://englow3-web-test.vercel.app/chat",
-      }),
-    ).not.toContain("ws://");
+  it("opens no socket from a deployed page or a loopback preview", () => {
+    expect(directive(production(), "connect-src")).not.toMatch(/wss?:/);
+    for (const pageUrl of [
+      "https://englow3-web-test.vercel.app/friends",
+      "http://localhost:3000/",
+    ]) {
+      expect(
+        directive(
+          contentSecurityPolicy({
+            nonce: "abc123",
+            development: false,
+            pageUrl,
+          }),
+          "connect-src",
+        ),
+      ).not.toMatch(/wss?:/);
+    }
   });
 
-  it("lets local development open the chat socket on any local port", () => {
+  it("lets next dev's reload socket connect on any local port", () => {
     expect(directive(development(), "connect-src")).toContain(
       "ws://localhost:* ws://127.0.0.1:*",
     );
@@ -93,13 +99,7 @@ describe("contentSecurityPolicy", () => {
       expect(policy).not.toContain("upgrade-insecure-requests");
       expect(policy).not.toContain("unsafe-eval");
       expect(policy).not.toContain("http://localhost:*");
-      // The chat socket of the local backend, and no wider than that.
-      expect(directive(policy, "connect-src")).toContain("ws://localhost:8080");
-      expect(directive(policy, "connect-src")).toContain("ws://127.0.0.1:8080");
-      expect(policy).not.toContain("ws://localhost:*");
-      for (const name of ["media-src", "img-src"]) {
-        expect(directive(policy, name)).not.toContain("ws://");
-      }
+      expect(policy).not.toContain("ws://");
       expect(directive(policy, "script-src")).toContain(
         "'nonce-preview' 'strict-dynamic'",
       );

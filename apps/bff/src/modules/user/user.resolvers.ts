@@ -33,9 +33,7 @@ export const userResolvers = {
     // Nullable in the schema: a failed profile call nulls only this field and
     // adds an entry to `errors`, so the web can tell a missing account
     // (backendCode USER_NOT_FOUND) from a passing failure. Not caught here on
-    // purpose. The friendship module's relationship call has already decided
-    // `available`, so nothing is fetched for a blocked wall.
-    profile: (wall, _args, ctx) =>
-      wall.available ? ctx.apis.userApi.publicProfile(wall.userId) : null,
+    // purpose.
+    profile: (wall, _args, ctx) => ctx.apis.userApi.publicProfile(wall.userId),
   },
 } satisfies Resolvers;

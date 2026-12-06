@@ -154,31 +154,18 @@ describe("Mutation.chooseAvatar", () => {
 });
 
 describe("UserWall.profile", () => {
-  const wall = (available: boolean) => ({
+  const wall = () => ({
     userId: "u2",
-    available,
     relationship: { userId: "u2", status: "NONE" as const },
   });
 
-  it("loads the public profile of an available wall", async () => {
+  it("loads the public profile of the wall's owner", async () => {
     const profile = { userId: "u2", displayName: "An", staff: false };
     const publicProfile = vi.fn().mockResolvedValue(profile);
     const ctx = makeContext({ apis: { userApi: { publicProfile } } });
 
-    expect(await userResolvers.UserWall.profile(wall(true), {}, ctx)).toBe(
-      profile,
-    );
+    expect(await userResolvers.UserWall.profile(wall(), {}, ctx)).toBe(profile);
     expect(publicProfile).toHaveBeenCalledExactlyOnceWith("u2");
-  });
-
-  it("is null, without calling the backend, when the wall is unavailable", async () => {
-    const publicProfile = vi.fn();
-    const ctx = makeContext({ apis: { userApi: { publicProfile } } });
-
-    expect(
-      await userResolvers.UserWall.profile(wall(false), {}, ctx),
-    ).toBeNull();
-    expect(publicProfile).not.toHaveBeenCalled();
   });
 
   /** The web reads backendCode USER_NOT_FOUND off the errors entry, so nothing may swallow it. */
@@ -187,8 +174,8 @@ describe("UserWall.profile", () => {
     const publicProfile = vi.fn().mockRejectedValue(refusal);
     const ctx = makeContext({ apis: { userApi: { publicProfile } } });
 
-    await expect(
-      userResolvers.UserWall.profile(wall(true), {}, ctx),
-    ).rejects.toBe(refusal);
+    await expect(userResolvers.UserWall.profile(wall(), {}, ctx)).rejects.toBe(
+      refusal,
+    );
   });
 });

@@ -3,13 +3,11 @@ import type { ExpressContextFunctionArgument } from "@as-integrations/express4";
 import { GraphQLError } from "graphql";
 
 import { BlogApi } from "../modules/blog/blog.api.js";
-import { ChatApi } from "../modules/chat/chat.api.js";
 import { ContentManagementApi } from "../modules/contentManagement/contentManagement.api.js";
 import { DictationApi } from "../modules/dictation/dictation.api.js";
 import { ExamApi } from "../modules/exam/exam.api.js";
 import { FlashcardApi } from "../modules/flashcard/flashcard.api.js";
 import { FriendshipApi } from "../modules/friendship/friendship.api.js";
-import { GenerationApi } from "../modules/generation/generation.api.js";
 import { ProgressApi } from "../modules/progress/progress.api.js";
 import { QuizApi } from "../modules/quiz/quiz.api.js";
 import { RoadmapApi } from "../modules/roadmap/roadmap.api.js";
@@ -29,9 +27,7 @@ export type GraphQLContext = {
     userApi: UserApi;
     onboardingApi: OnboardingApi;
     examApi: ExamApi;
-    generationApi: GenerationApi;
     blogApi: BlogApi;
-    chatApi: ChatApi;
     flashcardApi: FlashcardApi;
     friendshipApi: FriendshipApi;
     quizApi: QuizApi;
@@ -68,9 +64,7 @@ export async function createContext({
       userApi: new UserApi(client),
       onboardingApi: new OnboardingApi(client),
       examApi: new ExamApi(client),
-      generationApi: new GenerationApi(client),
       blogApi: new BlogApi(client),
-      chatApi: new ChatApi(client),
       flashcardApi: new FlashcardApi(client),
       friendshipApi: new FriendshipApi(client),
       quizApi: new QuizApi(client),

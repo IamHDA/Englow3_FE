@@ -498,86 +498,6 @@ export type BlogTagCatalogueQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type BlogTagCatalogueQuery = { blogTagCatalogue: { skills: Array<string>, levels: Array<string>, certificates: Array<string> } };
 
-export type ChatConversationQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type ChatConversationQuery = { chatConversation: { canSend: boolean | null, id: string, lastSeq: number, lastReadSeq: number, unreadCount: number, otherUser: { userId: string, displayName: string, avatarUrl: string | null } | null, lastMessage: { seq: number, senderId: string | null, preview: string | null, hasImage: boolean, recalled: boolean, sentAt: string } | null } };
-
-export type ChatConversationFieldsFragment = { id: string, lastSeq: number, lastReadSeq: number, unreadCount: number, otherUser: { userId: string, displayName: string, avatarUrl: string | null } | null, lastMessage: { seq: number, senderId: string | null, preview: string | null, hasImage: boolean, recalled: boolean, sentAt: string } | null };
-
-export type ChatConversationsQueryVariables = Exact<{
-  page?: number | null | undefined;
-  size?: number | null | undefined;
-}>;
-
-
-export type ChatConversationsQuery = { chatConversations: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, lastSeq: number, lastReadSeq: number, unreadCount: number, otherUser: { userId: string, displayName: string, avatarUrl: string | null } | null, lastMessage: { seq: number, senderId: string | null, preview: string | null, hasImage: boolean, recalled: boolean, sentAt: string } | null }> } };
-
-export type StartChatImageUploadMutationVariables = Exact<{
-  conversationId: string | number;
-  contentType: string;
-  contentLength: number;
-}>;
-
-
-export type StartChatImageUploadMutation = { startChatImageUpload: { uploadId: string, uploadUrl: string, contentType: string, expiresInSeconds: number } };
-
-export type MarkChatReadMutationVariables = Exact<{
-  conversationId: string | number;
-  upToSeq: number;
-}>;
-
-
-export type MarkChatReadMutation = { markChatRead: boolean };
-
-export type ChatMessageFieldsFragment = { id: string, conversationId: string, seq: number, senderId: string | null, body: string | null, imageUrl: string | null, recalled: boolean, sentAt: string, clientId: string | null };
-
-export type ChatMessagesQueryVariables = Exact<{
-  conversationId: string | number;
-  afterSeq?: number | null | undefined;
-  beforeSeq?: number | null | undefined;
-  limit?: number | null | undefined;
-}>;
-
-
-export type ChatMessagesQuery = { chatMessages: Array<{ id: string, conversationId: string, seq: number, senderId: string | null, body: string | null, imageUrl: string | null, recalled: boolean, sentAt: string, clientId: string | null }> };
-
-export type OpenChatMutationVariables = Exact<{
-  friendId: string | number;
-}>;
-
-
-export type OpenChatMutation = { openChat: { canSend: boolean | null, id: string, lastSeq: number, lastReadSeq: number, unreadCount: number, otherUser: { userId: string, displayName: string, avatarUrl: string | null } | null, lastMessage: { seq: number, senderId: string | null, preview: string | null, hasImage: boolean, recalled: boolean, sentAt: string } | null } };
-
-export type RecallChatMessageMutationVariables = Exact<{
-  messageId: string | number;
-}>;
-
-
-export type RecallChatMessageMutation = { recallChatMessage: { id: string, conversationId: string, seq: number, senderId: string | null, body: string | null, imageUrl: string | null, recalled: boolean, sentAt: string, clientId: string | null } };
-
-export type SendChatMessageMutationVariables = Exact<{
-  conversationId: string | number;
-  clientId: string;
-  body?: string | null | undefined;
-  imageUploadId?: string | number | null | undefined;
-}>;
-
-
-export type SendChatMessageMutation = { sendChatMessage: { id: string, conversationId: string, seq: number, senderId: string | null, body: string | null, imageUrl: string | null, recalled: boolean, sentAt: string, clientId: string | null } };
-
-export type ChatSocketTicketMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ChatSocketTicketMutation = { chatSocketTicket: { ticket: string, expiresInSeconds: number } };
-
-export type ChatUnreadCountQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ChatUnreadCountQuery = { chatUnreadCount: number };
-
 export type ContentReviewFieldsFragment = { id: string, slug: string, title: string, status: Types.ContentStatus, itemCount: number, createdAt: string, publishedAt: string | null, submittedForReviewAt: string | null, reviewedAt: string | null, reviewNote: string | null };
 
 export type AdminContentQueryVariables = Exact<{
@@ -980,14 +900,6 @@ export type FlashcardTopicsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type FlashcardTopicsQuery = { flashcardCatalogueInfo: { topics: Array<string> } };
 
-export type BlockedUsersQueryVariables = Exact<{
-  page?: number | null | undefined;
-  size?: number | null | undefined;
-}>;
-
-
-export type BlockedUsersQuery = { blockedUsers: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ userId: string, displayName: string, avatarUrl: string | null, blockedAt: string }> } };
-
 export type FriendRequestOutcomeFieldsFragment = { requestId: string, userId: string, status: Types.FriendRequestStatus, requestedAt: string, acceptedAt: string | null };
 
 export type SendFriendRequestMutationVariables = Exact<{
@@ -1017,20 +929,6 @@ export type UnfriendMutationVariables = Exact<{
 
 
 export type UnfriendMutation = { unfriend: boolean };
-
-export type BlockUserMutationVariables = Exact<{
-  userId: string | number;
-}>;
-
-
-export type BlockUserMutation = { blockUser: boolean };
-
-export type UnblockUserMutationVariables = Exact<{
-  userId: string | number;
-}>;
-
-
-export type UnblockUserMutation = { unblockUser: boolean };
 
 export type FriendRequestFieldsFragment = { requestId: string, userId: string, displayName: string, avatarUrl: string | null, requestedAt: string };
 
@@ -1088,31 +986,7 @@ export type UserWallQueryVariables = Exact<{
 }>;
 
 
-export type UserWallQuery = { userWall: { userId: string, available: boolean, friendCount: number | null, relationship: { userId: string, status: Types.RelationshipStatus, requestId: string | null }, profile: { userId: string, displayName: string, avatarUrl: string | null, bannerUrl: string | null, staff: boolean, joinedAt: string } | null, posts: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, title: string, excerpt: string, status: Types.BlogPostStatus, likeCount: number, commentCount: number, likedByMe: boolean, savedByMe: boolean, createdAt: string, editedAt: string | null, author: { userId: string, displayName: string, avatarUrl: string | null } | null, tags: Array<{ kind: Types.BlogTagKind, value: string }> }> } | null } };
-
-export type GenerationRequestFieldsFragment = { id: string, kind: Types.GenerationKind, status: Types.GenerationStatus, step: string | null, stepIndex: number, stepsTotal: number, attempt: number, brief: string | null, requestedByName: string | null, title: string | null, examId: string | null, failureCode: string | null, failureMessage: string | null, lastProblems: Array<string>, resumeCount: number, resumable: boolean, createdAt: string, completedAt: string | null };
-
-export type AdminGenerationQueryVariables = Exact<{
-  page?: number | null | undefined;
-}>;
-
-
-export type AdminGenerationQuery = { generationRequests: { page: number, totalPages: number, items: Array<{ id: string, kind: Types.GenerationKind, status: Types.GenerationStatus, step: string | null, stepIndex: number, stepsTotal: number, attempt: number, brief: string | null, requestedByName: string | null, title: string | null, examId: string | null, failureCode: string | null, failureMessage: string | null, lastProblems: Array<string>, resumeCount: number, resumable: boolean, createdAt: string, completedAt: string | null }> }, generationAllowance: { limit: number, used: number, remaining: number, inProgress: boolean } };
-
-export type RequestGenerationMutationVariables = Exact<{
-  kind: Types.GenerationKind;
-  brief?: string | null | undefined;
-}>;
-
-
-export type RequestGenerationMutation = { requestGeneration: { id: string, kind: Types.GenerationKind, status: Types.GenerationStatus, step: string | null, stepIndex: number, stepsTotal: number, attempt: number, brief: string | null, requestedByName: string | null, title: string | null, examId: string | null, failureCode: string | null, failureMessage: string | null, lastProblems: Array<string>, resumeCount: number, resumable: boolean, createdAt: string, completedAt: string | null } };
-
-export type ResumeGenerationMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type ResumeGenerationMutation = { resumeGeneration: { id: string, kind: Types.GenerationKind, status: Types.GenerationStatus, step: string | null, stepIndex: number, stepsTotal: number, attempt: number, brief: string | null, requestedByName: string | null, title: string | null, examId: string | null, failureCode: string | null, failureMessage: string | null, lastProblems: Array<string>, resumeCount: number, resumable: boolean, createdAt: string, completedAt: string | null } };
+export type UserWallQuery = { userWall: { userId: string, friendCount: number | null, relationship: { userId: string, status: Types.RelationshipStatus, requestId: string | null }, profile: { userId: string, displayName: string, avatarUrl: string | null, bannerUrl: string | null, staff: boolean, joinedAt: string } | null, posts: { page: number, size: number, totalItems: number, totalPages: number, items: Array<{ id: string, title: string, excerpt: string, status: Types.BlogPostStatus, likeCount: number, commentCount: number, likedByMe: boolean, savedByMe: boolean, createdAt: string, editedAt: string | null, author: { userId: string, displayName: string, avatarUrl: string | null } | null, tags: Array<{ kind: Types.BlogTagKind, value: string }> }> } | null } };
 
 export type LearningPurposesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1337,8 +1211,6 @@ export const BlogPostSummaryFieldsFragmentDoc = {"kind":"Document","definitions"
 export const BlogPostPageFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostPageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPostPage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogPostSummaryFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogAuthorFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogAuthor"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogTagFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogTag"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPostSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"excerpt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"likeCount"}},{"kind":"Field","name":{"kind":"Name","value":"commentCount"}},{"kind":"Field","name":{"kind":"Name","value":"likedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"savedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"editedAt"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogAuthorFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogTagFields"}}]}}]}}]} as unknown as DocumentNode;
 export const BlogPostFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPost"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"likeCount"}},{"kind":"Field","name":{"kind":"Name","value":"commentCount"}},{"kind":"Field","name":{"kind":"Name","value":"likedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"canInteract"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"editedAt"}},{"kind":"Field","name":{"kind":"Name","value":"moderationNote"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogAuthorFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogTagFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogAuthorFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogAuthor"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogTagFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogTag"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]} as unknown as DocumentNode;
 export const BlogCommentFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogCommentFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogComment"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"postId"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"canEdit"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"editedAt"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogAuthorFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogAuthorFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogAuthor"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}}]} as unknown as DocumentNode;
-export const ChatConversationFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatConversationFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatConversation"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"otherUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lastSeq"}},{"kind":"Field","name":{"kind":"Name","value":"lastReadSeq"}},{"kind":"Field","name":{"kind":"Name","value":"unreadCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastMessage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}},{"kind":"Field","name":{"kind":"Name","value":"hasImage"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}}]}}]}}]} as unknown as DocumentNode;
-export const ChatMessageFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatMessageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"conversationId"}},{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"imageUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}},{"kind":"Field","name":{"kind":"Name","value":"clientId"}}]}}]} as unknown as DocumentNode;
 export const ContentReviewFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ContentReviewFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ContentReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"itemCount"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedForReviewAt"}},{"kind":"Field","name":{"kind":"Name","value":"reviewedAt"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}}]}}]} as unknown as DocumentNode;
 export const DictationLessonFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"DictationLessonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DictationLesson"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"topic"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"sentenceCount"}},{"kind":"Field","name":{"kind":"Name","value":"completedSentenceCount"}},{"kind":"Field","name":{"kind":"Name","value":"totalDurationSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"lastPractisedAt"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}}]}}]} as unknown as DocumentNode;
 export const DictationSentenceFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"DictationSentenceFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DictationSentence"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orderNo"}},{"kind":"Field","name":{"kind":"Name","value":"text"}},{"kind":"Field","name":{"kind":"Name","value":"translationVi"}},{"kind":"Field","name":{"kind":"Name","value":"audioUrl"}},{"kind":"Field","name":{"kind":"Name","value":"audioDurationSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"audioStartMs"}},{"kind":"Field","name":{"kind":"Name","value":"audioEndMs"}},{"kind":"Field","name":{"kind":"Name","value":"bestAccuracyPercent"}}]}}]} as unknown as DocumentNode;
@@ -1354,7 +1226,6 @@ export const PersonalFlashcardSetFieldsFragmentDoc = {"kind":"Document","definit
 export const FriendRequestOutcomeFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestOutcomeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequestOutcome"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}},{"kind":"Field","name":{"kind":"Name","value":"acceptedAt"}}]}}]} as unknown as DocumentNode;
 export const FriendRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}}]}}]} as unknown as DocumentNode;
 export const RelationshipFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RelationshipFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Relationship"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestId"}}]}}]} as unknown as DocumentNode;
-export const GenerationRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
 export const OnboardingStateFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"OnboardingStateFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"OnboardingState"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"learningPurposeIds"}},{"kind":"Field","name":{"kind":"Name","value":"certificateLearner"}},{"kind":"Field","name":{"kind":"Name","value":"targetCertificateType"}},{"kind":"Field","name":{"kind":"Name","value":"currentLevel"}},{"kind":"Field","name":{"kind":"Name","value":"targetScore"}},{"kind":"Field","name":{"kind":"Name","value":"targetDate"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"dailyStudyMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"targetSkills"}},{"kind":"Field","name":{"kind":"Name","value":"placementAttemptId"}}]}}]} as unknown as DocumentNode;
 export const QuizFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Quiz"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"category"}},{"kind":"Field","name":{"kind":"Name","value":"targetLevel"}},{"kind":"Field","name":{"kind":"Name","value":"timeLimitSeconds"}},{"kind":"Field","name":{"kind":"Name","value":"passingScorePercent"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"bestScorePercent"}},{"kind":"Field","name":{"kind":"Name","value":"attemptCount"}}]}}]} as unknown as DocumentNode;
 export const QuizAttemptFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"QuizAttemptFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"QuizAttempt"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"quizId"}},{"kind":"Field","name":{"kind":"Name","value":"quizTitle"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedAt"}},{"kind":"Field","name":{"kind":"Name","value":"score"}},{"kind":"Field","name":{"kind":"Name","value":"maxScore"}},{"kind":"Field","name":{"kind":"Name","value":"scorePercentage"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswerCount"}},{"kind":"Field","name":{"kind":"Name","value":"questionCount"}},{"kind":"Field","name":{"kind":"Name","value":"passed"}},{"kind":"Field","name":{"kind":"Name","value":"resumed"}}]}}]} as unknown as DocumentNode;
@@ -3308,324 +3179,6 @@ export type BlogTagCatalogueQueryHookResult = ReturnType<typeof useBlogTagCatalo
 export type BlogTagCatalogueLazyQueryHookResult = ReturnType<typeof useBlogTagCatalogueLazyQuery>;
 export type BlogTagCatalogueSuspenseQueryHookResult = ReturnType<typeof useBlogTagCatalogueSuspenseQuery>;
 export type BlogTagCatalogueQueryResult = ApolloReactCommon.QueryResult<BlogTagCatalogueQuery, BlogTagCatalogueQueryVariables>;
-export const ChatConversationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ChatConversation"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"chatConversation"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ChatConversationFields"}},{"kind":"Field","name":{"kind":"Name","value":"canSend"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatConversationFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatConversation"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"otherUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lastSeq"}},{"kind":"Field","name":{"kind":"Name","value":"lastReadSeq"}},{"kind":"Field","name":{"kind":"Name","value":"unreadCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastMessage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}},{"kind":"Field","name":{"kind":"Name","value":"hasImage"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useChatConversationQuery__
- *
- * To run a query within a React component, call `useChatConversationQuery` and pass it any options that fit your needs.
- * When your component renders, `useChatConversationQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useChatConversationQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useChatConversationQuery(baseOptions: ApolloReactHooks.QueryHookOptions<ChatConversationQuery, ChatConversationQueryVariables> & ({ variables: ChatConversationQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<ChatConversationQuery, ChatConversationQueryVariables>(ChatConversationDocument, options);
-      }
-export function useChatConversationLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ChatConversationQuery, ChatConversationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<ChatConversationQuery, ChatConversationQueryVariables>(ChatConversationDocument, options);
-        }
-export function useChatConversationSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<ChatConversationQuery, ChatConversationQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatConversationQuery, ChatConversationQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useChatConversationSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatConversationQuery, ChatConversationQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatConversationQuery | undefined, ChatConversationQueryVariables>;
-export function useChatConversationSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatConversationQuery, ChatConversationQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<ChatConversationQuery, ChatConversationQueryVariables>(ChatConversationDocument, options as any);
-        }
-export type ChatConversationQueryHookResult = ReturnType<typeof useChatConversationQuery>;
-export type ChatConversationLazyQueryHookResult = ReturnType<typeof useChatConversationLazyQuery>;
-export type ChatConversationSuspenseQueryHookResult = ReturnType<typeof useChatConversationSuspenseQuery>;
-export type ChatConversationQueryResult = ApolloReactCommon.QueryResult<ChatConversationQuery, ChatConversationQueryVariables>;
-export const ChatConversationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ChatConversations"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"chatConversations"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ChatConversationFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatConversationFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatConversation"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"otherUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lastSeq"}},{"kind":"Field","name":{"kind":"Name","value":"lastReadSeq"}},{"kind":"Field","name":{"kind":"Name","value":"unreadCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastMessage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}},{"kind":"Field","name":{"kind":"Name","value":"hasImage"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useChatConversationsQuery__
- *
- * To run a query within a React component, call `useChatConversationsQuery` and pass it any options that fit your needs.
- * When your component renders, `useChatConversationsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useChatConversationsQuery({
- *   variables: {
- *      page: // value for 'page'
- *      size: // value for 'size'
- *   },
- * });
- */
-export function useChatConversationsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ChatConversationsQuery, ChatConversationsQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<ChatConversationsQuery, ChatConversationsQueryVariables>(ChatConversationsDocument, options);
-      }
-export function useChatConversationsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ChatConversationsQuery, ChatConversationsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<ChatConversationsQuery, ChatConversationsQueryVariables>(ChatConversationsDocument, options);
-        }
-export function useChatConversationsSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<ChatConversationsQuery, ChatConversationsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatConversationsQuery, ChatConversationsQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useChatConversationsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatConversationsQuery, ChatConversationsQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatConversationsQuery | undefined, ChatConversationsQueryVariables>;
-export function useChatConversationsSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatConversationsQuery, ChatConversationsQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<ChatConversationsQuery, ChatConversationsQueryVariables>(ChatConversationsDocument, options as any);
-        }
-export type ChatConversationsQueryHookResult = ReturnType<typeof useChatConversationsQuery>;
-export type ChatConversationsLazyQueryHookResult = ReturnType<typeof useChatConversationsLazyQuery>;
-export type ChatConversationsSuspenseQueryHookResult = ReturnType<typeof useChatConversationsSuspenseQuery>;
-export type ChatConversationsQueryResult = ApolloReactCommon.QueryResult<ChatConversationsQuery, ChatConversationsQueryVariables>;
-export const StartChatImageUploadDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"StartChatImageUpload"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"startChatImageUpload"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"conversationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentType"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentType"}}},{"kind":"Argument","name":{"kind":"Name","value":"contentLength"},"value":{"kind":"Variable","name":{"kind":"Name","value":"contentLength"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uploadId"}},{"kind":"Field","name":{"kind":"Name","value":"uploadUrl"}},{"kind":"Field","name":{"kind":"Name","value":"contentType"}},{"kind":"Field","name":{"kind":"Name","value":"expiresInSeconds"}}]}}]}}]} as unknown as DocumentNode;
-export type StartChatImageUploadMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<StartChatImageUploadMutation, StartChatImageUploadMutationVariables>) => Promise<any>;
-
-/**
- * __useStartChatImageUploadMutation__
- *
- * To run a mutation, you first call `useStartChatImageUploadMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartChatImageUploadMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startChatImageUploadMutation, { data, loading, error }] = useStartChatImageUploadMutation({
- *   variables: {
- *      conversationId: // value for 'conversationId'
- *      contentType: // value for 'contentType'
- *      contentLength: // value for 'contentLength'
- *   },
- * });
- */
-export function useStartChatImageUploadMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StartChatImageUploadMutation, StartChatImageUploadMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<StartChatImageUploadMutation, StartChatImageUploadMutationVariables>(StartChatImageUploadDocument, options);
-      }
-export type StartChatImageUploadMutationHookResult = ReturnType<typeof useStartChatImageUploadMutation>;
-export type StartChatImageUploadMutationResult = ApolloReactCommon.MutationResult<StartChatImageUploadMutation>;
-export type StartChatImageUploadMutationOptions = ApolloReactCommon.MutationHookOptions<StartChatImageUploadMutation, StartChatImageUploadMutationVariables>;
-export const MarkChatReadDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"MarkChatRead"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"upToSeq"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"markChatRead"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"conversationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}}},{"kind":"Argument","name":{"kind":"Name","value":"upToSeq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"upToSeq"}}}]}]}}]} as unknown as DocumentNode;
-export type MarkChatReadMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<MarkChatReadMutation, MarkChatReadMutationVariables>) => Promise<any>;
-
-/**
- * __useMarkChatReadMutation__
- *
- * To run a mutation, you first call `useMarkChatReadMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useMarkChatReadMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [markChatReadMutation, { data, loading, error }] = useMarkChatReadMutation({
- *   variables: {
- *      conversationId: // value for 'conversationId'
- *      upToSeq: // value for 'upToSeq'
- *   },
- * });
- */
-export function useMarkChatReadMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<MarkChatReadMutation, MarkChatReadMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<MarkChatReadMutation, MarkChatReadMutationVariables>(MarkChatReadDocument, options);
-      }
-export type MarkChatReadMutationHookResult = ReturnType<typeof useMarkChatReadMutation>;
-export type MarkChatReadMutationResult = ApolloReactCommon.MutationResult<MarkChatReadMutation>;
-export type MarkChatReadMutationOptions = ApolloReactCommon.MutationHookOptions<MarkChatReadMutation, MarkChatReadMutationVariables>;
-export const ChatMessagesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ChatMessages"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"afterSeq"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"beforeSeq"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"limit"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"chatMessages"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"conversationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}}},{"kind":"Argument","name":{"kind":"Name","value":"afterSeq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"afterSeq"}}},{"kind":"Argument","name":{"kind":"Name","value":"beforeSeq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"beforeSeq"}}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"Variable","name":{"kind":"Name","value":"limit"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ChatMessageFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatMessageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"conversationId"}},{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"imageUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}},{"kind":"Field","name":{"kind":"Name","value":"clientId"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useChatMessagesQuery__
- *
- * To run a query within a React component, call `useChatMessagesQuery` and pass it any options that fit your needs.
- * When your component renders, `useChatMessagesQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useChatMessagesQuery({
- *   variables: {
- *      conversationId: // value for 'conversationId'
- *      afterSeq: // value for 'afterSeq'
- *      beforeSeq: // value for 'beforeSeq'
- *      limit: // value for 'limit'
- *   },
- * });
- */
-export function useChatMessagesQuery(baseOptions: ApolloReactHooks.QueryHookOptions<ChatMessagesQuery, ChatMessagesQueryVariables> & ({ variables: ChatMessagesQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<ChatMessagesQuery, ChatMessagesQueryVariables>(ChatMessagesDocument, options);
-      }
-export function useChatMessagesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ChatMessagesQuery, ChatMessagesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<ChatMessagesQuery, ChatMessagesQueryVariables>(ChatMessagesDocument, options);
-        }
-export function useChatMessagesSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<ChatMessagesQuery, ChatMessagesQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatMessagesQuery, ChatMessagesQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useChatMessagesSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatMessagesQuery, ChatMessagesQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatMessagesQuery | undefined, ChatMessagesQueryVariables>;
-export function useChatMessagesSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatMessagesQuery, ChatMessagesQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<ChatMessagesQuery, ChatMessagesQueryVariables>(ChatMessagesDocument, options as any);
-        }
-export type ChatMessagesQueryHookResult = ReturnType<typeof useChatMessagesQuery>;
-export type ChatMessagesLazyQueryHookResult = ReturnType<typeof useChatMessagesLazyQuery>;
-export type ChatMessagesSuspenseQueryHookResult = ReturnType<typeof useChatMessagesSuspenseQuery>;
-export type ChatMessagesQueryResult = ApolloReactCommon.QueryResult<ChatMessagesQuery, ChatMessagesQueryVariables>;
-export const OpenChatDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"OpenChat"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"friendId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"openChat"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"friendId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"friendId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ChatConversationFields"}},{"kind":"Field","name":{"kind":"Name","value":"canSend"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatConversationFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatConversation"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"otherUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lastSeq"}},{"kind":"Field","name":{"kind":"Name","value":"lastReadSeq"}},{"kind":"Field","name":{"kind":"Name","value":"unreadCount"}},{"kind":"Field","name":{"kind":"Name","value":"lastMessage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}},{"kind":"Field","name":{"kind":"Name","value":"hasImage"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}}]}}]}}]} as unknown as DocumentNode;
-export type OpenChatMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<OpenChatMutation, OpenChatMutationVariables>) => Promise<any>;
-
-/**
- * __useOpenChatMutation__
- *
- * To run a mutation, you first call `useOpenChatMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useOpenChatMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [openChatMutation, { data, loading, error }] = useOpenChatMutation({
- *   variables: {
- *      friendId: // value for 'friendId'
- *   },
- * });
- */
-export function useOpenChatMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OpenChatMutation, OpenChatMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<OpenChatMutation, OpenChatMutationVariables>(OpenChatDocument, options);
-      }
-export type OpenChatMutationHookResult = ReturnType<typeof useOpenChatMutation>;
-export type OpenChatMutationResult = ApolloReactCommon.MutationResult<OpenChatMutation>;
-export type OpenChatMutationOptions = ApolloReactCommon.MutationHookOptions<OpenChatMutation, OpenChatMutationVariables>;
-export const RecallChatMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RecallChatMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"messageId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"recallChatMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"messageId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"messageId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ChatMessageFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatMessageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"conversationId"}},{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"imageUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}},{"kind":"Field","name":{"kind":"Name","value":"clientId"}}]}}]} as unknown as DocumentNode;
-export type RecallChatMessageMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<RecallChatMessageMutation, RecallChatMessageMutationVariables>) => Promise<any>;
-
-/**
- * __useRecallChatMessageMutation__
- *
- * To run a mutation, you first call `useRecallChatMessageMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useRecallChatMessageMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [recallChatMessageMutation, { data, loading, error }] = useRecallChatMessageMutation({
- *   variables: {
- *      messageId: // value for 'messageId'
- *   },
- * });
- */
-export function useRecallChatMessageMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<RecallChatMessageMutation, RecallChatMessageMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<RecallChatMessageMutation, RecallChatMessageMutationVariables>(RecallChatMessageDocument, options);
-      }
-export type RecallChatMessageMutationHookResult = ReturnType<typeof useRecallChatMessageMutation>;
-export type RecallChatMessageMutationResult = ApolloReactCommon.MutationResult<RecallChatMessageMutation>;
-export type RecallChatMessageMutationOptions = ApolloReactCommon.MutationHookOptions<RecallChatMessageMutation, RecallChatMessageMutationVariables>;
-export const SendChatMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SendChatMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"clientId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"body"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"imageUploadId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sendChatMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"conversationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"conversationId"}}},{"kind":"Argument","name":{"kind":"Name","value":"clientId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"clientId"}}},{"kind":"Argument","name":{"kind":"Name","value":"body"},"value":{"kind":"Variable","name":{"kind":"Name","value":"body"}}},{"kind":"Argument","name":{"kind":"Name","value":"imageUploadId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"imageUploadId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ChatMessageFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ChatMessageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ChatMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"conversationId"}},{"kind":"Field","name":{"kind":"Name","value":"seq"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"imageUrl"}},{"kind":"Field","name":{"kind":"Name","value":"recalled"}},{"kind":"Field","name":{"kind":"Name","value":"sentAt"}},{"kind":"Field","name":{"kind":"Name","value":"clientId"}}]}}]} as unknown as DocumentNode;
-export type SendChatMessageMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SendChatMessageMutation, SendChatMessageMutationVariables>) => Promise<any>;
-
-/**
- * __useSendChatMessageMutation__
- *
- * To run a mutation, you first call `useSendChatMessageMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSendChatMessageMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [sendChatMessageMutation, { data, loading, error }] = useSendChatMessageMutation({
- *   variables: {
- *      conversationId: // value for 'conversationId'
- *      clientId: // value for 'clientId'
- *      body: // value for 'body'
- *      imageUploadId: // value for 'imageUploadId'
- *   },
- * });
- */
-export function useSendChatMessageMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SendChatMessageMutation, SendChatMessageMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<SendChatMessageMutation, SendChatMessageMutationVariables>(SendChatMessageDocument, options);
-      }
-export type SendChatMessageMutationHookResult = ReturnType<typeof useSendChatMessageMutation>;
-export type SendChatMessageMutationResult = ApolloReactCommon.MutationResult<SendChatMessageMutation>;
-export type SendChatMessageMutationOptions = ApolloReactCommon.MutationHookOptions<SendChatMessageMutation, SendChatMessageMutationVariables>;
-export const ChatSocketTicketDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ChatSocketTicket"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"chatSocketTicket"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ticket"}},{"kind":"Field","name":{"kind":"Name","value":"expiresInSeconds"}}]}}]}}]} as unknown as DocumentNode;
-export type ChatSocketTicketMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<ChatSocketTicketMutation, ChatSocketTicketMutationVariables>) => Promise<any>;
-
-/**
- * __useChatSocketTicketMutation__
- *
- * To run a mutation, you first call `useChatSocketTicketMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useChatSocketTicketMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [chatSocketTicketMutation, { data, loading, error }] = useChatSocketTicketMutation({
- *   variables: {
- *   },
- * });
- */
-export function useChatSocketTicketMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ChatSocketTicketMutation, ChatSocketTicketMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<ChatSocketTicketMutation, ChatSocketTicketMutationVariables>(ChatSocketTicketDocument, options);
-      }
-export type ChatSocketTicketMutationHookResult = ReturnType<typeof useChatSocketTicketMutation>;
-export type ChatSocketTicketMutationResult = ApolloReactCommon.MutationResult<ChatSocketTicketMutation>;
-export type ChatSocketTicketMutationOptions = ApolloReactCommon.MutationHookOptions<ChatSocketTicketMutation, ChatSocketTicketMutationVariables>;
-export const ChatUnreadCountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ChatUnreadCount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"chatUnreadCount"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useChatUnreadCountQuery__
- *
- * To run a query within a React component, call `useChatUnreadCountQuery` and pass it any options that fit your needs.
- * When your component renders, `useChatUnreadCountQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useChatUnreadCountQuery({
- *   variables: {
- *   },
- * });
- */
-export function useChatUnreadCountQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>(ChatUnreadCountDocument, options);
-      }
-export function useChatUnreadCountLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>(ChatUnreadCountDocument, options);
-        }
-export function useChatUnreadCountSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useChatUnreadCountSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<ChatUnreadCountQuery | undefined, ChatUnreadCountQueryVariables>;
-export function useChatUnreadCountSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>(ChatUnreadCountDocument, options as any);
-        }
-export type ChatUnreadCountQueryHookResult = ReturnType<typeof useChatUnreadCountQuery>;
-export type ChatUnreadCountLazyQueryHookResult = ReturnType<typeof useChatUnreadCountLazyQuery>;
-export type ChatUnreadCountSuspenseQueryHookResult = ReturnType<typeof useChatUnreadCountSuspenseQuery>;
-export type ChatUnreadCountQueryResult = ApolloReactCommon.QueryResult<ChatUnreadCountQuery, ChatUnreadCountQueryVariables>;
 export const AdminContentDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"AdminContent"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"kind"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ContentKind"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"status"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ContentStatus"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"adminContent"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"kind"},"value":{"kind":"Variable","name":{"kind":"Name","value":"kind"}}},{"kind":"Argument","name":{"kind":"Name","value":"status"},"value":{"kind":"Variable","name":{"kind":"Name","value":"status"}}},{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ContentReviewFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ContentReviewFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ContentReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"itemCount"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"publishedAt"}},{"kind":"Field","name":{"kind":"Name","value":"submittedForReviewAt"}},{"kind":"Field","name":{"kind":"Name","value":"reviewedAt"}},{"kind":"Field","name":{"kind":"Name","value":"reviewNote"}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -5177,44 +4730,6 @@ export type FlashcardTopicsQueryHookResult = ReturnType<typeof useFlashcardTopic
 export type FlashcardTopicsLazyQueryHookResult = ReturnType<typeof useFlashcardTopicsLazyQuery>;
 export type FlashcardTopicsSuspenseQueryHookResult = ReturnType<typeof useFlashcardTopicsSuspenseQuery>;
 export type FlashcardTopicsQueryResult = ApolloReactCommon.QueryResult<FlashcardTopicsQuery, FlashcardTopicsQueryVariables>;
-export const BlockedUsersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"BlockedUsers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"blockedUsers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"blockedAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useBlockedUsersQuery__
- *
- * To run a query within a React component, call `useBlockedUsersQuery` and pass it any options that fit your needs.
- * When your component renders, `useBlockedUsersQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useBlockedUsersQuery({
- *   variables: {
- *      page: // value for 'page'
- *      size: // value for 'size'
- *   },
- * });
- */
-export function useBlockedUsersQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<BlockedUsersQuery, BlockedUsersQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<BlockedUsersQuery, BlockedUsersQueryVariables>(BlockedUsersDocument, options);
-      }
-export function useBlockedUsersLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<BlockedUsersQuery, BlockedUsersQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<BlockedUsersQuery, BlockedUsersQueryVariables>(BlockedUsersDocument, options);
-        }
-export function useBlockedUsersSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<BlockedUsersQuery, BlockedUsersQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<BlockedUsersQuery, BlockedUsersQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useBlockedUsersSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<BlockedUsersQuery, BlockedUsersQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<BlockedUsersQuery | undefined, BlockedUsersQueryVariables>;
-export function useBlockedUsersSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<BlockedUsersQuery, BlockedUsersQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<BlockedUsersQuery, BlockedUsersQueryVariables>(BlockedUsersDocument, options as any);
-        }
-export type BlockedUsersQueryHookResult = ReturnType<typeof useBlockedUsersQuery>;
-export type BlockedUsersLazyQueryHookResult = ReturnType<typeof useBlockedUsersLazyQuery>;
-export type BlockedUsersSuspenseQueryHookResult = ReturnType<typeof useBlockedUsersSuspenseQuery>;
-export type BlockedUsersQueryResult = ApolloReactCommon.QueryResult<BlockedUsersQuery, BlockedUsersQueryVariables>;
 export const SendFriendRequestDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SendFriendRequest"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"addresseeId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sendFriendRequest"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"addresseeId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"addresseeId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FriendRequestOutcomeFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestOutcomeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequestOutcome"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}},{"kind":"Field","name":{"kind":"Name","value":"acceptedAt"}}]}}]} as unknown as DocumentNode;
 export type SendFriendRequestMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<SendFriendRequestMutation, SendFriendRequestMutationVariables>) => Promise<any>;
 
@@ -5323,60 +4838,6 @@ export function useUnfriendMutation(baseOptions?: ApolloReactHooks.MutationHookO
 export type UnfriendMutationHookResult = ReturnType<typeof useUnfriendMutation>;
 export type UnfriendMutationResult = ApolloReactCommon.MutationResult<UnfriendMutation>;
 export type UnfriendMutationOptions = ApolloReactCommon.MutationHookOptions<UnfriendMutation, UnfriendMutationVariables>;
-export const BlockUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"BlockUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"userId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"blockUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"userId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"userId"}}}]}]}}]} as unknown as DocumentNode;
-export type BlockUserMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<BlockUserMutation, BlockUserMutationVariables>) => Promise<any>;
-
-/**
- * __useBlockUserMutation__
- *
- * To run a mutation, you first call `useBlockUserMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useBlockUserMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [blockUserMutation, { data, loading, error }] = useBlockUserMutation({
- *   variables: {
- *      userId: // value for 'userId'
- *   },
- * });
- */
-export function useBlockUserMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<BlockUserMutation, BlockUserMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<BlockUserMutation, BlockUserMutationVariables>(BlockUserDocument, options);
-      }
-export type BlockUserMutationHookResult = ReturnType<typeof useBlockUserMutation>;
-export type BlockUserMutationResult = ApolloReactCommon.MutationResult<BlockUserMutation>;
-export type BlockUserMutationOptions = ApolloReactCommon.MutationHookOptions<BlockUserMutation, BlockUserMutationVariables>;
-export const UnblockUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UnblockUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"userId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"unblockUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"userId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"userId"}}}]}]}}]} as unknown as DocumentNode;
-export type UnblockUserMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<UnblockUserMutation, UnblockUserMutationVariables>) => Promise<any>;
-
-/**
- * __useUnblockUserMutation__
- *
- * To run a mutation, you first call `useUnblockUserMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUnblockUserMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [unblockUserMutation, { data, loading, error }] = useUnblockUserMutation({
- *   variables: {
- *      userId: // value for 'userId'
- *   },
- * });
- */
-export function useUnblockUserMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UnblockUserMutation, UnblockUserMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<UnblockUserMutation, UnblockUserMutationVariables>(UnblockUserDocument, options);
-      }
-export type UnblockUserMutationHookResult = ReturnType<typeof useUnblockUserMutation>;
-export type UnblockUserMutationResult = ApolloReactCommon.MutationResult<UnblockUserMutation>;
-export type UnblockUserMutationOptions = ApolloReactCommon.MutationHookOptions<UnblockUserMutation, UnblockUserMutationVariables>;
 export const IncomingFriendRequestsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"IncomingFriendRequests"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"size"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"incomingFriendRequests"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"size"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"FriendRequestFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"FriendRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FriendRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAt"}}]}}]} as unknown as DocumentNode;
 
 /**
@@ -5603,7 +5064,7 @@ export type SearchLearnersQueryHookResult = ReturnType<typeof useSearchLearnersQ
 export type SearchLearnersLazyQueryHookResult = ReturnType<typeof useSearchLearnersLazyQuery>;
 export type SearchLearnersSuspenseQueryHookResult = ReturnType<typeof useSearchLearnersSuspenseQuery>;
 export type SearchLearnersQueryResult = ApolloReactCommon.QueryResult<SearchLearnersQuery, SearchLearnersQueryVariables>;
-export const UserWallDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"UserWall"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"userId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"postsPage"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"postsSize"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userWall"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"userId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"userId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"available"}},{"kind":"Field","name":{"kind":"Name","value":"friendCount"}},{"kind":"Field","name":{"kind":"Name","value":"relationship"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"RelationshipFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"profile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"bannerUrl"}},{"kind":"Field","name":{"kind":"Name","value":"staff"}},{"kind":"Field","name":{"kind":"Name","value":"joinedAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"posts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"postsPage"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"postsSize"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogPostPageFields"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogAuthorFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogAuthor"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogTagFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogTag"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPostSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"excerpt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"likeCount"}},{"kind":"Field","name":{"kind":"Name","value":"commentCount"}},{"kind":"Field","name":{"kind":"Name","value":"likedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"savedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"editedAt"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogAuthorFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogTagFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostPageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPostPage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogPostSummaryFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RelationshipFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Relationship"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestId"}}]}}]} as unknown as DocumentNode;
+export const UserWallDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"UserWall"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"userId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"postsPage"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"postsSize"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userWall"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"userId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"userId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"friendCount"}},{"kind":"Field","name":{"kind":"Name","value":"relationship"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"RelationshipFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"profile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}},{"kind":"Field","name":{"kind":"Name","value":"bannerUrl"}},{"kind":"Field","name":{"kind":"Name","value":"staff"}},{"kind":"Field","name":{"kind":"Name","value":"joinedAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"posts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"postsPage"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"Variable","name":{"kind":"Name","value":"postsSize"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogPostPageFields"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogAuthorFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogAuthor"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"avatarUrl"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogTagFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogTag"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPostSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"excerpt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"likeCount"}},{"kind":"Field","name":{"kind":"Name","value":"commentCount"}},{"kind":"Field","name":{"kind":"Name","value":"likedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"savedByMe"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"editedAt"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogAuthorFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogTagFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlogPostPageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"BlogPostPage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"BlogPostSummaryFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RelationshipFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Relationship"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"requestId"}}]}}]} as unknown as DocumentNode;
 
 /**
  * __useUserWallQuery__
@@ -5642,98 +5103,6 @@ export type UserWallQueryHookResult = ReturnType<typeof useUserWallQuery>;
 export type UserWallLazyQueryHookResult = ReturnType<typeof useUserWallLazyQuery>;
 export type UserWallSuspenseQueryHookResult = ReturnType<typeof useUserWallSuspenseQuery>;
 export type UserWallQueryResult = ApolloReactCommon.QueryResult<UserWallQuery, UserWallQueryVariables>;
-export const AdminGenerationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"AdminGeneration"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"generationRequests"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"size"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"GenerationRequestFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}}]}},{"kind":"Field","name":{"kind":"Name","value":"generationAllowance"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"limit"}},{"kind":"Field","name":{"kind":"Name","value":"used"}},{"kind":"Field","name":{"kind":"Name","value":"remaining"}},{"kind":"Field","name":{"kind":"Name","value":"inProgress"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
-
-/**
- * __useAdminGenerationQuery__
- *
- * To run a query within a React component, call `useAdminGenerationQuery` and pass it any options that fit your needs.
- * When your component renders, `useAdminGenerationQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useAdminGenerationQuery({
- *   variables: {
- *      page: // value for 'page'
- *   },
- * });
- */
-export function useAdminGenerationQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AdminGenerationQuery, AdminGenerationQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<AdminGenerationQuery, AdminGenerationQueryVariables>(AdminGenerationDocument, options);
-      }
-export function useAdminGenerationLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AdminGenerationQuery, AdminGenerationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<AdminGenerationQuery, AdminGenerationQueryVariables>(AdminGenerationDocument, options);
-        }
-export function useAdminGenerationSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<AdminGenerationQuery, AdminGenerationQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<AdminGenerationQuery, AdminGenerationQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useAdminGenerationSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<AdminGenerationQuery, AdminGenerationQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<AdminGenerationQuery | undefined, AdminGenerationQueryVariables>;
-export function useAdminGenerationSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<AdminGenerationQuery, AdminGenerationQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<AdminGenerationQuery, AdminGenerationQueryVariables>(AdminGenerationDocument, options as any);
-        }
-export type AdminGenerationQueryHookResult = ReturnType<typeof useAdminGenerationQuery>;
-export type AdminGenerationLazyQueryHookResult = ReturnType<typeof useAdminGenerationLazyQuery>;
-export type AdminGenerationSuspenseQueryHookResult = ReturnType<typeof useAdminGenerationSuspenseQuery>;
-export type AdminGenerationQueryResult = ApolloReactCommon.QueryResult<AdminGenerationQuery, AdminGenerationQueryVariables>;
-export const RequestGenerationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RequestGeneration"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"kind"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationKind"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"brief"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestGeneration"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"kind"},"value":{"kind":"Variable","name":{"kind":"Name","value":"kind"}}},{"kind":"Argument","name":{"kind":"Name","value":"brief"},"value":{"kind":"Variable","name":{"kind":"Name","value":"brief"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"GenerationRequestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
-export type RequestGenerationMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<RequestGenerationMutation, RequestGenerationMutationVariables>) => Promise<any>;
-
-/**
- * __useRequestGenerationMutation__
- *
- * To run a mutation, you first call `useRequestGenerationMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useRequestGenerationMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [requestGenerationMutation, { data, loading, error }] = useRequestGenerationMutation({
- *   variables: {
- *      kind: // value for 'kind'
- *      brief: // value for 'brief'
- *   },
- * });
- */
-export function useRequestGenerationMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<RequestGenerationMutation, RequestGenerationMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<RequestGenerationMutation, RequestGenerationMutationVariables>(RequestGenerationDocument, options);
-      }
-export type RequestGenerationMutationHookResult = ReturnType<typeof useRequestGenerationMutation>;
-export type RequestGenerationMutationResult = ApolloReactCommon.MutationResult<RequestGenerationMutation>;
-export type RequestGenerationMutationOptions = ApolloReactCommon.MutationHookOptions<RequestGenerationMutation, RequestGenerationMutationVariables>;
-export const ResumeGenerationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ResumeGeneration"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"resumeGeneration"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"GenerationRequestFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"GenerationRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GenerationRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"step"}},{"kind":"Field","name":{"kind":"Name","value":"stepIndex"}},{"kind":"Field","name":{"kind":"Name","value":"stepsTotal"}},{"kind":"Field","name":{"kind":"Name","value":"attempt"}},{"kind":"Field","name":{"kind":"Name","value":"brief"}},{"kind":"Field","name":{"kind":"Name","value":"requestedByName"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"examId"}},{"kind":"Field","name":{"kind":"Name","value":"failureCode"}},{"kind":"Field","name":{"kind":"Name","value":"failureMessage"}},{"kind":"Field","name":{"kind":"Name","value":"lastProblems"}},{"kind":"Field","name":{"kind":"Name","value":"resumeCount"}},{"kind":"Field","name":{"kind":"Name","value":"resumable"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"completedAt"}}]}}]} as unknown as DocumentNode;
-export type ResumeGenerationMutationFn = (options?: ApolloReactCommon.MutationFunctionOptions<ResumeGenerationMutation, ResumeGenerationMutationVariables>) => Promise<any>;
-
-/**
- * __useResumeGenerationMutation__
- *
- * To run a mutation, you first call `useResumeGenerationMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useResumeGenerationMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [resumeGenerationMutation, { data, loading, error }] = useResumeGenerationMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useResumeGenerationMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ResumeGenerationMutation, ResumeGenerationMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<ResumeGenerationMutation, ResumeGenerationMutationVariables>(ResumeGenerationDocument, options);
-      }
-export type ResumeGenerationMutationHookResult = ReturnType<typeof useResumeGenerationMutation>;
-export type ResumeGenerationMutationResult = ApolloReactCommon.MutationResult<ResumeGenerationMutation>;
-export type ResumeGenerationMutationOptions = ApolloReactCommon.MutationHookOptions<ResumeGenerationMutation, ResumeGenerationMutationVariables>;
 export const LearningPurposesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"LearningPurposes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"learningPurposes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"purposeCode"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]} as unknown as DocumentNode;
 
 /**

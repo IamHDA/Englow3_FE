@@ -150,7 +150,6 @@ export interface BlogTranslations {
       friends: string;
       requestSent: string;
       requestReceived: string;
-      blockedByMe: string;
       self: string;
     };
   };
@@ -510,7 +509,6 @@ export const blogVi: BlogTranslations = {
       friends: "Bạn bè",
       requestSent: "Đã gửi lời mời",
       requestReceived: "Mời bạn kết bạn",
-      blockedByMe: "Đã chặn",
       self: "Bạn",
     },
   },

@@ -8,7 +8,6 @@ export const friendsEn: FriendsTranslations = {
     friends: "Friends",
     requests: "Requests received",
     sent: "Requests sent",
-    blocked: "Blocked",
   },
   navLabel: "Friends sections",
   actions: {
@@ -18,11 +17,8 @@ export const friendsEn: FriendsTranslations = {
     decline: "Decline",
     friends: "Friends",
     unfriend: "Unfriend",
-    block: "Block",
-    unblock: "Unblock",
     editProfile: "Edit profile",
     friendsPage: "Friends",
-    moreFor: "More options for {name}",
     friendMenuFor: "Friends with {name}",
   },
   success: {
@@ -31,8 +27,6 @@ export const friendsEn: FriendsTranslations = {
     decline: "Request declined.",
     cancel: "Request cancelled.",
     unfriend: "Friend removed.",
-    block: "Blocked.",
-    unblock: "Unblocked.",
     nowFriends: "You are now friends.",
   },
   actionErrorTitle: "That did not work",
@@ -42,12 +36,6 @@ export const friendsEn: FriendsTranslations = {
       body: "You will no longer be friends. You can send a new request at any time.",
       confirmLabel: "Unfriend",
       cancelLabel: "Keep friend",
-    },
-    block: {
-      title: "Block {name}?",
-      body: "Neither of you will see the other's profile or be able to send the other a request. If you are friends, or a request is waiting, it is removed. You can unblock at any time.",
-      confirmLabel: "Block",
-      cancelLabel: "Do not block",
     },
   },
   backendErrors: {
@@ -62,7 +50,6 @@ export const friendsEn: FriendsTranslations = {
     FRIEND_REQUEST_NOT_ADDRESSEE:
       "Only the person who was asked can accept a request.",
     FRIENDSHIP_SELF: "You cannot befriend yourself.",
-    BLOCK_SELF: "You cannot block yourself.",
     LEARNER_NOT_FOUND: "This learner could not be found.",
   },
   genericError: "Something went wrong. Please try again.",
@@ -81,13 +68,9 @@ export const friendsEn: FriendsTranslations = {
     outgoingEmptyTitle: "You have not sent any requests",
     outgoingEmptyDescription:
       "Requests you have sent and that are waiting for an answer will show up here.",
-    blockedEmptyTitle: "You have not blocked anyone",
-    blockedEmptyDescription:
-      "People you block show up here so you can unblock them.",
     friendsSince: "Friends since",
     requestReceived: "Request received on",
     requestSent: "You sent it on",
-    blockedSince: "Blocked since",
   },
   search: {
     title: "Find learners",
@@ -116,8 +99,6 @@ export const friendsEn: FriendsTranslations = {
     thing: "user",
     notFoundDescription:
       "This user does not exist, or the link is wrong. Try finding them by name.",
-    unavailableTitle: "This page is not available",
-    unavailableDescription: "You cannot view this page right now.",
     staffBadge: "Staff",
     joined: "Joined",
     friendCountOne: "{count} friend",

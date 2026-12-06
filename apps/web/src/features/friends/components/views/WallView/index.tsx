@@ -21,13 +21,12 @@ import { RelationshipConfirmModal } from "../../blocks/RelationshipConfirmModal"
 import { WallHeader } from "../../blocks/WallHeader";
 import { WallProfileError } from "../../blocks/WallProfileError";
 import { WallSkeleton } from "../../blocks/WallSkeleton";
-import { WallUnavailable } from "../../blocks/WallUnavailable";
 import { RelationshipActions } from "../../parts/RelationshipActions";
 
 /**
  * /people/[userId]: the wall of one account. The BFF makes one call to ask how
- * the viewer stands with it and, unless either side blocked the other, fetches
- * the profile and the friend count next to it. The query keeps the data that
+ * the viewer stands with it and fetches the profile and the friend count next
+ * to it. The query keeps the data that
  * did arrive when one of those fails (errorPolicy "all"), so a failing friend
  * count or profile costs that piece, not the page.
  */
@@ -92,9 +91,7 @@ export function WallView({ userId }: { userId: string }) {
   );
 
   let content;
-  if (!wall.available) {
-    content = <WallUnavailable actions={buttons} />;
-  } else if (profile) {
+  if (profile) {
     content = (
       <WallHeader
         profile={profile}
@@ -128,19 +125,17 @@ export function WallView({ userId }: { userId: string }) {
   return (
     <Stack gap="xl">
       {content}
-      {wall.available && (
-        <WallPosts
-          posts={posts ?? null}
-          isOwn={relationship.status === RelationshipStatus.SELF}
-          loading={changingPage}
-          page={postsPage}
-          onPageChange={(next) => {
-            setPostsPage(next);
-            window.scrollTo({ top: 0 });
-          }}
-          onRetry={retry}
-        />
-      )}
+      <WallPosts
+        posts={posts ?? null}
+        isOwn={relationship.status === RelationshipStatus.SELF}
+        loading={changingPage}
+        page={postsPage}
+        onPageChange={(next) => {
+          setPostsPage(next);
+          window.scrollTo({ top: 0 });
+        }}
+        onRetry={retry}
+      />
       <RelationshipConfirmModal {...actions.confirmation} />
     </Stack>
   );
