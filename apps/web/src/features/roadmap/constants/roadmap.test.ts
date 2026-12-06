@@ -10,9 +10,6 @@ describe("contentHref", () => {
     expect(contentHref(RoadmapContentKind.DICTATION_LESSON, "lesson-1")).toBe(
       "/study/dictation/lesson-1",
     );
-    expect(contentHref(RoadmapContentKind.QUIZ, "quiz-1")).toBe(
-      "/study/quiz/quiz-1",
-    );
   });
   it("opens the paper of an IELTS Writing/Speaking part item", () => {
     expect(contentHref(RoadmapContentKind.EXAM_PART, "part-1", "exam-1")).toBe(

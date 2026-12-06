@@ -35,12 +35,6 @@ const SKILLS: Entry[] = [
     href: "/study/flashcards",
   },
   {
-    title: "Trắc nghiệm",
-    subtitle: "Ngữ pháp và từ vựng",
-    icon: "checkbox-outline",
-    href: "/study/quiz",
-  },
-  {
     title: "Nghe chép",
     subtitle: "Nghe câu rồi gõ lại",
     icon: "headset-outline",

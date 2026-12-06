@@ -40,7 +40,6 @@ import { spacing } from "@/ui/theme";
 
 const KINDS: [ContentKind, string][] = [
   [ContentKind.FLASHCARD_SET, "Thẻ từ"],
-  [ContentKind.QUIZ, "Quiz"],
   [ContentKind.DICTATION_LESSON, "Nghe chép"],
 ];
 

@@ -27,14 +27,12 @@ export const CONTENT_STATUS_COLORS: Record<ContentStatus, string> = {
 
 export const CONTENT_KIND_LABELS: Record<ContentKind, Words> = {
   [ContentKind.FLASHCARD_SET]: { vi: "Bộ thẻ từ", en: "Flashcard sets" },
-  [ContentKind.QUIZ]: { vi: "Bài trắc nghiệm", en: "Quizzes" },
   [ContentKind.DICTATION_LESSON]: { vi: "Bài nghe chép", en: "Dictation" },
 };
 
 /** `itemCount` đếm thứ khác nhau tuỳ loại - "12 thẻ" chứ không phải "12 mục". */
 export const CONTENT_ITEM_LABELS: Record<ContentKind, Words> = {
   [ContentKind.FLASHCARD_SET]: { vi: "thẻ", en: "cards" },
-  [ContentKind.QUIZ]: { vi: "câu hỏi", en: "questions" },
   [ContentKind.DICTATION_LESSON]: { vi: "câu", en: "sentences" },
 };
 
@@ -136,39 +134,6 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
   FLASHCARD_SET_NOT_ARCHIVED: {
     vi: "Chỉ khôi phục được bộ thẻ đã lưu trữ.",
     en: "Only an archived set can be restored.",
-  },
-
-  QUIZ_EMPTY: {
-    vi: "Bài trắc nghiệm chưa có câu hỏi nào.",
-    en: "The quiz has no questions yet.",
-  },
-  QUIZ_ZERO_POINTS: {
-    vi: "Mọi câu hỏi đều 0 điểm nên không chấm được. Gán điểm rồi thử lại.",
-    en: "Every question is worth 0 points, so it cannot be scored. Assign points and try again.",
-  },
-  QUIZ_NOT_DRAFT: {
-    vi: "Chỉ phát hành được bài đang là bản nháp.",
-    en: "Only a draft can be published.",
-  },
-  QUIZ_NOT_EDITABLE: {
-    vi: "Chỉ sửa được bài đang là bản nháp hoặc bị trả lại.",
-    en: "Only a draft or returned quiz can be edited.",
-  },
-  QUIZ_NOT_SUBMITTABLE: {
-    vi: "Chỉ gửi duyệt được bài đang là bản nháp hoặc bị trả lại.",
-    en: "Only a draft or returned quiz can be submitted.",
-  },
-  QUIZ_NOT_PENDING_REVIEW: {
-    vi: "Bài này không còn chờ duyệt - có thể ai đó vừa xử lý.",
-    en: "This quiz is no longer awaiting review - someone may have just handled it.",
-  },
-  QUIZ_ALREADY_ARCHIVED: {
-    vi: "Bài này đã được lưu trữ từ trước.",
-    en: "This quiz was already archived.",
-  },
-  QUIZ_NOT_ARCHIVED: {
-    vi: "Chỉ khôi phục được bài đã lưu trữ.",
-    en: "Only an archived quiz can be restored.",
   },
 
   DICTATION_LESSON_EMPTY: {

@@ -58,7 +58,7 @@ const UUID_PATTERN =
 
 /**
  * Whether an id from the address bar could name anything at all. A page with
- * nothing to fetch up front (the quiz start screen) uses it to say "not found"
+ * nothing to fetch up front (a tutor link naming an exam question) uses it to say "not found"
  * straight away rather than after the learner presses Start.
  */
 export function isWellFormedId(id: string): boolean {

@@ -1,11 +1,10 @@
 import { Image, View } from "react-native";
 
 import { ClipPlayer } from "@/ui/audio";
-import { AppText, Badge, Card } from "@/ui/components";
+import { AppText, Card } from "@/ui/components";
 import { radius, spacing } from "@/ui/theme";
 
 import { entriesOf } from "./document";
-import { questionTypes } from "./fields";
 import type { AuthoringDocument, AuthoringKind } from "./types";
 
 type MediaNode = {
@@ -65,7 +64,7 @@ export function ContentPreview({
       {entries.map((entry, i) => (
         <Card key={i} style={gap}>
           <AppText variant="label">
-            {i + 1}. {entry.lemma || entry.title || entry.text}
+            {i + 1}. {entry.lemma || entry.text}
           </AppText>
           {kind === "FLASHCARD_SET" ? (
             <>
@@ -105,54 +104,10 @@ export function ContentPreview({
               {block(entry.exampleTranslationVi)}
               {block(entry.mnemonicTipVi)}
             </>
-          ) : kind === "DICTATION_LESSON" ? (
+          ) : (
             <>
               {mediaOf(entry)}
               {block(entry.translationVi)}
-            </>
-          ) : (
-            <>
-              <Badge
-                label={
-                  questionTypes.find(
-                    (type) => type.value === entry.questionType,
-                  )?.vi ??
-                  entry.questionType ??
-                  ""
-                }
-              />
-              {block(entry.prompt)}
-              {block(entry.originalSentence)}
-              {block(entry.beforeText)}
-              {block(entry.afterText)}
-              {entry.questionType === "MULTIPLE_CHOICE"
-                ? entry.options?.map((option, j) => (
-                    <AppText
-                      key={j}
-                      tone={option.correct ? "success" : "muted"}
-                    >
-                      {option.label}. {option.content}{" "}
-                      {option.correct ? "✓" : ""}
-                    </AppText>
-                  ))
-                : null}
-              {entry.questionType === "FILL_BLANK"
-                ? block(entry.acceptedAnswers?.join(" / "))
-                : null}
-              {entry.questionType === "REWRITE"
-                ? block(entry.correctWords?.join(" "))
-                : null}
-              {entry.questionType === "REORDER"
-                ? block(entry.correctOrder?.join(" "))
-                : null}
-              {entry.questionType === "MATCHING"
-                ? entry.pairs?.map((pair, j) => (
-                    <AppText key={j}>
-                      {pair.leftText} ↔ {pair.rightText}
-                    </AppText>
-                  ))
-                : null}
-              {block(entry.explanation)}
             </>
           )}
         </Card>

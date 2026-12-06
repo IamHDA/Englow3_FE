@@ -13,7 +13,7 @@ it("preserves explicit capabilities from the deployed backend", async () => {
   const client = {
     get: vi.fn().mockResolvedValue({
       enabled: true,
-      supportedContexts: ["QUIZ", "EXAM"],
+      supportedContexts: ["EXAM"],
       memorySupported: true,
     }),
   } as unknown as BackendClient;

@@ -59,7 +59,7 @@ const ONBOARDING_ERRORS: Record<string, string> = {
     "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
   PLACEMENT_NOT_AVAILABLE:
     "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
-  QUIZ_NOT_AVAILABLE:
+  LEVEL_CHECK_NOT_AVAILABLE:
     "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
 };
 

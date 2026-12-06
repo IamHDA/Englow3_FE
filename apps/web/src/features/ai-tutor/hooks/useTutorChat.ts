@@ -36,8 +36,6 @@ type Delivery = {
   kind: "send" | "retry" | "regenerate" | "branch" | "summary";
   messageId?: string;
   created: number;
-  quizAttemptId?: string;
-  quizQuestionId?: string;
   examAttemptId?: string;
   examQuestionId?: string;
 };
@@ -195,17 +193,6 @@ export function useTutorChat(
           return tr(
             "Chưa có thêm tin nhắn hoàn tất để tổng kết.",
             "There are no new completed messages to summarize.",
-          );
-        case "QUIZ_ATTEMPT_NOT_SCORED":
-          return tr(
-            "Hãy nộp và chấm bài Quiz trước khi nhờ giải thích đáp án.",
-            "Submit and finish grading the quiz before requesting an answer explanation.",
-          );
-        case "QUIZ_ATTEMPT_NOT_FOUND":
-        case "QUIZ_QUESTION_NOT_FOUND":
-          return tr(
-            "Không tìm thấy câu Quiz đã nộp thuộc tài khoản này.",
-            "No submitted quiz question is available for this account.",
           );
         case "TUTOR_CONTEXT_NOT_READY":
           return tr(
@@ -528,8 +515,6 @@ export function useTutorChat(
               clientMessageId: action.key,
               mode: action.mode,
               personalized: action.personalized,
-              quizAttemptId: action.quizAttemptId,
-              quizQuestionId: action.quizQuestionId,
               examAttemptId: action.examAttemptId,
               examQuestionId: action.examQuestionId,
             },
@@ -565,9 +550,6 @@ export function useTutorChat(
             "TUTOR_CONTEXT_NOT_READY",
             "TUTOR_CONTEXT_QUESTION",
             "ATTEMPT_NOT_FOUND",
-            "QUIZ_ATTEMPT_NOT_SCORED",
-            "QUIZ_ATTEMPT_NOT_FOUND",
-            "QUIZ_QUESTION_NOT_FOUND",
             "TUTOR_HISTORY_LIMIT",
             "TUTOR_VERSION_NOT_FOUND",
             "TUTOR_BRANCH_QUESTION",

@@ -40,7 +40,6 @@ import { TutorBranchModal } from "../../blocks/TutorBranchModal";
 import { TutorComposer } from "../../blocks/TutorComposer";
 import { TutorVoiceInput } from "../../blocks/TutorVoiceInput";
 import { TutorHistoryPanel } from "../../blocks/TutorHistoryPanel";
-import { TutorPracticeLinks } from "../../blocks/TutorPracticeLinks";
 import { TutorMemoryControls } from "../../blocks/TutorMemoryControls";
 import { TutorDataControls } from "../../blocks/TutorDataControls";
 import { TutorMessageBubble } from "../../blocks/TutorMessageBubble";
@@ -157,7 +156,6 @@ export function AiTutorView() {
   });
   const {
     mode,
-    examContext,
     hasStudyContext,
     contextUnsupported,
     modeUnavailable,
@@ -558,12 +556,8 @@ export function AiTutorView() {
                       <Stack gap="xs">
                         <Text size="sm" fw={600}>
                           {tr(
-                            examContext
-                              ? "Ngữ cảnh: câu thi đã chấm"
-                              : "Ngữ cảnh: một câu Quiz đã nộp",
-                            examContext
-                              ? "Context: a scored exam question"
-                              : "Context: a submitted quiz question",
+                            "Ngữ cảnh: câu thi đã chấm",
+                            "Context: a scored exam question",
                           )}
                         </Text>
                         <Text size="sm">
@@ -591,7 +585,6 @@ export function AiTutorView() {
                       </Stack>
                     </Card>
                   )}
-                  {mode === TutorMode.PRACTICE && <TutorPracticeLinks />}
                   <TutorComposer
                     key={`${session?.userId}:${conversationId ?? "new"}:${privacyEpoch}`}
                     draftKey={

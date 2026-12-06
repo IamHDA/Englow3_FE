@@ -43,19 +43,19 @@ describe("when the learner signs in", () => {
   });
 
   it("restores the study context and clears the banner", async () => {
-    go(`?quizAttempt=${attempt}&quizQuestion=${question}`);
+    go(`?examAttempt=${attempt}&examQuestion=${question}`);
     const { result, onError } = setup();
     await waitFor(() =>
       expect(result.current.selectedContext).toEqual({
-        quizAttemptId: attempt,
-        quizQuestionId: question,
+        examAttemptId: attempt,
+        examQuestionId: question,
       }),
     );
     expect(onError).toHaveBeenCalledExactlyOnceWith(null);
   });
 
   it("reports an invalid study context link", async () => {
-    go(`?quizAttempt=${attempt}`);
+    go(`?examAttempt=${attempt}`);
     const { result, onError } = setup();
     await waitFor(() => expect(onError).toHaveBeenCalledWith(INVALID));
     expect(result.current.selectedContext).toBeUndefined();
@@ -116,7 +116,7 @@ describe("on back and forward", () => {
   it("starts an empty conversation when the address names none", async () => {
     const { reset, open, onError } = setup();
     await waitFor(() => expect(onError).toHaveBeenCalled());
-    go(`?quizAttempt=${attempt}`);
+    go(`?examAttempt=${attempt}`);
     act(() => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
@@ -175,7 +175,7 @@ describe("choose", () => {
 describe("startNew", () => {
   it("empties the conversation and the study context and pushes the plain address", async () => {
     go(
-      `?conversation=${thread}&quizAttempt=${attempt}&quizQuestion=${question}`,
+      `?conversation=${thread}&examAttempt=${attempt}&examQuestion=${question}`,
     );
     const { result, reset, onError } = setup();
     await waitFor(() => expect(result.current.selectedContext).toBeDefined());

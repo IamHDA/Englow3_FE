@@ -4,8 +4,8 @@ import { TUTOR_MODES, type TutorMode } from "../constants/tutorModes";
 import type { TutorConversationSummary } from "../types";
 import type { TutorStudyContext } from "./tutorStudyContext";
 
-/** The backend's names for the two kinds of study context a conversation can carry. */
-const CONTEXT_KIND = { EXAM: "EXAM", QUIZ: "QUIZ" } as const;
+/** The backend's name for the one kind of study context a conversation can carry. */
+const EXAM_CONTEXT = "EXAM";
 
 type Quota = Pick<
   TutorUsageQuery["tutorUsage"],
@@ -16,7 +16,7 @@ type TutorAvailabilityInput = {
   /** The open conversation, if there is one. */
   conversation: Pick<
     TutorConversationSummary,
-    "topic" | "quizAttemptId" | "examAttemptId"
+    "topic" | "examAttemptId"
   > | null;
   /** The study context the link carried; only used before a conversation exists. */
   selectedContext?: TutorStudyContext;
@@ -64,16 +64,12 @@ export function tutorAvailability({
     conversation && isTutorMode(conversation.topic)
       ? conversation.topic
       : newMode;
-  const examContext = conversation
+  const hasStudyContext = conversation
     ? !!conversation.examAttemptId
     : !!selectedContext?.examAttemptId;
-  const hasStudyContext = conversation
-    ? !!(conversation.quizAttemptId || conversation.examAttemptId)
-    : !!selectedContext;
-  const contextKind = examContext ? CONTEXT_KIND.EXAM : CONTEXT_KIND.QUIZ;
   const contextUnsupported =
     hasStudyContext &&
-    (!quota || !quota.supportedContexts.includes(contextKind));
+    (!quota || !quota.supportedContexts.includes(EXAM_CONTEXT));
   const modeUnavailable = isModePaused(quota, mode);
   const askBlocked =
     sending ||
@@ -87,7 +83,6 @@ export function tutorAvailability({
 
   return {
     mode,
-    examContext,
     hasStudyContext,
     contextUnsupported,
     modeUnavailable,

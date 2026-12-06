@@ -14,17 +14,6 @@ export const CONTENT_ERRORS: Record<string, string> = {
     "Bộ thẻ này không còn chờ duyệt - có thể ai đó vừa xử lý.",
   FLASHCARD_SET_ALREADY_ARCHIVED: "Bộ thẻ này đã được lưu trữ từ trước.",
   FLASHCARD_SET_NOT_ARCHIVED: "Chỉ khôi phục được bộ thẻ đã lưu trữ.",
-  QUIZ_EMPTY: "Bài trắc nghiệm chưa có câu hỏi nào.",
-  QUIZ_ZERO_POINTS:
-    "Mọi câu hỏi đều 0 điểm nên không chấm được. Gán điểm rồi thử lại.",
-  QUIZ_NOT_DRAFT: "Chỉ phát hành được bài đang là bản nháp.",
-  QUIZ_NOT_EDITABLE: "Chỉ sửa được bài đang là bản nháp hoặc bị trả lại.",
-  QUIZ_NOT_SUBMITTABLE:
-    "Chỉ gửi duyệt được bài đang là bản nháp hoặc bị trả lại.",
-  QUIZ_NOT_PENDING_REVIEW:
-    "Bài này không còn chờ duyệt - có thể ai đó vừa xử lý.",
-  QUIZ_ALREADY_ARCHIVED: "Bài này đã được lưu trữ từ trước.",
-  QUIZ_NOT_ARCHIVED: "Chỉ khôi phục được bài đã lưu trữ.",
   DICTATION_LESSON_EMPTY: "Bài nghe chép chưa có câu nào.",
   DICTATION_LESSON_NOT_DRAFT: "Chỉ phát hành được bài đang là bản nháp.",
   DICTATION_LESSON_NOT_EDITABLE:

@@ -64,7 +64,6 @@ export type AdminOverviewQuery = {
     activeLearners: number;
     cardReviews: number;
     dictationSentences: number;
-    quizzesSubmitted: number;
     examsSubmitted: number;
     periodDays: number;
     content: Array<{
@@ -110,8 +109,6 @@ export type TutorConversationSummaryFieldsFragment = {
   createdAt: string;
   archivedAt: string | null;
   useLearningContext: boolean;
-  quizAttemptId: string | null;
-  quizQuestionId: string | null;
   examAttemptId: string | null;
   examQuestionId: string | null;
 };
@@ -131,8 +128,6 @@ export type TutorConversationQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -170,8 +165,6 @@ export type SendTutorMessageMutationVariables = Exact<{
   clientMessageId?: string | number | null | undefined;
   mode?: string | null | undefined;
   personalized?: boolean | null | undefined;
-  quizAttemptId?: string | number | null | undefined;
-  quizQuestionId?: string | number | null | undefined;
   examAttemptId?: string | number | null | undefined;
   examQuestionId?: string | number | null | undefined;
 }>;
@@ -187,8 +180,6 @@ export type SendTutorMessageMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -233,8 +224,6 @@ export type ArchiveTutorConversationMutation = {
     createdAt: string;
     archivedAt: string | null;
     useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -313,8 +302,6 @@ export type TutorHistoryQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     }>;
@@ -341,8 +328,6 @@ export type TutorMessagesQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -420,8 +405,6 @@ export type TutorReceiptQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -469,8 +452,6 @@ export type RetryTutorReplyMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -518,8 +499,6 @@ export type RegenerateTutorReplyMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -596,8 +575,6 @@ export type RestoreTutorConversationMutation = {
     createdAt: string;
     archivedAt: string | null;
     useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -618,8 +595,6 @@ export type RenameTutorConversationMutation = {
     createdAt: string;
     archivedAt: string | null;
     useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -887,8 +862,6 @@ export type SelectTutorReplyMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -938,8 +911,6 @@ export type BranchTutorConversationMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1033,8 +1004,6 @@ export type SummarizeTutorConversationMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1839,6 +1808,37 @@ export type ArchiveContentMutation = {
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
     reviewNote: string | null;
+  };
+};
+
+export type DailyPathQueryVariables = Exact<{ [key: string]: never }>;
+
+export type DailyPathQuery = {
+  dailyPath: {
+    streakDays: number;
+    totalXp: number;
+    level: number;
+    xpIntoLevel: number;
+    levelCostXp: number;
+    roadmapStageTitle: string | null;
+    tasks: Array<{
+      kind: Types.DailyTaskKind;
+      status: Types.DailyTaskStatus;
+      targetId: string;
+      partId: string | null;
+      title: string;
+      order: number;
+      unitsRemaining: number;
+      unitsDoneToday: number;
+      completionPercent: number | null;
+      xpReward: number;
+    }>;
+    quests: Array<{
+      kind: Types.DailyQuestKind;
+      progress: number;
+      target: number;
+      completed: boolean;
+    }>;
   };
 };
 
@@ -3479,283 +3479,6 @@ export type PlacementIeltsPapersQuery = {
   };
 };
 
-export type DailyPathQueryVariables = Exact<{ [key: string]: never }>;
-
-export type DailyPathQuery = {
-  dailyPath: {
-    streakDays: number;
-    totalXp: number;
-    level: number;
-    xpIntoLevel: number;
-    levelCostXp: number;
-    roadmapStageTitle: string | null;
-    tasks: Array<{
-      kind: Types.DailyTaskKind;
-      status: Types.DailyTaskStatus;
-      targetId: string;
-      partId: string | null;
-      title: string;
-      order: number;
-      unitsRemaining: number;
-      unitsDoneToday: number;
-      completionPercent: number | null;
-      xpReward: number;
-    }>;
-    quests: Array<{
-      kind: Types.DailyQuestKind;
-      progress: number;
-      target: number;
-      completed: boolean;
-    }>;
-  };
-};
-
-export type QuizFieldsFragment = {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  category: string;
-  targetLevel: string | null;
-  timeLimitSeconds: number;
-  passingScorePercent: number;
-  questionCount: number;
-  bestScorePercent: number | null;
-  attemptCount: number;
-};
-
-export type QuizAttemptFieldsFragment = {
-  id: string;
-  quizId: string;
-  quizTitle: string;
-  status: Types.QuizAttemptStatus;
-  startedAt: string;
-  expiresAt: string;
-  submittedAt: string | null;
-  score: number | null;
-  maxScore: number;
-  scorePercentage: number | null;
-  correctAnswerCount: number | null;
-  questionCount: number;
-  passed: boolean | null;
-  resumed: boolean;
-};
-
-export type QuizReviewFieldsFragment = {
-  questionId: string;
-  questionType: Types.QuizQuestionType;
-  prompt: string;
-  userAnswerText: string;
-  correctAnswerText: string;
-  correct: boolean;
-  pointsEarned: number;
-  pointsPossible: number;
-  explanation: string;
-};
-
-export type QuizzesQueryVariables = Exact<{
-  category?: string | null | undefined;
-  title?: string | null | undefined;
-  page?: number | null | undefined;
-  size?: number | null | undefined;
-}>;
-
-export type QuizzesQuery = {
-  quizzes: {
-    page: number;
-    size: number;
-    totalItems: number;
-    totalPages: number;
-    items: Array<{
-      id: string;
-      slug: string;
-      title: string;
-      description: string;
-      category: string;
-      targetLevel: string | null;
-      timeLimitSeconds: number;
-      passingScorePercent: number;
-      questionCount: number;
-      bestScorePercent: number | null;
-      attemptCount: number;
-    }>;
-  };
-};
-
-export type QuizSummaryQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type QuizSummaryQuery = {
-  quizSummary: {
-    id: string;
-    slug: string;
-    title: string;
-    description: string;
-    category: string;
-    targetLevel: string | null;
-    timeLimitSeconds: number;
-    passingScorePercent: number;
-    questionCount: number;
-    bestScorePercent: number | null;
-    attemptCount: number;
-  };
-};
-
-export type QuizAttemptHistoryQueryVariables = Exact<{
-  quizId: string | number;
-  page: number;
-  size: number;
-}>;
-
-export type QuizAttemptHistoryQuery = {
-  quizAttemptHistory: {
-    page: number;
-    size: number;
-    totalItems: number;
-    totalPages: number;
-    items: Array<{
-      id: string;
-      quizId: string;
-      startedAt: string;
-      submittedAt: string;
-      scorePercentage: number;
-      correctAnswerCount: number;
-      questionCount: number;
-      passed: boolean;
-    }>;
-  };
-};
-
-export type StartQuizAttemptMutationVariables = Exact<{
-  quizId: string | number;
-}>;
-
-export type StartQuizAttemptMutation = {
-  startQuizAttempt: {
-    id: string;
-    quizId: string;
-    quizTitle: string;
-    status: Types.QuizAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    score: number | null;
-    maxScore: number;
-    scorePercentage: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    passed: boolean | null;
-    resumed: boolean;
-  };
-};
-
-export type QuizPaperQueryVariables = Exact<{
-  attemptId: string | number;
-}>;
-
-export type QuizPaperQuery = {
-  quizPaper: {
-    attemptId: string;
-    quizId: string;
-    title: string;
-    description: string;
-    timeLimitSeconds: number;
-    expiresAt: string;
-    questions: Array<{
-      id: string;
-      orderNo: number;
-      questionType: Types.QuizQuestionType;
-      title: string;
-      prompt: string;
-      points: number;
-      beforeText: string | null;
-      afterText: string | null;
-      originalSentence: string | null;
-      rewriteKeyword: string | null;
-      wordBank: Array<string>;
-      scrambledWords: Array<string>;
-      leftTexts: Array<string>;
-      rightTexts: Array<string>;
-      options: Array<{
-        id: string;
-        orderNo: number;
-        label: string;
-        content: string;
-      }>;
-    }>;
-  };
-};
-
-export type QuizAttemptResultQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type QuizAttemptResultQuery = {
-  quizAttempt: {
-    id: string;
-    quizId: string;
-    quizTitle: string;
-    status: Types.QuizAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    score: number | null;
-    maxScore: number;
-    scorePercentage: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    passed: boolean | null;
-    resumed: boolean;
-    reviews: Array<{
-      questionId: string;
-      questionType: Types.QuizQuestionType;
-      prompt: string;
-      userAnswerText: string;
-      correctAnswerText: string;
-      correct: boolean;
-      pointsEarned: number;
-      pointsPossible: number;
-      explanation: string;
-    }>;
-  };
-};
-
-export type SubmitQuizAttemptMutationVariables = Exact<{
-  attemptId: string | number;
-  answers: Array<Types.QuizAnswerInput> | Types.QuizAnswerInput;
-}>;
-
-export type SubmitQuizAttemptMutation = {
-  submitQuizAttempt: {
-    id: string;
-    quizId: string;
-    quizTitle: string;
-    status: Types.QuizAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    score: number | null;
-    maxScore: number;
-    scorePercentage: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    passed: boolean | null;
-    resumed: boolean;
-    reviews: Array<{
-      questionId: string;
-      questionType: Types.QuizQuestionType;
-      prompt: string;
-      userAnswerText: string;
-      correctAnswerText: string;
-      correct: boolean;
-      pointsEarned: number;
-      pointsPossible: number;
-      explanation: string;
-    }>;
-  };
-};
-
 export type RoadmapFieldsFragment = {
   id: string;
   status: Types.RoadmapStatus;
@@ -4248,8 +3971,6 @@ export const TutorConversationSummaryFieldsFragmentDoc = gql`
     createdAt
     archivedAt
     useLearningContext
-    quizAttemptId
-    quizQuestionId
     examAttemptId
     examQuestionId
   }
@@ -4653,52 +4374,6 @@ export const OnboardingStateFieldsFragmentDoc = gql`
     placementAttemptId
   }
 `;
-export const QuizFieldsFragmentDoc = gql`
-  fragment QuizFields on Quiz {
-    id
-    slug
-    title
-    description
-    category
-    targetLevel
-    timeLimitSeconds
-    passingScorePercent
-    questionCount
-    bestScorePercent
-    attemptCount
-  }
-`;
-export const QuizAttemptFieldsFragmentDoc = gql`
-  fragment QuizAttemptFields on QuizAttempt {
-    id
-    quizId
-    quizTitle
-    status
-    startedAt
-    expiresAt
-    submittedAt
-    score
-    maxScore
-    scorePercentage
-    correctAnswerCount
-    questionCount
-    passed
-    resumed
-  }
-`;
-export const QuizReviewFieldsFragmentDoc = gql`
-  fragment QuizReviewFields on QuizQuestionReview {
-    questionId
-    questionType
-    prompt
-    userAnswerText
-    correctAnswerText
-    correct
-    pointsEarned
-    pointsPossible
-    explanation
-  }
-`;
 export const RoadmapFieldsFragmentDoc = gql`
   fragment RoadmapFields on Roadmap {
     id
@@ -5031,7 +4706,6 @@ export const AdminOverviewDocument = gql`
       activeLearners
       cardReviews
       dictationSentences
-      quizzesSubmitted
       examsSubmitted
       periodDays
     }
@@ -5246,8 +4920,6 @@ export const SendTutorMessageDocument = gql`
     $clientMessageId: ID
     $mode: String
     $personalized: Boolean
-    $quizAttemptId: ID
-    $quizQuestionId: ID
     $examAttemptId: ID
     $examQuestionId: ID
   ) {
@@ -5258,8 +4930,6 @@ export const SendTutorMessageDocument = gql`
       clientMessageId: $clientMessageId
       mode: $mode
       personalized: $personalized
-      quizAttemptId: $quizAttemptId
-      quizQuestionId: $quizQuestionId
       examAttemptId: $examAttemptId
       examQuestionId: $examQuestionId
     ) {
@@ -5300,8 +4970,6 @@ export type SendTutorMessageMutationFn = (
  *      clientMessageId: // value for 'clientMessageId'
  *      mode: // value for 'mode'
  *      personalized: // value for 'personalized'
- *      quizAttemptId: // value for 'quizAttemptId'
- *      quizQuestionId: // value for 'quizQuestionId'
  *      examAttemptId: // value for 'examAttemptId'
  *      examQuestionId: // value for 'examQuestionId'
  *   },
@@ -10128,6 +9796,125 @@ export type ArchiveContentMutationOptions =
     ArchiveContentMutation,
     ArchiveContentMutationVariables
   >;
+export const DailyPathDocument = gql`
+  query DailyPath {
+    dailyPath {
+      streakDays
+      totalXp
+      level
+      xpIntoLevel
+      levelCostXp
+      tasks {
+        kind
+        status
+        targetId
+        partId
+        title
+        order
+        unitsRemaining
+        unitsDoneToday
+        completionPercent
+        xpReward
+      }
+      quests {
+        kind
+        progress
+        target
+        completed
+      }
+      roadmapStageTitle
+    }
+  }
+`;
+
+/**
+ * __useDailyPathQuery__
+ *
+ * To run a query within a React component, call `useDailyPathQuery` and pass it any options that fit your needs.
+ * When your component renders, `useDailyPathQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useDailyPathQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useDailyPathQuery(
+  baseOptions?: ApolloReactHooks.QueryHookOptions<
+    DailyPathQuery,
+    DailyPathQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useQuery<DailyPathQuery, DailyPathQueryVariables>(
+    DailyPathDocument,
+    options,
+  );
+}
+export function useDailyPathLazyQuery(
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
+    DailyPathQuery,
+    DailyPathQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useLazyQuery<DailyPathQuery, DailyPathQueryVariables>(
+    DailyPathDocument,
+    options,
+  );
+}
+export function useDailyPathSuspenseQuery(
+  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
+    DailyPathQuery,
+    DailyPathQueryVariables
+  >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  DailyPathQuery,
+  DailyPathQueryVariables
+>;
+// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
+export function useDailyPathSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        DailyPathQuery,
+        DailyPathQueryVariables
+      >,
+): ApolloReactHooks.UseSuspenseQueryResult<
+  DailyPathQuery | undefined,
+  DailyPathQueryVariables
+>;
+export function useDailyPathSuspenseQuery(
+  baseOptions?:
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
+        DailyPathQuery,
+        DailyPathQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === ApolloReactHooks.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return ApolloReactHooks.useSuspenseQuery<
+    DailyPathQuery,
+    DailyPathQueryVariables
+  >(DailyPathDocument, options as any);
+}
+export type DailyPathQueryHookResult = ReturnType<typeof useDailyPathQuery>;
+export type DailyPathLazyQueryHookResult = ReturnType<
+  typeof useDailyPathLazyQuery
+>;
+export type DailyPathSuspenseQueryHookResult = ReturnType<
+  typeof useDailyPathSuspenseQuery
+>;
+export type DailyPathQueryResult = ApolloReactCommon.QueryResult<
+  DailyPathQuery,
+  DailyPathQueryVariables
+>;
 export const DictationCatalogueDocument = gql`
   query DictationCatalogue(
     $topic: String
@@ -15193,795 +14980,6 @@ export type PlacementIeltsPapersQueryResult = ApolloReactCommon.QueryResult<
   PlacementIeltsPapersQuery,
   PlacementIeltsPapersQueryVariables
 >;
-export const DailyPathDocument = gql`
-  query DailyPath {
-    dailyPath {
-      streakDays
-      totalXp
-      level
-      xpIntoLevel
-      levelCostXp
-      tasks {
-        kind
-        status
-        targetId
-        partId
-        title
-        order
-        unitsRemaining
-        unitsDoneToday
-        completionPercent
-        xpReward
-      }
-      quests {
-        kind
-        progress
-        target
-        completed
-      }
-      roadmapStageTitle
-    }
-  }
-`;
-
-/**
- * __useDailyPathQuery__
- *
- * To run a query within a React component, call `useDailyPathQuery` and pass it any options that fit your needs.
- * When your component renders, `useDailyPathQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useDailyPathQuery({
- *   variables: {
- *   },
- * });
- */
-export function useDailyPathQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    DailyPathQuery,
-    DailyPathQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<DailyPathQuery, DailyPathQueryVariables>(
-    DailyPathDocument,
-    options,
-  );
-}
-export function useDailyPathLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    DailyPathQuery,
-    DailyPathQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<DailyPathQuery, DailyPathQueryVariables>(
-    DailyPathDocument,
-    options,
-  );
-}
-export function useDailyPathSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    DailyPathQuery,
-    DailyPathQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  DailyPathQuery,
-  DailyPathQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useDailyPathSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        DailyPathQuery,
-        DailyPathQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  DailyPathQuery | undefined,
-  DailyPathQueryVariables
->;
-export function useDailyPathSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        DailyPathQuery,
-        DailyPathQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    DailyPathQuery,
-    DailyPathQueryVariables
-  >(DailyPathDocument, options as any);
-}
-export type DailyPathQueryHookResult = ReturnType<typeof useDailyPathQuery>;
-export type DailyPathLazyQueryHookResult = ReturnType<
-  typeof useDailyPathLazyQuery
->;
-export type DailyPathSuspenseQueryHookResult = ReturnType<
-  typeof useDailyPathSuspenseQuery
->;
-export type DailyPathQueryResult = ApolloReactCommon.QueryResult<
-  DailyPathQuery,
-  DailyPathQueryVariables
->;
-export const QuizzesDocument = gql`
-  query Quizzes($category: String, $title: String, $page: Int, $size: Int) {
-    quizzes(category: $category, title: $title, page: $page, size: $size) {
-      items {
-        ...QuizFields
-      }
-      page
-      size
-      totalItems
-      totalPages
-    }
-  }
-  ${QuizFieldsFragmentDoc}
-`;
-
-/**
- * __useQuizzesQuery__
- *
- * To run a query within a React component, call `useQuizzesQuery` and pass it any options that fit your needs.
- * When your component renders, `useQuizzesQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useQuizzesQuery({
- *   variables: {
- *      category: // value for 'category'
- *      title: // value for 'title'
- *      page: // value for 'page'
- *      size: // value for 'size'
- *   },
- * });
- */
-export function useQuizzesQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    QuizzesQuery,
-    QuizzesQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<QuizzesQuery, QuizzesQueryVariables>(
-    QuizzesDocument,
-    options,
-  );
-}
-export function useQuizzesLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    QuizzesQuery,
-    QuizzesQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<QuizzesQuery, QuizzesQueryVariables>(
-    QuizzesDocument,
-    options,
-  );
-}
-export function useQuizzesSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    QuizzesQuery,
-    QuizzesQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<QuizzesQuery, QuizzesQueryVariables>;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useQuizzesSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizzesQuery,
-        QuizzesQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizzesQuery | undefined,
-  QuizzesQueryVariables
->;
-export function useQuizzesSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizzesQuery,
-        QuizzesQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<QuizzesQuery, QuizzesQueryVariables>(
-    QuizzesDocument,
-    options as any,
-  );
-}
-export type QuizzesQueryHookResult = ReturnType<typeof useQuizzesQuery>;
-export type QuizzesLazyQueryHookResult = ReturnType<typeof useQuizzesLazyQuery>;
-export type QuizzesSuspenseQueryHookResult = ReturnType<
-  typeof useQuizzesSuspenseQuery
->;
-export type QuizzesQueryResult = ApolloReactCommon.QueryResult<
-  QuizzesQuery,
-  QuizzesQueryVariables
->;
-export const QuizSummaryDocument = gql`
-  query QuizSummary($id: ID!) {
-    quizSummary(id: $id) {
-      ...QuizFields
-    }
-  }
-  ${QuizFieldsFragmentDoc}
-`;
-
-/**
- * __useQuizSummaryQuery__
- *
- * To run a query within a React component, call `useQuizSummaryQuery` and pass it any options that fit your needs.
- * When your component renders, `useQuizSummaryQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useQuizSummaryQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useQuizSummaryQuery(
-  baseOptions: ApolloReactHooks.QueryHookOptions<
-    QuizSummaryQuery,
-    QuizSummaryQueryVariables
-  > &
-    (
-      | { variables: QuizSummaryQueryVariables; skip?: boolean }
-      | { skip: boolean }
-    ),
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<QuizSummaryQuery, QuizSummaryQueryVariables>(
-    QuizSummaryDocument,
-    options,
-  );
-}
-export function useQuizSummaryLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    QuizSummaryQuery,
-    QuizSummaryQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    QuizSummaryQuery,
-    QuizSummaryQueryVariables
-  >(QuizSummaryDocument, options);
-}
-export function useQuizSummarySuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    QuizSummaryQuery,
-    QuizSummaryQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizSummaryQuery,
-  QuizSummaryQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useQuizSummarySuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizSummaryQuery,
-        QuizSummaryQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizSummaryQuery | undefined,
-  QuizSummaryQueryVariables
->;
-export function useQuizSummarySuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizSummaryQuery,
-        QuizSummaryQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    QuizSummaryQuery,
-    QuizSummaryQueryVariables
-  >(QuizSummaryDocument, options as any);
-}
-export type QuizSummaryQueryHookResult = ReturnType<typeof useQuizSummaryQuery>;
-export type QuizSummaryLazyQueryHookResult = ReturnType<
-  typeof useQuizSummaryLazyQuery
->;
-export type QuizSummarySuspenseQueryHookResult = ReturnType<
-  typeof useQuizSummarySuspenseQuery
->;
-export type QuizSummaryQueryResult = ApolloReactCommon.QueryResult<
-  QuizSummaryQuery,
-  QuizSummaryQueryVariables
->;
-export const QuizAttemptHistoryDocument = gql`
-  query QuizAttemptHistory($quizId: ID!, $page: Int!, $size: Int!) {
-    quizAttemptHistory(quizId: $quizId, page: $page, size: $size) {
-      items {
-        id
-        quizId
-        startedAt
-        submittedAt
-        scorePercentage
-        correctAnswerCount
-        questionCount
-        passed
-      }
-      page
-      size
-      totalItems
-      totalPages
-    }
-  }
-`;
-
-/**
- * __useQuizAttemptHistoryQuery__
- *
- * To run a query within a React component, call `useQuizAttemptHistoryQuery` and pass it any options that fit your needs.
- * When your component renders, `useQuizAttemptHistoryQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useQuizAttemptHistoryQuery({
- *   variables: {
- *      quizId: // value for 'quizId'
- *      page: // value for 'page'
- *      size: // value for 'size'
- *   },
- * });
- */
-export function useQuizAttemptHistoryQuery(
-  baseOptions: ApolloReactHooks.QueryHookOptions<
-    QuizAttemptHistoryQuery,
-    QuizAttemptHistoryQueryVariables
-  > &
-    (
-      | { variables: QuizAttemptHistoryQueryVariables; skip?: boolean }
-      | { skip: boolean }
-    ),
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    QuizAttemptHistoryQuery,
-    QuizAttemptHistoryQueryVariables
-  >(QuizAttemptHistoryDocument, options);
-}
-export function useQuizAttemptHistoryLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    QuizAttemptHistoryQuery,
-    QuizAttemptHistoryQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    QuizAttemptHistoryQuery,
-    QuizAttemptHistoryQueryVariables
-  >(QuizAttemptHistoryDocument, options);
-}
-export function useQuizAttemptHistorySuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    QuizAttemptHistoryQuery,
-    QuizAttemptHistoryQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizAttemptHistoryQuery,
-  QuizAttemptHistoryQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useQuizAttemptHistorySuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizAttemptHistoryQuery,
-        QuizAttemptHistoryQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizAttemptHistoryQuery | undefined,
-  QuizAttemptHistoryQueryVariables
->;
-export function useQuizAttemptHistorySuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizAttemptHistoryQuery,
-        QuizAttemptHistoryQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    QuizAttemptHistoryQuery,
-    QuizAttemptHistoryQueryVariables
-  >(QuizAttemptHistoryDocument, options as any);
-}
-export type QuizAttemptHistoryQueryHookResult = ReturnType<
-  typeof useQuizAttemptHistoryQuery
->;
-export type QuizAttemptHistoryLazyQueryHookResult = ReturnType<
-  typeof useQuizAttemptHistoryLazyQuery
->;
-export type QuizAttemptHistorySuspenseQueryHookResult = ReturnType<
-  typeof useQuizAttemptHistorySuspenseQuery
->;
-export type QuizAttemptHistoryQueryResult = ApolloReactCommon.QueryResult<
-  QuizAttemptHistoryQuery,
-  QuizAttemptHistoryQueryVariables
->;
-export const StartQuizAttemptDocument = gql`
-  mutation StartQuizAttempt($quizId: ID!) {
-    startQuizAttempt(quizId: $quizId) {
-      ...QuizAttemptFields
-    }
-  }
-  ${QuizAttemptFieldsFragmentDoc}
-`;
-export type StartQuizAttemptMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    StartQuizAttemptMutation,
-    StartQuizAttemptMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useStartQuizAttemptMutation__
- *
- * To run a mutation, you first call `useStartQuizAttemptMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useStartQuizAttemptMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [startQuizAttemptMutation, { data, loading, error }] = useStartQuizAttemptMutation({
- *   variables: {
- *      quizId: // value for 'quizId'
- *   },
- * });
- */
-export function useStartQuizAttemptMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    StartQuizAttemptMutation,
-    StartQuizAttemptMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    StartQuizAttemptMutation,
-    StartQuizAttemptMutationVariables
-  >(StartQuizAttemptDocument, options);
-}
-export type StartQuizAttemptMutationHookResult = ReturnType<
-  typeof useStartQuizAttemptMutation
->;
-export type StartQuizAttemptMutationResult =
-  ApolloReactCommon.MutationResult<StartQuizAttemptMutation>;
-export type StartQuizAttemptMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    StartQuizAttemptMutation,
-    StartQuizAttemptMutationVariables
-  >;
-export const QuizPaperDocument = gql`
-  query QuizPaper($attemptId: ID!) {
-    quizPaper(attemptId: $attemptId) {
-      attemptId
-      quizId
-      title
-      description
-      timeLimitSeconds
-      expiresAt
-      questions {
-        id
-        orderNo
-        questionType
-        title
-        prompt
-        points
-        beforeText
-        afterText
-        originalSentence
-        rewriteKeyword
-        options {
-          id
-          orderNo
-          label
-          content
-        }
-        wordBank
-        scrambledWords
-        leftTexts
-        rightTexts
-      }
-    }
-  }
-`;
-
-/**
- * __useQuizPaperQuery__
- *
- * To run a query within a React component, call `useQuizPaperQuery` and pass it any options that fit your needs.
- * When your component renders, `useQuizPaperQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useQuizPaperQuery({
- *   variables: {
- *      attemptId: // value for 'attemptId'
- *   },
- * });
- */
-export function useQuizPaperQuery(
-  baseOptions: ApolloReactHooks.QueryHookOptions<
-    QuizPaperQuery,
-    QuizPaperQueryVariables
-  > &
-    (
-      { variables: QuizPaperQueryVariables; skip?: boolean } | { skip: boolean }
-    ),
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<QuizPaperQuery, QuizPaperQueryVariables>(
-    QuizPaperDocument,
-    options,
-  );
-}
-export function useQuizPaperLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    QuizPaperQuery,
-    QuizPaperQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<QuizPaperQuery, QuizPaperQueryVariables>(
-    QuizPaperDocument,
-    options,
-  );
-}
-export function useQuizPaperSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    QuizPaperQuery,
-    QuizPaperQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizPaperQuery,
-  QuizPaperQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useQuizPaperSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizPaperQuery,
-        QuizPaperQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizPaperQuery | undefined,
-  QuizPaperQueryVariables
->;
-export function useQuizPaperSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizPaperQuery,
-        QuizPaperQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    QuizPaperQuery,
-    QuizPaperQueryVariables
-  >(QuizPaperDocument, options as any);
-}
-export type QuizPaperQueryHookResult = ReturnType<typeof useQuizPaperQuery>;
-export type QuizPaperLazyQueryHookResult = ReturnType<
-  typeof useQuizPaperLazyQuery
->;
-export type QuizPaperSuspenseQueryHookResult = ReturnType<
-  typeof useQuizPaperSuspenseQuery
->;
-export type QuizPaperQueryResult = ApolloReactCommon.QueryResult<
-  QuizPaperQuery,
-  QuizPaperQueryVariables
->;
-export const QuizAttemptResultDocument = gql`
-  query QuizAttemptResult($id: ID!) {
-    quizAttempt(id: $id) {
-      ...QuizAttemptFields
-      reviews {
-        ...QuizReviewFields
-      }
-    }
-  }
-  ${QuizAttemptFieldsFragmentDoc}
-  ${QuizReviewFieldsFragmentDoc}
-`;
-
-/**
- * __useQuizAttemptResultQuery__
- *
- * To run a query within a React component, call `useQuizAttemptResultQuery` and pass it any options that fit your needs.
- * When your component renders, `useQuizAttemptResultQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useQuizAttemptResultQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useQuizAttemptResultQuery(
-  baseOptions: ApolloReactHooks.QueryHookOptions<
-    QuizAttemptResultQuery,
-    QuizAttemptResultQueryVariables
-  > &
-    (
-      | { variables: QuizAttemptResultQueryVariables; skip?: boolean }
-      | { skip: boolean }
-    ),
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    QuizAttemptResultQuery,
-    QuizAttemptResultQueryVariables
-  >(QuizAttemptResultDocument, options);
-}
-export function useQuizAttemptResultLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    QuizAttemptResultQuery,
-    QuizAttemptResultQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    QuizAttemptResultQuery,
-    QuizAttemptResultQueryVariables
-  >(QuizAttemptResultDocument, options);
-}
-export function useQuizAttemptResultSuspenseQuery(
-  baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<
-    QuizAttemptResultQuery,
-    QuizAttemptResultQueryVariables
-  >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizAttemptResultQuery,
-  QuizAttemptResultQueryVariables
->;
-// @ts-expect-error - see scripts/fixSuspenseOverload.mjs
-export function useQuizAttemptResultSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizAttemptResultQuery,
-        QuizAttemptResultQueryVariables
-      >,
-): ApolloReactHooks.UseSuspenseQueryResult<
-  QuizAttemptResultQuery | undefined,
-  QuizAttemptResultQueryVariables
->;
-export function useQuizAttemptResultSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        QuizAttemptResultQuery,
-        QuizAttemptResultQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    QuizAttemptResultQuery,
-    QuizAttemptResultQueryVariables
-  >(QuizAttemptResultDocument, options as any);
-}
-export type QuizAttemptResultQueryHookResult = ReturnType<
-  typeof useQuizAttemptResultQuery
->;
-export type QuizAttemptResultLazyQueryHookResult = ReturnType<
-  typeof useQuizAttemptResultLazyQuery
->;
-export type QuizAttemptResultSuspenseQueryHookResult = ReturnType<
-  typeof useQuizAttemptResultSuspenseQuery
->;
-export type QuizAttemptResultQueryResult = ApolloReactCommon.QueryResult<
-  QuizAttemptResultQuery,
-  QuizAttemptResultQueryVariables
->;
-export const SubmitQuizAttemptDocument = gql`
-  mutation SubmitQuizAttempt($attemptId: ID!, $answers: [QuizAnswerInput!]!) {
-    submitQuizAttempt(attemptId: $attemptId, answers: $answers) {
-      ...QuizAttemptFields
-      reviews {
-        ...QuizReviewFields
-      }
-    }
-  }
-  ${QuizAttemptFieldsFragmentDoc}
-  ${QuizReviewFieldsFragmentDoc}
-`;
-export type SubmitQuizAttemptMutationFn = (
-  options?: ApolloReactCommon.MutationFunctionOptions<
-    SubmitQuizAttemptMutation,
-    SubmitQuizAttemptMutationVariables
-  >,
-) => Promise<any>;
-
-/**
- * __useSubmitQuizAttemptMutation__
- *
- * To run a mutation, you first call `useSubmitQuizAttemptMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSubmitQuizAttemptMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [submitQuizAttemptMutation, { data, loading, error }] = useSubmitQuizAttemptMutation({
- *   variables: {
- *      attemptId: // value for 'attemptId'
- *      answers: // value for 'answers'
- *   },
- * });
- */
-export function useSubmitQuizAttemptMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    SubmitQuizAttemptMutation,
-    SubmitQuizAttemptMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    SubmitQuizAttemptMutation,
-    SubmitQuizAttemptMutationVariables
-  >(SubmitQuizAttemptDocument, options);
-}
-export type SubmitQuizAttemptMutationHookResult = ReturnType<
-  typeof useSubmitQuizAttemptMutation
->;
-export type SubmitQuizAttemptMutationResult =
-  ApolloReactCommon.MutationResult<SubmitQuizAttemptMutation>;
-export type SubmitQuizAttemptMutationOptions =
-  ApolloReactCommon.MutationHookOptions<
-    SubmitQuizAttemptMutation,
-    SubmitQuizAttemptMutationVariables
-  >;
 export const LearnerRoadmapDocument = gql`
   query LearnerRoadmap {
     roadmap {

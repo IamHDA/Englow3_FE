@@ -61,7 +61,6 @@ export type AdminOverviewQuery = {
     activeLearners: number;
     cardReviews: number;
     dictationSentences: number;
-    quizzesSubmitted: number;
     examsSubmitted: number;
     periodDays: number;
     content: Array<{
@@ -107,8 +106,6 @@ export type TutorConversationSummaryFieldsFragment = {
   createdAt: string;
   archivedAt: string | null;
   useLearningContext: boolean;
-  quizAttemptId: string | null;
-  quizQuestionId: string | null;
   examAttemptId: string | null;
   examQuestionId: string | null;
 };
@@ -128,8 +125,6 @@ export type TutorConversationQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -167,8 +162,6 @@ export type SendTutorMessageMutationVariables = Exact<{
   clientMessageId?: string | number | null | undefined;
   mode?: string | null | undefined;
   personalized?: boolean | null | undefined;
-  quizAttemptId?: string | number | null | undefined;
-  quizQuestionId?: string | number | null | undefined;
   examAttemptId?: string | number | null | undefined;
   examQuestionId?: string | number | null | undefined;
 }>;
@@ -184,8 +177,6 @@ export type SendTutorMessageMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -230,8 +221,6 @@ export type ArchiveTutorConversationMutation = {
     createdAt: string;
     archivedAt: string | null;
     useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -310,8 +299,6 @@ export type TutorHistoryQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     }>;
@@ -338,8 +325,6 @@ export type TutorMessagesQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -417,8 +402,6 @@ export type TutorReceiptQuery = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -466,8 +449,6 @@ export type RetryTutorReplyMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -515,8 +496,6 @@ export type RegenerateTutorReplyMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -593,8 +572,6 @@ export type RestoreTutorConversationMutation = {
     createdAt: string;
     archivedAt: string | null;
     useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -615,8 +592,6 @@ export type RenameTutorConversationMutation = {
     createdAt: string;
     archivedAt: string | null;
     useLearningContext: boolean;
-    quizAttemptId: string | null;
-    quizQuestionId: string | null;
     examAttemptId: string | null;
     examQuestionId: string | null;
   };
@@ -884,8 +859,6 @@ export type SelectTutorReplyMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -935,8 +908,6 @@ export type BranchTutorConversationMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1030,8 +1001,6 @@ export type SummarizeTutorConversationMutation = {
       createdAt: string;
       archivedAt: string | null;
       useLearningContext: boolean;
-      quizAttemptId: string | null;
-      quizQuestionId: string | null;
       examAttemptId: string | null;
       examQuestionId: string | null;
     };
@@ -1836,6 +1805,37 @@ export type ArchiveContentMutation = {
     submittedForReviewAt: string | null;
     reviewedAt: string | null;
     reviewNote: string | null;
+  };
+};
+
+export type DailyPathQueryVariables = Exact<{ [key: string]: never }>;
+
+export type DailyPathQuery = {
+  dailyPath: {
+    streakDays: number;
+    totalXp: number;
+    level: number;
+    xpIntoLevel: number;
+    levelCostXp: number;
+    roadmapStageTitle: string | null;
+    tasks: Array<{
+      kind: Types.DailyTaskKind;
+      status: Types.DailyTaskStatus;
+      targetId: string;
+      partId: string | null;
+      title: string;
+      order: number;
+      unitsRemaining: number;
+      unitsDoneToday: number;
+      completionPercent: number | null;
+      xpReward: number;
+    }>;
+    quests: Array<{
+      kind: Types.DailyQuestKind;
+      progress: number;
+      target: number;
+      completed: boolean;
+    }>;
   };
 };
 
@@ -3476,283 +3476,6 @@ export type PlacementIeltsPapersQuery = {
   };
 };
 
-export type DailyPathQueryVariables = Exact<{ [key: string]: never }>;
-
-export type DailyPathQuery = {
-  dailyPath: {
-    streakDays: number;
-    totalXp: number;
-    level: number;
-    xpIntoLevel: number;
-    levelCostXp: number;
-    roadmapStageTitle: string | null;
-    tasks: Array<{
-      kind: Types.DailyTaskKind;
-      status: Types.DailyTaskStatus;
-      targetId: string;
-      partId: string | null;
-      title: string;
-      order: number;
-      unitsRemaining: number;
-      unitsDoneToday: number;
-      completionPercent: number | null;
-      xpReward: number;
-    }>;
-    quests: Array<{
-      kind: Types.DailyQuestKind;
-      progress: number;
-      target: number;
-      completed: boolean;
-    }>;
-  };
-};
-
-export type QuizFieldsFragment = {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  category: string;
-  targetLevel: string | null;
-  timeLimitSeconds: number;
-  passingScorePercent: number;
-  questionCount: number;
-  bestScorePercent: number | null;
-  attemptCount: number;
-};
-
-export type QuizAttemptFieldsFragment = {
-  id: string;
-  quizId: string;
-  quizTitle: string;
-  status: Types.QuizAttemptStatus;
-  startedAt: string;
-  expiresAt: string;
-  submittedAt: string | null;
-  score: number | null;
-  maxScore: number;
-  scorePercentage: number | null;
-  correctAnswerCount: number | null;
-  questionCount: number;
-  passed: boolean | null;
-  resumed: boolean;
-};
-
-export type QuizReviewFieldsFragment = {
-  questionId: string;
-  questionType: Types.QuizQuestionType;
-  prompt: string;
-  userAnswerText: string;
-  correctAnswerText: string;
-  correct: boolean;
-  pointsEarned: number;
-  pointsPossible: number;
-  explanation: string;
-};
-
-export type QuizzesQueryVariables = Exact<{
-  category?: string | null | undefined;
-  title?: string | null | undefined;
-  page?: number | null | undefined;
-  size?: number | null | undefined;
-}>;
-
-export type QuizzesQuery = {
-  quizzes: {
-    page: number;
-    size: number;
-    totalItems: number;
-    totalPages: number;
-    items: Array<{
-      id: string;
-      slug: string;
-      title: string;
-      description: string;
-      category: string;
-      targetLevel: string | null;
-      timeLimitSeconds: number;
-      passingScorePercent: number;
-      questionCount: number;
-      bestScorePercent: number | null;
-      attemptCount: number;
-    }>;
-  };
-};
-
-export type QuizSummaryQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type QuizSummaryQuery = {
-  quizSummary: {
-    id: string;
-    slug: string;
-    title: string;
-    description: string;
-    category: string;
-    targetLevel: string | null;
-    timeLimitSeconds: number;
-    passingScorePercent: number;
-    questionCount: number;
-    bestScorePercent: number | null;
-    attemptCount: number;
-  };
-};
-
-export type QuizAttemptHistoryQueryVariables = Exact<{
-  quizId: string | number;
-  page: number;
-  size: number;
-}>;
-
-export type QuizAttemptHistoryQuery = {
-  quizAttemptHistory: {
-    page: number;
-    size: number;
-    totalItems: number;
-    totalPages: number;
-    items: Array<{
-      id: string;
-      quizId: string;
-      startedAt: string;
-      submittedAt: string;
-      scorePercentage: number;
-      correctAnswerCount: number;
-      questionCount: number;
-      passed: boolean;
-    }>;
-  };
-};
-
-export type StartQuizAttemptMutationVariables = Exact<{
-  quizId: string | number;
-}>;
-
-export type StartQuizAttemptMutation = {
-  startQuizAttempt: {
-    id: string;
-    quizId: string;
-    quizTitle: string;
-    status: Types.QuizAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    score: number | null;
-    maxScore: number;
-    scorePercentage: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    passed: boolean | null;
-    resumed: boolean;
-  };
-};
-
-export type QuizPaperQueryVariables = Exact<{
-  attemptId: string | number;
-}>;
-
-export type QuizPaperQuery = {
-  quizPaper: {
-    attemptId: string;
-    quizId: string;
-    title: string;
-    description: string;
-    timeLimitSeconds: number;
-    expiresAt: string;
-    questions: Array<{
-      id: string;
-      orderNo: number;
-      questionType: Types.QuizQuestionType;
-      title: string;
-      prompt: string;
-      points: number;
-      beforeText: string | null;
-      afterText: string | null;
-      originalSentence: string | null;
-      rewriteKeyword: string | null;
-      wordBank: Array<string>;
-      scrambledWords: Array<string>;
-      leftTexts: Array<string>;
-      rightTexts: Array<string>;
-      options: Array<{
-        id: string;
-        orderNo: number;
-        label: string;
-        content: string;
-      }>;
-    }>;
-  };
-};
-
-export type QuizAttemptResultQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-export type QuizAttemptResultQuery = {
-  quizAttempt: {
-    id: string;
-    quizId: string;
-    quizTitle: string;
-    status: Types.QuizAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    score: number | null;
-    maxScore: number;
-    scorePercentage: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    passed: boolean | null;
-    resumed: boolean;
-    reviews: Array<{
-      questionId: string;
-      questionType: Types.QuizQuestionType;
-      prompt: string;
-      userAnswerText: string;
-      correctAnswerText: string;
-      correct: boolean;
-      pointsEarned: number;
-      pointsPossible: number;
-      explanation: string;
-    }>;
-  };
-};
-
-export type SubmitQuizAttemptMutationVariables = Exact<{
-  attemptId: string | number;
-  answers: Array<Types.QuizAnswerInput> | Types.QuizAnswerInput;
-}>;
-
-export type SubmitQuizAttemptMutation = {
-  submitQuizAttempt: {
-    id: string;
-    quizId: string;
-    quizTitle: string;
-    status: Types.QuizAttemptStatus;
-    startedAt: string;
-    expiresAt: string;
-    submittedAt: string | null;
-    score: number | null;
-    maxScore: number;
-    scorePercentage: number | null;
-    correctAnswerCount: number | null;
-    questionCount: number;
-    passed: boolean | null;
-    resumed: boolean;
-    reviews: Array<{
-      questionId: string;
-      questionType: Types.QuizQuestionType;
-      prompt: string;
-      userAnswerText: string;
-      correctAnswerText: string;
-      correct: boolean;
-      pointsEarned: number;
-      pointsPossible: number;
-      explanation: string;
-    }>;
-  };
-};
-
 export type RoadmapFieldsFragment = {
   id: string;
   status: Types.RoadmapStatus;
@@ -4283,8 +4006,6 @@ export const TutorConversationSummaryFieldsFragmentDoc = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -5454,100 +5175,6 @@ export const OnboardingStateFieldsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<OnboardingStateFieldsFragment, unknown>;
-export const QuizFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Quiz" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "category" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "passingScorePercent" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "bestScorePercent" } },
-          { kind: "Field", name: { kind: "Name", value: "attemptCount" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<QuizFieldsFragment, unknown>;
-export const QuizAttemptFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "quizId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizTitle" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "score" } },
-          { kind: "Field", name: { kind: "Name", value: "maxScore" } },
-          { kind: "Field", name: { kind: "Name", value: "scorePercentage" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "correctAnswerCount" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "passed" } },
-          { kind: "Field", name: { kind: "Name", value: "resumed" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<QuizAttemptFieldsFragment, unknown>;
-export const QuizReviewFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizReviewFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizQuestionReview" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "questionId" } },
-          { kind: "Field", name: { kind: "Name", value: "questionType" } },
-          { kind: "Field", name: { kind: "Name", value: "prompt" } },
-          { kind: "Field", name: { kind: "Name", value: "userAnswerText" } },
-          { kind: "Field", name: { kind: "Name", value: "correctAnswerText" } },
-          { kind: "Field", name: { kind: "Name", value: "correct" } },
-          { kind: "Field", name: { kind: "Name", value: "pointsEarned" } },
-          { kind: "Field", name: { kind: "Name", value: "pointsPossible" } },
-          { kind: "Field", name: { kind: "Name", value: "explanation" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<QuizReviewFieldsFragment, unknown>;
 export const RoadmapFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -5999,10 +5626,6 @@ export const AdminOverviewDocument = {
                 },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "quizzesSubmitted" },
-                },
-                {
-                  kind: "Field",
                   name: { kind: "Name", value: "examsSubmitted" },
                 },
                 { kind: "Field", name: { kind: "Name", value: "periodDays" } },
@@ -6106,8 +5729,6 @@ export const TutorConversationDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -6226,22 +5847,6 @@ export const SendTutorMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "quizAttemptId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "quizQuestionId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
             name: { kind: "Name", value: "examAttemptId" },
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
@@ -6308,22 +5913,6 @@ export const SendTutorMessageDocument = {
                 value: {
                   kind: "Variable",
                   name: { kind: "Name", value: "personalized" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "quizAttemptId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "quizAttemptId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "quizQuestionId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "quizQuestionId" },
                 },
               },
               {
@@ -6402,8 +5991,6 @@ export const SendTutorMessageDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -6529,8 +6116,6 @@ export const ArchiveTutorConversationDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -6844,8 +6429,6 @@ export const TutorHistoryDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -6977,8 +6560,6 @@ export const TutorMessagesDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -7241,8 +6822,6 @@ export const TutorReceiptDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -7428,8 +7007,6 @@ export const RetryTutorReplyDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -7618,8 +7195,6 @@ export const RegenerateTutorReplyDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -7863,8 +7438,6 @@ export const RestoreTutorConversationDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -7967,8 +7540,6 @@ export const RenameTutorConversationDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -9054,8 +8625,6 @@ export const SelectTutorReplyDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -9282,8 +8851,6 @@ export const BranchTutorConversationDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -9632,8 +9199,6 @@ export const SummarizeTutorConversationDocument = {
             kind: "Field",
             name: { kind: "Name", value: "useLearningContext" },
           },
-          { kind: "Field", name: { kind: "Name", value: "quizAttemptId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizQuestionId" } },
           { kind: "Field", name: { kind: "Name", value: "examAttemptId" } },
           { kind: "Field", name: { kind: "Name", value: "examQuestionId" } },
         ],
@@ -13235,6 +12800,101 @@ export const ArchiveContentDocument = {
   ArchiveContentMutation,
   ArchiveContentMutationVariables
 >;
+export const DailyPathDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "DailyPath" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "dailyPath" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "streakDays" } },
+                { kind: "Field", name: { kind: "Name", value: "totalXp" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+                { kind: "Field", name: { kind: "Name", value: "xpIntoLevel" } },
+                { kind: "Field", name: { kind: "Name", value: "levelCostXp" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "tasks" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "kind" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "status" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "targetId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "partId" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      { kind: "Field", name: { kind: "Name", value: "order" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "unitsRemaining" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "unitsDoneToday" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "completionPercent" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "xpReward" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "quests" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "kind" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "progress" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "target" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "completed" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "roadmapStageTitle" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DailyPathQuery, DailyPathQueryVariables>;
 export const DictationCatalogueDocument = {
   kind: "Document",
   definitions: [
@@ -19509,917 +19169,6 @@ export const PlacementIeltsPapersDocument = {
 } as unknown as DocumentNode<
   PlacementIeltsPapersQuery,
   PlacementIeltsPapersQueryVariables
->;
-export const DailyPathDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "DailyPath" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "dailyPath" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "streakDays" } },
-                { kind: "Field", name: { kind: "Name", value: "totalXp" } },
-                { kind: "Field", name: { kind: "Name", value: "level" } },
-                { kind: "Field", name: { kind: "Name", value: "xpIntoLevel" } },
-                { kind: "Field", name: { kind: "Name", value: "levelCostXp" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "tasks" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "kind" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "status" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "targetId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "partId" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
-                      { kind: "Field", name: { kind: "Name", value: "order" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "unitsRemaining" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "unitsDoneToday" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "completionPercent" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "xpReward" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "quests" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "kind" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "progress" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "target" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "completed" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "roadmapStageTitle" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<DailyPathQuery, DailyPathQueryVariables>;
-export const QuizzesDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "Quizzes" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "category" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "title" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "size" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "quizzes" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "category" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "category" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "title" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "title" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "size" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "QuizFields" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Quiz" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "category" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "passingScorePercent" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "bestScorePercent" } },
-          { kind: "Field", name: { kind: "Name", value: "attemptCount" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<QuizzesQuery, QuizzesQueryVariables>;
-export const QuizSummaryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "QuizSummary" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "quizSummary" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "QuizFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Quiz" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
-          { kind: "Field", name: { kind: "Name", value: "title" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "category" } },
-          { kind: "Field", name: { kind: "Name", value: "targetLevel" } },
-          { kind: "Field", name: { kind: "Name", value: "timeLimitSeconds" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "passingScorePercent" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "bestScorePercent" } },
-          { kind: "Field", name: { kind: "Name", value: "attemptCount" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<QuizSummaryQuery, QuizSummaryQueryVariables>;
-export const QuizAttemptHistoryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "QuizAttemptHistory" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "quizId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "size" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "quizAttemptHistory" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "quizId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "quizId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "page" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "page" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "size" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "size" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "items" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "quizId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "startedAt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "submittedAt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "scorePercentage" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "correctAnswerCount" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "questionCount" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "passed" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "page" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
-                { kind: "Field", name: { kind: "Name", value: "totalItems" } },
-                { kind: "Field", name: { kind: "Name", value: "totalPages" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  QuizAttemptHistoryQuery,
-  QuizAttemptHistoryQueryVariables
->;
-export const StartQuizAttemptDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "StartQuizAttempt" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "quizId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "startQuizAttempt" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "quizId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "quizId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "QuizAttemptFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "quizId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizTitle" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "score" } },
-          { kind: "Field", name: { kind: "Name", value: "maxScore" } },
-          { kind: "Field", name: { kind: "Name", value: "scorePercentage" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "correctAnswerCount" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "passed" } },
-          { kind: "Field", name: { kind: "Name", value: "resumed" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  StartQuizAttemptMutation,
-  StartQuizAttemptMutationVariables
->;
-export const QuizPaperDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "QuizPaper" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "attemptId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "quizPaper" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "attemptId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "attemptId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "attemptId" } },
-                { kind: "Field", name: { kind: "Name", value: "quizId" } },
-                { kind: "Field", name: { kind: "Name", value: "title" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "timeLimitSeconds" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "questions" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "orderNo" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "questionType" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "prompt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "points" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "beforeText" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "afterText" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "originalSentence" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "rewriteKeyword" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "options" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "id" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "orderNo" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "label" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "content" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "wordBank" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "scrambledWords" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "leftTexts" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "rightTexts" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<QuizPaperQuery, QuizPaperQueryVariables>;
-export const QuizAttemptResultDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "QuizAttemptResult" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "quizAttempt" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "id" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "id" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "QuizAttemptFields" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "reviews" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "QuizReviewFields" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "quizId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizTitle" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "score" } },
-          { kind: "Field", name: { kind: "Name", value: "maxScore" } },
-          { kind: "Field", name: { kind: "Name", value: "scorePercentage" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "correctAnswerCount" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "passed" } },
-          { kind: "Field", name: { kind: "Name", value: "resumed" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizReviewFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizQuestionReview" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "questionId" } },
-          { kind: "Field", name: { kind: "Name", value: "questionType" } },
-          { kind: "Field", name: { kind: "Name", value: "prompt" } },
-          { kind: "Field", name: { kind: "Name", value: "userAnswerText" } },
-          { kind: "Field", name: { kind: "Name", value: "correctAnswerText" } },
-          { kind: "Field", name: { kind: "Name", value: "correct" } },
-          { kind: "Field", name: { kind: "Name", value: "pointsEarned" } },
-          { kind: "Field", name: { kind: "Name", value: "pointsPossible" } },
-          { kind: "Field", name: { kind: "Name", value: "explanation" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  QuizAttemptResultQuery,
-  QuizAttemptResultQueryVariables
->;
-export const SubmitQuizAttemptDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "SubmitQuizAttempt" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "attemptId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "answers" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "ListType",
-              type: {
-                kind: "NonNullType",
-                type: {
-                  kind: "NamedType",
-                  name: { kind: "Name", value: "QuizAnswerInput" },
-                },
-              },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "submitQuizAttempt" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "attemptId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "attemptId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "answers" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "answers" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "QuizAttemptFields" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "reviews" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "QuizReviewFields" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizAttemptFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizAttempt" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "quizId" } },
-          { kind: "Field", name: { kind: "Name", value: "quizTitle" } },
-          { kind: "Field", name: { kind: "Name", value: "status" } },
-          { kind: "Field", name: { kind: "Name", value: "startedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "expiresAt" } },
-          { kind: "Field", name: { kind: "Name", value: "submittedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "score" } },
-          { kind: "Field", name: { kind: "Name", value: "maxScore" } },
-          { kind: "Field", name: { kind: "Name", value: "scorePercentage" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "correctAnswerCount" },
-          },
-          { kind: "Field", name: { kind: "Name", value: "questionCount" } },
-          { kind: "Field", name: { kind: "Name", value: "passed" } },
-          { kind: "Field", name: { kind: "Name", value: "resumed" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "QuizReviewFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "QuizQuestionReview" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "questionId" } },
-          { kind: "Field", name: { kind: "Name", value: "questionType" } },
-          { kind: "Field", name: { kind: "Name", value: "prompt" } },
-          { kind: "Field", name: { kind: "Name", value: "userAnswerText" } },
-          { kind: "Field", name: { kind: "Name", value: "correctAnswerText" } },
-          { kind: "Field", name: { kind: "Name", value: "correct" } },
-          { kind: "Field", name: { kind: "Name", value: "pointsEarned" } },
-          { kind: "Field", name: { kind: "Name", value: "pointsPossible" } },
-          { kind: "Field", name: { kind: "Name", value: "explanation" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  SubmitQuizAttemptMutation,
-  SubmitQuizAttemptMutationVariables
 >;
 export const LearnerRoadmapDocument = {
   kind: "Document",

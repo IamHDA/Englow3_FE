@@ -23,13 +23,12 @@ import type { ExamSection } from "../types";
 describe("authoring documents", () => {
   it("starts each kind with what its editor expects", () => {
     expect(initialDocument("FLASHCARD_SET").content?.cards).toHaveLength(1);
-    expect(initialDocument("QUIZ").content?.questions).toHaveLength(1);
     expect(initialDocument("DICTATION_LESSON").sentences).toHaveLength(1);
     expect(initialDocument("EXAM").content?.sections).toEqual([]);
     expect(initialDocument("DICTATION_LESSON").content).toBeUndefined();
   });
 
-  it("moves top-level cards and questions from the server under content", () => {
+  it("moves top-level cards from the server under content", () => {
     const card = makeEntry("FLASHCARD_SET");
     const loaded = editableDocument("FLASHCARD_SET", {
       version: 3,
@@ -47,18 +46,15 @@ describe("authoring documents", () => {
       sentence,
     ]);
     expect(
-      withEntries("QUIZ", initialDocument("QUIZ"), []).content?.questions,
+      withEntries("FLASHCARD_SET", initialDocument("FLASHCARD_SET"), []).content
+        ?.cards,
     ).toEqual([]);
   });
 
-  it("asks for a topic on dictation, a description on a quiz, both required on an exam", () => {
+  it("asks for a topic on dictation and a required description on an exam", () => {
     expect(metadataFields("DICTATION_LESSON").map((f) => f.key)).toEqual([
       "title",
       "topic",
-    ]);
-    expect(metadataFields("QUIZ").map((f) => f.key)).toEqual([
-      "title",
-      "description",
     ]);
     expect(
       metadataFields("EXAM").find((f) => f.key === "description")?.required,

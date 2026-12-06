@@ -2,7 +2,6 @@
 import {
   Accordion,
   Alert,
-  Badge,
   Button,
   Card,
   Group,
@@ -30,13 +29,7 @@ import type {
   AuthoringKind,
   Entry,
 } from "../../types/authoring";
-import {
-  Fields,
-  cardFields,
-  sentenceFields,
-  QuizFields,
-  questionTypes,
-} from "../blocks/AuthoringFields";
+import { Fields, cardFields, sentenceFields } from "../blocks/AuthoringFields";
 import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
 import { ExamTreeEditor } from "../blocks/ExamTreeEditor";
@@ -47,53 +40,30 @@ import {
   sumExamScores,
   withSubmissionWindowDefault,
 } from "../../examDocument";
-import { QUIZ_CATEGORY_OPTIONS } from "@/shared/constants/contentCategories";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
 const names: Record<AuthoringKind, [string, string]> = {
   FLASHCARD_SET: ["Bộ từ vựng", "Vocabulary set"],
-  QUIZ: ["Quiz", "Quiz"],
   DICTATION_LESSON: ["Bài nghe chép chính tả", "Dictation lesson"],
   EXAM: ["Đề thi", "Exam"],
 };
 const makeEntry = (kind: AuthoringKind): Entry =>
-  kind === "QUIZ"
+  kind === "DICTATION_LESSON"
     ? {
-        questionType: "MULTIPLE_CHOICE",
-        title: "",
-        prompt: "",
-        points: 1,
-        explanation: "",
-        options: [
-          { label: "A", content: "", correct: false },
-          { label: "B", content: "", correct: false },
-        ],
-        acceptedAnswers: [],
-        correctWords: [],
-        correctOrder: [],
-        wordBank: [],
-        scrambledWords: [],
-        pairs: [
-          { leftText: "", rightText: "" },
-          { leftText: "", rightText: "" },
-        ],
+        text: "",
+        translationVi: "",
+        audioObjectKey: "",
+        audioDurationSeconds: 1,
       }
-    : kind === "DICTATION_LESSON"
-      ? {
-          text: "",
-          translationVi: "",
-          audioObjectKey: "",
-          audioDurationSeconds: 1,
-        }
-      : {
-          lemma: "",
-          partOfSpeech: "",
-          senseLabel: "",
-          ipaUs: "",
-          definitionEn: "",
-          definitionVi: "",
-          exampleSentence: "",
-        };
+    : {
+        lemma: "",
+        partOfSpeech: "",
+        senseLabel: "",
+        ipaUs: "",
+        definitionEn: "",
+        definitionVi: "",
+        exampleSentence: "",
+      };
 function initialDocument(kind: AuthoringKind): AuthoringDocument {
   const metadata = {
     slug: "",
@@ -101,10 +71,7 @@ function initialDocument(kind: AuthoringKind): AuthoringDocument {
     name: "",
     description: "",
     topic: "",
-    category: "",
     targetLevel: null,
-    timeLimitSeconds: 600,
-    passingScorePercent: 60,
     examType: "MOCK",
     certificateType: null,
     certificateVariant: null,
@@ -119,11 +86,9 @@ function initialDocument(kind: AuthoringKind): AuthoringDocument {
     content:
       kind === "FLASHCARD_SET"
         ? { cards: [makeEntry(kind)] }
-        : kind === "QUIZ"
-          ? { questions: [makeEntry(kind)] }
-          : kind === "EXAM"
-            ? { sections: [] }
-            : undefined,
+        : kind === "EXAM"
+          ? { sections: [] }
+          : undefined,
     sentences: kind === "DICTATION_LESSON" ? [makeEntry(kind)] : undefined,
   };
 }
@@ -134,11 +99,7 @@ function editableDocument(
   return {
     ...data,
     content:
-      kind === "FLASHCARD_SET"
-        ? { cards: data.cards ?? [] }
-        : kind === "QUIZ"
-          ? { questions: data.questions ?? [] }
-          : data.content,
+      kind === "FLASHCARD_SET" ? { cards: data.cards ?? [] } : data.content,
   };
 }
 
@@ -274,18 +235,12 @@ function Editor({
   const entries =
     kind === "FLASHCARD_SET"
       ? (doc.content?.cards ?? [])
-      : kind === "QUIZ"
-        ? (doc.content?.questions ?? [])
-        : (doc.sentences ?? []);
+      : (doc.sentences ?? []);
   function setEntries(values: Entry[]) {
     draft.setValue((v) =>
       kind === "DICTATION_LESSON"
         ? { ...v, sentences: values }
-        : {
-            ...v,
-            content:
-              kind === "QUIZ" ? { questions: values } : { cards: values },
-          },
+        : { ...v, content: { cards: values } },
     );
   }
   function entry(index: number, value: Entry) {
@@ -424,14 +379,13 @@ function Editor({
             ? []
             : [
                 {
-                  key: (kind === "QUIZ" ? "category" : "topic") as
-                    "category" | "topic",
+                  key: "topic" as const,
                   vi: "Chủ đề",
                   en: "Topic",
                   required: true,
                 },
               ]),
-          ...(kind === "QUIZ" || kind === "EXAM"
+          ...(kind === "EXAM"
             ? [
                 {
                   key: "description" as const,
@@ -546,41 +500,24 @@ function Editor({
             <Stack gap="lg">
               <Card withBorder>
                 <Stack>
-                  {metadataFields
-                    .filter((f) => f.key !== "category")
-                    .map((f) => (
-                      <TextInput
-                        key={f.key}
-                        label={isVi ? f.vi : f.en}
-                        required={f.required}
-                        maxLength={
-                          kind === "EXAM" && f.key === "title"
-                            ? 100
-                            : f.key === "description"
-                              ? 2000
-                              : 200
-                        }
-                        value={String(doc.metadata[f.key] ?? "")}
-                        disabled={disabled}
-                        error={errors[`metadata.${f.key}`]}
-                        onChange={(e) => meta(f.key, e.currentTarget.value)}
-                      />
-                    ))}
-                  {kind === "QUIZ" && (
-                    <Select
-                      label={t("Chủ đề", "Category")}
-                      required
-                      allowDeselect={false}
-                      data={QUIZ_CATEGORY_OPTIONS.map((o) => ({
-                        value: o.value,
-                        label: isVi ? o.vi : o.en,
-                      }))}
-                      value={String(doc.metadata.category ?? "") || null}
+                  {metadataFields.map((f) => (
+                    <TextInput
+                      key={f.key}
+                      label={isVi ? f.vi : f.en}
+                      required={f.required}
+                      maxLength={
+                        kind === "EXAM" && f.key === "title"
+                          ? 100
+                          : f.key === "description"
+                            ? 2000
+                            : 200
+                      }
+                      value={String(doc.metadata[f.key] ?? "")}
                       disabled={disabled}
-                      error={errors["metadata.category"]}
-                      onChange={(v) => meta("category", v ?? "")}
+                      error={errors[`metadata.${f.key}`]}
+                      onChange={(e) => meta(f.key, e.currentTarget.value)}
                     />
-                  )}
+                  ))}
                   <Select
                     label={t(
                       "Trình độ CEFR (tùy chọn)",
@@ -592,7 +529,7 @@ function Editor({
                     disabled={disabled}
                     onChange={(v) => meta("targetLevel", v)}
                   />
-                  {(kind === "QUIZ" || kind === "DICTATION_LESSON") && (
+                  {kind === "DICTATION_LESSON" && (
                     <Select
                       label={t(
                         "Chứng chỉ (tùy chọn)",
@@ -608,30 +545,6 @@ function Editor({
                       disabled={disabled}
                       onChange={(v) => meta("certificateType", v)}
                     />
-                  )}
-                  {kind === "QUIZ" && (
-                    <Group grow>
-                      <NumberInput
-                        label={t("Thời gian (giây)", "Time limit (seconds)")}
-                        min={1}
-                        max={7200}
-                        allowDecimal={false}
-                        error={errors["metadata.timeLimitSeconds"]}
-                        value={doc.metadata.timeLimitSeconds}
-                        disabled={disabled}
-                        onChange={(v) => meta("timeLimitSeconds", Number(v))}
-                      />
-                      <NumberInput
-                        label={t("Tỷ lệ đạt (%)", "Passing score (%)")}
-                        min={1}
-                        max={100}
-                        allowDecimal={false}
-                        error={errors["metadata.passingScorePercent"]}
-                        value={doc.metadata.passingScorePercent}
-                        disabled={disabled}
-                        onChange={(v) => meta("passingScorePercent", Number(v))}
-                      />
-                    </Group>
                   )}
                   {kind === "EXAM" && (
                     <>
@@ -788,40 +701,27 @@ function Editor({
                       const prefix =
                         kind === "DICTATION_LESSON"
                           ? `sentences[${i}]`
-                          : `content.${kind === "QUIZ" ? "questions" : "cards"}[${i}]`;
+                          : `content.cards[${i}]`;
                       return (
                         <Accordion.Item key={i} value={String(i)}>
                           <Accordion.Control>
                             {i + 1}.{" "}
-                            {e.lemma ||
-                              e.title ||
-                              e.text ||
-                              t("Nội dung mới", "New item")}
+                            {e.lemma || e.text || t("Nội dung mới", "New item")}
                           </Accordion.Control>
                           <Accordion.Panel>
                             <Stack>
-                              {kind === "QUIZ" ? (
-                                <QuizFields
-                                  value={e}
-                                  change={(v) => entry(i, v)}
-                                  errors={errors}
-                                  prefix={prefix}
-                                  disabled={disabled}
-                                />
-                              ) : (
-                                <Fields
-                                  fields={
-                                    kind === "FLASHCARD_SET"
-                                      ? cardFields
-                                      : sentenceFields
-                                  }
-                                  value={e}
-                                  change={(v) => entry(i, v)}
-                                  errors={errors}
-                                  prefix={prefix}
-                                  disabled={disabled}
-                                />
-                              )}
+                              <Fields
+                                fields={
+                                  kind === "FLASHCARD_SET"
+                                    ? cardFields
+                                    : sentenceFields
+                                }
+                                value={e}
+                                change={(v) => entry(i, v)}
+                                errors={errors}
+                                prefix={prefix}
+                                disabled={disabled}
+                              />
                               {kind === "FLASHCARD_SET" && (
                                 <Select
                                   label={t(
@@ -943,11 +843,7 @@ function Editor({
                     disabled={
                       disabled ||
                       entries.length >=
-                        (kind === "QUIZ"
-                          ? 100
-                          : kind === "DICTATION_LESSON"
-                            ? 200
-                            : 500)
+                        (kind === "DICTATION_LESSON" ? 200 : 500)
                     }
                     onClick={() => setEntries([...entries, makeEntry(kind)])}
                   >
@@ -1018,9 +914,7 @@ function ContentPreview({
   const entries =
     kind === "FLASHCARD_SET"
       ? (doc.content?.cards ?? [])
-      : kind === "QUIZ"
-        ? (doc.content?.questions ?? [])
-        : (doc.sentences ?? []);
+      : (doc.sentences ?? []);
   const block = (text?: string | null) =>
     text ? (
       <Text style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
@@ -1065,7 +959,7 @@ function ContentPreview({
         <Card key={i} withBorder>
           <Stack gap="sm">
             <Text fw={600}>
-              {i + 1}. {e.lemma || e.title || e.text}
+              {i + 1}. {e.lemma || e.text}
             </Text>
             {kind === "FLASHCARD_SET" ? (
               <>
@@ -1099,43 +993,10 @@ function ContentPreview({
                 {block(e.exampleTranslationVi)}
                 {block(e.mnemonicTipVi)}
               </>
-            ) : kind === "DICTATION_LESSON" ? (
+            ) : (
               <>
                 {media(e)}
                 {block(e.translationVi)}
-              </>
-            ) : (
-              <>
-                <Badge variant="light">
-                  {
-                    questionTypes.find((v) => v.value === e.questionType)?.[
-                      isVi ? "vi" : "en"
-                    ]
-                  }
-                </Badge>
-                {block(e.prompt)}
-                {block(e.originalSentence)}
-                {block(e.beforeText)}
-                {block(e.afterText)}
-                {e.questionType === "MULTIPLE_CHOICE" &&
-                  e.options?.map((o, j) => (
-                    <Text key={j} c={o.correct ? "teal" : "dimmed"}>
-                      {o.label}. {o.content} {o.correct ? "✓" : ""}
-                    </Text>
-                  ))}
-                {e.questionType === "FILL_BLANK" &&
-                  block(e.acceptedAnswers?.join(" / "))}
-                {e.questionType === "REWRITE" &&
-                  block(e.correctWords?.join(" "))}
-                {e.questionType === "REORDER" &&
-                  block(e.correctOrder?.join(" "))}
-                {e.questionType === "MATCHING" &&
-                  e.pairs?.map((p, j) => (
-                    <Text key={j}>
-                      {p.leftText} ↔ {p.rightText}
-                    </Text>
-                  ))}
-                {block(e.explanation)}
               </>
             )}
           </Stack>

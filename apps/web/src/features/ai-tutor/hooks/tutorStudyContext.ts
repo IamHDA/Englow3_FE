@@ -1,17 +1,11 @@
 import { isWellFormedId } from "@/shared/network/loadError";
 
+/** A scored exam question the conversation is about. Both ids or neither. */
 export type TutorStudyContext = {
-  quizAttemptId?: string;
-  quizQuestionId?: string;
   examAttemptId?: string;
   examQuestionId?: string;
 };
-export const tutorContextParams = [
-  "quizAttempt",
-  "quizQuestion",
-  "examAttempt",
-  "examQuestion",
-];
+export const tutorContextParams = ["examAttempt", "examQuestion"];
 
 export function parseTutorStudyContext(params: URLSearchParams): {
   context?: TutorStudyContext;
@@ -28,23 +22,7 @@ export function parseTutorStudyContext(params: URLSearchParams): {
     )
   )
     return { invalid: true };
-  const [quizAttemptId, quizQuestionId, examAttemptId, examQuestionId] = values;
-  if (
-    Boolean(quizAttemptId) !== Boolean(quizQuestionId) ||
-    Boolean(examAttemptId) !== Boolean(examQuestionId)
-  )
-    return { invalid: true };
-  if ([quizAttemptId, examAttemptId].filter(Boolean).length !== 1)
-    return { invalid: true };
-  return {
-    invalid: false,
-    context: {
-      ...(quizAttemptId && quizQuestionId
-        ? { quizAttemptId, quizQuestionId }
-        : {}),
-      ...(examAttemptId && examQuestionId
-        ? { examAttemptId, examQuestionId }
-        : {}),
-    },
-  };
+  const [examAttemptId, examQuestionId] = values;
+  if (!examAttemptId || !examQuestionId) return { invalid: true };
+  return { invalid: false, context: { examAttemptId, examQuestionId } };
 }

@@ -17,8 +17,6 @@ import { progressResolvers } from "../modules/progress/progress.resolvers.js";
 import { progressTypeDefs } from "../modules/progress/progress.typeDefs.js";
 import { roadmapResolvers } from "../modules/roadmap/roadmap.resolvers.js";
 import { roadmapTypeDefs } from "../modules/roadmap/roadmap.typeDefs.js";
-import { quizResolvers } from "../modules/quiz/quiz.resolvers.js";
-import { quizTypeDefs } from "../modules/quiz/quiz.typeDefs.js";
 import { tutorResolvers } from "../modules/tutor/tutor.resolvers.js";
 import { tutorTypeDefs } from "../modules/tutor/tutor.typeDefs.js";
 import { onboardingResolvers } from "../modules/onboarding/onboarding.resolvers.js";
@@ -50,7 +48,6 @@ export const typeDefs = [
   onboardingTypeDefs,
   examTypeDefs,
   flashcardTypeDefs,
-  quizTypeDefs,
   dictationTypeDefs,
   progressTypeDefs,
   roadmapTypeDefs,
@@ -70,7 +67,6 @@ export const resolvers = {
     ...onboardingResolvers.Query,
     ...examResolvers.Query,
     ...flashcardResolvers.Query,
-    ...quizResolvers.Query,
     ...dictationResolvers.Query,
     ...progressResolvers.Query,
     ...roadmapResolvers.Query,
@@ -85,7 +81,6 @@ export const resolvers = {
     ...onboardingResolvers.Mutation,
     ...examResolvers.Mutation,
     ...flashcardResolvers.Mutation,
-    ...quizResolvers.Mutation,
     ...dictationResolvers.Mutation,
     ...contentManagementResolvers.Mutation,
     ...roadmapResolvers.Mutation,

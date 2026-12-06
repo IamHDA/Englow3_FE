@@ -11,7 +11,6 @@ import { logServerError } from "../shared/http/logServerError.js";
 // arbitrary backend URLs and methods cannot be supplied by a caller.
 const paths: Record<string, string> = {
   FLASHCARD_SET: "/api/admin/flashcards/sets",
-  QUIZ: "/api/admin/quizzes",
   DICTATION_LESSON: "/api/admin/dictation/lessons",
   EXAM: "/api/admin/exams",
 };

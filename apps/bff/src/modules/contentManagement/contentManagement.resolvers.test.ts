@@ -14,7 +14,7 @@ describe("Query.adminContent", () => {
     expect(() =>
       contentManagementResolvers.Query.adminContent(
         {},
-        { kind: "QUIZ" } as never,
+        { kind: "DICTATION_LESSON" } as never,
         ctx,
       ),
     ).toThrow("Missing or invalid access token");
@@ -48,12 +48,12 @@ describe("Query.adminContent", () => {
 
     await contentManagementResolvers.Query.adminContent(
       {},
-      { kind: "QUIZ" } as never,
+      { kind: "DICTATION_LESSON" } as never,
       ctx,
     );
 
     expect(searchContentForAuthoring).toHaveBeenCalledWith({
-      kind: "QUIZ",
+      kind: "DICTATION_LESSON",
       size: 20,
     });
   });
@@ -70,7 +70,7 @@ describe("Mutation.rejectContent", () => {
     expect(() =>
       contentManagementResolvers.Mutation.rejectContent(
         {},
-        { kind: "QUIZ", id: "q-1", note: "no" } as never,
+        { kind: "DICTATION_LESSON", id: "q-1", note: "no" } as never,
         ctx,
       ),
     ).toThrow("Missing or invalid access token");
@@ -122,7 +122,6 @@ describe("Query.adminOverview", () => {
       activeLearners: 2,
       cardReviews: 40,
       dictationSentences: 12,
-      quizzesSubmitted: 4,
       examsSubmitted: 1,
       periodDays: 7,
     };

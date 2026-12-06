@@ -41,7 +41,6 @@ export type AdminOverview = {
   pendingReviewTotal: Scalars['Int']['output'];
   /** Days the activity figures cover. */
   periodDays: Scalars['Int']['output'];
-  quizzesSubmitted: Scalars['Int']['output'];
 };
 
 export type AttemptOptionReview = {
@@ -454,14 +453,13 @@ export type CertificateVariant =
   | 'LR';
 
 /**
- * The three kinds of authored content. They share one review workflow, so this
- * schema presents one surface over three backend resources rather than three
+ * The two kinds of authored content. They share one review workflow, so this
+ * schema presents one surface over two backend resources rather than two
  * copies of the same six operations.
  */
 export type ContentKind =
   | 'DICTATION_LESSON'
-  | 'FLASHCARD_SET'
-  | 'QUIZ';
+  | 'FLASHCARD_SET';
 
 /**
  * A piece of content as its author and reviewer see it. Never sent to a learner:
@@ -539,7 +537,6 @@ export type DailyQuest = {
 };
 
 export type DailyQuestKind =
-  | 'PASS_A_QUIZ'
   | 'PRACTISE_EVERY_DAY'
   | 'REVIEW_DUE_CARDS'
   | 'TYPE_SENTENCES';
@@ -558,14 +555,14 @@ export type DailyTask = {
   partId?: Maybe<Scalars['ID']['output']>;
   status: DailyTaskStatus;
   /**
-   * The set, lesson, quiz or exam to open. The link is built from this and the
+   * The set, lesson or exam to open. The link is built from this and the
    * kind. For WRITING and SPEAKING it is the exam paper, and partId names the
    * part of it to practise.
    */
   targetId: Scalars['ID']['output'];
   title: Scalars['String']['output'];
   unitsDoneToday: Scalars['Int']['output'];
-  /** Cards due, sentences left, or questions in the quiz. */
+  /** Cards due, sentences left, or questions in the part or milestone. */
   unitsRemaining: Scalars['Int']['output'];
   /** What finishing it pays, from the same weights the counter pays from. */
   xpReward: Scalars['Int']['output'];
@@ -580,7 +577,6 @@ export type DailyTaskKind =
    * roadmap page shows how to take it.
    */
   | 'MILESTONE'
-  | 'QUIZ'
   | 'SPEAKING'
   | 'WRITING';
 
@@ -1632,8 +1628,8 @@ export type Mutation = {
   setCertificateTarget: OnboardingState;
   /**
    * Non-null on purpose: the backend accepts a null level only to route the
-   * learner into a placement test or levelling quiz, and neither exists yet, so
-   * it answers PLACEMENT_NOT_AVAILABLE / QUIZ_NOT_AVAILABLE. Offering the field
+   * learner into a placement test or a level-check paper, and neither is offered
+   * yet, so it answers PLACEMENT_NOT_AVAILABLE / LEVEL_CHECK_NOT_AVAILABLE. Offering the field
    * as nullable here would advertise a path that always fails.
    */
   setCurrentLevel: OnboardingState;
@@ -1653,11 +1649,6 @@ export type Mutation = {
    * LEVEL_CHECK_NOT_FOR_CERTIFICATE for a learner with a certificate goal.
    */
   startLevelCheck: StartedLevelCheck;
-  /**
-   * Opens an attempt, or returns the one already open with resumed: true. The
-   * backend enforces one live attempt per learner and quiz.
-   */
-  startQuizAttempt: QuizAttempt;
   startSupportImageUpload: SupportImageUpload;
   /**
    * DRAFT or REJECTED -> PENDING_REVIEW. Staff as well as administrators. Held
@@ -1683,11 +1674,6 @@ export type Mutation = {
    * Writing/Speaking refusals as publishExam.
    */
   submitExamForReview: Exam;
-  /**
-   * Submits and scores in one step. A question left out is marked wrong rather
-   * than skipped, so the percentage means what it says.
-   */
-  submitQuizAttempt: QuizAttempt;
   summarizeTutorConversation: TutorConversation;
   unfriend: Scalars['Boolean']['output'];
   unlikeBlogPost: BlogLikeState;
@@ -1991,8 +1977,6 @@ export type MutationSendTutorMessageArgs = {
   message: Scalars['String']['input'];
   mode?: InputMaybe<Scalars['String']['input']>;
   personalized?: InputMaybe<Scalars['Boolean']['input']>;
-  quizAttemptId?: InputMaybe<Scalars['ID']['input']>;
-  quizQuestionId?: InputMaybe<Scalars['ID']['input']>;
   topic?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -2024,11 +2008,6 @@ export type MutationStartExamAttemptArgs = {
 };
 
 
-export type MutationStartQuizAttemptArgs = {
-  quizId: Scalars['ID']['input'];
-};
-
-
 export type MutationStartSupportImageUploadArgs = {
   contentLength: Scalars['Int']['input'];
   contentType: Scalars['String']['input'];
@@ -2056,12 +2035,6 @@ export type MutationSubmitExamAttemptArgs = {
 
 export type MutationSubmitExamForReviewArgs = {
   id: Scalars['ID']['input'];
-};
-
-
-export type MutationSubmitQuizAttemptArgs = {
-  answers: Array<QuizAnswerInput>;
-  attemptId: Scalars['ID']['input'];
 };
 
 
@@ -2180,14 +2153,13 @@ export type OverviewContentCounts = {
 };
 
 /**
- * Everything the overview counts: the three kinds of authored content, exams,
+ * Everything the overview counts: the two kinds of authored content, exams,
  * and the AI writing and speaking assessments.
  */
 export type OverviewContentKind =
   | 'DICTATION_LESSON'
   | 'EXAM'
   | 'FLASHCARD_SET'
-  | 'QUIZ'
   | 'SPEAKING_ASSESSMENT'
   | 'WRITING_ASSESSMENT';
 
@@ -2378,15 +2350,6 @@ export type Query = {
    * is a normal state rather than a fault.
    */
   placementExam: LearnerExamItem;
-  /** The scored attempt. Carries the answer key, so only worth reading once scored. */
-  quizAttempt: QuizAttempt;
-  /** Scored attempts owned by the current learner, newest first. */
-  quizAttemptHistory: QuizAttemptHistoryPage;
-  /** The paper to sit, reachable only through an open attempt. */
-  quizPaper: QuizPaper;
-  /** Published quiz metadata, safe to show before creating an attempt. */
-  quizSummary: Quiz;
-  quizzes: QuizPage;
   relationship: Relationship;
   /**
    * The plan in play, else the newest one (failed or finished), else null.
@@ -2627,36 +2590,6 @@ export type QueryOutgoingFriendRequestsArgs = {
 };
 
 
-export type QueryQuizAttemptArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryQuizAttemptHistoryArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  quizId: Scalars['ID']['input'];
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryQuizPaperArgs = {
-  attemptId: Scalars['ID']['input'];
-};
-
-
-export type QueryQuizSummaryArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryQuizzesArgs = {
-  category?: InputMaybe<Scalars['String']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-  title?: InputMaybe<Scalars['String']['input']>;
-};
-
-
 export type QueryRelationshipArgs = {
   userId: Scalars['ID']['input'];
 };
@@ -2766,157 +2699,6 @@ export type QuestionSetOption = {
   orderNo: Scalars['Int']['output'];
 };
 
-export type Quiz = {
-  __typename?: 'Quiz';
-  attemptCount: Scalars['Int']['output'];
-  /** Per learner. Null until they have finished one. */
-  bestScorePercent?: Maybe<Scalars['Float']['output']>;
-  category: Scalars['String']['output'];
-  description: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  /** Percentage, so a quiz can gain a question without its pass mark shifting. */
-  passingScorePercent: Scalars['Int']['output'];
-  questionCount: Scalars['Int']['output'];
-  slug: Scalars['String']['output'];
-  targetLevel?: Maybe<Scalars['String']['output']>;
-  timeLimitSeconds: Scalars['Int']['output'];
-  title: Scalars['String']['output'];
-};
-
-export type QuizAnswerInput = {
-  questionId: Scalars['ID']['input'];
-  /**
-   * What an answer means depends on the type: an option id, a typed phrase, the
-   * chosen words joined by spaces, or the matched halves joined by "|".
-   */
-  response: Scalars['String']['input'];
-};
-
-export type QuizAttempt = {
-  __typename?: 'QuizAttempt';
-  correctAnswerCount?: Maybe<Scalars['Int']['output']>;
-  expiresAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  maxScore: Scalars['Float']['output'];
-  passed?: Maybe<Scalars['Boolean']['output']>;
-  questionCount: Scalars['Int']['output'];
-  quizId: Scalars['ID']['output'];
-  quizTitle: Scalars['String']['output'];
-  /** True when the backend handed back an attempt that was already open. */
-  resumed: Scalars['Boolean']['output'];
-  /** Empty while the attempt is IN_PROGRESS - it carries the answer key. */
-  reviews: Array<QuizQuestionReview>;
-  /** Null until the attempt is scored. */
-  score?: Maybe<Scalars['Float']['output']>;
-  scorePercentage?: Maybe<Scalars['Float']['output']>;
-  startedAt: Scalars['DateTime']['output'];
-  status: QuizAttemptStatus;
-  submittedAt?: Maybe<Scalars['DateTime']['output']>;
-};
-
-export type QuizAttemptHistoryItem = {
-  __typename?: 'QuizAttemptHistoryItem';
-  correctAnswerCount: Scalars['Int']['output'];
-  id: Scalars['ID']['output'];
-  passed: Scalars['Boolean']['output'];
-  questionCount: Scalars['Int']['output'];
-  quizId: Scalars['ID']['output'];
-  scorePercentage: Scalars['Float']['output'];
-  startedAt: Scalars['DateTime']['output'];
-  submittedAt: Scalars['DateTime']['output'];
-};
-
-export type QuizAttemptHistoryPage = {
-  __typename?: 'QuizAttemptHistoryPage';
-  items: Array<QuizAttemptHistoryItem>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type QuizAttemptStatus =
-  | 'EXPIRED'
-  | 'IN_PROGRESS'
-  | 'SCORED';
-
-/**
- * An option as the learner sees it while sitting. There is no correctness flag
- * on this type at all - the answer key is a different shape entirely, so there
- * is no field here to forget to clear.
- */
-export type QuizOption = {
-  __typename?: 'QuizOption';
-  content: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  label: Scalars['String']['output'];
-  orderNo: Scalars['Int']['output'];
-};
-
-export type QuizPage = {
-  __typename?: 'QuizPage';
-  items: Array<Quiz>;
-  page: Scalars['Int']['output'];
-  size: Scalars['Int']['output'];
-  totalItems: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-};
-
-export type QuizPaper = {
-  __typename?: 'QuizPaper';
-  attemptId: Scalars['ID']['output'];
-  description: Scalars['String']['output'];
-  expiresAt: Scalars['DateTime']['output'];
-  questions: Array<QuizPaperQuestion>;
-  quizId: Scalars['ID']['output'];
-  timeLimitSeconds: Scalars['Int']['output'];
-  title: Scalars['String']['output'];
-};
-
-export type QuizPaperQuestion = {
-  __typename?: 'QuizPaperQuestion';
-  afterText?: Maybe<Scalars['String']['output']>;
-  /** FILL_BLANK renders as "<before> ___ <after>"; null on every other type. */
-  beforeText?: Maybe<Scalars['String']['output']>;
-  id: Scalars['ID']['output'];
-  leftTexts: Array<Scalars['String']['output']>;
-  options: Array<QuizOption>;
-  orderNo: Scalars['Int']['output'];
-  originalSentence?: Maybe<Scalars['String']['output']>;
-  points: Scalars['Int']['output'];
-  prompt: Scalars['String']['output'];
-  questionType: QuizQuestionType;
-  rewriteKeyword?: Maybe<Scalars['String']['output']>;
-  /**
-   * Shuffled by the backend, seeded from the attempt: the stored order is the
-   * answer, and reloading must not deal a new puzzle.
-   */
-  rightTexts: Array<Scalars['String']['output']>;
-  scrambledWords: Array<Scalars['String']['output']>;
-  title: Scalars['String']['output'];
-  wordBank: Array<Scalars['String']['output']>;
-};
-
-export type QuizQuestionReview = {
-  __typename?: 'QuizQuestionReview';
-  correct: Scalars['Boolean']['output'];
-  correctAnswerText: Scalars['String']['output'];
-  explanation: Scalars['String']['output'];
-  pointsEarned: Scalars['Float']['output'];
-  pointsPossible: Scalars['Int']['output'];
-  prompt: Scalars['String']['output'];
-  questionId: Scalars['ID']['output'];
-  questionType: QuizQuestionType;
-  userAnswerText: Scalars['String']['output'];
-};
-
-export type QuizQuestionType =
-  | 'FILL_BLANK'
-  | 'MATCHING'
-  | 'MULTIPLE_CHOICE'
-  | 'REORDER'
-  | 'REWRITE';
-
 export type Relationship = {
   __typename?: 'Relationship';
   /** Set only for REQUEST_RECEIVED: the id to accept or decline. */
@@ -2981,8 +2763,7 @@ export type RoadmapContentKind =
   | 'DICTATION_LESSON'
   /** A part of an IELTS exam paper (Writing or Speaking): contentId is the part, examId the paper. */
   | 'EXAM_PART'
-  | 'FLASHCARD_SET'
-  | 'QUIZ';
+  | 'FLASHCARD_SET';
 
 export type RoadmapGoalType =
   | 'CERTIFICATE'
@@ -2991,7 +2772,7 @@ export type RoadmapGoalType =
 export type RoadmapItem = {
   __typename?: 'RoadmapItem';
   /**
-   * The set, lesson, quiz or exam part to open; the link is built from this and
+   * The set, lesson or exam part to open; the link is built from this and
    * the kind.
    */
   contentId: Scalars['ID']['output'];
@@ -3210,8 +2991,6 @@ export type TutorConversationSummary = {
   id: Scalars['ID']['output'];
   lastMessageAt: Scalars['DateTime']['output'];
   messageCount: Scalars['Int']['output'];
-  quizAttemptId?: Maybe<Scalars['ID']['output']>;
-  quizQuestionId?: Maybe<Scalars['ID']['output']>;
   /** Taken from the first thing the learner said, so the list reads as what they asked. */
   title: Scalars['String']['output'];
   topic?: Maybe<Scalars['String']['output']>;
@@ -3693,18 +3472,6 @@ export type ResolversTypes = ResolversObject<{
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   QuestionOption: ResolverTypeWrapper<QuestionOption>;
   QuestionSetOption: ResolverTypeWrapper<QuestionSetOption>;
-  Quiz: ResolverTypeWrapper<Quiz>;
-  QuizAnswerInput: QuizAnswerInput;
-  QuizAttempt: ResolverTypeWrapper<QuizAttempt>;
-  QuizAttemptHistoryItem: ResolverTypeWrapper<QuizAttemptHistoryItem>;
-  QuizAttemptHistoryPage: ResolverTypeWrapper<QuizAttemptHistoryPage>;
-  QuizAttemptStatus: QuizAttemptStatus;
-  QuizOption: ResolverTypeWrapper<QuizOption>;
-  QuizPage: ResolverTypeWrapper<QuizPage>;
-  QuizPaper: ResolverTypeWrapper<QuizPaper>;
-  QuizPaperQuestion: ResolverTypeWrapper<QuizPaperQuestion>;
-  QuizQuestionReview: ResolverTypeWrapper<QuizQuestionReview>;
-  QuizQuestionType: QuizQuestionType;
   Relationship: ResolverTypeWrapper<Relationship>;
   RelationshipStatus: RelationshipStatus;
   ReviewRating: ReviewRating;
@@ -3862,16 +3629,6 @@ export type ResolversParentTypes = ResolversObject<{
   Query: Record<PropertyKey, never>;
   QuestionOption: QuestionOption;
   QuestionSetOption: QuestionSetOption;
-  Quiz: Quiz;
-  QuizAnswerInput: QuizAnswerInput;
-  QuizAttempt: QuizAttempt;
-  QuizAttemptHistoryItem: QuizAttemptHistoryItem;
-  QuizAttemptHistoryPage: QuizAttemptHistoryPage;
-  QuizOption: QuizOption;
-  QuizPage: QuizPage;
-  QuizPaper: QuizPaper;
-  QuizPaperQuestion: QuizPaperQuestion;
-  QuizQuestionReview: QuizQuestionReview;
   Relationship: Relationship;
   Roadmap: Roadmap;
   RoadmapAdjustment: RoadmapAdjustment;
@@ -3924,7 +3681,6 @@ export type AdminOverviewResolvers<ContextType = GraphQLContext, ParentType exte
   newLearners?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   pendingReviewTotal?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   periodDays?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  quizzesSubmitted?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
 export type AttemptOptionReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AttemptOptionReview'] = ResolversParentTypes['AttemptOptionReview']> = ResolversObject<{
@@ -4771,13 +4527,11 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   startBlogImageUpload?: Resolver<ResolversTypes['BlogImageUpload'], ParentType, ContextType, RequireFields<MutationStartBlogImageUploadArgs, 'contentLength' | 'contentType'>>;
   startExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationStartExamAttemptArgs, 'examId'>>;
   startLevelCheck?: Resolver<ResolversTypes['StartedLevelCheck'], ParentType, ContextType>;
-  startQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationStartQuizAttemptArgs, 'quizId'>>;
   startSupportImageUpload?: Resolver<ResolversTypes['SupportImageUpload'], ParentType, ContextType, RequireFields<MutationStartSupportImageUploadArgs, 'contentLength' | 'contentType'>>;
   submitContentForReview?: Resolver<ResolversTypes['ContentReview'], ParentType, ContextType, RequireFields<MutationSubmitContentForReviewArgs, 'id' | 'kind'>>;
   submitDictation?: Resolver<ResolversTypes['DictationSubmission'], ParentType, ContextType, RequireFields<MutationSubmitDictationArgs, 'response' | 'sentenceId'>>;
   submitExamAttempt?: Resolver<ResolversTypes['ExamAttempt'], ParentType, ContextType, RequireFields<MutationSubmitExamAttemptArgs, 'answers' | 'attemptId'>>;
   submitExamForReview?: Resolver<ResolversTypes['Exam'], ParentType, ContextType, RequireFields<MutationSubmitExamForReviewArgs, 'id'>>;
-  submitQuizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<MutationSubmitQuizAttemptArgs, 'answers' | 'attemptId'>>;
   summarizeTutorConversation?: Resolver<ResolversTypes['TutorConversation'], ParentType, ContextType, RequireFields<MutationSummarizeTutorConversationArgs, 'clientMessageId' | 'conversationId'>>;
   unfriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnfriendArgs, 'userId'>>;
   unlikeBlogPost?: Resolver<ResolversTypes['BlogLikeState'], ParentType, ContextType, RequireFields<MutationUnlikeBlogPostArgs, 'id'>>;
@@ -4892,11 +4646,6 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myTourStatus?: Resolver<ResolversTypes['UserTourStatus'], ParentType, ContextType>;
   outgoingFriendRequests?: Resolver<ResolversTypes['FriendRequestPage'], ParentType, ContextType, Partial<QueryOutgoingFriendRequestsArgs>>;
   placementExam?: Resolver<ResolversTypes['LearnerExamItem'], ParentType, ContextType>;
-  quizAttempt?: Resolver<ResolversTypes['QuizAttempt'], ParentType, ContextType, RequireFields<QueryQuizAttemptArgs, 'id'>>;
-  quizAttemptHistory?: Resolver<ResolversTypes['QuizAttemptHistoryPage'], ParentType, ContextType, RequireFields<QueryQuizAttemptHistoryArgs, 'page' | 'quizId' | 'size'>>;
-  quizPaper?: Resolver<ResolversTypes['QuizPaper'], ParentType, ContextType, RequireFields<QueryQuizPaperArgs, 'attemptId'>>;
-  quizSummary?: Resolver<ResolversTypes['Quiz'], ParentType, ContextType, RequireFields<QueryQuizSummaryArgs, 'id'>>;
-  quizzes?: Resolver<ResolversTypes['QuizPage'], ParentType, ContextType, RequireFields<QueryQuizzesArgs, 'page' | 'size'>>;
   relationship?: Resolver<ResolversTypes['Relationship'], ParentType, ContextType, RequireFields<QueryRelationshipArgs, 'userId'>>;
   roadmap?: Resolver<Maybe<ResolversTypes['Roadmap']>, ParentType, ContextType>;
   savedBlogPosts?: Resolver<ResolversTypes['BlogPostPage'], ParentType, ContextType, Partial<QuerySavedBlogPostsArgs>>;
@@ -4930,112 +4679,6 @@ export type QuestionSetOptionResolvers<ContextType = GraphQLContext, ParentType 
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   label?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type QuizResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Quiz'] = ResolversParentTypes['Quiz']> = ResolversObject<{
-  attemptCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  bestScorePercent?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  category?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  passingScorePercent?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  questionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  targetLevel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  timeLimitSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type QuizAttemptResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizAttempt'] = ResolversParentTypes['QuizAttempt']> = ResolversObject<{
-  correctAnswerCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  maxScore?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  passed?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  questionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  quizId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  quizTitle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  resumed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  reviews?: Resolver<Array<ResolversTypes['QuizQuestionReview']>, ParentType, ContextType>;
-  score?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  scorePercentage?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['QuizAttemptStatus'], ParentType, ContextType>;
-  submittedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-}>;
-
-export type QuizAttemptHistoryItemResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizAttemptHistoryItem'] = ResolversParentTypes['QuizAttemptHistoryItem']> = ResolversObject<{
-  correctAnswerCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  passed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  questionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  quizId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  scorePercentage?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  submittedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-}>;
-
-export type QuizAttemptHistoryPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizAttemptHistoryPage'] = ResolversParentTypes['QuizAttemptHistoryPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['QuizAttemptHistoryItem']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type QuizOptionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizOption'] = ResolversParentTypes['QuizOption']> = ResolversObject<{
-  content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  label?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type QuizPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizPage'] = ResolversParentTypes['QuizPage']> = ResolversObject<{
-  items?: Resolver<Array<ResolversTypes['Quiz']>, ParentType, ContextType>;
-  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalItems?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  totalPages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type QuizPaperResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizPaper'] = ResolversParentTypes['QuizPaper']> = ResolversObject<{
-  attemptId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  questions?: Resolver<Array<ResolversTypes['QuizPaperQuestion']>, ParentType, ContextType>;
-  quizId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  timeLimitSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type QuizPaperQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizPaperQuestion'] = ResolversParentTypes['QuizPaperQuestion']> = ResolversObject<{
-  afterText?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  beforeText?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  leftTexts?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  options?: Resolver<Array<ResolversTypes['QuizOption']>, ParentType, ContextType>;
-  orderNo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  originalSentence?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  prompt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  questionType?: Resolver<ResolversTypes['QuizQuestionType'], ParentType, ContextType>;
-  rewriteKeyword?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  rightTexts?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  scrambledWords?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  wordBank?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type QuizQuestionReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuizQuestionReview'] = ResolversParentTypes['QuizQuestionReview']> = ResolversObject<{
-  correct?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  correctAnswerText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  explanation?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  pointsEarned?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  pointsPossible?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  prompt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  questionId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  questionType?: Resolver<ResolversTypes['QuizQuestionType'], ParentType, ContextType>;
-  userAnswerText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type RelationshipResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Relationship'] = ResolversParentTypes['Relationship']> = ResolversObject<{
@@ -5162,8 +4805,6 @@ export type TutorConversationSummaryResolvers<ContextType = GraphQLContext, Pare
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   lastMessageAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   messageCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  quizAttemptId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  quizQuestionId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   topic?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   useLearningContext?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -5437,15 +5078,6 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   Query?: QueryResolvers<ContextType>;
   QuestionOption?: QuestionOptionResolvers<ContextType>;
   QuestionSetOption?: QuestionSetOptionResolvers<ContextType>;
-  Quiz?: QuizResolvers<ContextType>;
-  QuizAttempt?: QuizAttemptResolvers<ContextType>;
-  QuizAttemptHistoryItem?: QuizAttemptHistoryItemResolvers<ContextType>;
-  QuizAttemptHistoryPage?: QuizAttemptHistoryPageResolvers<ContextType>;
-  QuizOption?: QuizOptionResolvers<ContextType>;
-  QuizPage?: QuizPageResolvers<ContextType>;
-  QuizPaper?: QuizPaperResolvers<ContextType>;
-  QuizPaperQuestion?: QuizPaperQuestionResolvers<ContextType>;
-  QuizQuestionReview?: QuizQuestionReviewResolvers<ContextType>;
   Relationship?: RelationshipResolvers<ContextType>;
   Roadmap?: RoadmapResolvers<ContextType>;
   RoadmapAdjustment?: RoadmapAdjustmentResolvers<ContextType>;

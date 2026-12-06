@@ -23,7 +23,6 @@ function overview(content: unknown[], pendingReviewTotal = 0) {
       activeLearners: 2,
       cardReviews: 40,
       dictationSentences: 12,
-      quizzesSubmitted: 3,
       examsSubmitted: 1,
       periodDays: 7,
     },
@@ -49,18 +48,23 @@ describe("AdminOverviewView", () => {
     query.result = {
       loading: false,
       data: overview(
-        [{ kind: "QUIZ", drafts: 0, pendingReview: 2, published: 1 }],
+        [
+          {
+            kind: "DICTATION_LESSON",
+            drafts: 0,
+            pendingReview: 2,
+            published: 1,
+          },
+        ],
         2,
       ),
     };
     renderView();
 
-    const link = screen
-      .getByText(/bài trắc nghiệm đang chờ duyệt/)
-      .closest("a");
+    const link = screen.getByText(/bài nghe chép đang chờ duyệt/).closest("a");
     expect(link).toHaveAttribute(
       "href",
-      "/admin/content?kind=QUIZ&status=PENDING_REVIEW",
+      "/admin/content?kind=DICTATION_LESSON&status=PENDING_REVIEW",
     );
   });
 

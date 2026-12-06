@@ -19,11 +19,6 @@ export function contentHref(
         pathname: "/study/dictation/[lessonId]",
         params: { lessonId: contentId },
       };
-    case RoadmapContentKind.QUIZ:
-      return {
-        pathname: "/study/quiz/[quizId]",
-        params: { quizId: contentId },
-      };
     case RoadmapContentKind.EXAM_PART:
       // The paper's page lists its parts to practise; the roadmap screen starts
       // the practice of this one part straight away and falls back to this page.
@@ -36,7 +31,6 @@ export function contentHref(
 export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, string> = {
   [RoadmapContentKind.FLASHCARD_SET]: "Thẻ từ",
   [RoadmapContentKind.DICTATION_LESSON]: "Nghe chép",
-  [RoadmapContentKind.QUIZ]: "Trắc nghiệm",
   [RoadmapContentKind.EXAM_PART]: "Viết / Nói IELTS",
 };
 

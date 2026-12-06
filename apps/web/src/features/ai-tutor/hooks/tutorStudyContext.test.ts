@@ -13,20 +13,11 @@ it("restores an explicit complete source reference without accepting content or 
     invalid: false,
     context: { examAttemptId: a, examQuestionId: b },
   });
-  expect(
-    parseTutorStudyContext(
-      new URLSearchParams(`quizAttempt=${a}&quizQuestion=${b}`),
-    ),
-  ).toEqual({
-    invalid: false,
-    context: { quizAttemptId: a, quizQuestionId: b },
-  });
 });
-it("rejects mixed, partial, duplicate and malformed references", () => {
+it("rejects partial, duplicate and malformed references", () => {
   for (const query of [
-    `quizAttempt=${a}`,
+    `examAttempt=${a}`,
     `examQuestion=${a}`,
-    `quizAttempt=${a}&quizQuestion=${b}&examAttempt=${a}&examQuestion=${b}`,
     `examAttempt=${a}&examAttempt=${b}&examQuestion=${b}`,
     "examAttempt=invalid&examQuestion=invalid",
   ])

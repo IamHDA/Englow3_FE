@@ -150,7 +150,7 @@ describe("structured authoring REST boundary", () => {
   });
   it("refuses an unauthenticated edit without reaching the backend", async () => {
     const fetch = vi.spyOn(globalThis, "fetch");
-    expect((await call("QUIZ")).status).toBe(401);
+    expect((await call("DICTATION_LESSON")).status).toBe(401);
     expect(fetch).not.toHaveBeenCalled();
   });
   it("only forwards known module paths and preserves the optimistic version", async () => {
@@ -160,18 +160,18 @@ describe("structured authoring REST boundary", () => {
     const id = "10000000-0000-0000-0000-000000000001";
     expect(
       (
-        await call("QUIZ/" + id, {
+        await call("DICTATION_LESSON/" + id, {
           token: "Bearer test",
           method: "PUT",
-          body: '{"version":8,"content":{"questions":[]}}',
+          body: '{"version":8,"content":{"sentences":[]}}',
         })
       ).status,
     ).toBe(200);
     expect(String(fetch.mock.calls[0][0])).toContain(
-      "/api/admin/quizzes/" + id + "/authoring",
+      "/api/admin/dictation/lessons/" + id + "/authoring",
     );
     expect(fetch.mock.calls[0][1]?.body).toBe(
-      '{"version":8,"content":{"questions":[]}}',
+      '{"version":8,"content":{"sentences":[]}}',
     );
   });
   it("does not expose backend failure bodies", async () => {
@@ -185,7 +185,7 @@ describe("structured authoring REST boundary", () => {
   });
   it("returns structured validation for malformed JSON", async () => {
     const fetch = vi.spyOn(globalThis, "fetch");
-    const result = await call("QUIZ", {
+    const result = await call("DICTATION_LESSON", {
       token: "Bearer test",
       body: "{broken",
     });

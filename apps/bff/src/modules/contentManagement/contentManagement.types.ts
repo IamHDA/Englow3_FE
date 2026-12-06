@@ -21,17 +21,17 @@ export type AdminOverviewResponse = Omit<
   })[];
 };
 
-// mirrors ContentReviewResponse exactly as the backend returns it. Quiz,
-// flashcard and dictation each declare their own identical record (a
+// mirrors ContentReviewResponse exactly as the backend returns it. Flashcard
+// and dictation each declare their own identical record (a
 // persistence-adjacent type does not cross a module boundary on the backend);
-// quiz's stands in for all three here.
+// dictation's stands in for both here.
 type RawContentReviewPageResponse =
-  paths["/api/admin/quizzes"]["get"]["responses"][200]["content"]["application/json"];
+  paths["/api/admin/dictation/lessons"]["get"]["responses"][200]["content"]["application/json"];
 type RawContentReviewResponse = RawContentReviewPageResponse["items"][number];
 
 /**
- * `status` is a plain `String` on all three backend records (see e.g.
- * quiz/dto/response/ContentReviewResponse.java) - the three status enums are
+ * `status` is a plain `String` on both backend records (see e.g.
+ * dictation/dto/response/ContentReviewResponse.java) - the two status enums are
  * separate Java types with identical values, so springdoc can't narrow it.
  * The GraphQL enum above is what actually validates it.
  */

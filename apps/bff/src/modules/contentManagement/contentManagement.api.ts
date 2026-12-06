@@ -12,12 +12,11 @@ import type {
 
 /**
  * Where each content kind lives on the backend. One map rather than a switch in
- * five methods: adding a fourth kind then means one line here, and the five
+ * five methods: adding a third kind then means one line here, and the five
  * review actions pick it up for free.
  */
 const ADMIN_CONTENT_PATHS: Record<ContentKind, string> = {
   FLASHCARD_SET: "/api/admin/flashcards/sets",
-  QUIZ: "/api/admin/quizzes",
   DICTATION_LESSON: "/api/admin/dictation/lessons",
 };
 

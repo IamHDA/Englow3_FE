@@ -47,8 +47,8 @@ type LibraryCardProps = {
 };
 
 /**
- * One card for every library: exams, flashcard sets, dictation lessons and
- * quizzes. Each used to draw its own - different
+ * One card for every library: exams, flashcard sets and dictation lessons.
+ * Each used to draw its own - different
  * padding, badges, button sizes and heights - so a row of cards never lined
  * up across pages, and sometimes not within one. Same slots, same order:
  * what it is, its title (always two lines' room), a few facts, how far the

@@ -44,12 +44,6 @@ export const OVERVIEW_KINDS: Record<
     href: "/admin/content?kind=FLASHCARD_SET",
     statusFilter: true,
   },
-  [OverviewContentKind.QUIZ]: {
-    label: { vi: "Bài trắc nghiệm", en: "Quizzes" },
-    unit: { vi: "bài trắc nghiệm", en: "quizzes" },
-    href: "/admin/content?kind=QUIZ",
-    statusFilter: true,
-  },
   [OverviewContentKind.DICTATION_LESSON]: {
     label: { vi: "Bài nghe chép", en: "Dictation lessons" },
     unit: { vi: "bài nghe chép", en: "dictation lessons" },

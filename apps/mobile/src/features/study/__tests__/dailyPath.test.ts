@@ -37,10 +37,12 @@ describe("taskHref", () => {
   });
 
   it("leaves the other kinds on their own screens", () => {
-    expect(taskHref({ kind: DailyTaskKind.QUIZ, targetId: "q1" })).toEqual({
-      pathname: "/study/quiz/[quizId]",
-      params: { quizId: "q1" },
-    });
+    expect(taskHref({ kind: DailyTaskKind.DICTATION, targetId: "d1" })).toEqual(
+      {
+        pathname: "/study/dictation/[lessonId]",
+        params: { lessonId: "d1" },
+      },
+    );
   });
 });
 

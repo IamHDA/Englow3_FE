@@ -274,10 +274,6 @@ export function AdminOverviewView() {
                     overview.dictationSentences,
                   ],
                   [
-                    tr("Bài trắc nghiệm đã nộp", "Quizzes submitted"),
-                    overview.quizzesSubmitted,
-                  ],
-                  [
                     tr("Đề thi đã nộp", "Exams submitted"),
                     overview.examsSubmitted,
                   ],

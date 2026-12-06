@@ -12,7 +12,6 @@ query AdminOverview {
     activeLearners
     cardReviews
     dictationSentences
-    quizzesSubmitted
     examsSubmitted
     periodDays
   }

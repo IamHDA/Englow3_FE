@@ -50,8 +50,6 @@ export const tutorTypeDefs = /* GraphQL */ `
     createdAt: DateTime!
     archivedAt: DateTime
     useLearningContext: Boolean!
-    quizAttemptId: ID
-    quizQuestionId: ID
     examAttemptId: ID
     examQuestionId: ID
   }
@@ -265,8 +263,6 @@ export const tutorTypeDefs = /* GraphQL */ `
       clientMessageId: ID
       mode: String
       personalized: Boolean
-      quizAttemptId: ID
-      quizQuestionId: ID
       examAttemptId: ID
       examQuestionId: ID
     ): TutorConversation!

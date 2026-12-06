@@ -58,11 +58,7 @@ function isForbidden(error: unknown): boolean {
   return errorCodeOf(error) === FORBIDDEN_CODE;
 }
 
-const KIND_TABS = [
-  ContentKind.FLASHCARD_SET,
-  ContentKind.QUIZ,
-  ContentKind.DICTATION_LESSON,
-];
+const KIND_TABS = [ContentKind.FLASHCARD_SET, ContentKind.DICTATION_LESSON];
 
 function statusOptions(isVi: boolean) {
   return [

@@ -1,15 +1,11 @@
-export type AuthoringKind =
-  "FLASHCARD_SET" | "QUIZ" | "DICTATION_LESSON" | "EXAM";
+export type AuthoringKind = "FLASHCARD_SET" | "DICTATION_LESSON" | "EXAM";
 export type Metadata = {
   slug?: string;
   name?: string;
   title?: string;
   description?: string;
   topic?: string;
-  category?: string;
   targetLevel?: string | null;
-  timeLimitSeconds?: number;
-  passingScorePercent?: number;
   examType?: string;
   certificateType?: string | null;
   certificateVariant?: string | null;
@@ -52,22 +48,6 @@ export type Entry = {
   hintFirstLetters?: string;
   hintRevealWord?: string;
   hintPartialTranscript?: string;
-  questionType?: string;
-  title?: string;
-  prompt?: string;
-  points?: number;
-  explanation?: string;
-  beforeText?: string;
-  afterText?: string;
-  originalSentence?: string;
-  rewriteKeyword?: string;
-  options?: Option[];
-  acceptedAnswers?: string[];
-  wordBank?: string[];
-  correctWords?: string[];
-  scrambledWords?: string[];
-  correctOrder?: string[];
-  pairs?: { leftText: string; rightText: string }[];
 };
 export type ExamQuestion = {
   rubricNotes?: string | null;
@@ -139,9 +119,8 @@ export type AuthoringDocument = {
   status?: string;
   reviewNote?: string | null;
   metadata: Metadata;
-  content?: { cards?: Entry[]; questions?: Entry[]; sections?: ExamSection[] };
+  content?: { cards?: Entry[]; sections?: ExamSection[] };
   cards?: Entry[];
-  questions?: Entry[];
   sentences?: Entry[];
   media?: Record<string, string>;
 };

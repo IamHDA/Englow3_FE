@@ -92,14 +92,6 @@ function practiceFor(partTitle: string): { href: string; label: Words } {
         en: "Build vocabulary with flashcards",
       },
     };
-  if (title.includes("grammar"))
-    return {
-      href: "/study/quiz",
-      label: {
-        vi: "Luyện ngữ pháp với Quiz",
-        en: "Practise grammar with quizzes",
-      },
-    };
   return {
     href: "/exams",
     label: {

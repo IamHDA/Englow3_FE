@@ -13,9 +13,9 @@ describe("isAdminNavActive", () => {
   });
 
   it("keeps other content in the editor under Learning content", () => {
-    const quiz = "/admin/content/editor/QUIZ/42";
-    expect(isAdminNavActive(quiz, "/admin/content")).toBe(true);
-    expect(isAdminNavActive(quiz, "/admin/exams")).toBe(false);
+    const lesson = "/admin/content/editor/DICTATION_LESSON/42";
+    expect(isAdminNavActive(lesson, "/admin/content")).toBe(true);
+    expect(isAdminNavActive(lesson, "/admin/exams")).toBe(false);
   });
 
   it("matches whole segments, and the overview only exactly", () => {

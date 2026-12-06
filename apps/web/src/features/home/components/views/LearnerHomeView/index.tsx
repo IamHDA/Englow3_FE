@@ -26,7 +26,6 @@ import {
   Layers,
   Mic,
   PenLine,
-  Sparkles,
   Route,
   UserRound,
   type LucideIcon,
@@ -42,7 +41,7 @@ import {
   taskKey,
   TASK_KIND_LABELS,
   TASK_UNIT_LABELS,
-} from "@/features/quiz";
+} from "@/features/daily-path";
 // Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
 // hooks để Server Component không kéo theo "@apollo/client/react".
 import { useDailyPathQuery } from "@/lib/graphql/generated/hooks";
@@ -55,7 +54,6 @@ import classes from "./LearnerHome.module.css";
 const TASK_ICONS: Record<DailyTaskKind, LucideIcon> = {
   [DailyTaskKind.FLASHCARD_REVIEW]: Layers,
   [DailyTaskKind.DICTATION]: Headphones,
-  [DailyTaskKind.QUIZ]: Sparkles,
   [DailyTaskKind.WRITING]: PenLine,
   [DailyTaskKind.SPEAKING]: Mic,
   [DailyTaskKind.MILESTONE]: Flag,
@@ -240,7 +238,7 @@ export function LearnerHomeView() {
                     </Text>
                     <Button
                       component={Link}
-                      href="/study/daily-path?tab=quizzes"
+                      href="/study/dictation"
                       color="orange"
                       size="md"
                       rightSection={<ArrowRight size={18} aria-hidden="true" />}

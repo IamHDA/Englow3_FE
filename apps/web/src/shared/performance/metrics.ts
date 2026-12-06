@@ -10,7 +10,6 @@ const families = new Set([
   "/study/daily-path",
   "/study/roadmap",
   "/study/level-check",
-  "/study/quiz",
   "/study/flashcards",
   "/study/dictation",
   "/ai-tutor",

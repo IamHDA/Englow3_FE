@@ -5,7 +5,6 @@ export const progressTypeDefs = /* GraphQL */ `
     """
     FLASHCARD_REVIEW
     DICTATION
-    QUIZ
     WRITING
     SPEAKING
     """
@@ -27,7 +26,6 @@ export const progressTypeDefs = /* GraphQL */ `
 
   enum DailyQuestKind {
     REVIEW_DUE_CARDS
-    PASS_A_QUIZ
     TYPE_SENTENCES
     PRACTISE_EVERY_DAY
   }
@@ -36,7 +34,7 @@ export const progressTypeDefs = /* GraphQL */ `
     kind: DailyTaskKind!
     status: DailyTaskStatus!
     """
-    The set, lesson, quiz or exam to open. The link is built from this and the
+    The set, lesson or exam to open. The link is built from this and the
     kind. For WRITING and SPEAKING it is the exam paper, and partId names the
     part of it to practise.
     """
@@ -50,7 +48,7 @@ export const progressTypeDefs = /* GraphQL */ `
     title: String!
     order: Int!
     """
-    Cards due, sentences left, or questions in the quiz.
+    Cards due, sentences left, or questions in the part or milestone.
     """
     unitsRemaining: Int!
     unitsDoneToday: Int!

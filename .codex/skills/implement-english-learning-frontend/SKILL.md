@@ -1,6 +1,6 @@
 ---
 name: implement-english-learning-frontend
-description: Implement, extend, refactor, or review the English Learning web frontend built with Next.js App Router, TypeScript, and Mantine, talking to an Apollo GraphQL BFF. Use for pages, layouts, reusable components, onboarding, exam taking, quizzes, speaking practice, progress dashboards, forms, GraphQL queries and mutations, loading and skeleton states, Mantine components and theming, authentication-aware UI, Lucide and custom icons, and frontend tests. Trigger it even when the request sounds like a plain task ("add a page for exam results", "why does this flash on load", "where should this component go") and names none of the above, because the placement, loading, and browser-security rules still govern the answer.
+description: Implement, extend, refactor, or review the English Learning web frontend built with Next.js App Router, TypeScript, and Mantine, talking to an Apollo GraphQL BFF. Use for pages, layouts, reusable components, onboarding, exam taking, speaking practice, progress dashboards, forms, GraphQL queries and mutations, loading and skeleton states, Mantine components and theming, authentication-aware UI, Lucide and custom icons, and frontend tests. Trigger it even when the request sounds like a plain task ("add a page for exam results", "why does this flash on load", "where should this component go") and names none of the above, because the placement, loading, and browser-security rules still govern the answer.
 ---
 
 # English Learning Frontend

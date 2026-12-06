@@ -104,8 +104,8 @@ export const onboardingTypeDefs = /* GraphQL */ `
 
     """
     Non-null on purpose: the backend accepts a null level only to route the
-    learner into a placement test or levelling quiz, and neither exists yet, so
-    it answers PLACEMENT_NOT_AVAILABLE / QUIZ_NOT_AVAILABLE. Offering the field
+    learner into a placement test or a level-check paper, and neither is offered
+    yet, so it answers PLACEMENT_NOT_AVAILABLE / LEVEL_CHECK_NOT_AVAILABLE. Offering the field
     as nullable here would advertise a path that always fails.
     """
     setCurrentLevel(level: CefrLevel!): OnboardingState!

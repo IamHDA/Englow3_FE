@@ -10,7 +10,7 @@ const quota = {
   enabled: true,
   remaining: 5,
   allowedModes: Object.values(TutorMode),
-  supportedContexts: ["QUIZ", "EXAM"],
+  supportedContexts: ["EXAM"],
 };
 const idle = {
   sending: false,
@@ -18,7 +18,7 @@ const idle = {
   loading: false,
   unconfirmed: false,
 };
-const open = { topic: null, quizAttemptId: null, examAttemptId: null };
+const open = { topic: null, examAttemptId: null };
 
 function check(input: Partial<Parameters<typeof tutorAvailability>[0]> = {}) {
   return tutorAvailability({
@@ -62,25 +62,17 @@ describe("study context", () => {
       check({
         selectedContext: { examAttemptId: attempt, examQuestionId: question },
       }),
-    ).toMatchObject({ hasStudyContext: true, examContext: true });
-    expect(
-      check({
-        selectedContext: { quizAttemptId: attempt, quizQuestionId: question },
-      }),
-    ).toMatchObject({ hasStudyContext: true, examContext: false });
-    expect(check()).toMatchObject({
-      hasStudyContext: false,
-      examContext: false,
-    });
+    ).toMatchObject({ hasStudyContext: true });
+    expect(check()).toMatchObject({ hasStudyContext: false });
   });
 
   it("comes from the conversation once one is open, ignoring the link", () => {
     expect(
       check({
-        conversation: { ...open, quizAttemptId: attempt },
-        selectedContext: { examAttemptId: attempt, examQuestionId: question },
+        conversation: { ...open, examAttemptId: attempt },
+        selectedContext: undefined,
       }),
-    ).toMatchObject({ hasStudyContext: true, examContext: false });
+    ).toMatchObject({ hasStudyContext: true });
     expect(
       check({
         conversation: open,
@@ -95,7 +87,7 @@ describe("study context", () => {
     };
     expect(check({ ...exam, quota: undefined }).contextUnsupported).toBe(true);
     expect(
-      check({ ...exam, quota: { ...quota, supportedContexts: ["QUIZ"] } })
+      check({ ...exam, quota: { ...quota, supportedContexts: [] } })
         .contextUnsupported,
     ).toBe(true);
     expect(check(exam).contextUnsupported).toBe(false);

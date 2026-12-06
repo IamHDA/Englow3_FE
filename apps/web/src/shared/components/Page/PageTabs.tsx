@@ -23,8 +23,8 @@ type PageTabsProps<T extends string> = {
 };
 
 /**
- * The switch between a page's views - a library and its statistics, today's
- * path and the quiz collection. One control for all of them, where there were
+ * The switch between a page's views - a library and its statistics, say.
+ * One control for all of them, where there were
  * three (segmented, pills, segmented again) that each looked different.
  * Full width on a phone, where it sits on its own line under the title.
  */

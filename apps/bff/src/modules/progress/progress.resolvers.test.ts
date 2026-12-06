@@ -67,7 +67,7 @@ describe("DailyTask.partId - schema wiring", () => {
       tasks: [
         { ...task, kind: "WRITING", targetId: "paper", partId: "writing-1" },
         { ...task, kind: "SPEAKING", targetId: "paper", partId: "speaking-2" },
-        { ...task, kind: "QUIZ", targetId: "quiz", partId: null },
+        { ...task, kind: "DICTATION", targetId: "lesson", partId: null },
       ],
     });
     const ctx = makeContext({ apis: { progressApi: { getDailyPath } } });
@@ -85,7 +85,7 @@ describe("DailyTask.partId - schema wiring", () => {
         tasks: [
           { kind: "WRITING", targetId: "paper", partId: "writing-1" },
           { kind: "SPEAKING", targetId: "paper", partId: "speaking-2" },
-          { kind: "QUIZ", targetId: "quiz", partId: null },
+          { kind: "DICTATION", targetId: "lesson", partId: null },
         ],
       },
     });

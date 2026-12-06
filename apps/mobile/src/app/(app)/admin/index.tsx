@@ -50,7 +50,7 @@ const ENTRIES: Entry[] = [
   },
   {
     title: "Nội dung học",
-    subtitle: "Soạn và duyệt thẻ từ, quiz, nghe chép, phát âm, dịch",
+    subtitle: "Soạn và duyệt thẻ từ, nghe chép",
     icon: "library-outline",
     href: "/admin/content",
   },
@@ -109,8 +109,7 @@ export default function AdminHomeScreen() {
               style={{ marginTop: spacing.sm }}
             >
               {data.cardReviews} lượt ôn thẻ · {data.dictationSentences} câu
-              nghe chép · {data.quizzesSubmitted} quiz · {data.examsSubmitted}{" "}
-              đề thi
+              nghe chép · {data.examsSubmitted} đề thi
             </AppText>
           </Card>
         )}

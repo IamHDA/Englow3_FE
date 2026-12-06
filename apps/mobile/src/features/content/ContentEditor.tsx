@@ -25,7 +25,6 @@ import {
 import { spacing } from "@/ui/theme";
 
 import { isAuthoringDraft } from "./authoringDraft";
-import { QUIZ_CATEGORY_OPTIONS } from "./categories";
 import {
   editableDocument,
   ENTRY_LIMITS,
@@ -38,7 +37,7 @@ import {
   saveBody,
   withEntries,
 } from "./document";
-import { Fields, QuizFields } from "./EntryFields";
+import { Fields } from "./EntryFields";
 import { hasProductiveSection, withSubmissionWindowDefault } from "./exam";
 import { ExamTree } from "./ExamTree";
 import { SubmissionWindowField } from "./SubmissionWindowField";
@@ -57,7 +56,7 @@ import { validateAuthoring } from "./validation";
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /**
- * Writes or reviews one piece of learning content - a vocabulary set, quiz,
+ * Writes or reviews one piece of learning content - a vocabulary set,
  * dictation lesson or exam - as the web's
  * ContentEditorView. `id` is "new" for a draft not yet on the server.
  */
@@ -387,10 +386,7 @@ function Editor({
                           numberOfLines={1}
                         >
                           {index + 1}.{" "}
-                          {item.lemma ||
-                            item.title ||
-                            item.text ||
-                            "Nội dung mới"}
+                          {item.lemma || item.text || "Nội dung mới"}
                         </AppText>
                         <AppText tone="primary">
                           {expanded ? "Thu gọn" : "Mở"}
@@ -399,28 +395,18 @@ function Editor({
                     </Pressable>
                     {expanded ? (
                       <View style={{ marginTop: spacing.sm }}>
-                        {kind === "QUIZ" ? (
-                          <QuizFields
-                            value={item}
-                            change={(value) => entry(index, value)}
-                            errors={errors}
-                            prefix={prefix}
-                            disabled={disabled}
-                          />
-                        ) : (
-                          <Fields
-                            fields={
-                              kind === "FLASHCARD_SET"
-                                ? cardFields
-                                : sentenceFields
-                            }
-                            value={item}
-                            change={(value) => entry(index, value)}
-                            errors={errors}
-                            prefix={prefix}
-                            disabled={disabled}
-                          />
-                        )}
+                        <Fields
+                          fields={
+                            kind === "FLASHCARD_SET"
+                              ? cardFields
+                              : sentenceFields
+                          }
+                          value={item}
+                          change={(value) => entry(index, value)}
+                          errors={errors}
+                          prefix={prefix}
+                          disabled={disabled}
+                        />
                         {kind === "FLASHCARD_SET" ? (
                           <>
                             <AppText variant="label">
@@ -610,10 +596,7 @@ function MetadataForm({
   update: (next: (doc: AuthoringDocument) => AuthoringDocument) => void;
 }) {
   const m = doc.metadata;
-  const numberField = (
-    key: "timeLimitSeconds" | "passingScorePercent" | "durationSeconds",
-    label: string,
-  ) => (
+  const numberField = (key: "durationSeconds", label: string) => (
     <TextField
       label={label}
       value={m[key] == null || Number.isNaN(m[key]) ? "" : String(m[key])}
@@ -638,27 +621,6 @@ function MetadataForm({
           onChangeText={(text) => meta(field.key, text)}
         />
       ))}
-      {kind === "QUIZ" ? (
-        <>
-          <AppText variant="label">Chủ đề *</AppText>
-          <ChipRow>
-            {QUIZ_CATEGORY_OPTIONS.map((option) => (
-              <Chip
-                key={option.value}
-                label={option.label}
-                selected={m.category === option.value}
-                onPress={() => !disabled && meta("category", option.value)}
-              />
-            ))}
-          </ChipRow>
-          {errors["metadata.category"] ? (
-            <AppText variant="caption" tone="danger">
-              {errors["metadata.category"]}
-            </AppText>
-          ) : null}
-        </>
-      ) : null}
-
       <AppText variant="label" style={{ marginTop: spacing.sm }}>
         Trình độ CEFR (tùy chọn)
       </AppText>
@@ -678,7 +640,7 @@ function MetadataForm({
         ))}
       </ChipRow>
 
-      {kind === "QUIZ" || kind === "DICTATION_LESSON" ? (
+      {kind === "DICTATION_LESSON" ? (
         <>
           <AppText variant="label" style={{ marginTop: spacing.sm }}>
             Chứng chỉ (tùy chọn)
@@ -698,17 +660,6 @@ function MetadataForm({
             ))}
           </ChipRow>
         </>
-      ) : null}
-
-      {kind === "QUIZ" ? (
-        <Row gap={spacing.sm} style={{ marginTop: spacing.sm }}>
-          <View style={{ flex: 1 }}>
-            {numberField("timeLimitSeconds", "Thời gian (giây)")}
-          </View>
-          <View style={{ flex: 1 }}>
-            {numberField("passingScorePercent", "Tỷ lệ đạt (%)")}
-          </View>
-        </Row>
       ) : null}
 
       {kind === "EXAM" ? (

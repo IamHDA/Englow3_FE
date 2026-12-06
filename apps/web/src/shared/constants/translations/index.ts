@@ -310,7 +310,6 @@ export interface DailyPathTranslations {
   title: string;
   subtitle: string;
   roadmapTab: string;
-  quizCatalogueTab: string;
   streakTitle: string;
   streakSubtitle: string;
   dailyQuestsTitle: string;
@@ -321,8 +320,6 @@ export interface DailyPathTranslations {
   reviewNode: string;
   lockedNode: string;
   nextMilestone: string;
-  allQuizzes: string;
-  quizDifficulty: string;
   doneToday: string;
   doneTodayPercent: string;
   cardNoun: string;
@@ -345,66 +342,6 @@ export interface DailyPathTranslations {
   resetsDaily: string;
   pageTitle: string;
   couldNotLoadPath: string;
-}
-
-export interface QuizTranslations {
-  questionNumber: string;
-  timer: string;
-  submitExam: string;
-  nextQuestion: string;
-  prevQuestion: string;
-  chooseOption: string;
-  fillPlaceholder: string;
-  rewritePlaceholder: string;
-  reorderInstruction: string;
-  matchingInstruction: string;
-  explanation: string;
-  summaryTitle: string;
-  summarySubtitle: string;
-  correctAnswers: string;
-  xpEarned: string;
-  retakeQuiz: string;
-  backToRoadmap: string;
-  timeRemainingCaps: string;
-  questionPaletteLabel: string;
-  answeredLabel: string;
-  unflagButton: string;
-  flagButton: string;
-  confirmSubmitTitle: string;
-  unansweredWarningLong: string;
-  allAnsweredMessage: string;
-  keepWorkingButton: string;
-  confirmSubmitButton: string;
-  catalogueTitle: string;
-  allCategoriesSegment: string;
-  noQuizzesPublished: string;
-  questionsCountSuffix: string;
-  bestScoreLabel: string;
-  attemptCountLabel: string;
-  minutesUnitShort: string;
-  passedBadge: string;
-  needsRetakeBadge: string;
-  passedMessage: string;
-  failedMessage: string;
-  scoreLabel: string;
-  pointsUnit: string;
-  timeSpentLabel: string;
-  durationFormat: string;
-  experienceLabel: string;
-  detailedReviewTitle: string;
-  questionPrefix: string;
-  correctLabel: string;
-  incorrectLabel: string;
-  pointsAbbrev: string;
-  yourAnswerLabel: string;
-  correctAnswerLabel: string;
-  explanationNoteLabel: string;
-  backToQuizzesButton: string;
-  readyToStartTitle: string;
-  startExplanation: string;
-  resumedAttemptNote: string;
-  exitQuizButton: string;
-  questionPositionLabel: string;
 }
 
 export interface DictationTranslations {
@@ -838,7 +775,6 @@ export interface AppTranslations {
   account: AccountTranslations;
   flashcard: FlashcardTranslations;
   dailyPath: DailyPathTranslations;
-  quiz: QuizTranslations;
   dictation: DictationTranslations;
   exam: ExamTranslations;
   home: HomeTranslations;

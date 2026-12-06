@@ -32,8 +32,6 @@ fragment TutorConversationSummaryFields on TutorConversationSummary {
   createdAt
   archivedAt
   useLearningContext
-  quizAttemptId
-  quizQuestionId
   examAttemptId
   examQuestionId
 }
@@ -56,8 +54,6 @@ mutation SendTutorMessage(
   $clientMessageId: ID
   $mode: String
   $personalized: Boolean
-  $quizAttemptId: ID
-  $quizQuestionId: ID
   $examAttemptId: ID
   $examQuestionId: ID
 ) {
@@ -68,8 +64,6 @@ mutation SendTutorMessage(
     clientMessageId: $clientMessageId
     mode: $mode
     personalized: $personalized
-    quizAttemptId: $quizAttemptId
-    quizQuestionId: $quizQuestionId
     examAttemptId: $examAttemptId
     examQuestionId: $examQuestionId
   ) {

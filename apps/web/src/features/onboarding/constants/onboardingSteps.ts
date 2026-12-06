@@ -227,9 +227,9 @@ export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Bài kiểm tra xếp trình độ chưa mở. Hãy tự chọn một mức cho tới khi có.",
     en: "The placement test is not open yet. Pick a level yourself until it is.",
   },
-  QUIZ_NOT_AVAILABLE: {
-    vi: "Bài quiz xếp trình độ chưa mở. Hãy tự chọn một mức cho tới khi có.",
-    en: "The placement quiz is not open yet. Pick a level yourself until it is.",
+  LEVEL_CHECK_NOT_AVAILABLE: {
+    vi: "Bài kiểm tra xếp trình độ chưa mở. Hãy tự chọn một mức cho tới khi có.",
+    en: "The level check is not open yet. Pick a level yourself until it is.",
   },
   TARGET_SCORE_NOT_APPLICABLE: {
     vi: "Chỉ người học luyện chứng chỉ mới đặt được mốc điểm.",

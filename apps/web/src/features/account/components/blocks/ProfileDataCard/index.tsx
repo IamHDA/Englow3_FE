@@ -89,7 +89,7 @@ const copy = {
     items: [
       "Your profile, goals and avatar",
       "Exam results, Writing and Speaking marking, recordings",
-      "Flashcards, dictation progress and quizzes",
+      "Flashcards and dictation progress",
       "AI tutor conversations",
     ],
     typeEmail: (email: string) => `Type ${email} to confirm`,

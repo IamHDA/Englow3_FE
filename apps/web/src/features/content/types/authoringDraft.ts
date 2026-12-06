@@ -111,11 +111,8 @@ const metadata = z
     name: text,
     title: text,
     topic: text,
-    category: text,
     description: text,
     durationSeconds: z.number().optional(),
-    timeLimitSeconds: z.number().optional(),
-    passingScorePercent: z.number().optional(),
     slug: text,
     targetLevel: text,
     examType: text,
@@ -133,7 +130,6 @@ const document = z
     content: z
       .object({
         cards: z.array(entry).optional(),
-        questions: z.array(entry).optional(),
         sections: z.array(section).optional(),
       })
       .optional(),

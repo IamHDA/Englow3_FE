@@ -8,7 +8,7 @@ export default async function Page({
 }) {
   const { kind, id } = await params;
   if (
-    !["FLASHCARD_SET", "QUIZ", "DICTATION_LESSON", "EXAM"].includes(kind) ||
+    !["FLASHCARD_SET", "DICTATION_LESSON", "EXAM"].includes(kind) ||
     (id !== "new" && !/^[0-9a-f-]{36}$/i.test(id))
   )
     notFound();

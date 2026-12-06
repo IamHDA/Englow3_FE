@@ -100,7 +100,7 @@ export const STAFF_TOUR: readonly TourStep[] = [
     titleVi: "Soạn nội dung học",
     titleEn: "Author learning content",
     bodyVi:
-      "Mở Nội dung học để soạn Flashcard, Quiz, Dictation và bài luyện nói, sau đó gửi bản nháp để admin duyệt.",
+      "Mở Nội dung học để soạn Flashcard và Dictation, sau đó gửi bản nháp để admin duyệt.",
     bodyEn:
       "Open Learning content to author lessons and submit drafts for approval.",
   },

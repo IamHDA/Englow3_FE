@@ -8,7 +8,6 @@ import type {
 /** What each kind is called on the editor's title. */
 export const KIND_NAMES: Record<AuthoringKind, string> = {
   FLASHCARD_SET: "Bộ từ vựng",
-  QUIZ: "Quiz",
   DICTATION_LESSON: "Bài nghe chép chính tả",
   EXAM: "Đề thi",
 };
@@ -21,49 +20,27 @@ export function isAuthoringKind(value: string): value is AuthoringKind {
 
 /** Most entries a document of each kind may hold, as the web's editor caps them. */
 export const ENTRY_LIMITS: Partial<Record<AuthoringKind, number>> = {
-  QUIZ: 100,
   DICTATION_LESSON: 200,
   FLASHCARD_SET: 500,
 };
 
 export const makeEntry = (kind: AuthoringKind): Entry =>
-  kind === "QUIZ"
+  kind === "DICTATION_LESSON"
     ? {
-        questionType: "MULTIPLE_CHOICE",
-        title: "",
-        prompt: "",
-        points: 1,
-        explanation: "",
-        options: [
-          { label: "A", content: "", correct: false },
-          { label: "B", content: "", correct: false },
-        ],
-        acceptedAnswers: [],
-        correctWords: [],
-        correctOrder: [],
-        wordBank: [],
-        scrambledWords: [],
-        pairs: [
-          { leftText: "", rightText: "" },
-          { leftText: "", rightText: "" },
-        ],
+        text: "",
+        translationVi: "",
+        audioObjectKey: "",
+        audioDurationSeconds: 1,
       }
-    : kind === "DICTATION_LESSON"
-      ? {
-          text: "",
-          translationVi: "",
-          audioObjectKey: "",
-          audioDurationSeconds: 1,
-        }
-      : {
-          lemma: "",
-          partOfSpeech: "",
-          senseLabel: "",
-          ipaUs: "",
-          definitionEn: "",
-          definitionVi: "",
-          exampleSentence: "",
-        };
+    : {
+        lemma: "",
+        partOfSpeech: "",
+        senseLabel: "",
+        ipaUs: "",
+        definitionEn: "",
+        definitionVi: "",
+        exampleSentence: "",
+      };
 
 export function initialDocument(kind: AuthoringKind): AuthoringDocument {
   const metadata: Metadata = {
@@ -72,10 +49,7 @@ export function initialDocument(kind: AuthoringKind): AuthoringDocument {
     name: "",
     description: "",
     topic: "",
-    category: "",
     targetLevel: null,
-    timeLimitSeconds: 600,
-    passingScorePercent: 60,
     examType: "MOCK",
     certificateType: null,
     certificateVariant: null,
@@ -90,16 +64,14 @@ export function initialDocument(kind: AuthoringKind): AuthoringDocument {
     content:
       kind === "FLASHCARD_SET"
         ? { cards: [makeEntry(kind)] }
-        : kind === "QUIZ"
-          ? { questions: [makeEntry(kind)] }
-          : kind === "EXAM"
-            ? { sections: [] }
-            : undefined,
+        : kind === "EXAM"
+          ? { sections: [] }
+          : undefined,
     sentences: kind === "DICTATION_LESSON" ? [makeEntry(kind)] : undefined,
   };
 }
 
-/** The backend returns cards/questions at the top level; the editor keeps them under content. */
+/** The backend returns cards at the top level; the editor keeps them under content. */
 export function editableDocument(
   kind: AuthoringKind,
   data: AuthoringDocument,
@@ -107,11 +79,7 @@ export function editableDocument(
   return {
     ...data,
     content:
-      kind === "FLASHCARD_SET"
-        ? { cards: data.cards ?? [] }
-        : kind === "QUIZ"
-          ? { questions: data.questions ?? [] }
-          : data.content,
+      kind === "FLASHCARD_SET" ? { cards: data.cards ?? [] } : data.content,
   };
 }
 
@@ -121,9 +89,7 @@ export function entriesOf(
 ): Entry[] {
   return kind === "FLASHCARD_SET"
     ? (doc.content?.cards ?? [])
-    : kind === "QUIZ"
-      ? (doc.content?.questions ?? [])
-      : (doc.sentences ?? []);
+    : (doc.sentences ?? []);
 }
 
 export function withEntries(
@@ -133,16 +99,13 @@ export function withEntries(
 ): AuthoringDocument {
   return kind === "DICTATION_LESSON"
     ? { ...doc, sentences: entries }
-    : {
-        ...doc,
-        content: kind === "QUIZ" ? { questions: entries } : { cards: entries },
-      };
+    : { ...doc, content: { cards: entries } };
 }
 
 export function entryPrefix(kind: AuthoringKind, index: number) {
   return kind === "DICTATION_LESSON"
     ? `sentences[${index}]`
-    : `content.${kind === "QUIZ" ? "questions" : "cards"}[${index}]`;
+    : `content.cards[${index}]`;
 }
 
 export type MetadataField = {
@@ -152,7 +115,7 @@ export type MetadataField = {
   maxLength: number;
 };
 
-/** The free-text fields at the top of the form, per kind (category is a picker). */
+/** The free-text fields at the top of the form, per kind. */
 export function metadataFields(kind: AuthoringKind): MetadataField[] {
   if (kind === "FLASHCARD_SET")
     return [
@@ -177,7 +140,7 @@ export function metadataFields(kind: AuthoringKind): MetadataField[] {
           },
         ]
       : []),
-    ...(kind === "QUIZ" || kind === "EXAM"
+    ...(kind === "EXAM"
       ? [
           {
             key: "description" as const,

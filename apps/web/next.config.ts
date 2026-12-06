@@ -38,8 +38,8 @@ const nextConfig: NextConfig = {
       // learner's choice only after hydration - stayed on Vietnamese. A real
       // 307 loads the destination fresh.
       {
-        source: "/study/quiz",
-        destination: "/study/daily-path?tab=quizzes",
+        source: "/study/quiz/:path*",
+        destination: "/study/daily-path",
         permanent: false,
       },
       {

@@ -73,7 +73,7 @@ export const STAFF_TOUR: readonly TourStep[] = [
   {
     target: "admin-content",
     title: "Soạn nội dung học",
-    body: "Mở Nội dung học để soạn Flashcard, Quiz, Dictation và bài luyện nói, sau đó gửi bản nháp để admin duyệt.",
+    body: "Mở Nội dung học để soạn Flashcard và Dictation, sau đó gửi bản nháp để admin duyệt.",
     href: "/admin/content",
   },
   {

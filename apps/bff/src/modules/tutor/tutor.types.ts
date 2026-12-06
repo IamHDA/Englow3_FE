@@ -12,8 +12,6 @@ export type TutorConversationSummaryResponse =
   RawTutorConversation["conversation"] & {
     archivedAt?: string | null;
     useLearningContext: boolean;
-    quizAttemptId?: string | null;
-    quizQuestionId?: string | null;
     examAttemptId?: string | null;
     examQuestionId?: string | null;
   };
