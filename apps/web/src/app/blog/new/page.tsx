@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NewBlogPostPage() {
   return (
-    <Page width="focus">
+    <Page width="wide">
       <BlogEditorView />
     </Page>
   );

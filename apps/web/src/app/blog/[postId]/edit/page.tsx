@@ -15,7 +15,7 @@ export default async function EditBlogPostPage({
 }) {
   const { postId } = await params;
   return (
-    <Page width="focus">
+    <Page width="wide">
       <BlogEditorView key={postId} postId={postId} />
     </Page>
   );

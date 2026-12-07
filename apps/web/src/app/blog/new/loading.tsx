@@ -3,7 +3,7 @@ import { Page } from "@/shared/components/Page";
 
 export default function NewBlogPostLoading() {
   return (
-    <Page width="focus">
+    <Page width="wide">
       <BlogEditorViewSkeleton />
     </Page>
   );
