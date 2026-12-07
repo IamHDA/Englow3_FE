@@ -6,7 +6,7 @@ import { Page } from "@/shared/components/Page";
 
 export default function PersonLoading() {
   return (
-    <Page width="focus">
+    <Page width="wide">
       <WallSkeleton />
       <WallPostsSkeleton />
     </Page>

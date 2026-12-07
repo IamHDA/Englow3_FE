@@ -15,7 +15,7 @@ export default async function PersonPage({
 }) {
   const { userId } = await params;
   return (
-    <Page width="focus">
+    <Page width="wide">
       <WallView key={userId} userId={userId} />
     </Page>
   );
