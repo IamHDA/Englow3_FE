@@ -448,6 +448,208 @@ describe("keeping the conversations", () => {
   });
 });
 
+describe("spoken questions", () => {
+  const RECORDING = { id: ID, status: "QUEUED", transcript: null };
+  /** Every byte value, with the ones a text encoding would change. */
+  const WAV = Uint8Array.from([
+    ...Array.from({ length: 256 }, (_, index) => index),
+    ...new TextEncoder().encode("RIFF\r\n--x--\r\n"),
+  ]);
+  const bytesOf = async (request: Request) =>
+    new Uint8Array(await request.arrayBuffer());
+
+  it("reads what became of a question by the id it was sent under", async () => {
+    const context = setup(() => Response.json(RECORDING));
+
+    const recording = await context.client.fetchQuery(
+      tutorQueries.recording(context.api, CLIENT),
+    );
+
+    expect(recording).toEqual(RECORDING);
+    expect(context.sent().method).toBe("GET");
+    expect(context.paths()).toEqual([
+      `/api/tutor/recordings/requests/${CLIENT}`,
+    ]);
+    expect(tutorKeys.recording(CLIENT)).toEqual(["tutor", "recording", CLIENT]);
+  });
+
+  it("settles to nothing when Spring answers with nothing, which the cache cannot hold as such", async () => {
+    const context = setup(() => new Response(null, { status: 204 }));
+
+    await expect(
+      context.client.fetchQuery(tutorQueries.recording(context.api, CLIENT)),
+    ).resolves.toBeNull();
+  });
+
+  it("does not keep what the learner said once it has been read", () => {
+    const context = setup();
+
+    expect(tutorQueries.recording(context.api, CLIENT).gcTime).toBe(0);
+  });
+
+  it("fails a question nobody sent with the status and the code Spring gave", async () => {
+    const context = setup(() =>
+      Response.json({ code: "TUTOR_RECORDING_NOT_FOUND" }, { status: 404 }),
+    );
+
+    await expect(
+      context.client.fetchQuery(tutorQueries.recording(context.api, CLIENT)),
+    ).rejects.toMatchObject({
+      status: 404,
+      kind: "NOT_FOUND",
+      code: "TUTOR_RECORDING_NOT_FOUND",
+    });
+  });
+
+  it("gives a read up when the signal it is handed fires, and not before", async () => {
+    const context = setup(
+      (request) =>
+        new Promise((_resolve, reject) =>
+          request.signal.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "TimeoutError")),
+          ),
+        ),
+    );
+    const deadline = new AbortController();
+
+    const pending = context.client.fetchQuery(
+      tutorQueries.recording(context.api, CLIENT, { signal: deadline.signal }),
+    );
+    await vi.waitFor(() => expect(context.paths()).toHaveLength(1));
+    expect(context.sent().signal.aborted).toBe(false);
+    deadline.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: "TimeoutError" });
+  });
+
+  it("sends the recording as the whole body, byte for byte, as audio/wav", async () => {
+    const context = setup(() => Response.json(RECORDING));
+
+    const recording = await run(
+      context,
+      tutorMutations.uploadRecording(context.api),
+      { clientMessageId: CLIENT, locale: "vi-VN", recording: WAV },
+    );
+
+    expect(recording).toEqual(RECORDING);
+    expect(context.sent().method).toBe("POST");
+    expect(context.paths()).toEqual(["/api/tutor/recordings"]);
+    expect(context.params()).toEqual({
+      clientMessageId: CLIENT,
+      locale: "vi-VN",
+    });
+    expect(context.sent().headers.get("content-type")).toBe("audio/wav");
+    expect(await bytesOf(context.sent())).toEqual(WAV);
+  });
+
+  it("sends a Blob the same way, whatever type it says it is", async () => {
+    const context = setup(() => Response.json(RECORDING));
+
+    await run(context, tutorMutations.uploadRecording(context.api), {
+      clientMessageId: CLIENT,
+      locale: "en-US",
+      recording: new Blob([WAV], { type: "audio/webm" }),
+    });
+
+    expect(context.sent().headers.get("content-type")).toBe("audio/wav");
+    expect(await bytesOf(context.sent())).toEqual(WAV);
+  });
+
+  it("leaves the language out of the address when it is not said", async () => {
+    const context = setup(() => Response.json(RECORDING));
+
+    await run(context, tutorMutations.uploadRecording(context.api), {
+      clientMessageId: CLIENT,
+      recording: WAV,
+    });
+
+    expect(context.params()).toEqual({ clientMessageId: CLIENT });
+  });
+
+  it("gives an upload up when the signal it is handed fires", async () => {
+    const context = setup(
+      (request) =>
+        new Promise((_resolve, reject) =>
+          request.signal.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "TimeoutError")),
+          ),
+        ),
+    );
+    const deadline = new AbortController();
+
+    const pending = run(context, tutorMutations.uploadRecording(context.api), {
+      clientMessageId: CLIENT,
+      recording: WAV,
+      signal: deadline.signal,
+    });
+    await vi.waitFor(() => expect(context.paths()).toHaveLength(1));
+    deadline.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: "TimeoutError" });
+  });
+
+  it("surfaces a refused upload as the status and the code Spring gave", async () => {
+    const context = setup(() =>
+      Response.json({ code: "TUTOR_AUDIO_TOO_LARGE" }, { status: 413 }),
+    );
+
+    await expect(
+      run(context, tutorMutations.uploadRecording(context.api), {
+        clientMessageId: CLIENT,
+        recording: WAV,
+      }),
+    ).rejects.toMatchObject({ status: 413, code: "TUTOR_AUDIO_TOO_LARGE" });
+  });
+
+  it("discards a recording with a DELETE on its id", async () => {
+    const context = setup(() => new Response(null, { status: 204 }));
+
+    await run(context, tutorMutations.discardRecording(context.api), {
+      id: ID,
+    });
+
+    expect(context.sent().method).toBe("DELETE");
+    expect(context.paths()).toEqual([`/api/tutor/recordings/${ID}`]);
+  });
+
+  it("does not count a recording that is already gone as a failure, but any other refusal is one", async () => {
+    const gone = setup(() =>
+      Response.json({ code: "TUTOR_RECORDING_NOT_FOUND" }, { status: 404 }),
+    );
+    const refused = setup(() =>
+      Response.json({ code: "BACKEND_UNAVAILABLE" }, { status: 503 }),
+    );
+
+    await expect(
+      run(gone, tutorMutations.discardRecording(gone.api), { id: ID }),
+    ).resolves.toBeUndefined();
+    await expect(
+      run(refused, tutorMutations.discardRecording(refused.api), { id: ID }),
+    ).rejects.toMatchObject({ status: 503, code: "BACKEND_UNAVAILABLE" });
+  });
+
+  it("gives a discard up when the signal it is handed fires", async () => {
+    const context = setup(
+      (request) =>
+        new Promise((_resolve, reject) =>
+          request.signal.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "TimeoutError")),
+          ),
+        ),
+    );
+    const deadline = new AbortController();
+
+    const pending = run(context, tutorMutations.discardRecording(context.api), {
+      id: ID,
+      signal: deadline.signal,
+    });
+    await vi.waitFor(() => expect(context.paths()).toHaveLength(1));
+    deadline.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: "TimeoutError" });
+  });
+});
+
 describe("running the back office", () => {
   it("saves a policy with its version and the reason", async () => {
     const context = setup();

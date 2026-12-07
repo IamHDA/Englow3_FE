@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 
 import { unwrap, type ApiClient } from "./client";
+import { ApiError } from "./error";
 import type { components } from "./generated/backend";
 
 type Schemas = components["schemas"];
@@ -146,6 +147,27 @@ export type TutorRecording = With<
   { transcript: string | null; errorCode: string | null }
 >;
 
+/**
+ * A spoken question sent to be written down: the recording itself, as the
+ * page's `Blob` or the phone's bytes (the WAV file either way), and what it is
+ * known by. The same `clientMessageId` is the same question: Spring answers it
+ * once, and reading it back asks for that answer.
+ */
+export type UploadTutorRecordingInput = {
+  clientMessageId: string;
+  /** The language spoken, as a tag such as `en-US`. */
+  locale?: string | null;
+  recording: Blob | Uint8Array;
+  /** Gives the upload up when it fires: how a page puts a time limit on it. */
+  signal?: AbortSignal;
+};
+
+export type DiscardTutorRecordingInput = {
+  id: string;
+  /** Gives the call up when it fires: how a page puts a time limit on it. */
+  signal?: AbortSignal;
+};
+
 /** One page of what the tutor keeps about a learner, as the data export reads it. */
 export type TutorDataPage = {
   items: unknown[];
@@ -219,6 +241,9 @@ export type UpdateTutorPolicyInput = {
   reason: string;
 };
 
+/** How a recording is sent: Spring takes the WAV file as the whole body. */
+const RECORDING_CONTENT_TYPE = "audio/wav";
+
 /** What the history shows when a screen does not say: 20 conversations to a page. */
 const DEFAULT_HISTORY_SIZE = 20;
 /** What a conversation shows when a screen does not say: 30 turns to a page. */
@@ -278,6 +303,8 @@ export const tutorKeys = {
     [...tutorKeys.all, "reply", conversationId, messageId] as const,
   receipt: (clientMessageId: string) =>
     [...tutorKeys.all, "receipt", clientMessageId] as const,
+  recording: (clientMessageId: string) =>
+    [...tutorKeys.all, "recording", clientMessageId] as const,
   replyHistory: (conversationId: string, messageId: string) =>
     [...tutorKeys.all, "reply-history", conversationId, messageId] as const,
   memory: (conversationId: string) =>
@@ -390,6 +417,32 @@ export const tutorQueries = {
             signal,
           }),
         ) as Promise<TutorConversation>,
+    }),
+
+  /**
+   * What became of the spoken question sent with this `clientMessageId`: still
+   * being written down, ready with its transcript, or failed. Refused with a
+   * 404 when none was sent under it; `null` when Spring answers with nothing.
+   * `signal` ends the read early, joined to the query's own: how a page puts
+   * a time limit on it.
+   */
+  recording: (
+    api: ApiClient,
+    clientMessageId: string,
+    { signal: deadline }: { signal?: AbortSignal } = {},
+  ) =>
+    queryOptions({
+      queryKey: tutorKeys.recording(clientMessageId),
+      // It holds what the learner said, and the recording is theirs to
+      // discard: nothing of it is kept once it has been read.
+      gcTime: 0,
+      queryFn: async ({ signal }) =>
+        ((await unwrap(
+          api.GET("/api/tutor/recordings/requests/{clientMessageId}", {
+            params: { path: { clientMessageId } },
+            signal: deadline ? AbortSignal.any([signal, deadline]) : signal,
+          }),
+        )) ?? null) as TutorRecording | null,
     }),
 
   /** The versions of one reply. */
@@ -746,6 +799,55 @@ export const tutorMutations = {
             params: { path: { id: conversationId } },
           }),
         );
+      },
+    }),
+
+  /**
+   * Queues a spoken question to be written down, which the screen then follows
+   * with `tutorQueries.recording`. Answers with where it stands.
+   */
+  uploadRecording: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...tutorKeys.all, "upload-recording"],
+      mutationFn: ({
+        clientMessageId,
+        locale,
+        recording,
+        signal,
+      }: UploadTutorRecordingInput) =>
+        unwrap(
+          api.POST("/api/tutor/recordings", {
+            params: {
+              query: { clientMessageId, locale: optional(locale) },
+            },
+            // Spring takes the recording as the raw body, which its spec does
+            // not describe: it lists no body for this endpoint, hence the
+            // `never`. The serializer hands over what it is given, untouched,
+            // rather than writing it as JSON.
+            body: recording as never,
+            bodySerializer: (body) => body,
+            headers: { "content-type": RECORDING_CONTENT_TYPE },
+            signal,
+          }),
+        ) as Promise<TutorRecording>,
+    }),
+
+  /** Discards a recording. One that is already gone is not a failure. */
+  discardRecording: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...tutorKeys.all, "discard-recording"],
+      mutationFn: async ({ id, signal }: DiscardTutorRecordingInput) => {
+        try {
+          await unwrap(
+            api.DELETE("/api/tutor/recordings/{id}", {
+              params: { path: { id } },
+              signal,
+            }),
+          );
+        } catch (failure) {
+          if (!(failure instanceof ApiError && failure.status === 404))
+            throw failure;
+        }
       },
     }),
 

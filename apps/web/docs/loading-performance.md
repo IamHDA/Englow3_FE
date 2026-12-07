@@ -2,9 +2,10 @@
 
 ## Implemented behavior
 
-- Public health forwarding does not wait for an Auth session. Authenticated
-  forwarding starts its deadline before obtaining the session; a late session
-  cannot forward a write after its request has expired. Auth claims and SDK
+- The public service status route (`/api/system/status`) does not wait for an
+  Auth session. The `/api/backend` proxy starts its deadline before obtaining the
+  session (`src/server/forward.ts`); a late session cannot forward a write after
+  its request has expired. Auth claims and SDK
   network attempts have an eight-second bound. Temporary Auth failure is
   distinguished from an invalid session. Verified server claims are deduplicated
   within one React request, never cached globally by user.
@@ -13,8 +14,12 @@
   Changing a filter resets the page. Statistics and daily-path data are not
   requested for inactive tabs. Lesson transcripts/audio signing stay on detail
   paths, outside the catalogue query.
-- Identical concurrent BFF GETs share one promise within the incoming request.
-  Settled promises are removed. No TTL or cross-request identity cache is added.
+- Identical concurrent reads share one request: observers of the same query key
+  (built by the `@englow3/api` factories) attach to one in-flight fetch in
+  TanStack Query. The cache lives in the browser, one per signed-in user (the
+  root layout keys `QueryProvider` by the user id). The server client
+  (`src/lib/api/server.ts`) keeps nothing across requests: `cache: "no-store"`,
+  the token read once per render. No TTL or cross-request identity cache is added.
 - Exam-section and checkout status polling is serialized, pauses while hidden
   or offline, backs off failures, and stops at terminal states. Writes are never
   replayed by the recovery or polling helpers. Existing roadmap visibility
@@ -45,9 +50,10 @@ They are not grouped per visitor or session. No analytics service was purchased.
 Aggregate host logs by metric, route family, deployment and time window; do not
 mix CLS values with millisecond timings or describe a handful of samples as p75.
 
-The web forwarding success response also exposes `Server-Timing` for `auth`,
-`upstream` and total `bff` time. BFF/BE request IDs and existing backend request
-logs allow a slow request to be traced without recording its authorization token.
+Answers from the web app's `/api/backend` proxy also expose `Server-Timing` for
+`auth`, `upstream` and total `proxy` time. Proxy/BE request IDs (`x-request-id`)
+and existing backend request logs allow a slow request to be traced without
+recording its authorization token.
 
 ## Repeatable local checks
 
@@ -57,10 +63,9 @@ From the FE repository root, after installing the pinned pnpm dependencies:
 pnpm format:check
 pnpm lint
 pnpm typecheck
-pnpm --filter bff test
+pnpm --filter @englow3/api test
 pnpm --filter web test
 pnpm --filter mobile test
-pnpm --filter bff build
 pnpm --filter web build
 pnpm performance:inventory
 ```
@@ -72,8 +77,8 @@ Budgets in `scripts/performance-budgets.json` are enforced after the web build
 by the quality-gate action. Inspect an actual browser trace before raising one.
 Running the inventory without flags prints the complete JSON report.
 
-Start a production web server on loopback port 3001 with its BFF connected to a
-local BE and an isolated PostgreSQL database. Never start a JAR containing local
+Start a production web server on loopback port 3001 with `BACKEND_URL` pointing
+at a local BE and an isolated PostgreSQL database. Never start a JAR containing local
 migrations against the shared Supabase database. Then run:
 
 ```powershell
@@ -95,6 +100,11 @@ not measure INP, authenticated journeys, shared-host cold starts or production
 percentiles. Record CPU contention and repeat samples when comparing changes.
 
 ## Local evidence and limits
+
+The figures below were measured on 1 December 2026, while the GraphQL BFF still
+stood between the web app and the backend. The BFF has since been removed - web
+calls Spring through `/api/backend` and the phone calls it directly - so they
+record that build, not the current one.
 
 Java `formatter:validate clean verify` completed against PostgreSQL 17 with
 2,012 tests, no failures/errors and three skips. The BFF has 436 passing tests;
@@ -127,8 +137,8 @@ represent production load or bypass the need for real role/browser testing.
    promote only generated contracts while omitting their implementation. Fetch
    the latest testing branch and resolve migration numbering before promotion.
 2. Deploy BE first, wait for truthful readiness, and verify the release SHA. Then
-   deploy BFF with the catalogue field, followed by web. The new catalogue has no
-   fallback to the older BE endpoint. The older mobile list contract is retained.
+   deploy web. The new catalogue has no fallback to the older BE endpoint. The
+   older lesson-list contract, which mobile still reads, is retained.
 3. Verify Guest/Learner/Staff/Admin in browsers, including fresh/expired sessions,
    two separate accounts, filtering beyond page one, hidden/offline tabs,
    reconnect, drafts, exam countdown/audio and pending/finished checkout. Do not
@@ -136,12 +146,12 @@ represent production load or bypass the need for real role/browser testing.
 4. On staging, collect at least 50 warm samples for bootstrap, daily-path,
    catalogue and admin lists on representative data, plus controlled cold samples
    separately. Record both SHAs, device/network, data size, failures and timeout
-   rates. Check web timings alongside BFF/BE request IDs and pool/query metrics.
+   rates. Check web timings alongside proxy/BE request IDs and pool/query metrics.
    Local test timings exclude WAN and shared-host resource constraints.
 5. Observe sampled vitals after deployment before assessing p75. Goals remain
    LCP ≤2.5 s, INP ≤200 ms and CLS ≤0.1; absence of data is not a pass. The build
    budget is a regression guard, not proof of those browser targets.
-6. Roll back web before removing the BFF catalogue contract or BE endpoint.
+6. Roll back web before removing the BE catalogue endpoint.
    Deploy compatible application versions; never delete applied Flyway rows or
    modify an applied migration to force an old binary to start. Set sampling to
    zero and rebuild if telemetry must be disabled.

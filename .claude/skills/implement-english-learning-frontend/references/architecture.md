@@ -18,10 +18,10 @@
 
 ```text
 src/
-├── app/                             Route tree only - page, layout, loading, error
-│   ├── (auth)/
-│   ├── (learner)/
-│   └── (admin)/
+├── app/                             Route tree - page, layout, loading, error
+│   ├── <route>/                     One folder per route: study/, exams/, admin/, ...
+│   └── api/                         This app's own route handlers: backend/ (the proxy to Spring),
+│                                    auth/, system/status, performance
 ├── features/
 │   └── <feature>/
 │       ├── components/
@@ -32,21 +32,24 @@ src/
 │       ├── hooks/                   Behaviour extracted out of components
 │       ├── constants/               Display types and static values
 │       ├── schemas/                 Zod schemas
-│       ├── graphql/                 Documents and fragments
-│       ├── types.ts
+│       ├── types.ts                 Aliases of @englow3/api types, view shapes
 │       └── index.ts                 What other features may import
 ├── shared/                          The same shape, owned by no feature
 │   ├── components/                  Wrappers and compositions Mantine does not ship
 │   ├── hooks/
 │   └── constants/
 ├── lib/
-│   ├── apollo/                      Client setup, links, cache policies
-│   ├── graphql/generated/           Codegen output - never edited by hand
+│   ├── api/                         client.ts (browser -> /api/backend), server.ts (Server Components
+│   │                                -> Spring), QueryProvider.tsx - the glue around @englow3/api
 │   ├── mantine/                     Theme and provider setup
-│   └── auth/                        Session access, token retrieval
-├── config/                          Typed public runtime configuration
-└── types/                           Cross-feature types only - keep nearly empty
+│   ├── security/                    The CSRF header shared by the client and the routes
+│   └── supabase/                    Session cookies, the server client, auth availability
+├── server/                          Server-only helpers of the route handlers: forward (session ->
+│                                    Bearer), csrf, rateLimit, requestSize, serviceStatus
+└── config/                          Typed public runtime configuration, security headers
 ```
+
+The API itself - the generated types, the typed client, every query and mutation factory, the error type - is not in `src`: it is the workspace package `packages/api` (`@englow3/api`), shared with the Expo app. A feature imports it like any dependency and never re-declares what it exports. See [api-integration.md](api-integration.md).
 
 The division is **feature first, file kind second**. Everything about exams lives under `features/exam`, so changing that feature means opening one folder and removing it means deleting one folder. This mirrors how the backend is divided, and the reasoning is the same: ownership matters more than file kind.
 
@@ -83,7 +86,7 @@ Inside a feature, `components/` has three tiers, and the split is about **who fe
 - **`blocks/`** - render from props. A block never fetches. If it needs data, its view passes it down.
 - **`parts/`** - UI shared between this feature's own blocks. Create this folder only when something is actually shared; do not make it up front.
 
-The rule that carries the weight is **blocks do not fetch**. It keeps the data boundary in one place per route, and it makes blocks testable without Apollo or a mocked schema. It also lines up with Server and Client Components: the view is usually a Server Component, and only the blocks that need interaction carry `"use client"`.
+The rule that carries the weight is **blocks do not fetch**. It keeps the data boundary in one place per route, and it makes blocks testable without a query client or a mocked API. It also lines up with Server and Client Components: a view that reads through the server client (`@/lib/api/server`) is a Server Component, and only the blocks that need interaction carry `"use client"`. In this app today every view reads through `useQuery` and is a Client Component, so the view carries `"use client"` and its blocks stay plain components fed by props.
 
 **Every block is a folder, always** - even one with a single file inside. This is not a threshold to cross; it is the shape from the start:
 
@@ -279,7 +282,7 @@ export default function DashboardPage() {
 }
 ```
 
-Note what this does and does not split. Suspense boundaries follow _which component fetches_, not which field of one response is slow. A single aggregate query behind one component gets one boundary; showing panels independently means separate operations per panel, which trades round trips for perceived speed. Decide deliberately rather than by accident.
+Note what this does and does not split. Suspense boundaries follow _which component fetches_, not which field of one response is slow. A view reading one endpoint gets one boundary; showing panels independently means each panel reads its own endpoint, which trades round trips for perceived speed. Decide deliberately rather than by accident. A view that reads with `useQuery` renders its own skeleton while `data` is `undefined`; `loading.tsx` and `<Suspense>` cover what the server renders.
 
 **The fallback is always a skeleton.** Never a spinner, never a "Loading..." string, never an empty fragment.
 
@@ -292,10 +295,10 @@ Note what this does and does not split. Suspense boundaries follow _which compon
 
 ## Types, schemas, hooks, and state
 
-- Response types come from GraphQL codegen. Do not hand-write a type for something the schema already describes.
+- Response types come from `@englow3/api`, which derives them from the generated OpenAPI file. Do not hand-write a type for something the spec already describes; a feature's `types.ts` aliases the package's types and adds view shapes.
 - Keep display types and static values under the feature's `constants/`, one file per subject - navigation links, tab definitions, level labels, editorial copy the design ships with, and the view-shape type each of them is declared against. `shared/constants/navigation.ts` holds `NavLink` next to the links themselves, because the type exists to describe that data and nothing else.
 - `types.ts` is for the few types a feature uses across several of its files and that are not tied to one constant. If a feature's `types.ts` holds one type used by one constant, they belong in the same `constants/` file.
-- A `constants/` file is fixed content the design owns. The moment a value comes from the BFF it is a query result, not a constant, no matter how rarely it changes.
+- A `constants/` file is fixed content the design owns. The moment a value comes from the backend it is a query result, not a constant, no matter how rarely it changes.
 - Keep Zod schemas under the feature's `schemas/`; colocate a one-off schema with its form if repository convention prefers that.
 
 ### No magic numbers
@@ -317,14 +320,14 @@ Where the name goes follows the same rule as any other code:
 - Used by more than one file in a feature, or part of the product's rules rather than one component's layout → the feature's `constants/`.
 - Coming from the backend - a deadline, a word limit the exam defines, a play count - it is not a constant at all. Read it from the query result. A hard-coded copy of a backend rule is worse than a magic number, because it goes stale without anything failing.
 
-The same applies to strings that act as identifiers: a status, a question type, a role, a storage key. If it comes from the schema, use the generated enum; if it is ours, name it.
+The same applies to strings that act as identifiers: a status, a question type, a role, a storage key. If it comes from the backend, use the const object `@englow3/api` exports (`ExamStatus`, `Role`, ...); if it is ours, name it.
 
 Not every literal needs a name. `0`, `1`, and `-1` in ordinary arithmetic, an array index, and a value whose meaning is complete in the line it appears on - `items.length > 0`, `gap={4}` on a Mantine component - stay as they are. Naming those adds a lookup without adding meaning. The test is whether a reader has to ask _why that number_.
 
 Sizes, spacing, colours, and breakpoints are not this problem - they belong in the theme or a CSS Module, not in a named JavaScript constant.
 
 - Keep hooks under the feature's `hooks/`, named by behaviour - `useSpeakingRecorder`. A hook used by several features moves to `lib/`.
-- Local state for local UI; React Hook Form for form state; the Apollo cache for server state. Do not add TanStack Query, SWR, Redux, or Zustand speculatively - Apollo already holds server state.
+- Local state for local UI; React Hook Form for form state; the TanStack Query cache (through `@englow3/api`'s factories) for server state. Do not add SWR, Redux, or Zustand speculatively - the query cache already holds server state, one per signed-in user.
 - Do not mirror backend entities in global frontend types. Define only the view shapes the UI needs.
 
 ## Effects
@@ -337,7 +340,7 @@ Not an effect - each of these has a direct replacement:
 
 | Reaching for an effect to...                | Do this instead                                                              |
 | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| Fetch data on mount                         | Fetch in the view - a Server Component, or `useSuspenseQuery`                |
+| Fetch data on mount                         | Fetch in the view - `useQuery` on a factory, or a Server Component           |
 | Reset a form once data arrives              | Pass values as props from the view, or use React Hook Form's `values` option |
 | Derive state from props                     | Compute it during render; memoize only if profiling says so                  |
 | Copy a prop into state to keep them in sync | Use the prop; if it must be resettable, key the component instead            |
@@ -358,7 +361,6 @@ src/features/exam/components/blocks/ExamHeader/ExamHeaderSkeleton.tsx
 src/features/exam/components/blocks/ExamHeader/ExamStatusBadge.tsx
 src/features/exam/components/blocks/ExamStartButton/index.tsx
 src/features/exam/constants/examStatusLabels.ts
-src/features/exam/graphql/examDetail.graphql
 src/features/exam/index.ts
 ```
 
@@ -378,5 +380,4 @@ src/features/speaking/components/blocks/AnalysisResult/index.tsx
 src/features/speaking/components/blocks/AnalysisResult/AnalysisResultSkeleton.tsx
 src/features/speaking/components/parts/ScoreBadge.tsx
 src/features/speaking/hooks/useSpeakingRecorder.ts
-src/features/speaking/graphql/submitSpeaking.graphql
 ```

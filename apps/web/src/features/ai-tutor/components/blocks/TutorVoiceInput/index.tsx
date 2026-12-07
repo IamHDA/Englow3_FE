@@ -12,51 +12,24 @@ import {
   Textarea,
 } from "@mantine/core";
 import { IconMicrophone, IconPlayerStop, IconTrash } from "@tabler/icons-react";
+import {
+  ApiError,
+  tutorMutations,
+  tutorQueries,
+  type TutorRecording,
+} from "@englow3/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAudioRecorder } from "@/shared/audio/useAudioRecorder";
-import { CSRF_HEADER, CSRF_VALUE } from "@/lib/security/csrf";
 
-type Receipt = {
-  id: string;
-  status: string;
-  transcript?: string | null;
-  errorCode?: string | null;
-};
-/**
- * The recording calls go through the proxy with the platform's `fetch` rather
- * than the typed client: Spring takes the upload as a raw `audio/wav` body,
- * which its spec cannot describe (it shows no request body for it).
- */
-class AudioError extends Error {
-  constructor(readonly status: number) {
-    super("Audio request failed");
-  }
-}
-async function audioRequest(
-  query: Record<string, string>,
-  method = "GET",
-  body?: Blob,
-): Promise<Receipt | null> {
-  const base = "/api/backend/api/tutor/recordings";
-  const url =
-    method === "DELETE"
-      ? `${base}/${encodeURIComponent(query.recordingId)}`
-      : method === "POST"
-        ? `${base}?${new URLSearchParams(query)}`
-        : `${base}/requests/${encodeURIComponent(query.clientMessageId)}`;
-  const response = await fetch(url, {
-    method,
-    body,
-    headers: {
-      [CSRF_HEADER]: CSRF_VALUE,
-      ...(body ? { "content-type": "audio/wav" } : {}),
-    },
-    signal: AbortSignal.timeout(55_000),
-  });
-  if (method === "DELETE" && response.status === 404) return null;
-  if (!response.ok) throw new AudioError(response.status);
-  return response.status === 204 ? null : response.json();
-}
+/** How long one call about a recording may take: a little under the minute the proxy gives Spring. */
+const CALL_TIMEOUT_MS = 55_000;
+const deadline = () => AbortSignal.timeout(CALL_TIMEOUT_MS);
+
+/** Spring knows nothing of it: no question was sent under that request id yet, or its recording is already gone. */
+const isMissing = (failure: unknown) =>
+  failure instanceof ApiError && failure.status === 404;
 
 /** Recording never sends a chat message. The learner reviews and explicitly confirms the transcript. */
 export function TutorVoiceInput({
@@ -73,9 +46,27 @@ export function TutorVoiceInput({
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const audio = useAudioRecorder(`englow:tutor:voice:${account}`, 60);
+  const client = useQueryClient();
+  const { mutateAsync: uploadRecording } = useMutation(
+    tutorMutations.uploadRecording(api),
+  );
+  const { mutateAsync: discardRecording } = useMutation(
+    tutorMutations.discardRecording(api),
+  );
+  /** What Spring says of a question now, never of what was read before: a transcript is only worth reading while it is changing. */
+  const readRecording = useCallback(
+    (clientMessageId: string) =>
+      client.fetchQuery({
+        ...tutorQueries.recording(api, clientMessageId, {
+          signal: deadline(),
+        }),
+        staleTime: 0,
+      }),
+    [client],
+  );
   const [expanded, setExpanded] = useState(false);
   const [locale, setLocale] = useState("en-US");
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [receipt, setReceipt] = useState<TutorRecording | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
@@ -111,7 +102,7 @@ export function TutorVoiceInput({
       } catch {
         /* Browser storage is optional. */
       }
-      void audioRequest({ clientMessageId: key })
+      void readRecording(key)
         .then((result) => {
           if (!active || current !== generation.current) return;
           if (result) {
@@ -120,11 +111,7 @@ export function TutorVoiceInput({
           }
         })
         .catch((failure) => {
-          if (
-            active &&
-            current === generation.current &&
-            !(failure instanceof AudioError && failure.status === 404)
-          ) {
+          if (active && current === generation.current && !isMissing(failure)) {
             setUncertain(true);
             setError(true);
           }
@@ -133,7 +120,7 @@ export function TutorVoiceInput({
     return () => {
       active = false;
     };
-  }, [audio.blob, audio.clientKey, languageKey]);
+  }, [audio.blob, audio.clientKey, languageKey, readRecording]);
 
   useEffect(() => {
     if (receipt?.status !== "QUEUED" && receipt?.status !== "UPLOADING") return;
@@ -144,7 +131,7 @@ export function TutorVoiceInput({
     const until = Date.now() + 180_000;
     const poll = async () => {
       try {
-        const next = await audioRequest({ clientMessageId: key });
+        const next = await readRecording(key);
         if (!active) return;
         if (next) {
           setReceipt(next);
@@ -165,7 +152,7 @@ export function TutorVoiceInput({
       active = false;
       clearTimeout(timer);
     };
-  }, [receipt?.id, receipt?.status, audio.clientKey]);
+  }, [receipt?.id, receipt?.status, audio.clientKey, readRecording]);
 
   async function transcribe() {
     const key = audio.clientKey.current;
@@ -175,12 +162,11 @@ export function TutorVoiceInput({
     setError(false);
     const current = generation.current;
     try {
-      let existing: Receipt | null = null;
+      let existing: TutorRecording | null = null;
       try {
-        existing = await audioRequest({ clientMessageId: key });
+        existing = await readRecording(key);
       } catch (failure) {
-        if (!(failure instanceof AudioError && failure.status === 404))
-          throw failure;
+        if (!isMissing(failure)) throw failure;
       }
       if (!existing) {
         try {
@@ -188,11 +174,12 @@ export function TutorVoiceInput({
         } catch {
           /* memory fallback */
         }
-        existing = await audioRequest(
-          { clientMessageId: key, locale },
-          "POST",
-          audio.blob,
-        );
+        existing = await uploadRecording({
+          clientMessageId: key,
+          locale,
+          recording: audio.blob,
+          signal: deadline(),
+        });
       }
       if (current !== generation.current) return;
       setReceipt(existing);
@@ -213,17 +200,15 @@ export function TutorVoiceInput({
   const recordingClientKey = audio.clientKey;
   const discardLocal = audio.discard;
   const remove = useCallback(async () => {
-    if (recordingId) await audioRequest({ recordingId }, "DELETE");
+    if (recordingId)
+      await discardRecording({ id: recordingId, signal: deadline() });
     else if (recordingClientKey.current) {
       try {
-        const existing = await audioRequest({
-          clientMessageId: recordingClientKey.current,
-        });
+        const existing = await readRecording(recordingClientKey.current);
         if (existing)
-          await audioRequest({ recordingId: existing.id }, "DELETE");
+          await discardRecording({ id: existing.id, signal: deadline() });
       } catch (failure) {
-        if (!(failure instanceof AudioError && failure.status === 404))
-          throw failure;
+        if (!isMissing(failure)) throw failure;
       }
     }
     if (!(await discardLocal()))
@@ -239,7 +224,14 @@ export function TutorVoiceInput({
     setCleanupError(false);
     setSubmitted(false);
     attempted.current = null;
-  }, [recordingId, recordingClientKey, discardLocal, languageKey]);
+  }, [
+    recordingId,
+    recordingClientKey,
+    discardLocal,
+    languageKey,
+    readRecording,
+    discardRecording,
+  ]);
 
   useEffect(() => {
     if (
@@ -281,7 +273,7 @@ export function TutorVoiceInput({
     setError(false);
     let renewed = false;
     try {
-      await audioRequest({ recordingId: receipt.id }, "DELETE");
+      await discardRecording({ id: receipt.id, signal: deadline() });
       renewed = !!(await audio.renewClientKey());
       if (renewed) {
         setReceipt(null);

@@ -246,6 +246,7 @@ export {
   tutorMutations,
   tutorQueries,
   type BranchTutorConversationInput,
+  type DiscardTutorRecordingInput,
   type SaveTutorResourceInput,
   type SendTutorMessageInput,
   type TutorConversation,
@@ -274,6 +275,7 @@ export {
   type TutorSource,
   type TutorUsage,
   type UpdateTutorPolicyInput,
+  type UploadTutorRecordingInput,
 } from "./tutor";
 export {
   SupportTicketStatus,

@@ -23,7 +23,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { transcribe } from "@/features/tutor/voice";
+import { useTranscribe } from "@/features/tutor/voice";
 import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
 import { randomUUID } from "@/lib/uuid";
@@ -91,6 +91,7 @@ export default function TutorChatScreen() {
   const [error, setError] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const recorder = useRecorder(120);
+  const transcribe = useTranscribe();
   const list = useRef<FlatList<TutorMessage>>(null);
   const prompt = usePrompt();
 

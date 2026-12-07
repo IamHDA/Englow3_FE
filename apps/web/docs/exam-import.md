@@ -76,7 +76,8 @@ The client accepts up to 500 selected files, 500 questions and 500 MiB total.
 XLSX is limited to 5 MiB and declared ZIP expansion to 20 MiB; encrypted/macro/
 external workbook packages and excessive archive entries are rejected. Each CSV
 is limited to 1 MiB and 2,000 data rows; serialized authoring JSON is bounded
-below the BFF's 2 MiB limit. XLSX parsing is dynamically imported on selection;
+below the 2 MiB the web app's `/api/backend` proxy accepts for the authoring
+endpoints (`ALLOWANCES` in `src/server/requestSize.ts`). XLSX parsing is dynamically imported on selection;
 its decompression worker is allowed by the explicit `worker-src 'self' blob:`
 policy. Excel formulas are not evaluated by this application.
 
@@ -85,14 +86,20 @@ Traversal and duplicate paths are refused. Only referenced media is uploaded;
 multiple references to one file share one completed upload. MP3/WAV supports
 up to 50 MiB per file; JPEG/PNG up to 10 MiB.
 
+The backend calls below are the `authoringMutations` of `@englow3/api`
+(`validateExam`, `save`, `startExamMediaUpload`, `completeExamMediaUpload`); the
+page reaches them through the `/api/backend` proxy.
+
 1. `POST /api/admin/exams/authoring/validate` checks metadata and content without
    creating a paper, writing rows or contacting storage.
 2. The existing authoring API creates an empty draft using the checked metadata.
 3. `POST /api/admin/exams/{id}/media/uploads` checks author ownership/editability
    and issues a size/type-bound presigned PUT for a temporary `incoming/` key.
-4. Browser bytes go directly to storage, avoiding Vercel's function body limit.
-   Storage CORS must permit the frontend origin to PUT with `Content-Type` and
-   read media. No session cookie or Bearer token is sent to the storage host.
+4. Browser bytes go directly to storage (`uploadExamMedia` in
+   `src/features/content/api/examMedia.ts`), avoiding Vercel's function body limit
+   and the proxy. Storage CORS must permit the frontend origin to PUT with
+   `Content-Type` and read media. No session cookie or Bearer token is sent to the
+   storage host.
 5. Completion copies the object to a different immutable key, checks the copy's
    metadata and bounded format header, and returns a preview URL/key. A late PUT
    cannot replace the validated copy. Incoming keys cannot be attached to a paper.
@@ -113,8 +120,9 @@ normal version conflict. Keep the page open to retain selected File handles.
 If the page is closed, the draft remains on the server and can be opened in the
 manual editor; the selected files/in-memory upload map do not survive a reload.
 
-Deploy BE before BFF/web, since validation and direct-media routes are new. The
-older multipart route stays available for existing clients. Regenerate the BFF
-OpenAPI types from an isolated local instance after backend contract changes.
+Deploy BE before web, since validation and direct-media routes are new. The
+older multipart route stays available for existing clients. After backend
+contract changes, regenerate `packages/api/src/generated/backend.ts` against a
+running backend (`pnpm --filter @englow3/api generate`) and commit it.
 Verify storage CORS and a real upload on the testing environment after release.
 There is no schema migration for this feature.
