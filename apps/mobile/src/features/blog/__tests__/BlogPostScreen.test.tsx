@@ -163,11 +163,23 @@ describe("reading a post", () => {
   });
 
   it("shows the copy the cache holds at once and reads the post again", async () => {
-    backend({ post: () => answer(200, post({ title: "Fresh title" })) });
+    // The fresh read is held until the cached copy has been seen: left to
+    // settle on its own, it can land first on a slow runner and replace it.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    backend({
+      post: async () => {
+        await held;
+        return answer(200, post({ title: "Fresh title" }));
+      },
+    });
     client.setQueryData(blogKeys.postDetail("p1"), post({ title: "Cached" }));
     await renderScreen();
 
     expect(screen.getByText("Cached")).toBeTruthy();
+    await act(async () => release());
     expect(await screen.findByText("Fresh title")).toBeTruthy();
   });
 
