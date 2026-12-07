@@ -45,6 +45,15 @@ export const LEARNER_TOUR: readonly TourStep[] = [
       "Open Dictation, choose a lesson, listen and type what you hear. Review the transcript and mistakes after submitting.",
   },
   {
+    target: "learner-exams",
+    titleVi: "Thi thử và xem kết quả",
+    titleEn: "Take practice tests",
+    bodyVi:
+      "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Với đề IELTS, bạn có thể luyện riêng từng phần Writing hoặc Speaking ngay trong trang đề. Kết quả được lưu để xem lại sau khi nộp.",
+    bodyEn:
+      "Choose Practice tests to select a published paper, review its structure and start. On an IELTS paper you can also practise a single Writing or Speaking part from the paper page. Results are saved after submission.",
+  },
+  {
     target: "learner-ai-tutor",
     titleVi: "Hỏi gia sư AI",
     titleEn: "Ask the AI tutor",
@@ -52,15 +61,6 @@ export const LEARNER_TOUR: readonly TourStep[] = [
       "Mở Gia sư AI để hỏi về tiếng Anh, luyện theo tình huống và xem lại lịch sử trao đổi.",
     bodyEn:
       "Open the AI tutor to ask English questions, practise scenarios and revisit your conversations.",
-  },
-  {
-    target: "learner-exams",
-    titleVi: "Thi thử và xem kết quả",
-    titleEn: "Take mock exams",
-    bodyVi:
-      "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Với đề IELTS, bạn có thể luyện riêng từng phần Writing hoặc Speaking ngay trong trang đề. Kết quả được lưu để xem lại sau khi nộp.",
-    bodyEn:
-      "Choose Practice tests to select a published paper, review its structure and start. On an IELTS paper you can also practise a single Writing or Speaking part from the paper page. Results are saved after submission.",
   },
   {
     target: "learner-profile",
@@ -85,16 +85,6 @@ export const STAFF_TOUR: readonly TourStep[] = [
       "My work opens an overview of your drafts and tasks that need attention.",
   },
   {
-    target: "admin-gradings",
-    placement: "right",
-    titleVi: "Chấm Writing / Speaking",
-    titleEn: "Grade Writing / Speaking",
-    bodyVi:
-      "Mở Chấm bài theo đề để nhận và chấm bài Writing/Speaking mà học viên nộp trong đề thi.",
-    bodyEn:
-      "Open Exam answer grading to pick up and grade the Writing and Speaking answers learners hand in with exam papers.",
-  },
-  {
     target: "admin-content",
     placement: "right",
     titleVi: "Soạn nội dung học",
@@ -114,6 +104,16 @@ export const STAFF_TOUR: readonly TourStep[] = [
     bodyEn:
       "Exams manages your papers, questions and review status. Revise returned drafts before submitting them again.",
   },
+  {
+    target: "admin-gradings",
+    placement: "right",
+    titleVi: "Chấm Writing / Speaking",
+    titleEn: "Grade Writing / Speaking",
+    bodyVi:
+      "Mở Chấm bài theo đề để nhận và chấm bài Writing/Speaking mà học viên nộp trong đề thi.",
+    bodyEn:
+      "Open Exam answer grading to pick up and grade the Writing and Speaking answers learners hand in with exam papers.",
+  },
 ];
 
 export const ADMIN_TOUR: readonly TourStep[] = [
@@ -124,16 +124,6 @@ export const ADMIN_TOUR: readonly TourStep[] = [
     titleEn: "Monitor the overview",
     bodyVi: "Nút Tổng quan mở số liệu hoạt động và các mục đang chờ xử lý.",
     bodyEn: "Overview opens activity metrics and items awaiting attention.",
-  },
-  {
-    target: "admin-gradings",
-    placement: "right",
-    titleVi: "Theo dõi hàng chờ chấm",
-    titleEn: "Monitor the grading queue",
-    bodyVi:
-      "Mở Chấm bài theo đề để theo dõi hàng chờ chấm Writing/Speaking và kiểm tra hoặc điều chỉnh kết quả.",
-    bodyEn:
-      "Open Exam answer grading to monitor the Writing and Speaking queue and inspect or correct results.",
   },
   {
     target: "admin-content",
@@ -154,5 +144,15 @@ export const ADMIN_TOUR: readonly TourStep[] = [
       "Mở Đề thi để quản lý cấu trúc, câu hỏi và quy trình phát hành đề, bao gồm đề xếp trình độ đầu vào.",
     bodyEn:
       "Open Exams to manage papers, questions and publishing, including placement tests.",
+  },
+  {
+    target: "admin-gradings",
+    placement: "right",
+    titleVi: "Theo dõi hàng chờ chấm",
+    titleEn: "Monitor the grading queue",
+    bodyVi:
+      "Mở Chấm bài theo đề để theo dõi hàng chờ chấm Writing/Speaking và kiểm tra hoặc điều chỉnh kết quả.",
+    bodyEn:
+      "Open Exam answer grading to monitor the Writing and Speaking queue and inspect or correct results.",
   },
 ];
