@@ -1,20 +1,24 @@
-import type {
-  DictationLessonFieldsFragment,
-  DictationSentenceFieldsFragment,
-  SubmitDictationMutation,
-  DictationMistakesQuery,
-} from "@/lib/graphql/generated/documents";
+import type { components } from "@englow3/api";
+
+type Schemas = components["schemas"];
 
 /**
- * Bài và câu như BFF trả về, lấy thẳng hình dạng codegen sinh. Câu mang cả
- * transcript để màn luyện tập chấm ngay trên trình duyệt; điểm được lưu vẫn là
- * điểm server chấm lại.
+ * Bài và câu như backend trả về, lấy thẳng hình dạng `@englow3/api` sinh từ
+ * OpenAPI. Câu mang cả transcript để màn luyện tập chấm ngay trên trình duyệt;
+ * điểm được lưu vẫn là điểm server chấm lại.
  */
-export type DictationLesson = DictationLessonFieldsFragment;
-export type DictationSentence = DictationSentenceFieldsFragment;
+export type DictationLesson =
+  Schemas["com.englow3.dictation.dto.response.DictationLessonResponse"];
+export type DictationSentence =
+  Schemas["com.englow3.dictation.dto.response.DictationSentenceResponse"];
 
 /** Kết quả server chấm cho một lần nộp (màn ôn câu sai vẫn chấm theo đường này). */
-export type DictationSubmission = SubmitDictationMutation["submitDictation"];
+export type DictationSubmission =
+  Schemas["com.englow3.dictation.dto.response.DictationSubmissionResponse"];
+
+/** Số liệu thống kê như backend trả về, trước khi `toStatsData` định dạng. */
+export type DictationStats =
+  Schemas["com.englow3.dictation.dto.response.DictationStatsResponse"];
 
 export type DictationLevel =
   | "Beginner"
@@ -70,11 +74,11 @@ export interface DictationProgressiveFeedback {
  * Một câu người học hay sai, kèm đủ thứ để luyện lại.
  *
  * Trước đây là interface tự viết kèm bốn mục bịa, mỗi mục có một đoạn giải
- * thích ngữ pháp viết tay. Giờ lấy từ codegen, và trường `explanation` đã biến
+ * thích ngữ pháp viết tay. Giờ lấy từ OpenAPI, và trường `explanation` đã biến
  * mất vì không có gì sinh ra nó.
  */
 export type MistakeSentence =
-  DictationMistakesQuery["dictationMistakes"][number];
+  Schemas["com.englow3.dictation.dto.response.MistakeSentenceResponse"];
 
 export interface SessionMetrics {
   replays: number;

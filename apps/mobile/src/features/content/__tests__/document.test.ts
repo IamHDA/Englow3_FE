@@ -17,7 +17,6 @@ import {
   normalizeExam,
   withSubmissionWindowDefault,
 } from "../exam";
-import { parseReport } from "../importApi";
 import type { ExamSection } from "../types";
 
 describe("authoring documents", () => {
@@ -215,25 +214,5 @@ describe("exam tree", () => {
     const back = changeQuestionType(gap, "SINGLE_CHOICE");
     expect(back.options).toHaveLength(2);
     expect(back.acceptedAnswers).toEqual([]);
-  });
-});
-
-describe("import reports", () => {
-  it("accepts the backend's report", () => {
-    expect(
-      parseReport(
-        JSON.stringify({
-          committed: false,
-          acceptedCount: 3,
-          rejectedCount: 1,
-          rejections: [{ index: 4, lemma: "run", reason: "No sense" }],
-        }),
-      ).acceptedCount,
-    ).toBe(3);
-  });
-
-  it("refuses anything that is not one", () => {
-    expect(() => parseReport("not json")).toThrow(/không hợp lệ/);
-    expect(() => parseReport(JSON.stringify({ committed: true }))).toThrow();
   });
 });

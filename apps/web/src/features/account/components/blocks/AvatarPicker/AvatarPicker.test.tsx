@@ -1,7 +1,9 @@
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 
@@ -11,18 +13,17 @@ const state = vi.hoisted(() => ({
   onClose: vi.fn(),
 }));
 
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useAvatarPresetsQuery: () => ({
-    loading: false,
-    error: undefined,
-    data: {
-      avatarPresets: [
+vi.mock("@/lib/api/client", () => ({
+  api: {
+    GET: async () => ({
+      data: [
         { id: "fox", url: "/avatars/fox.svg" },
         { id: "owl", url: "/avatars/owl.svg" },
       ],
-    },
-  }),
-  useChooseAvatarMutation: () => [state.choose, { loading: false }],
+      response: new Response(null, { status: 200 }),
+    }),
+    PUT: (...args: unknown[]) => state.choose(...args),
+  },
 }));
 vi.mock("../../../hooks/useAccountProfile", () => ({
   useAccountProfile: () => ({ refresh: state.refresh }),
@@ -30,25 +31,39 @@ vi.mock("../../../hooks/useAccountProfile", () => ({
 
 import { AvatarPicker } from "./index";
 
+let client = createQueryClient();
 beforeEach(() => {
+  client = createQueryClient();
   localStorage.setItem("englow3_lang", "vi");
-  state.choose.mockReset().mockResolvedValue({ data: {} });
+  state.choose.mockReset().mockResolvedValue({
+    data: { id: "u1" },
+    response: new Response(null, { status: 200 }),
+  });
   state.refresh.mockReset().mockResolvedValue(undefined);
   state.onClose.mockReset();
 });
 
-function renderPicker(currentUrl: string | null) {
-  return render(
-    <MantineProvider env="test">
-      <LanguageProvider>
-        <AvatarPicker opened onClose={state.onClose} currentUrl={currentUrl} />
-      </LanguageProvider>
-    </MantineProvider>,
+afterEach(() => client.clear());
+
+async function renderPicker(currentUrl: string | null) {
+  render(
+    <QueryClientProvider client={client}>
+      <MantineProvider env="test">
+        <LanguageProvider>
+          <AvatarPicker
+            opened
+            onClose={state.onClose}
+            currentUrl={currentUrl}
+          />
+        </LanguageProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
   );
+  await screen.findByRole("radio", { name: "fox" });
 }
 
-it("marks the picture the profile already wears", () => {
-  renderPicker("/avatars/owl.svg");
+it("marks the picture the profile already wears", async () => {
+  await renderPicker("/avatars/owl.svg");
 
   expect(screen.getByRole("radio", { name: "owl" })).toHaveAttribute(
     "aria-checked",
@@ -59,20 +74,25 @@ it("marks the picture the profile already wears", () => {
 
 it("saves the chosen preset, reloads the profile and closes", async () => {
   const user = userEvent.setup();
-  renderPicker(null);
+  await renderPicker(null);
 
   await user.click(screen.getByRole("radio", { name: "fox" }));
   await user.click(screen.getByRole("button", { name: "Lưu ảnh" }));
 
   await waitFor(() => expect(state.onClose).toHaveBeenCalled());
-  expect(state.choose).toHaveBeenCalledWith({ variables: { preset: "fox" } });
+  expect(state.choose).toHaveBeenCalledWith("/api/user/me/profile/avatar", {
+    body: { preset: "fox" },
+  });
   expect(state.refresh).toHaveBeenCalled();
 });
 
 it("stays open and says so when saving fails", async () => {
-  state.choose.mockRejectedValue(new Error("down"));
+  state.choose.mockResolvedValue({
+    error: {},
+    response: new Response(null, { status: 503 }),
+  });
   const user = userEvent.setup();
-  renderPicker(null);
+  await renderPicker(null);
 
   await user.click(screen.getByRole("radio", { name: "fox" }));
   await user.click(screen.getByRole("button", { name: "Lưu ảnh" }));

@@ -18,7 +18,7 @@ import { Flag } from "lucide-react";
 import type { ExamPaper } from "../../../types";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import classes from "./QuestionCard.module.css";
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
+import { ExamQuestionType } from "@englow3/api";
 import {
   MAX_ESSAY_LENGTH,
   MAX_TEXT_ANSWER_LENGTH,

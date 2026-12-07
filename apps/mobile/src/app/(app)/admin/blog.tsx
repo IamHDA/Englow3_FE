@@ -1,16 +1,18 @@
+import {
+  BlogModerationAction,
+  BlogQueueSort,
+  BlogTargetType,
+  blogMutations,
+  blogQueries,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 
 import { formatDateTime } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  BlogModerationAction,
-  BlogQueueSort,
-  BlogTargetType,
-  useAdminBlogQueueQuery,
-  useAdminModerateBlogMutation,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -51,11 +53,10 @@ export default function AdminBlogQueueScreen() {
   const [type, setType] = useState<BlogTargetType | null>(null);
   const [sort, setSort] = useState<BlogQueueSort>(BlogQueueSort.MOST_REPORTED);
   const [page, setPage] = useState(0);
-  const queue = useAdminBlogQueueQuery({
-    variables: { type, sort, page, size: 15 },
-    fetchPolicy: "cache-and-network",
-  });
-  const [moderate] = useAdminModerateBlogMutation();
+  const queue = useQuery(
+    blogQueries.adminQueue(api, { type, sort, page, size: 15 }),
+  );
+  const moderate = useMutation(blogMutations.moderate(api));
   const [error, setError] = useState<string | null>(null);
   const prompt = usePrompt();
 
@@ -74,7 +75,7 @@ export default function AdminBlogQueueScreen() {
     });
     if (!reason) return;
     try {
-      await moderate({ variables: { type: targetType, id, action, reason } });
+      await moderate.mutateAsync({ type: targetType, id, action, reason });
       void queue.refetch();
     } catch (failure) {
       setError(errorMessage(failure));
@@ -83,7 +84,7 @@ export default function AdminBlogQueueScreen() {
 
   return (
     <Screen
-      refreshing={queue.loading && Boolean(queue.data)}
+      refreshing={queue.isFetching && Boolean(queue.data)}
       onRefresh={() => void queue.refetch()}
     >
       {prompt.element}
@@ -117,9 +118,9 @@ export default function AdminBlogQueueScreen() {
         />
       </ChipRow>
       <QueryView
-        loading={queue.loading}
+        loading={queue.isFetching}
         error={queue.error}
-        data={queue.data?.adminBlogQueue}
+        data={queue.data}
         onRetry={() => void queue.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={

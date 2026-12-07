@@ -15,11 +15,7 @@ import { OnboardingChoiceTile } from "../../parts/OnboardingChoiceTile";
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 import { OnboardingStepFooter } from "../../parts/OnboardingStepFooter";
 
-import { OnboardingStep } from "@/lib/graphql/generated";
-import type { LearningPurposesQuery } from "@/lib/graphql/generated/hooks";
-
-/** Một mục đích học như BFF trả về - lấy thẳng hình dạng codegen sinh. */
-type LearningPurpose = LearningPurposesQuery["learningPurposes"][number];
+import type { LearningPurpose } from "@englow3/api";
 
 type LearningPurposeStepProps = {
   purposes: LearningPurpose[];
@@ -55,7 +51,7 @@ export function LearningPurposeStep({
 
   return (
     <OnboardingStepShell
-      step={OnboardingStep.LEARNING_PURPOSES}
+      step={"LEARNING_PURPOSES"}
       title={copy.title}
       subtitle={copy.subtitle}
       footer={

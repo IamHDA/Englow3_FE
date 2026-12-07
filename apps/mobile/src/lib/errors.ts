@@ -1,38 +1,28 @@
-import { CombinedGraphQLErrors } from "@apollo/client";
+import { ApiError, UNKNOWN_ERROR_CODE, type ApiErrorKind } from "@englow3/api";
 
 /**
- * Reading errors the BFF returns. Mirrors apps/web/src/shared/network/loadError.ts:
- * the BFF puts its own code in `extensions.code` and forwards the backend's in
- * `extensions.backendCode`.
+ * Reading what went wrong with a call through `@englow3/api`. Mirrors
+ * apps/web/src/shared/network/loadError.ts: an `ApiError` has the kind its HTTP
+ * status says (`errorCodeOf`) and the backend's own code (`backendCodeOf`).
  */
-function extensionsOf(error: unknown) {
-  return CombinedGraphQLErrors.is(error)
-    ? error.errors.map((item) => item.extensions ?? {})
-    : [];
-}
-
 export type LoadErrorKind = "not-found" | "unavailable";
 
-const NOT_FOUND_CODES = new Set(["NOT_FOUND", "BAD_USER_INPUT"]);
+const NOT_FOUND_KINDS = new Set<ApiErrorKind>(["NOT_FOUND", "BAD_USER_INPUT"]);
 
 export function loadErrorKind(error: unknown): LoadErrorKind {
-  return extensionsOf(error).some(
-    (extensions) =>
-      typeof extensions.code === "string" &&
-      NOT_FOUND_CODES.has(extensions.code),
-  )
+  return error instanceof ApiError && NOT_FOUND_KINDS.has(error.kind)
     ? "not-found"
     : "unavailable";
 }
 
 export function backendCodeOf(error: unknown): string | null {
-  const code = extensionsOf(error)[0]?.backendCode;
-  return typeof code === "string" ? code : null;
+  return error instanceof ApiError && error.code !== UNKNOWN_ERROR_CODE
+    ? error.code
+    : null;
 }
 
-export function errorCodeOf(error: unknown): string | null {
-  const code = extensionsOf(error)[0]?.code;
-  return typeof code === "string" ? code : null;
+export function errorCodeOf(error: unknown): ApiErrorKind | null {
+  return error instanceof ApiError ? error.kind : null;
 }
 
 /**

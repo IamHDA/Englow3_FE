@@ -12,7 +12,6 @@ import {
   formatDate,
 } from "@/features/shared/labels";
 import { env } from "@/lib/env";
-import { OnboardingStep } from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -79,7 +78,7 @@ export default function ProfileScreen() {
           />
         }
       >
-        {me.onboardingStep !== OnboardingStep.COMPLETED ? (
+        {me.onboardingStep !== "COMPLETED" ? (
           <AppText tone="muted">Bạn chưa hoàn tất thiết lập lộ trình.</AppText>
         ) : goals ? (
           <Card>

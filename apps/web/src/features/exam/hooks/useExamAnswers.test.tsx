@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
+import { ExamQuestionType } from "@englow3/api";
 import { useExamAnswers } from "./useExamAnswers";
 
 const questionById = new Map([

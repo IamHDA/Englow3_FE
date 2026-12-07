@@ -1,9 +1,11 @@
+import { accountMutations, ApiError } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 
-import { AccountApiError, eraseAccount } from "@/features/account/accountApi";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Button,
@@ -19,25 +21,23 @@ export default function DeleteAccountScreen() {
   const { me, signOut } = useAuth();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const eraseAccount = useMutation(accountMutations.erase(api));
+  const pending = eraseAccount.isPending;
   const matches =
     Boolean(me) && email.trim().toLowerCase() === me?.email.toLowerCase();
 
   async function erase() {
-    setPending(true);
     setError(null);
     try {
-      await eraseAccount(email.trim());
+      await eraseAccount.mutateAsync({ confirmEmail: email.trim() });
       await signOut();
     } catch (failure) {
       setError(
-        failure instanceof AccountApiError &&
+        failure instanceof ApiError &&
           failure.code === "ACCOUNT_CONFIRMATION_MISMATCH"
           ? "Email xác nhận không khớp."
           : "Chưa xoá được tài khoản. Hãy thử lại sau.",
       );
-    } finally {
-      setPending(false);
     }
   }
 

@@ -1,14 +1,11 @@
+import { tutorMutations, tutorQueries, type TutorReport } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { formatDateTime } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  useReviewTutorReportMutation,
-  useTutorReportsQuery,
-  useTutorStaffMembersQuery,
-  type TutorReportsQuery,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -31,7 +28,7 @@ import {
   TUTOR_STATUS_LABELS,
 } from "./labels";
 
-type Report = TutorReportsQuery["tutorReports"]["items"][number];
+type Report = TutorReport;
 
 /**
  * Reported tutor answers. Staff see the reports assigned to them and propose
@@ -42,10 +39,7 @@ export function TutorReportsPanel({ admin }: { admin: boolean }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
-  const reports = useTutorReportsQuery({
-    variables: { status, page },
-    fetchPolicy: "cache-and-network",
-  });
+  const reports = useQuery(tutorQueries.reports(api, { status, page }));
 
   return (
     <View>
@@ -71,9 +65,9 @@ export function TutorReportsPanel({ admin }: { admin: boolean }) {
         ))}
       </ChipRow>
       <QueryView
-        loading={reports.loading}
+        loading={reports.isFetching}
         error={reports.error}
-        data={reports.data?.tutorReports}
+        data={reports.data}
         onRetry={() => void reports.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={
@@ -154,17 +148,15 @@ function ReportReview({
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const [review, state] = useReviewTutorReportMutation();
-  const staff = useTutorStaffMembersQuery({
-    skip: !admin,
-    fetchPolicy: "cache-and-network",
-  });
+  const { mutateAsync: review, isPending: busy } = useMutation(
+    tutorMutations.reviewReport(api),
+  );
+  const staff = useQuery({ ...tutorQueries.staff(api), enabled: admin });
   const [assignee, setAssignee] = useState(report.assignedTo ?? null);
   const [note, setNote] = useState(report.reviewerNote ?? "");
   const [correction, setCorrection] = useState(report.correction ?? "");
   const [error, setError] = useState<string | null>(null);
   const closed = ["RESOLVED", "DISMISSED"].includes(report.status);
-  const busy = state.loading;
 
   async function act(input: {
     action: string;
@@ -175,7 +167,7 @@ function ReportReview({
     if (busy) return;
     setError(null);
     try {
-      await review({ variables: { id: report.id, input } });
+      await review({ id: report.id, ...input });
       onChanged();
     } catch (failure) {
       setError(
@@ -220,7 +212,7 @@ function ReportReview({
                 <Notice message="Chưa tải được danh sách người phụ trách." />
               ) : null}
               <ChipRow>
-                {(staff.data?.tutorStaffMembers ?? []).map((user) => (
+                {(staff.data ?? []).map((user) => (
                   <Chip
                     key={user.id}
                     label={user.displayName}

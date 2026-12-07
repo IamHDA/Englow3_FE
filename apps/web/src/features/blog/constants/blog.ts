@@ -1,4 +1,4 @@
-import { BlogTargetType } from "@/lib/graphql/generated";
+import { BlogTargetType } from "@englow3/api";
 
 /* ---- Limits: what the backend takes (matches backend) -------------------- */
 // The backend decides - these only say so while the person types, before a save
@@ -126,18 +126,3 @@ export const POST_FIELD_BY_CODE: Readonly<
   [BACKEND_CODES.imageNotUploaded]: "body",
   [BACKEND_CODES.imageInvalid]: "body",
 };
-
-/**
- * Names of the queries a write changes the answer of, refreshed after it. They
- * are the operation names in graphql/*.graphql (and the wall's, which lists
- * posts too).
- */
-export const POST_QUERY_NAMES: ReadonlySet<string> = new Set([
-  "BlogPosts",
-  "BlogPost",
-  "UserWall",
-]);
-export const ADMIN_QUERY_NAMES: ReadonlySet<string> = new Set([
-  "AdminBlogQueue",
-  "AdminBlogTarget",
-]);

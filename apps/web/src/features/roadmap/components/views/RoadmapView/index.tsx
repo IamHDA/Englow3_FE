@@ -14,26 +14,13 @@ import {
 } from "@mantine/core";
 import { Check, Flag, Lock } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { roadmapMutations, roadmapQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useAccountProfile } from "@/features/account";
 import { useOnboarding } from "@/features/onboarding";
 
-import {
-  MilestoneKind,
-  MilestoneStatus,
-  RoadmapGoalType,
-  RoadmapSchedule,
-  RoadmapStageStatus,
-  RoadmapStatus,
-} from "@/lib/graphql/generated/schemaTypes";
-import type { RoadmapFieldsFragment } from "@/lib/graphql/generated";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useAbandonRoadmapMutation,
-  useCreateRoadmapMutation,
-  useLearnerRoadmapQuery,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { LEVEL_CHECK_START_HREF } from "@/shared/constants/levelCheck";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -45,12 +32,19 @@ import {
   GENERIC_ROADMAP_ERROR,
   ROADMAP_ERROR_MESSAGES,
 } from "../../../constants/roadmap";
+import type { Roadmap, RoadmapStage } from "../../../types";
 import { RoadmapItemLink } from "../../blocks/RoadmapItemLink";
 
-type Stage = RoadmapFieldsFragment["stages"][number];
+type Stage = RoadmapStage;
 
 /** How often to look again while the AI is planning. */
 const POLL_MS = 5000;
+
+function isWaiting(roadmap: Roadmap | null | undefined) {
+  return (
+    roadmap != null && (roadmap.status === "GENERATING" || roadmap.adjusting)
+  );
+}
 
 function formatDate(value: string | null | undefined, isVi: boolean) {
   if (!value) return "";
@@ -83,23 +77,27 @@ export function RoadmapView() {
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data, loading, error, refetch, startPolling, stopPolling } =
-    useLearnerRoadmapQuery({
-      fetchPolicy: "cache-and-network",
-      skipPollAttempt: () => document.hidden,
-    });
-  const [createRoadmap, createState] = useCreateRoadmapMutation();
-  const [abandonRoadmap, abandonState] = useAbandonRoadmapMutation();
+  // Looks again every few seconds while the AI is planning, and not at all
+  // while the tab is hidden.
+  const {
+    data,
+    isLoading: loading,
+    error,
+    refetch,
+  } = useQuery({
+    ...roadmapQueries.current(api),
+    refetchInterval: (query) => (isWaiting(query.state.data) ? POLL_MS : false),
+    refetchIntervalInBackground: false,
+  });
+  const { mutateAsync: createRoadmap, isPending: creating } = useMutation(
+    roadmapMutations.create(api),
+  );
+  const { mutateAsync: abandonRoadmap, isPending: abandoning } = useMutation(
+    roadmapMutations.abandon(api),
+  );
 
-  const roadmap = data?.roadmap ?? null;
-  const waiting =
-    roadmap != null &&
-    (roadmap.status === RoadmapStatus.GENERATING || roadmap.adjusting);
-  useEffect(() => {
-    if (waiting) startPolling(POLL_MS);
-    else stopPolling();
-    return () => stopPolling();
-  }, [waiting, startPolling, stopPolling]);
+  // `undefined` is "not answered yet"; `null` is "answered: no roadmap".
+  const roadmap = data ?? null;
 
   function explain(failure: unknown) {
     const code = backendCodeOf(failure);
@@ -112,7 +110,7 @@ export function RoadmapView() {
     setErrorMessage(null);
     try {
       await createRoadmap();
-      await refetch();
+      await refetch({ throwOnError: true });
     } catch (failure) {
       explain(failure);
     }
@@ -132,7 +130,7 @@ export function RoadmapView() {
     setErrorMessage(null);
     try {
       await abandonRoadmap();
-      await refetch();
+      await refetch({ throwOnError: true });
     } catch (failure) {
       explain(failure);
     }
@@ -142,11 +140,11 @@ export function RoadmapView() {
     <PageHeader
       title={tr("Lộ trình học", "Learning roadmap")}
       actions={
-        roadmap?.status === RoadmapStatus.ACTIVE && (
+        roadmap?.status === "ACTIVE" && (
           <Button
             variant="subtle"
             color="gray"
-            loading={abandonState.loading}
+            loading={abandoning}
             onClick={() => void handleAbandon()}
           >
             {tr("Tắt lộ trình", "Turn off")}
@@ -156,7 +154,7 @@ export function RoadmapView() {
     />
   );
 
-  if (loading && !data) {
+  if (loading) {
     return (
       <Page>
         {header}
@@ -167,17 +165,13 @@ export function RoadmapView() {
     );
   }
 
-  if (error && !data) {
+  if (error && data === undefined) {
     return (
       <Page>
         {header}
         <Alert color="warn" radius="lg">
           {tr("Không tải được lộ trình.", "Could not load your roadmap.")}
-          <Button
-            variant="light"
-            ml="sm"
-            onClick={() => void refetch().catch(() => {})}
-          >
+          <Button variant="light" ml="sm" onClick={() => void refetch()}>
             {tr("Thử lại", "Retry")}
           </Button>
         </Alert>
@@ -193,11 +187,11 @@ export function RoadmapView() {
 
   if (
     roadmap == null ||
-    roadmap.status === RoadmapStatus.ABANDONED ||
-    roadmap.status === RoadmapStatus.SUPERSEDED ||
-    roadmap.status === RoadmapStatus.FAILED
+    roadmap.status === "ABANDONED" ||
+    roadmap.status === "SUPERSEDED" ||
+    roadmap.status === "FAILED"
   ) {
-    const failed = roadmap?.status === RoadmapStatus.FAILED;
+    const failed = roadmap?.status === "FAILED";
     return (
       <Page>
         {header}
@@ -226,7 +220,7 @@ export function RoadmapView() {
             {!noHigherGoal && (
               <Button
                 color="orange"
-                loading={createState.loading}
+                loading={creating}
                 onClick={() =>
                   needsGoal ? onboarding.open() : void handleCreate()
                 }
@@ -255,7 +249,7 @@ export function RoadmapView() {
     );
   }
 
-  if (roadmap.status === RoadmapStatus.GENERATING) {
+  if (roadmap.status === "GENERATING") {
     return (
       <Page>
         {header}
@@ -283,12 +277,10 @@ export function RoadmapView() {
   }
 
   const goal =
-    roadmap.goalType === RoadmapGoalType.CERTIFICATE
+    roadmap.goalType === "CERTIFICATE"
       ? `${roadmap.targetCertificate} ${roadmap.targetScore}`
       : `${tr("Trình độ", "Level")} ${roadmap.targetLevel}`;
-  const current = roadmap.stages.find(
-    (stage) => stage.status === RoadmapStageStatus.CURRENT,
-  );
+  const current = roadmap.stages.find((stage) => stage.status === "CURRENT");
 
   return (
     <Page>
@@ -312,11 +304,11 @@ export function RoadmapView() {
               </Text>
             </Stack>
             <Group gap="xs">
-              {roadmap.status === RoadmapStatus.COMPLETED ? (
+              {roadmap.status === "COMPLETED" ? (
                 <Badge color="teal" size="lg">
                   {tr("Đã hoàn thành", "Completed")}
                 </Badge>
-              ) : roadmap.schedule === RoadmapSchedule.BEHIND ? (
+              ) : roadmap.schedule === "BEHIND" ? (
                 <Badge color="yellow" size="lg">
                   {tr("Chậm hơn kế hoạch", "Behind schedule")}
                 </Badge>
@@ -386,8 +378,8 @@ type StageCardProps = {
 function StageCard({ stage, isCurrent }: StageCardProps) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const passed = stage.status === RoadmapStageStatus.PASSED;
-  const locked = stage.status === RoadmapStageStatus.LOCKED;
+  const passed = stage.status === "PASSED";
+  const locked = stage.status === "LOCKED";
   const milestone = stage.milestone;
   const firstUndone = stage.items.find((item) => !item.done);
 
@@ -480,7 +472,7 @@ function StageCard({ stage, isCurrent }: StageCardProps) {
                 <Flag size={16} aria-hidden="true" />
                 <Stack gap={0}>
                   <Text size="sm" fw={600}>
-                    {milestone.kind === MilestoneKind.CERTIFICATE_MOCK
+                    {milestone.kind === "CERTIFICATE_MOCK"
                       ? tr(
                           `Thi thử đạt ${milestone.requiredScore}`,
                           `Mock test: reach ${milestone.requiredScore}`,
@@ -490,11 +482,11 @@ function StageCard({ stage, isCurrent }: StageCardProps) {
                           `Level test: reach ${milestone.requiredLevel}`,
                         )}
                   </Text>
-                  {milestone.status !== MilestoneStatus.PENDING && (
+                  {milestone.status !== "PENDING" && (
                     <Text size="xs" c="dimmed">
                       {tr("Lần gần nhất", "Last result")}:{" "}
                       {milestone.resultScore ?? milestone.resultLevel}
-                      {milestone.status === MilestoneStatus.FAILED
+                      {milestone.status === "FAILED"
                         ? ` · ${tr("chưa đạt", "not yet")}`
                         : ` · ${tr("đạt", "passed")}`}
                     </Text>
@@ -510,9 +502,8 @@ function StageCard({ stage, isCurrent }: StageCardProps) {
                 </Stack>
               </Group>
               {isCurrent &&
-                milestone.status !== MilestoneStatus.PASSED &&
-                (milestone.kind === MilestoneKind.CERTIFICATE_MOCK &&
-                milestone.examId ? (
+                milestone.status !== "PASSED" &&
+                (milestone.kind === "CERTIFICATE_MOCK" && milestone.examId ? (
                   <Button
                     component={Link}
                     href={`/exams/${milestone.examId}`}
@@ -521,7 +512,7 @@ function StageCard({ stage, isCurrent }: StageCardProps) {
                   >
                     {tr("Làm đề thi thử", "Take the mock test")}
                   </Button>
-                ) : milestone.kind === MilestoneKind.LEVEL_CHECK ? (
+                ) : milestone.kind === "LEVEL_CHECK" ? (
                   <Button
                     component={Link}
                     href={LEVEL_CHECK_START_HREF}

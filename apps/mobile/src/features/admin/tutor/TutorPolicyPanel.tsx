@@ -1,12 +1,10 @@
+import { tutorMutations, tutorQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Switch, View } from "react-native";
 
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  useTutorOperationsQuery,
-  useTutorPolicyQuery,
-  useUpdateTutorPolicyMutation,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -32,14 +30,18 @@ type Draft = { accepting: boolean; allowedModes: string[]; version: number };
 
 /** Whether the tutor takes new questions and in which modes. Administrators only. */
 export function TutorPolicyPanel() {
-  const query = useTutorPolicyQuery({ fetchPolicy: "network-only" });
-  const [save, mutation] = useUpdateTutorPolicyMutation();
+  // Read from the network every time, and dropped when the panel is left: an
+  // administrator who saves against a stale version is refused.
+  const query = useQuery({ ...tutorQueries.policy(api), gcTime: 0 });
+  const { mutateAsync: save, isPending: saving } = useMutation(
+    tutorMutations.updatePolicy(api),
+  );
   const [edit, setEdit] = useState<Draft | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const guard = useRef(false);
-  const policy = query.data?.tutorPolicy;
+  const policy = query.data;
   const value = edit ?? policy;
 
   async function submit() {
@@ -48,11 +50,11 @@ export function TutorPolicyPanel() {
     setError(null);
     setSaved(false);
     try {
-      await save({ variables: { input: { ...edit, reason: reason.trim() } } });
+      await save({ ...edit, reason: reason.trim() });
       setEdit(null);
       setReason("");
       setSaved(true);
-      await query.refetch();
+      await query.refetch({ throwOnError: true });
     } catch (failure) {
       setError(
         errorMessage(failure, TUTOR_ADMIN_ERRORS) + " Bản nháp vẫn được giữ.",
@@ -81,11 +83,11 @@ export function TutorPolicyPanel() {
           title="Tải cấu hình"
           size="sm"
           variant="ghost"
-          loading={query.loading}
-          disabled={mutation.loading}
+          loading={query.isFetching}
+          disabled={saving}
           onPress={() =>
             void query
-              .refetch()
+              .refetch({ throwOnError: true })
               .then(() => {
                 setEdit(null);
                 setError(null);
@@ -115,7 +117,7 @@ export function TutorPolicyPanel() {
             </AppText>
             <Switch
               value={value.accepting}
-              disabled={mutation.loading}
+              disabled={saving}
               onValueChange={(accepting) => change({ accepting })}
               trackColor={{ true: colors.primary }}
               accessibilityLabel="Tiếp nhận câu hỏi và phiên âm mới"
@@ -165,12 +167,12 @@ export function TutorPolicyPanel() {
             onChangeText={setReason}
             maxLength={500}
             multiline
-            editable={!mutation.loading}
+            editable={!saving}
             style={{ minHeight: 70 }}
           />
           <Button
             title="Lưu điều khiển Tutor"
-            loading={mutation.loading}
+            loading={saving}
             disabled={
               !edit ||
               reason.trim().length < 5 ||
@@ -190,10 +192,8 @@ function seconds(ms?: number | null) {
 
 /** The shared AI queue (tutor, writing and speaking): counts and today's latency. */
 export function TutorOperationsPanel() {
-  const operations = useTutorOperationsQuery({
-    fetchPolicy: "cache-and-network",
-  });
-  const data = operations.data?.tutorOperations;
+  const operations = useQuery(tutorQueries.operations(api));
+  const data = operations.data;
   const metrics = data?.metrics;
 
   return (
@@ -204,8 +204,8 @@ export function TutorOperationsPanel() {
           title="Cập nhật"
           size="sm"
           variant="ghost"
-          loading={operations.loading}
-          onPress={() => void operations.refetch().catch(() => undefined)}
+          loading={operations.isFetching}
+          onPress={() => void operations.refetch()}
         />
       </Row>
       {operations.error && !data ? (

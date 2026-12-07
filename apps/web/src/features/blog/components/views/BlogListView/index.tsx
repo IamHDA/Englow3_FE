@@ -1,19 +1,16 @@
 "use client";
 
+import { blogKeys, blogQueries } from "@englow3/api";
 import { Box, Button, Flex, Group, Paper, Stack, Text } from "@mantine/core";
 import { useIntersection } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FileText, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { useAuth, isBackOfficeRole } from "@/features/auth";
-import {
-  useBlogRecommendationsQuery,
-  useBlogPostsQuery,
-  useBlogSavedCountQuery,
-  useBlogTagCatalogueQuery,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -50,7 +47,7 @@ import classes from "./BlogListView.module.css";
  * card the viewer just bookmarked stays where it is, bookmark filled, rather
  * than vanishing under their finger. It is gone on the next visit.
  */
-const SAVE_REFETCH = ["BlogSavedCount"];
+const SAVE_REFETCH = [blogKeys.savedCount()] as const;
 
 /**
  * /blog: a grey panel at the top with the search, the saved posts and the
@@ -81,10 +78,21 @@ export function BlogListView({ initial }: { initial: BlogListFilters }) {
     !isBackOfficeRole(session?.role),
   );
 
-  const catalogue = useBlogTagCatalogueQuery({ fetchPolicy: "cache-first" });
+  // The words change only with a release: asked once, then kept.
+  const catalogue = useQuery({
+    ...blogQueries.tagCatalogue(api),
+    staleTime: Infinity,
+  });
   const filteredBy = filters.q.trim();
-  const { data, previousData, loading, error, refetch } = useBlogPostsQuery({
-    variables: {
+  // Another page or filter is a new query: until it answers, the posts that
+  // were on screen are what is shown.
+  const {
+    data: posts,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery({
+    ...blogQueries.postList(api, {
       q: filteredBy.length >= MIN_SEARCH_TERM_LENGTH ? filteredBy : null,
       skill: filters.skill,
       level: filters.level,
@@ -92,17 +100,13 @@ export function BlogListView({ initial }: { initial: BlogListFilters }) {
       sort: filters.sort,
       page: filters.page - 1,
       size: POSTS_PAGE_SIZE,
-    },
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
+    }),
+    placeholderData: keepPreviousData,
   });
-  const recommendations = useBlogRecommendationsQuery({
-    variables: { limit: RECOMMENDED_POSTS },
-    fetchPolicy: "cache-and-network",
-  });
-  const savedCount = useBlogSavedCountQuery({
-    fetchPolicy: "cache-and-network",
-  });
+  const recommendations = useQuery(
+    blogQueries.recommendations(api, { limit: RECOMMENDED_POSTS }),
+  );
+  const savedCount = useQuery(blogQueries.savedCount(api));
   const save = useBlogSave({
     refetch: SAVE_REFETCH,
     onError: (failure) =>
@@ -119,10 +123,9 @@ export function BlogListView({ initial }: { initial: BlogListFilters }) {
     useIntersection<HTMLDivElement>();
   const toolbarInView = toolbarEntry?.isIntersecting ?? true;
 
-  const posts = (data ?? previousData)?.blogPosts;
-  const retry = () => void refetch().catch(() => undefined);
-  const words = catalogue.data?.blogTagCatalogue;
-  const savedTotal = savedCount.data?.savedBlogPosts.totalItems;
+  const retry = () => void refetch();
+  const words = catalogue.data;
+  const savedTotal = savedCount.data;
 
   const clearAll = () => {
     clear();
@@ -240,7 +243,7 @@ export function BlogListView({ initial }: { initial: BlogListFilters }) {
   if (recommendations.data) {
     recommended = (
       <RecommendedPosts
-        recommendations={recommendations.data.blogRecommendations}
+        recommendations={recommendations.data}
         savingId={save.pendingId}
         onToggleSave={(post) => void save.toggle(post)}
       />
@@ -252,7 +255,7 @@ export function BlogListView({ initial }: { initial: BlogListFilters }) {
         <Button
           variant="subtle"
           size="compact-md"
-          onClick={() => void recommendations.refetch().catch(() => undefined)}
+          onClick={() => void recommendations.refetch()}
         >
           {t.blog.recommended.retry}
         </Button>

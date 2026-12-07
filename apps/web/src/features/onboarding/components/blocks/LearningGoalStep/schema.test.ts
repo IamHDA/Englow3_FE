@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { learningGoalSchema } from "./schema";
-import { TargetCertificate } from "@/lib/graphql/generated";
 
 const goal = {
-  certificateType: TargetCertificate.IELTS,
+  certificateType: "IELTS",
   targetScore: "",
   targetLevel: "",
   dailyStudyMinutes: "30",

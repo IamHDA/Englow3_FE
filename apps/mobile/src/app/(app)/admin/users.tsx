@@ -1,16 +1,17 @@
+import {
+  ApiError,
+  userMutations,
+  userQueries,
+  type AdminUser,
+  type Role,
+} from "@englow3/api";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Redirect, Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 
-import {
-  changeUserRole,
-  searchUsers,
-  type AdminUser,
-  type UserPage,
-  type UserRole,
-} from "@/features/admin/adminApi";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { RestError } from "@/lib/rest";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -29,7 +30,7 @@ import {
 } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
-const ROLE_LABELS: Record<UserRole, string> = {
+const ROLE_LABELS: Record<Role, string> = {
   LEARNER: "Học viên",
   STAFF: "Nhân viên",
   ADMIN: "Quản trị viên",
@@ -47,34 +48,22 @@ export default function AdminUsersScreen() {
   const { me } = useAuth();
   const [input, setInput] = useState("");
   const [term, setTerm] = useState("");
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState<Role | "">("");
   const [page, setPage] = useState(0);
-  const [data, setData] = useState<UserPage | null>(null);
-  const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [reload, setReload] = useState(0);
+  // Nothing is kept for a search left behind, but the page on screen stays
+  // until the next one arrives.
+  const users = useQuery({
+    ...userQueries.adminUsers(api, { term, role: role || null, page }),
+    gcTime: 0,
+    placeholderData: keepPreviousData,
+  });
+  const changeRoleOf = useMutation(userMutations.changeRole(api));
+  const data = users.data ?? null;
+  const failed = users.isError;
 
-  useEffect(() => {
-    let active = true;
-    searchUsers(term, role, page)
-      .then((result) => {
-        if (!active) return;
-        setData(result);
-        setFailed(false);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [term, role, page, reload]);
-
-  const load = () => {
-    setFailed(false);
-    setReload((value) => value + 1);
-  };
+  const load = () => void users.refetch();
   useEffect(() => {
     const timer = setTimeout(() => {
       setTerm(input.trim());
@@ -86,7 +75,7 @@ export default function AdminUsersScreen() {
   if (me?.role !== "ADMIN") return <Redirect href="/admin" />;
 
   function changeRole(user: AdminUser) {
-    const options = (Object.keys(ROLE_LABELS) as UserRole[]).filter(
+    const options = (Object.keys(ROLE_LABELS) as Role[]).filter(
       (value) => value !== user.role,
     );
     Alert.alert(
@@ -96,7 +85,12 @@ export default function AdminUsersScreen() {
         ...options.map((value) => ({
           text: ROLE_LABELS[value],
           onPress: () =>
-            void changeUserRole(user, value)
+            void changeRoleOf
+              .mutateAsync({
+                id: user.id,
+                expectedRole: user.role,
+                role: value,
+              })
               .then(() => {
                 setNotice(
                   `Đã đổi ${user.displayName} thành ${ROLE_LABELS[value]}.`,
@@ -105,7 +99,7 @@ export default function AdminUsersScreen() {
               })
               .catch((failure) =>
                 setNotice(
-                  failure instanceof RestError
+                  failure instanceof ApiError
                     ? (ROLE_ERRORS[failure.code] ?? "Chưa đổi được vai trò.")
                     : "Chưa đổi được vai trò.",
                 ),
@@ -139,7 +133,7 @@ export default function AdminUsersScreen() {
             setPage(0);
           }}
         />
-        {(Object.keys(ROLE_LABELS) as UserRole[]).map((value) => (
+        {(Object.keys(ROLE_LABELS) as Role[]).map((value) => (
           <Chip
             key={value}
             label={ROLE_LABELS[value]}

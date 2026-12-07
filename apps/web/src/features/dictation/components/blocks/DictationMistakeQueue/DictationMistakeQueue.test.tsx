@@ -27,7 +27,6 @@ vi.mock("../../../hooks/useDictationAudio", () => ({
 }));
 
 const LINE: MistakeSentence = {
-  __typename: "MistakeSentence",
   sentenceId: "s1",
   audioUrl: "https://storage.example/a.mp3",
   audioDurationSeconds: 4,
@@ -38,7 +37,7 @@ const LINE: MistakeSentence = {
   bestAccuracyPercent: 40,
   attemptCount: 2,
   lastResponse: "the cat",
-} as MistakeSentence;
+};
 
 const SECOND_LINE: MistakeSentence = {
   ...LINE,
@@ -51,7 +50,6 @@ function submission(
   overrides: Partial<DictationSubmission>,
 ): DictationSubmission {
   return {
-    __typename: "DictationSubmission",
     sentenceId: "s1",
     correctText: "The cat sat on the mat.",
     translationVi: null,
@@ -61,7 +59,7 @@ function submission(
     totalWordCount: 6,
     cleared: true,
     ...overrides,
-  } as DictationSubmission;
+  };
 }
 
 function renderQueue(onCheck = vi.fn(), mistakes: MistakeSentence[] = [LINE]) {

@@ -10,7 +10,7 @@ import {
   type SubmittedAnswer,
 } from "@englow3/contracts";
 
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
+import { ExamQuestionType } from "@englow3/api";
 import { FocusMode } from "@/shared/components/SiteHeader/FocusMode";
 import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";

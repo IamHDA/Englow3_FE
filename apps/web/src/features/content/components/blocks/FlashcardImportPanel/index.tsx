@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  ApiError,
+  contentImportMutations,
+  type ImportReport,
+} from "@englow3/api";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import {
@@ -14,16 +20,8 @@ import {
   Title,
 } from "@mantine/core";
 import { IconFileUpload, IconUpload } from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
-
-import {
-  ImportSessionExpiredError,
-  importDictation,
-  importFlashcards,
-  validateDictationImport,
-  validateFlashcardImport,
-  type FlashcardImportReport,
-} from "../../../api/importFlashcards";
 
 interface FlashcardImportPanelProps {
   /**
@@ -50,10 +48,22 @@ export function FlashcardImportPanel({
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const isDictation = kind === "dictation";
   const [file, setFile] = useState<File | null>(null);
-  const [report, setReport] = useState<FlashcardImportReport | null>(null);
+  const [report, setReport] = useState<ImportReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const { mutateAsync: validateFlashcards } = useMutation(
+    contentImportMutations.validateFlashcardImport(api),
+  );
+  const { mutateAsync: importCards } = useMutation(
+    contentImportMutations.importFlashcards(api),
+  );
+  const { mutateAsync: validateDictation } = useMutation(
+    contentImportMutations.validateDictationImport(api),
+  );
+  const { mutateAsync: importLessons } = useMutation(
+    contentImportMutations.importDictation(api),
+  );
 
   async function run(commit: boolean) {
     if (
@@ -72,25 +82,27 @@ export function FlashcardImportPanel({
       const json = await file.text();
       if (isDictation) {
         setReport(
-          commit
-            ? await importDictation(json)
-            : await validateDictationImport(json),
+          commit ? await importLessons(json) : await validateDictation(json),
         );
       } else if (setId) {
         setReport(
           commit
-            ? await importFlashcards(setId, json)
-            : await validateFlashcardImport(json),
+            ? await importCards({ setId, json })
+            : await validateFlashcards(json),
         );
       }
     } catch (failure) {
       setReport(null);
+      // The backend's message is shown as it came: it names the row or the
+      // reason, and replacing it with a generic line would throw that away.
       setError(
-        failure instanceof ImportSessionExpiredError
-          ? tr(
-              "Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại.",
-              "Your session has expired. Sign in again and retry.",
-            )
+        failure instanceof ApiError
+          ? failure.kind === "UNAUTHENTICATED"
+            ? tr(
+                "Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại.",
+                "Your session has expired. Sign in again and retry.",
+              )
+            : (failure.serverMessage ?? "Không import được tệp này.")
           : failure instanceof Error
             ? failure.message
             : tr("Không đọc được tệp.", "Could not read the file."),

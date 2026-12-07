@@ -1,8 +1,10 @@
+import { progressQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router, type Href } from "expo-router";
 import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { useAdminOverviewQuery } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Card,
@@ -72,21 +74,21 @@ const ENTRIES: Entry[] = [
 
 export default function AdminHomeScreen() {
   const { me } = useAuth();
-  const overview = useAdminOverviewQuery({ fetchPolicy: "cache-and-network" });
+  const overview = useQuery(progressQueries.adminOverview(api));
   const admin = me?.role === "ADMIN";
 
   return (
     <Screen
-      refreshing={overview.loading && Boolean(overview.data)}
+      refreshing={overview.isFetching && Boolean(overview.data)}
       onRefresh={() => {
         void overview.refetch();
       }}
     >
       <Stack.Screen options={{ title: "Quản trị" }} />
       <QueryView
-        loading={overview.loading}
+        loading={overview.isFetching}
         error={overview.error}
-        data={overview.data?.adminOverview}
+        data={overview.data}
         onRetry={() => void overview.refetch()}
       >
         {(data) => (

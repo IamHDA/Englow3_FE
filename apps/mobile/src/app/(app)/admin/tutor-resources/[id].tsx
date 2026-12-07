@@ -1,3 +1,10 @@
+import {
+  tutorKeys,
+  tutorMutations,
+  tutorQueries,
+  type TutorResource,
+} from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
@@ -7,13 +14,8 @@ import {
   TUTOR_ADMIN_ERRORS,
   TUTOR_STATUS_LABELS,
 } from "@/features/admin/tutor/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  useCreateTutorResourceMutation,
-  useTutorResourceQuery,
-  useUpdateTutorResourceMutation,
-  type TutorResourceQuery,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -25,16 +27,18 @@ import {
 import { QueryView } from "@/ui/QueryView";
 import { spacing } from "@/ui/theme";
 
-type Resource = TutorResourceQuery["tutorResource"];
+type Resource = TutorResource;
 
 /** Writes or reads one knowledge-library resource. `new` creates a draft. */
 export default function TutorResourceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const creating = id === "new";
-  const query = useTutorResourceQuery({
-    variables: { id },
-    skip: creating,
-    fetchPolicy: "network-only",
+  // Read from the network every time, and dropped when the screen is left: the
+  // form saves against the version it was read at.
+  const query = useQuery({
+    ...tutorQueries.resource(api, id),
+    enabled: !creating,
+    gcTime: 0,
   });
 
   if (creating) return <ResourceForm resource={null} />;
@@ -42,9 +46,9 @@ export default function TutorResourceScreen() {
     <Screen>
       <Stack.Screen options={{ title: "Học liệu" }} />
       <QueryView
-        loading={query.loading}
+        loading={query.isFetching}
         error={query.error}
-        data={query.data?.tutorResource}
+        data={query.data}
         onRetry={() => void query.refetch()}
       >
         {(resource) => (
@@ -60,34 +64,31 @@ function ResourceForm({ resource }: { resource: Resource | null }) {
   const [title, setTitle] = useState(resource?.title ?? "");
   const [body, setBody] = useState(resource?.body ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [create, created] = useCreateTutorResourceMutation({
-    refetchQueries: ["TutorResources"],
-  });
-  const [update, updated] = useUpdateTutorResourceMutation({
-    refetchQueries: ["TutorResources"],
-  });
+  const client = useQueryClient();
+  const { mutateAsync: create, isPending: createPending } = useMutation(
+    tutorMutations.createResource(api),
+  );
+  const { mutateAsync: update, isPending: updatePending } = useMutation(
+    tutorMutations.updateResource(api),
+  );
   const editable = resource === null || canEditResource(resource, me);
-  const busy = created.loading || updated.loading;
+  const busy = createPending || updatePending;
 
   async function save() {
     if (busy) return;
     setError(null);
     try {
       if (resource === null)
-        await create({
-          variables: { input: { title: title.trim(), body, rowVersion: 0 } },
-        });
+        await create({ title: title.trim(), body, rowVersion: 0 });
       else
         await update({
-          variables: {
-            id: resource.id,
-            input: {
-              title: title.trim(),
-              body,
-              rowVersion: resource.rowVersion,
-            },
-          },
+          id: resource.id,
+          title: title.trim(),
+          body,
+          rowVersion: resource.rowVersion,
         });
+      // The library behind this screen shows the change once it is read again.
+      void client.invalidateQueries({ queryKey: tutorKeys.resourceLists() });
       router.back();
     } catch (failure) {
       setError(

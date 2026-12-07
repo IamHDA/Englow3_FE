@@ -1,11 +1,12 @@
 "use client";
 
+import { BlogQueueSort, BlogTargetType, blogQueries } from "@englow3/api";
 import { Group, SegmentedControl, Stack, Text } from "@mantine/core";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Inbox } from "lucide-react";
 import { useState } from "react";
 
-import { BlogQueueSort, BlogTargetType } from "@/lib/graphql/generated";
-import { useAdminBlogQueueQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { PageHeader, PageTabs } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -27,7 +28,7 @@ const TAB_TYPE: Record<string, BlogTargetType | null> = {
 };
 type Tab = "all" | "post" | "comment";
 
-/** The code the BFF gives a call the backend refused to a learner. The shell keeps learners out; this is the second gate. */
+/** What a call the backend refused to a learner is called. The shell keeps learners out; this is the second gate. */
 const FORBIDDEN = "FORBIDDEN";
 
 /**
@@ -43,19 +44,23 @@ export function AdminBlogQueueView() {
   const [sort, setSort] = useState<BlogQueueSort>(BlogQueueSort.OLDEST);
   const [page, setPage] = useState(1);
 
-  const { data, previousData, loading, error, refetch } =
-    useAdminBlogQueueQuery({
-      variables: {
-        type: TAB_TYPE[tab],
-        sort,
-        page: page - 1,
-        size: ADMIN_QUEUE_PAGE_SIZE,
-      },
-      fetchPolicy: "cache-and-network",
-      notifyOnNetworkStatusChange: true,
-    });
-  const queue = (data ?? previousData)?.adminBlogQueue;
-  const retry = () => void refetch().catch(() => undefined);
+  // Another page, tab or order is a new query: until it answers, the page on
+  // screen is shown.
+  const {
+    data: queue,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery({
+    ...blogQueries.adminQueue(api, {
+      type: TAB_TYPE[tab],
+      sort,
+      page: page - 1,
+      size: ADMIN_QUEUE_PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
+  });
+  const retry = () => void refetch();
 
   if (!queue && error && errorCodeOf(error) === FORBIDDEN) {
     return (

@@ -1,14 +1,14 @@
 import { useCallback, useRef, useState } from "react";
 
-import { ReviewRating } from "@/lib/graphql/generated";
+import type { ReviewRating } from "@englow3/api";
 
 export type RatingCounts = Record<"again" | "hard" | "good" | "easy", number>;
 
 const KEY: Record<ReviewRating, keyof RatingCounts> = {
-  [ReviewRating.AGAIN]: "again",
-  [ReviewRating.HARD]: "hard",
-  [ReviewRating.GOOD]: "good",
-  [ReviewRating.EASY]: "easy",
+  AGAIN: "again",
+  HARD: "hard",
+  GOOD: "good",
+  EASY: "easy",
 };
 
 /**

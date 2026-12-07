@@ -1,6 +1,6 @@
+import { ExamQuestionType } from "@englow3/api";
 import { Image, View } from "react-native";
 
-import { ExamQuestionType } from "@/lib/graphql/generated";
 import { ClipPlayer } from "@/ui/audio";
 import { AppText, Choice, TextField } from "@/ui/components";
 import { radius, spacing } from "@/ui/theme";

@@ -9,14 +9,15 @@ const args = Object.fromEntries(
 const rounds = Math.max(1, Math.min(100, Number(args.rounds) || 30));
 const endpoints = [
   ["web", args.web && new URL("/", args.web).href],
-  ["bff-readiness", args.bff && new URL("/system/status", args.bff).href],
+  // The web app's own status route, which probes Spring and the AI service.
+  ["web-status", args.web && new URL("/api/system/status", args.web).href],
   [
     "backend-readiness",
     args.backend && new URL("/actuator/health/readiness", args.backend).href,
   ],
 ].filter(([, url]) => url);
 if (!endpoints.length)
-  throw new Error("Use --web URL --bff URL --backend URL [--rounds 30]");
+  throw new Error("Use --web URL --backend URL [--rounds 30]");
 const results = [];
 for (let round = 1; round <= rounds; round++) {
   results.push(

@@ -1,7 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
-import { ReviewRating } from "@/lib/graphql/generated";
-
 import { useStudySession } from "../useStudySession";
 
 const cards = [{ id: "a" }, { id: "b" }];
@@ -13,22 +11,12 @@ describe("useStudySession", () => {
     const { result } = await renderHook(() => useStudySession(cards, rate));
 
     await act(async () => result.current.flip());
-    await act(async () => result.current.submit(ReviewRating.GOOD));
+    await act(async () => result.current.submit("GOOD"));
     await act(async () => result.current.flip());
-    await act(async () => result.current.submit(ReviewRating.AGAIN));
+    await act(async () => result.current.submit("AGAIN"));
 
-    expect(rate).toHaveBeenNthCalledWith(
-      1,
-      "a",
-      ReviewRating.GOOD,
-      expect.any(Number),
-    );
-    expect(rate).toHaveBeenNthCalledWith(
-      2,
-      "b",
-      ReviewRating.AGAIN,
-      expect.any(Number),
-    );
+    expect(rate).toHaveBeenNthCalledWith(1, "a", "GOOD", expect.any(Number));
+    expect(rate).toHaveBeenNthCalledWith(2, "b", "AGAIN", expect.any(Number));
     expect(result.current.done).toBe(true);
     expect(result.current.counts).toEqual({
       again: 1,
@@ -43,7 +31,7 @@ describe("useStudySession", () => {
     const rate = jest.fn().mockRejectedValue(new Error("offline"));
     const { result } = await renderHook(() => useStudySession(cards, rate));
 
-    await act(async () => result.current.submit(ReviewRating.EASY));
+    await act(async () => result.current.submit("EASY"));
 
     expect(result.current.index).toBe(0);
     expect(result.current.saveError).toBe(true);
@@ -56,7 +44,7 @@ describe("useStudySession", () => {
       useStudySession(hardRecallCards, rate),
     );
 
-    await act(async () => result.current.submit(ReviewRating.HARD));
+    await act(async () => result.current.submit("HARD"));
 
     expect(result.current.accuracy).toBe(100);
   });
@@ -67,7 +55,7 @@ describe("useStudySession", () => {
       ({ queue }: { queue: { id: string }[] }) => useStudySession(queue, rate),
       { initialProps: { queue: cards } },
     );
-    await act(async () => result.current.submit(ReviewRating.GOOD));
+    await act(async () => result.current.submit("GOOD"));
     expect(result.current.index).toBe(1);
 
     await rerender({ queue: [{ id: "c" }] });

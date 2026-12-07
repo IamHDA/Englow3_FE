@@ -63,6 +63,11 @@ it("restores only a receipt and requires explicit confirmation of an editable tr
   expect(fetcher.mock.calls.every((call) => call[1].method === "GET")).toBe(
     true,
   );
+  // Through the proxy to Spring's own address, with the cross-site header.
+  expect(fetcher.mock.calls[0]![0]).toBe(
+    "/api/backend/api/tutor/recordings/requests/fe5e8d82-22ec-44eb-a71c-6b82c66c9d37",
+  );
+  expect(fetcher.mock.calls[0]![1].headers).toHaveProperty("x-englow-request");
   await user.clear(input);
   await user.type(input, "Explain the present perfect.");
   await user.click(
@@ -166,6 +171,8 @@ it("retries the retained audio with a fresh identity only after a terminal trans
   await screen.findByRole("textbox", { name: "Kiểm tra và sửa bản phiên âm" });
   const upload = fetcher.mock.calls.find((call) => call[1].method === "POST");
   expect(upload?.[0]).toContain(newKey);
+  expect(upload?.[0]).toMatch(/^\/api\/backend\/api\/tutor\/recordings\?/);
+  expect(upload?.[1].headers).toMatchObject({ "content-type": "audio/wav" });
   expect(upload?.[1].body).toBe(mocks.audio.blob);
   expect(onConfirm).not.toHaveBeenCalled();
   expect(mocks.audio.discard).not.toHaveBeenCalled();

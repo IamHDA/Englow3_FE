@@ -27,18 +27,13 @@ import { OnboardingStepFooter } from "../../parts/OnboardingStepFooter";
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 import { learningGoalSchema, type LearningGoalFormValues } from "./schema";
 
-import { OnboardingStep, TargetCertificate } from "@/lib/graphql/generated";
-import { CefrLevel } from "@/lib/graphql/generated";
-import type { LearningGoalInput } from "@/lib/graphql/generated";
+import type {
+  CefrLevel,
+  LearningGoalVariables,
+  TargetCertificate,
+} from "@englow3/api";
 
-const CEFR_ORDER: CefrLevel[] = [
-  CefrLevel.A1,
-  CefrLevel.A2,
-  CefrLevel.B1,
-  CefrLevel.B2,
-  CefrLevel.C1,
-  CefrLevel.C2,
-];
+const CEFR_ORDER: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 type LearningGoalStepProps = {
   /**
@@ -55,7 +50,7 @@ type LearningGoalStepProps = {
   initialDailyMinutes?: number | null;
   pending: boolean;
   errorMessage: string | null;
-  onContinue: (input: LearningGoalInput) => void;
+  onContinue: (input: LearningGoalVariables) => void;
 };
 
 /** Certificate goals require a score; general goals use the next CEFR level. */
@@ -91,7 +86,7 @@ export function LearningGoalStep({
   } = useForm<LearningGoalFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      certificateType: initialCertificate ?? TargetCertificate.IELTS,
+      certificateType: initialCertificate ?? "IELTS",
       targetScore: initialTargetScore == null ? "" : String(initialTargetScore),
       targetDate: initialTargetDate ?? "",
       targetLevel: initialTargetLevel ?? "",
@@ -128,7 +123,7 @@ export function LearningGoalStep({
 
   return (
     <OnboardingStepShell
-      step={OnboardingStep.LEARNING_GOAL}
+      step={"LEARNING_GOAL"}
       title={copy.title}
       subtitle={copy.subtitle}
       footer={

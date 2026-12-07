@@ -1,13 +1,11 @@
+import { flashcardQueries, type FlashcardSetScope } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { formatDate } from "@/features/shared/labels";
-import {
-  useFlashcardSetsQuery,
-  useFlashcardStatsQuery,
-  FlashcardSetScope,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -33,7 +31,7 @@ export default function FlashcardCatalogueScreen() {
   const [title, setTitle] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const [scope, setScope] = useState(FlashcardSetScope.CATALOGUE);
+  const [scope, setScope] = useState<FlashcardSetScope>("CATALOGUE");
 
   // Search as the learner pauses typing, not on every key.
   useEffect(() => {
@@ -44,21 +42,29 @@ export default function FlashcardCatalogueScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const sets = useFlashcardSetsQuery({
-    variables: { scope, topic, title: title || null, page, size: PAGE_SIZE },
-  });
+  const sets = useQuery(
+    flashcardQueries.shelf(api, {
+      scope,
+      topic,
+      title: title || null,
+      page,
+      size: PAGE_SIZE,
+    }),
+  );
   const { refetch: refetchSets } = sets;
+  // Read again each time the screen comes back into view. The read the screen
+  // has just started for itself is that read, not one more.
   useFocusEffect(
     useCallback(() => {
-      void refetchSets().catch(() => undefined);
+      void refetchSets({ cancelRefetch: false });
     }, [refetchSets]),
   );
-  const stats = useFlashcardStatsQuery({ variables: { periodDays: 7 } });
-  const info = sets.data?.flashcardCatalogueInfo;
+  const stats = useQuery(flashcardQueries.stats(api, { periodDays: 7 }));
+  const info = sets.data?.catalogueInfo;
 
   return (
     <Screen
-      refreshing={sets.loading && Boolean(sets.data)}
+      refreshing={sets.isFetching && Boolean(sets.data)}
       onRefresh={() => {
         void sets.refetch();
         void stats.refetch();
@@ -73,9 +79,9 @@ export default function FlashcardCatalogueScreen() {
       <ChipRow>
         {(
           [
-            [FlashcardSetScope.CATALOGUE, "Thư viện"],
-            [FlashcardSetScope.MINE, "Của tôi"],
-            [FlashcardSetScope.COMMUNITY, "Cộng đồng / chia sẻ"],
+            ["CATALOGUE", "Thư viện"],
+            ["MINE", "Của tôi"],
+            ["COMMUNITY", "Cộng đồng / chia sẻ"],
           ] as const
         ).map(([v, label]) => (
           <Chip
@@ -95,18 +101,12 @@ export default function FlashcardCatalogueScreen() {
         <Card style={{ marginBottom: spacing.lg }}>
           <Row style={{ justifyContent: "space-around" }}>
             <Metric value={info?.totalDueCount ?? 0} label="thẻ đến hạn" />
+            <Metric value={stats.data.cardsStudied} label="thẻ 7 ngày" />
             <Metric
-              value={stats.data.flashcardStats.cardsStudied}
-              label="thẻ 7 ngày"
-            />
-            <Metric
-              value={`${stats.data.flashcardStats.retentionPercent}%`}
+              value={`${stats.data.retentionPercent}%`}
               label="nhớ được"
             />
-            <Metric
-              value={stats.data.flashcardStats.streakDays}
-              label="ngày liên tiếp"
-            />
+            <Metric value={stats.data.streakDays} label="ngày liên tiếp" />
           </Row>
         </Card>
       ) : null}
@@ -143,9 +143,9 @@ export default function FlashcardCatalogueScreen() {
       ) : null}
 
       <QueryView
-        loading={sets.loading}
+        loading={sets.isFetching}
         error={sets.error}
-        data={sets.data?.flashcardSets}
+        data={sets.data?.sets}
         onRetry={() => void sets.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={
@@ -218,9 +218,9 @@ export default function FlashcardCatalogueScreen() {
         )}
       </QueryView>
 
-      {stats.data && stats.data.flashcardStats.difficultCards.length > 0 ? (
+      {stats.data && stats.data.difficultCards.length > 0 ? (
         <Section title="Từ hay quên">
-          {stats.data.flashcardStats.difficultCards.slice(0, 8).map((card) => (
+          {stats.data.difficultCards.slice(0, 8).map((card) => (
             <Row key={card.flashcardId} style={{ marginBottom: spacing.xs }}>
               <AppText variant="label" style={{ flex: 1 }}>
                 {card.lemma}

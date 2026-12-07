@@ -611,7 +611,7 @@ export function Pager({
   totalPages,
   onChange,
 }: {
-  /** zero-based, as the BFF counts */
+  /** zero-based, as the backend counts */
   page: number;
   totalPages: number;
   onChange: (page: number) => void;

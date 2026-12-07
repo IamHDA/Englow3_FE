@@ -1,57 +1,53 @@
-import {
-  CefrLevel,
-  LearningSkill,
-  TargetCertificate,
-} from "@/lib/graphql/generated";
+import type { CefrLevel, LearningSkill, TargetCertificate } from "@englow3/api";
 
 /** Ordered lowest to highest; enum declaration order is alphabetical and means nothing. */
 export const CEFR_ORDER: readonly CefrLevel[] = [
-  CefrLevel.A1,
-  CefrLevel.A2,
-  CefrLevel.B1,
-  CefrLevel.B2,
-  CefrLevel.C1,
-  CefrLevel.C2,
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "C1",
+  "C2",
 ];
 
 export const CEFR_LABELS: Record<
   CefrLevel,
   { label: string; description: string }
 > = {
-  [CefrLevel.A1]: {
+  A1: {
     label: "A1 - Mới bắt đầu",
     description: "Chào hỏi, câu đơn giản",
   },
-  [CefrLevel.A2]: {
+  A2: {
     label: "A2 - Sơ cấp",
     description: "Giao tiếp nhu cầu hằng ngày",
   },
-  [CefrLevel.B1]: {
+  B1: {
     label: "B1 - Trung cấp",
     description: "Xử lý tình huống quen thuộc",
   },
-  [CefrLevel.B2]: {
+  B2: {
     label: "B2 - Trung cao cấp",
     description: "Thảo luận chủ đề trừu tượng",
   },
-  [CefrLevel.C1]: {
+  C1: {
     label: "C1 - Cao cấp",
     description: "Diễn đạt trôi chảy, linh hoạt",
   },
-  [CefrLevel.C2]: {
+  C2: {
     label: "C2 - Thành thạo",
     description: "Gần như người bản xứ",
   },
 };
 
 export const SKILL_LABELS: Record<LearningSkill, string> = {
-  [LearningSkill.LISTENING]: "Nghe",
-  [LearningSkill.SPEAKING]: "Nói",
-  [LearningSkill.READING]: "Đọc",
-  [LearningSkill.WRITING]: "Viết",
-  [LearningSkill.VOCABULARY]: "Từ vựng",
-  [LearningSkill.GRAMMAR]: "Ngữ pháp",
-  [LearningSkill.PRONUNCIATION]: "Phát âm",
+  LISTENING: "Nghe",
+  SPEAKING: "Nói",
+  READING: "Đọc",
+  WRITING: "Viết",
+  VOCABULARY: "Từ vựng",
+  GRAMMAR: "Ngữ pháp",
+  PRONUNCIATION: "Phát âm",
 };
 
 /** Same scales as the web's onboarding (CERTIFICATE_SCORE_RANGE). */
@@ -59,8 +55,8 @@ export const CERTIFICATE_SCORE_RANGE: Record<
   TargetCertificate,
   { min: number; max: number; step: number }
 > = {
-  [TargetCertificate.IELTS]: { min: 1, max: 9, step: 0.5 },
-  [TargetCertificate.TOEIC]: { min: 10, max: 990, step: 5 },
+  IELTS: { min: 1, max: 9, step: 0.5 },
+  TOEIC: { min: 10, max: 990, step: 5 },
 };
 
 export function formatDate(value: string | null | undefined): string {

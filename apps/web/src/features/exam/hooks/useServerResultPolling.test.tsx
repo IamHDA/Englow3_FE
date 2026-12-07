@@ -1,17 +1,28 @@
+import { createQueryClient, examKeys } from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ExamAttemptResultDocument } from "@/lib/graphql/generated/documents";
 import { RESULT_POLL_INTERVAL_MS } from "../constants/examSitting";
 import type { ExamAttemptResult } from "../types";
 import { useServerResultPolling } from "./useServerResultPolling";
 
+const mocks = vi.hoisted(() => ({ get: vi.fn() }));
+const query = mocks.get;
+vi.mock("@/lib/api/client", () => ({ api: { GET: mocks.get } }));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+
 // One client for the whole run, as the app has: a new object every render would
 // restart the polling on each of them.
-const { query, client } = vi.hoisted(() => {
-  const query = vi.fn();
-  return { query, client: { query } };
-});
-vi.mock("@apollo/client/react", () => ({ useApolloClient: () => client }));
+let client = createQueryClient();
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={client}>{children}</QueryClientProvider>
+);
 
 const scored = {
   id: "attempt-1",
@@ -39,7 +50,7 @@ function setup(initial: Props = closed) {
         props.hasResult,
         onResult,
       ),
-    { initialProps: initial },
+    { initialProps: initial, wrapper },
   );
   return { hook, onResult };
 }
@@ -52,10 +63,15 @@ async function elapse(ms: number) {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  client = createQueryClient();
   query.mockReset();
-  query.mockResolvedValue({ data: undefined });
+  // Not scored yet: the backend has no result to give.
+  query.mockResolvedValue(answer(409));
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  client.clear();
+  vi.useRealTimers();
+});
 
 describe("useServerResultPolling", () => {
   it("asks for the result at once, from the network and never the cache", async () => {
@@ -63,15 +79,30 @@ describe("useServerResultPolling", () => {
     await elapse(0);
 
     expect(query).toHaveBeenCalledTimes(1);
-    expect(query).toHaveBeenCalledWith({
-      query: ExamAttemptResultDocument,
-      variables: { id: "attempt-1" },
-      fetchPolicy: "network-only",
-    });
+    expect(query).toHaveBeenCalledWith(
+      "/api/exam-attempts/{id}/result",
+      expect.objectContaining({ params: { path: { id: "attempt-1" } } }),
+    );
+  });
+
+  it("does not take the result from the cache, even when one was read before", async () => {
+    // Read while the attempt was still open: it is the unscored one.
+    const stale = {
+      id: "attempt-1",
+      rawScore: null,
+    } as unknown as ExamAttemptResult;
+    client.setQueryData(examKeys.result("attempt-1"), stale);
+    query.mockResolvedValue(answer(200, scored));
+    const { onResult } = setup();
+    await elapse(0);
+
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(onResult).toHaveBeenCalledOnce();
+    expect(onResult).toHaveBeenCalledWith(scored);
   });
 
   it("hands over the result when the server has scored the attempt", async () => {
-    query.mockResolvedValue({ data: { examAttempt: scored } });
+    query.mockResolvedValue(answer(200, scored));
     const { onResult } = setup();
     await elapse(0);
 
@@ -133,7 +164,7 @@ describe("useServerResultPolling", () => {
 
   it("swallows a failed read and tries again on the next interval", async () => {
     query.mockRejectedValueOnce(new Error("offline"));
-    query.mockResolvedValueOnce({ data: { examAttempt: scored } });
+    query.mockResolvedValueOnce(answer(200, scored));
     const { onResult } = setup();
 
     await elapse(0);
@@ -165,7 +196,7 @@ describe("useServerResultPolling", () => {
     await elapse(0);
 
     hook.unmount();
-    await act(async () => arrive({ data: { examAttempt: scored } }));
+    await act(async () => arrive(answer(200, scored)));
 
     expect(onResult).not.toHaveBeenCalled();
   });
@@ -178,7 +209,8 @@ describe("useServerResultPolling", () => {
     await elapse(0);
 
     expect(query).toHaveBeenLastCalledWith(
-      expect.objectContaining({ variables: { id: "attempt-2" } }),
+      "/api/exam-attempts/{id}/result",
+      expect.objectContaining({ params: { path: { id: "attempt-2" } } }),
     );
     expect(query).toHaveBeenCalledTimes(2);
   });
@@ -189,13 +221,13 @@ describe("useServerResultPolling", () => {
     const hook = renderHook(
       ({ onResult }: { onResult: (result: ExamAttemptResult) => void }) =>
         useServerResultPolling("attempt-1", true, false, onResult),
-      { initialProps: { onResult: first } },
+      { initialProps: { onResult: first }, wrapper },
     );
     await elapse(0);
     expect(query).toHaveBeenCalledTimes(1);
 
     hook.rerender({ onResult: second });
-    query.mockResolvedValue({ data: { examAttempt: scored } });
+    query.mockResolvedValue(answer(200, scored));
     await elapse(RESULT_POLL_INTERVAL_MS);
 
     expect(query).toHaveBeenCalledTimes(2);

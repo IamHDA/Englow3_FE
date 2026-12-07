@@ -1,4 +1,25 @@
-import { authoringRequest, AuthoringError } from "./authoring";
+import type {
+  ExamMediaTicket,
+  StartExamMediaUploadVariables,
+  UploadedExamMedia,
+} from "@englow3/api";
+
+/** Why an upload stopped before or while the bytes went to storage, as a code. */
+export class ExamMediaError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = "ExamMediaError";
+  }
+}
+
+/** The two calls to the backend that frame the upload; see `useExamMediaUpload`. */
+export type ExamMediaSteps = {
+  start: (input: StartExamMediaUploadVariables) => Promise<ExamMediaTicket>;
+  complete: (input: {
+    id: string;
+    objectKey: string;
+  }) => Promise<UploadedExamMedia>;
+};
 
 const formats: Record<string, string> = {
   mp3: "audio/mpeg",
@@ -13,16 +34,18 @@ export function examMediaType(file: File): string {
     ? 50 * 1024 * 1024
     : 10 * 1024 * 1024;
   if (!type || file.size < 12 || file.size > limit)
-    throw new AuthoringError("MEDIA_SIZE_OR_FORMAT_INVALID");
+    throw new ExamMediaError("MEDIA_SIZE_OR_FORMAT_INVALID");
   return type;
 }
 /** Large bytes go directly to storage, never through a Vercel function. No write is retried automatically. */
-export async function uploadExamMedia(id: string, file: File) {
+export async function uploadExamMedia(
+  id: string,
+  file: File,
+  steps: ExamMediaSteps,
+): Promise<UploadedExamMedia> {
   const contentType = examMediaType(file);
-  const ticket = await authoringRequest<{
-    objectKey: string;
-    uploadUrl: string;
-  }>(`EXAM/${id}/media/uploads`, "POST", {
+  const ticket = await steps.start({
+    id,
     contentType,
     contentLength: file.size,
   });
@@ -35,7 +58,7 @@ export async function uploadExamMedia(id: string, file: File) {
       ["localhost", "127.0.0.1"].includes(target.hostname)
     )
   )
-    throw new AuthoringError("MEDIA_UPLOAD_URL_INVALID");
+    throw new ExamMediaError("MEDIA_UPLOAD_URL_INVALID");
   try {
     const response = await fetch(target.href, {
       method: "PUT",
@@ -46,11 +69,7 @@ export async function uploadExamMedia(id: string, file: File) {
     });
     if (!response.ok) throw new Error("Storage upload failed");
   } catch {
-    throw new AuthoringError("MEDIA_STORAGE_UNREACHABLE");
+    throw new ExamMediaError("MEDIA_STORAGE_UNREACHABLE");
   }
-  return authoringRequest<{ objectKey: string; mediaUrl: string }>(
-    `EXAM/${id}/media/uploads/complete`,
-    "POST",
-    { objectKey: ticket.objectKey },
-  );
+  return steps.complete({ id, objectKey: ticket.objectKey });
 }

@@ -1,45 +1,44 @@
 import type {
-  TutorConversationQuery,
-  TutorConversationSummaryFieldsFragment,
-  TutorOperationsQuery,
-  TutorReplyHistoryQuery,
-  TutorReportFieldsFragment,
-  TutorReportsQuery,
-  TutorResourceFieldsFragment,
-  TutorResourcesQuery,
-  TutorStaffMembersQuery,
-} from "@/lib/graphql/generated/documents";
+  TutorConversationSummary as ApiTutorConversationSummary,
+  TutorMessage as ApiTutorMessage,
+  TutorOperations as ApiTutorOperations,
+  TutorReplyHistory as ApiTutorReplyHistory,
+  TutorReport as ApiTutorReport,
+  TutorReportPage as ApiTutorReportPage,
+  TutorResource as ApiTutorResource,
+  TutorResourcePage as ApiTutorResourcePage,
+  TutorReviewer as ApiTutorReviewer,
+} from "@englow3/api";
 
 /**
- * Lấy thẳng từ kiểu codegen sinh ra, không tự khai lại. Một type viết tay với
- * các field optional sẽ nuốt luôn field bị thiếu - nó thành `undefined` vĩnh
- * viễn thay vì thành lỗi biên dịch.
+ * Taken straight from the types of `@englow3/api`, never declared again here.
+ * A hand-written type with optional fields swallows a missing field: it becomes
+ * `undefined` for good instead of a compile error.
  */
-export type TutorMessage =
-  TutorConversationQuery["tutorConversation"]["messages"][number];
+export type TutorMessage = ApiTutorMessage;
 
-export type TutorConversationSummary = TutorConversationSummaryFieldsFragment;
+export type TutorConversationSummary = ApiTutorConversationSummary;
 
 /** The versions of one reply, and whether the learner may still pick another. */
-export type TutorReplyHistory = TutorReplyHistoryQuery["tutorReplyHistory"];
+export type TutorReplyHistory = ApiTutorReplyHistory;
 
 /** The shared AI queue as the back office sees it: the counts and, when there are samples, the timings. */
-export type TutorOperations = TutorOperationsQuery["tutorOperations"];
+export type TutorOperations = ApiTutorOperations;
 
 /** One entry of the knowledge library. */
-export type TutorResource = TutorResourceFieldsFragment;
+export type TutorResource = ApiTutorResource;
 
 /** One page of the knowledge library. */
-export type TutorResourcePage = TutorResourcesQuery["tutorResources"];
+export type TutorResourcePage = ApiTutorResourcePage;
 
 /** A learner's report on a tutor answer, with the reviewer's side of it. */
-export type TutorReport = TutorReportFieldsFragment;
+export type TutorReport = ApiTutorReport;
 
 /** One page of the report queue. */
-export type TutorReportPage = TutorReportsQuery["tutorReports"];
+export type TutorReportPage = ApiTutorReportPage;
 
 /** Someone a report can be assigned to. */
-export type TutorReviewer = TutorStaffMembersQuery["tutorStaffMembers"][number];
+export type TutorReviewer = ApiTutorReviewer;
 
 /** Who is looking at the back-office screen. An administrator may act on every resource; staff only on their own. */
 export type TutorViewer = {

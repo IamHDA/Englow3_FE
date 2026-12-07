@@ -1,9 +1,9 @@
 import type {
-  FlashcardFieldsFragment,
-  FlashcardSetFieldsFragment,
-  RateFlashcardMutation,
-} from "@/lib/graphql/generated/documents";
-import type { ReviewRating } from "@/lib/graphql/generated";
+  Flashcard,
+  FlashcardReview,
+  FlashcardSet as FlashcardSetResponse,
+  ReviewRating,
+} from "@englow3/api";
 
 export type FlashcardTopic =
   | "IELTS"
@@ -14,18 +14,18 @@ export type FlashcardTopic =
   | "Travel";
 
 /**
- * A card and a set as the BFF returns them. Derived from codegen rather than
- * declared again here - the schema owns the shape, and two declarations of it
- * drift the moment a field is added.
+ * A card and a set as the backend returns them. Taken from `@englow3/api`
+ * rather than declared again here - the spec owns the shape, and two
+ * declarations of it drift the moment a field is added.
  */
-export type FlashcardItem = FlashcardFieldsFragment;
-export type FlashcardSet = FlashcardSetFieldsFragment;
-export type FlashcardReviewReceipt = RateFlashcardMutation["rateFlashcard"];
+export type FlashcardItem = Flashcard;
+export type FlashcardSet = FlashcardSetResponse;
+export type FlashcardReviewReceipt = FlashcardReview;
 export type FlashcardReviewSchedule = Pick<FlashcardReviewReceipt, "dueAt"> & {
   cardLemma: string;
 };
 
-/** The four buttons, as the schema names them. */
+/** The four buttons, as the backend names them. */
 export type SRSRating = ReviewRating;
 
 export interface FlashcardStudyResult {

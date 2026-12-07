@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ReviewRating } from "@/lib/graphql/generated";
 import {
   FlashcardReviewReceipt,
   FlashcardReviewSchedule,
@@ -16,8 +15,8 @@ export interface UseFlashcardStudyOptions {
   onComplete?: (summary: FlashcardSessionSummaryData) => void;
   /**
    * Báo cho nơi gọi biết một thẻ vừa được chấm. Hook không tự gửi đi: nó không
-   * biết gì về Apollo, và giữ nguyên như vậy thì nó còn test được mà không cần
-   * mock schema.
+   * biết gì về mạng, và giữ nguyên như vậy thì nó còn test được mà không cần
+   * mock gì cả.
    */
   onRate: (
     cardId: string,
@@ -247,10 +246,10 @@ export function useFlashcardStudy({
           cardShownAtRef.current = null;
 
           const nextCounts = { ...ratingCounts };
-          if (rating === ReviewRating.AGAIN) nextCounts.again += 1;
-          else if (rating === ReviewRating.HARD) nextCounts.hard += 1;
-          else if (rating === ReviewRating.GOOD) nextCounts.good += 1;
-          else if (rating === ReviewRating.EASY) nextCounts.easy += 1;
+          if (rating === "AGAIN") nextCounts.again += 1;
+          else if (rating === "HARD") nextCounts.hard += 1;
+          else if (rating === "GOOD") nextCounts.good += 1;
+          else if (rating === "EASY") nextCounts.easy += 1;
           setRatingCounts(nextCounts);
 
           if (currentIndex + 1 >= cards.length) {
@@ -330,13 +329,13 @@ export function useFlashcardStudy({
         flipCard();
       } else if (isFlipped) {
         if (e.key === "1") {
-          rateCard(ReviewRating.AGAIN);
+          rateCard("AGAIN");
         } else if (e.key === "2") {
-          rateCard(ReviewRating.HARD);
+          rateCard("HARD");
         } else if (e.key === "3") {
-          rateCard(ReviewRating.GOOD);
+          rateCard("GOOD");
         } else if (e.key === "4") {
-          rateCard(ReviewRating.EASY);
+          rateCard("EASY");
         }
       }
     };

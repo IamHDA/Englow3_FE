@@ -11,7 +11,7 @@ import {
   Title,
 } from "@mantine/core";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
-import type { PersonalFlashcardFieldsFragment } from "@/lib/graphql/generated";
+import type { PersonalFlashcard } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 /** The cards of a learner's own set, each with its edit and delete actions. */
@@ -23,12 +23,12 @@ export function PersonalCardTable({
   onEdit,
   onDelete,
 }: {
-  cards: PersonalFlashcardFieldsFragment[];
+  cards: PersonalFlashcard[];
   busy: boolean;
   onAdd: () => void;
   onImport: () => void;
-  onEdit: (card: PersonalFlashcardFieldsFragment) => void;
-  onDelete: (card: PersonalFlashcardFieldsFragment) => void;
+  onEdit: (card: PersonalFlashcard) => void;
+  onDelete: (card: PersonalFlashcard) => void;
 }) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);

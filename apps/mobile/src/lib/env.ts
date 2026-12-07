@@ -21,6 +21,7 @@ export const env = {
     "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   ),
-  bffUrl: required("EXPO_PUBLIC_BFF_URL", process.env.EXPO_PUBLIC_BFF_URL),
+  /** The Spring backend, called directly. */
+  apiUrl: required("EXPO_PUBLIC_API_URL", process.env.EXPO_PUBLIC_API_URL),
   webUrl: required("EXPO_PUBLIC_WEB_URL", process.env.EXPO_PUBLIC_WEB_URL),
 } as const;

@@ -9,8 +9,10 @@ import {
   type PageResult,
   type ReviewForm,
 } from "@englow3/contracts";
+import { GradingStatus, gradingMutations, gradingQueries } from "@englow3/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { rest } from "@/lib/rest";
+import { api } from "@/lib/api/client";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { OptionPicker } from "@/ui/OptionPicker";
 import { ClipPlayer } from "@/ui/audio";
@@ -30,30 +32,42 @@ import {
 import { spacing } from "@/ui/theme";
 export default function GradingScreen() {
   const { me } = useAuth();
-  const [status, setStatus] = useState("NEEDS_REVIEW"),
+  const client = useQueryClient();
+  const [status, setStatus] = useState<GradingStatus>(
+      GradingStatus.NEEDS_REVIEW,
+    ),
     [page, setPage] = useState(0),
     [data, setData] = useState<PageResult<GradingReview> | null>(null),
     [selected, setSelected] = useState<GradingReview | null>(null),
     [error, setError] = useState<string | null>(null),
     [busy, setBusy] = useState(false);
   usePreventRemove(busy, () => undefined);
+  // The queue is read from the server every time it is asked for, never from
+  // an earlier read.
   const load = useCallback(
     () =>
-      rest<PageResult<GradingReview>>(
-        `/admin/gradings?status=${status}&page=${page}&size=20`,
-      )
-        .then(setData)
+      client
+        .fetchQuery({
+          ...gradingQueries.queue(api, { status, page, size: 20 }),
+          staleTime: 0,
+        })
+        .then((queue: PageResult<GradingReview>) => setData(queue))
         .catch(() =>
           setError("Không tải được hàng chấm. Kiểm tra mạng rồi thử lại."),
         ),
-    [status, page],
+    [client, status, page],
   );
   useEffect(() => {
     void load();
   }, [load]);
   async function open(id: string) {
     try {
-      setSelected(await rest<GradingReview>(`/admin/gradings/${id}`));
+      setSelected(
+        await client.fetchQuery({
+          ...gradingQueries.detail(api, id),
+          staleTime: 0,
+        }),
+      );
       setError(null);
     } catch {
       setError("Không mở được bài. Bài có thể đã được phân công lại.");
@@ -88,17 +102,17 @@ export default function GradingScreen() {
           <ChipRow>
             <Chip
               label="Chờ giáo viên"
-              selected={status === "NEEDS_REVIEW"}
+              selected={status === GradingStatus.NEEDS_REVIEW}
               onPress={() => {
-                setStatus("NEEDS_REVIEW");
+                setStatus(GradingStatus.NEEDS_REVIEW);
                 setPage(0);
               }}
             />
             <Chip
               label="Đã chấm"
-              selected={status === "COMPLETED"}
+              selected={status === GradingStatus.COMPLETED}
               onPress={() => {
-                setStatus("COMPLETED");
+                setStatus(GradingStatus.COMPLETED);
                 setPage(0);
               }}
             />
@@ -169,17 +183,26 @@ function ReviewEditor({
     ),
     [reviewer, setReviewer] = useState(actor);
   const pending = useRef(false);
+  const client = useQueryClient();
+  const { mutateAsync: assignGrading } = useMutation(
+    gradingMutations.assign(api),
+  );
+  const { mutateAsync: reviewGrading } = useMutation(
+    gradingMutations.review(api),
+  );
+  const { mutateAsync: correctGrading } = useMutation(
+    gradingMutations.correct(api),
+  );
   const canReview =
       grading.status === "NEEDS_REVIEW" &&
       (admin || grading.assignedTo === actor),
     correcting = grading.status === "COMPLETED" && admin;
   useEffect(() => {
-    void rest<{ id: string; displayName: string }[]>(
-      "/admin/gradings/reviewers",
-    )
+    void client
+      .fetchQuery({ ...gradingQueries.reviewers(api), staleTime: 0 })
       .then(setReviewers)
       .catch(() => undefined);
-  }, []);
+  }, [client]);
   useEffect(() => {
     onBusy(busy);
     return () => onBusy(false);
@@ -191,14 +214,12 @@ function ReviewEditor({
     setError(null);
     try {
       onChanged(
-        await rest<GradingReview>(`/admin/gradings/${grading.id}/assign`, {
-          method: "POST",
-          body: {
-            revision: grading.revision,
-            expectedAssignee: grading.assignedTo,
-            reviewer,
-            note: draft.value.note.trim() || "Nhận bài để chấm",
-          },
+        await assignGrading({
+          id: grading.id,
+          revision: grading.revision,
+          expectedAssignee: grading.assignedTo,
+          reviewer,
+          note: draft.value.note.trim() || "Nhận bài để chấm",
         }),
       );
     } catch {
@@ -223,10 +244,10 @@ function ReviewEditor({
     setBusy(true);
     setError(null);
     try {
-      const next = await rest<GradingReview>(
-        `/admin/gradings/${grading.id}/${correcting ? "correct" : "review"}`,
-        { method: "POST", body: payload },
-      );
+      const next = await (correcting ? correctGrading : reviewGrading)({
+        id: grading.id,
+        ...payload,
+      });
       draft.markSaved();
       onChanged(next);
     } catch {

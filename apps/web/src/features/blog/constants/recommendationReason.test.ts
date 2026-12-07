@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BlogRecommendationKind, BlogTagKind } from "@/lib/graphql/generated";
+import { BlogRecommendationKind, BlogTagKind } from "@englow3/api";
 import { blogVi } from "@/shared/constants/translations/blog";
 import { blogEn } from "@/shared/constants/translations/blog.en";
 
@@ -17,7 +17,7 @@ const words = (value: string) =>
 
 const reason = (
   matched: Array<{ kind: BlogTagKind; value: string }>,
-  kind = BlogRecommendationKind.PROFILE,
+  kind: BlogRecommendationKind = BlogRecommendationKind.PROFILE,
 ) => recommendationReason(blogVi, kind, matched, words);
 
 describe("recommendationReason", () => {

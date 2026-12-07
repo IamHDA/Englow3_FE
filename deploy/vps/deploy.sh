@@ -8,7 +8,7 @@ repository=${3:?Image repository required}
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid commit SHA' >&2; exit 1; }
 [[ "$repository" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+$ ]] || { echo 'Invalid image repository' >&2; exit 1; }
 case "$component" in
-  frontend) env_files=(web.env bff.env); images=(WEB_IMAGE BFF_IMAGE); suffixes=(-web -bff) ;;
+  frontend) env_files=(web.env); images=(WEB_IMAGE); suffixes=(-web) ;;
   backend) env_files=(backend.env ai.env); images=(BACKEND_IMAGE AI_IMAGE); suffixes=('' -ai-service) ;;
   *) echo 'Unknown deployment component' >&2; exit 1 ;;
 esac
@@ -25,7 +25,7 @@ exec 9>"$ENGLOW_ENV_DIR/deploy.lock"
 flock -w 600 9
 docker network inspect englow3-testing >/dev/null 2>&1 || docker network create englow3-testing >/dev/null
 
-for index in 0 1; do
+for index in "${!images[@]}"; do
   printf '%s=ghcr.io/%s%s:sha-%s\n' "${images[$index]}" "$repository" "${suffixes[$index]}" "$revision"
 done > "$bundle/images.env"
 
@@ -37,7 +37,9 @@ previous=''
 if [[ -f "$project_dir/current" ]]; then
   IFS= read -r previous < "$project_dir/current"
 fi
-if ! "${compose[@]}" up -d --wait --wait-timeout 240; then
+# --remove-orphans drops services a release no longer defines (the retired BFF).
+# Each component is its own Compose project, so the other component is untouched.
+if ! "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 240; then
   echo 'Deployment failed its health checks.' >&2
   if [[ -n "$previous" && "$previous" != "$bundle" && -f "$previous/images.env" ]]; then
     echo 'Restoring the previous application images (database migrations are not rolled back).' >&2

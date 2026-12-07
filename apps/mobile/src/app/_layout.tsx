@@ -1,10 +1,10 @@
-import { ApolloProvider } from "@apollo/client/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
-import { apolloClient } from "@/lib/apollo";
+import { queryClient } from "@/lib/api/queryClient";
 import { errorMessage } from "@/lib/errors";
 import { Button, ErrorState, LoadingState, Screen } from "@/ui/components";
 import { colors } from "@/ui/theme";
@@ -12,12 +12,12 @@ import { colors } from "@/ui/theme";
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <ApolloProvider client={apolloClient}>
+      <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <StatusBar style="dark" />
           <RootNavigator />
         </AuthProvider>
-      </ApolloProvider>
+      </QueryClientProvider>
     </SafeAreaProvider>
   );
 }

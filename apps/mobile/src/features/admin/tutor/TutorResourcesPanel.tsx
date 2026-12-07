@@ -1,13 +1,12 @@
+import { tutorMutations, tutorQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  useReviewTutorResourceMutation,
-  useTutorResourcesQuery,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -41,23 +40,20 @@ export function TutorResourcesPanel() {
   const admin = me?.role === "ADMIN";
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(0);
-  const resources = useTutorResourcesQuery({
-    variables: { status, page },
-    fetchPolicy: "cache-and-network",
-  });
-  const [review, state] = useReviewTutorResourceMutation();
+  const resources = useQuery(tutorQueries.resources(api, { status, page }));
+  const { mutateAsync: review, isPending: reviewing } = useMutation(
+    tutorMutations.reviewResource(api),
+  );
   const [error, setError] = useState<string | null>(null);
   const prompt = usePrompt();
 
   async function act(id: string, action: string, note?: string) {
-    if (state.loading) return null;
+    if (reviewing) return null;
     setError(null);
     try {
-      const result = await review({
-        variables: { id, input: { action, ...(note ? { note } : {}) } },
-      });
-      await resources.refetch();
-      return result.data?.reviewTutorResource ?? null;
+      const result = await review({ id, action, ...(note ? { note } : {}) });
+      await resources.refetch({ throwOnError: true });
+      return result ?? null;
     } catch (failure) {
       setError(errorMessage(failure, TUTOR_ADMIN_ERRORS));
       return null;
@@ -111,9 +107,9 @@ export function TutorResourcesPanel() {
       </ChipRow>
       <Notice message={error} />
       <QueryView
-        loading={resources.loading}
+        loading={resources.isFetching}
         error={resources.error}
-        data={resources.data?.tutorResources}
+        data={resources.data}
         onRetry={() => void resources.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={
@@ -170,7 +166,7 @@ export function TutorResourcesPanel() {
                       <Button
                         title="Gửi duyệt"
                         size="sm"
-                        disabled={state.loading}
+                        disabled={reviewing}
                         onPress={() => void act(resource.id, "SUBMIT")}
                       />
                     ) : null}
@@ -179,14 +175,14 @@ export function TutorResourcesPanel() {
                         <Button
                           title="Duyệt và xuất bản"
                           size="sm"
-                          disabled={state.loading}
+                          disabled={reviewing}
                           onPress={() => void act(resource.id, "PUBLISH")}
                         />
                         <Button
                           title="Yêu cầu sửa"
                           size="sm"
                           variant="secondary"
-                          disabled={state.loading}
+                          disabled={reviewing}
                           onPress={() => void decide(resource.id, "REJECT")}
                         />
                       </>
@@ -197,7 +193,7 @@ export function TutorResourcesPanel() {
                           title="Tạo phiên bản mới"
                           size="sm"
                           variant="secondary"
-                          disabled={state.loading}
+                          disabled={reviewing}
                           onPress={() =>
                             void act(resource.id, "REVISION").then(
                               (revision) => {
@@ -215,7 +211,7 @@ export function TutorResourcesPanel() {
                             title="Thu hồi"
                             size="sm"
                             variant="danger"
-                            disabled={state.loading}
+                            disabled={reviewing}
                             onPress={() => void decide(resource.id, "ARCHIVE")}
                           />
                         ) : null}

@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { Gender, OnboardingStep, Role } from "@/lib/graphql/generated";
+import type { OnboardingStep } from "@englow3/api";
 import type { AppTranslations } from "@/shared/constants/translations";
 import type { AccountProfile } from "../../../types";
 import { AvatarPicker } from "../AvatarPicker";
@@ -36,17 +36,17 @@ type ProfileHeaderProps = {
 
 function onboardingStepLabel(step: OnboardingStep, t: AppTranslations): string {
   switch (step) {
-    case OnboardingStep.LEARNING_PURPOSES:
+    case "LEARNING_PURPOSES":
       return t.account.onboardingStepLearningPurposes;
-    case OnboardingStep.CERTIFICATE_TARGET:
+    case "CERTIFICATE_TARGET":
       return t.account.onboardingStepCertificateTarget;
-    case OnboardingStep.CURRENT_LEVEL:
+    case "CURRENT_LEVEL":
       return t.account.currentLevelLabel;
-    case OnboardingStep.LEARNING_GOAL:
+    case "LEARNING_GOAL":
       return t.account.onboardingStepLearningGoal;
-    case OnboardingStep.TARGET_SKILLS:
+    case "TARGET_SKILLS":
       return t.account.targetSkillsLabel;
-    case OnboardingStep.COMPLETED:
+    case "COMPLETED":
       return t.account.onboardingReady;
   }
 }
@@ -55,15 +55,14 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
   const [pickingAvatar, setPickingAvatar] = useState(false);
   const { t } = useLanguage();
   const genderLabel =
-    profile.gender === Gender.MALE
+    profile.gender === "MALE"
       ? t.account.male
-      : profile.gender === Gender.FEMALE
+      : profile.gender === "FEMALE"
         ? t.account.female
-        : profile.gender === Gender.OTHER
+        : profile.gender === "OTHER"
           ? t.account.otherGender
           : null;
-  const isOnboardingComplete =
-    profile.onboardingStep === OnboardingStep.COMPLETED;
+  const isOnboardingComplete = profile.onboardingStep === "COMPLETED";
 
   return (
     <Paper radius="lg" withBorder className={classes.headerPaper}>
@@ -119,7 +118,7 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
                 </Text>
               )}
             </Stack>
-            {profile.role === Role.LEARNER && (
+            {profile.role === "LEARNER" && (
               <Badge
                 color={isOnboardingComplete ? "teal" : "orange"}
                 variant="light"

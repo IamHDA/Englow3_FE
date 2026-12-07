@@ -14,8 +14,7 @@ import { OnboardingChoiceTile } from "../../parts/OnboardingChoiceTile";
 import { OnboardingStepFooter } from "../../parts/OnboardingStepFooter";
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 
-import { OnboardingStep } from "@/lib/graphql/generated";
-import type { CefrLevel } from "@/lib/graphql/generated";
+import type { CefrLevel } from "@englow3/api";
 
 type CurrentLevelStepProps = {
   initialLevel: CefrLevel | null;
@@ -68,7 +67,7 @@ export function CurrentLevelStep({
 
   return (
     <OnboardingStepShell
-      step={OnboardingStep.CURRENT_LEVEL}
+      step={"CURRENT_LEVEL"}
       title={copy.title}
       subtitle={copy.subtitle}
       footer={

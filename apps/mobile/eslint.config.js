@@ -4,5 +4,5 @@ const expoConfig = require("eslint-config-expo/flat");
 
 module.exports = defineConfig([
   expoConfig,
-  globalIgnores(["dist/*", ".expo/*", "src/lib/graphql/generated/*"]),
+  globalIgnores(["dist/*", ".expo/*"]),
 ]);

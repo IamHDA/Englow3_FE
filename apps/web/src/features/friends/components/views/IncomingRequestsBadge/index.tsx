@@ -1,8 +1,10 @@
 "use client";
 
+import { friendshipQueries } from "@englow3/api";
 import { Badge, VisuallyHidden } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 
-import { useIncomingFriendRequestCountQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import {
@@ -17,16 +19,15 @@ import {
  */
 export function IncomingRequestsBadge() {
   const { t } = useLanguage();
-  const { data } = useIncomingFriendRequestCountQuery({
-    fetchPolicy: "cache-and-network",
-    errorPolicy: "ignore",
-    // The server render has no session to ask with.
-    ssr: false,
+  // A failure is ignored: there is just no badge. The server render does not
+  // ask (a query never runs there), and has no session to ask with anyway.
+  const { data } = useQuery({
+    ...friendshipQueries.incomingRequestCount(api),
     // New requests arrive without this page doing anything; a hidden tab does not ask.
-    pollInterval: REQUEST_COUNT_POLL_MS,
-    skipPollAttempt: () => document.hidden,
+    refetchInterval: REQUEST_COUNT_POLL_MS,
+    refetchIntervalInBackground: false,
   });
-  const count = data?.incomingFriendRequestCount ?? 0;
+  const count = data ?? 0;
   if (count <= 0) return null;
 
   return (

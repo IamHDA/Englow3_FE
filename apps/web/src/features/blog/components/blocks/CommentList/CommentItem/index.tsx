@@ -3,7 +3,7 @@
 import { Anchor, Group, Paper, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 
-import { BlogCommentStatus } from "@/lib/graphql/generated";
+import { BlogCommentStatus } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { commentStatusSentence } from "../../../../constants/blogLabels";

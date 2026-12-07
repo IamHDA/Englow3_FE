@@ -1,13 +1,25 @@
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AuthoringMedia } from "./AuthoringMedia";
-const mocks = vi.hoisted(() => ({ upload: vi.fn(), direct: vi.fn() }));
-vi.mock("../../api/authoring", () => ({ authoringRequest: mocks.upload }));
+const mocks = vi.hoisted(() => ({ post: vi.fn(), direct: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({ api: { POST: mocks.post } }));
 vi.mock("../../api/examMedia", () => ({ uploadExamMedia: mocks.direct }));
+const client = createQueryClient();
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={client}>
+      <MantineProvider>{children}</MantineProvider>
+    </QueryClientProvider>
+  );
+}
 afterEach(() => {
   vi.restoreAllMocks();
-  mocks.upload.mockReset();
+  client.clear();
+  mocks.post.mockReset();
   mocks.direct.mockReset();
 });
 it("keeps the previous preview after a failed upload and releases the form lock", async () => {
@@ -15,7 +27,7 @@ it("keeps the previous preview after a failed upload and releases the form lock"
   const busy = vi.fn(),
     uploaded = vi.fn();
   render(
-    <MantineProvider>
+    <Providers>
       <AuthoringMedia
         kind="EXAM"
         id="exam"
@@ -24,7 +36,7 @@ it("keeps the previous preview after a failed upload and releases the form lock"
         onBusyChange={busy}
         onUploaded={uploaded}
       />
-    </MantineProvider>,
+    </Providers>,
   );
   fireEvent.change(document.querySelector('input[type="file"]')!, {
     target: {
@@ -49,9 +61,9 @@ it("uses the direct-upload flow for exam media and passes its new preview back t
   });
   const uploaded = vi.fn();
   render(
-    <MantineProvider>
+    <Providers>
       <AuthoringMedia kind="EXAM" id="exam" image onUploaded={uploaded} />
-    </MantineProvider>,
+    </Providers>,
   );
   fireEvent.change(document.querySelector('input[type="file"]')!, {
     target: {
@@ -67,14 +79,14 @@ it("uses the direct-upload flow for exam media and passes its new preview back t
       undefined,
     ),
   );
-  expect(mocks.upload).not.toHaveBeenCalled();
+  expect(mocks.post).not.toHaveBeenCalled();
 });
 it("does not open a request for a file exceeding the stated limit", async () => {
   const uploaded = vi.fn();
   render(
-    <MantineProvider>
+    <Providers>
       <AuthoringMedia kind="FLASHCARD_SET" onUploaded={uploaded} />
-    </MantineProvider>,
+    </Providers>,
   );
   const file = new File(["x"], "voice.wav", { type: "audio/wav" });
   Object.defineProperty(file, "size", { value: 12 * 1024 * 1024 + 1 });
@@ -84,5 +96,62 @@ it("does not open a request for a file exceeding the stated limit", async () => 
   await waitFor(() =>
     expect(screen.getByText(/Không tải được file/)).toBeInTheDocument(),
   );
-  expect(mocks.upload).not.toHaveBeenCalled();
+  expect(mocks.post).not.toHaveBeenCalled();
+});
+it("sends a flashcard file to the backend as a form and passes the stored key and url back", async () => {
+  mocks.post.mockResolvedValueOnce({
+    data: { objectKey: "flashcards/pic.png", url: "https://cdn/pic.png" },
+    response: new Response(null, { status: 200 }),
+  });
+  const uploaded = vi.fn();
+  render(
+    <Providers>
+      <AuthoringMedia kind="FLASHCARD_SET" image onUploaded={uploaded} />
+    </Providers>,
+  );
+  fireEvent.change(document.querySelector('input[type="file"]')!, {
+    target: {
+      files: [
+        new File([new Uint8Array([1, 2, 3])], "pic.PNG", { type: "image/png" }),
+      ],
+    },
+  });
+  await waitFor(() =>
+    expect(uploaded).toHaveBeenCalledWith(
+      "flashcards/pic.png",
+      "https://cdn/pic.png",
+      undefined,
+    ),
+  );
+  expect(mocks.direct).not.toHaveBeenCalled();
+  expect(mocks.post).toHaveBeenCalledOnce();
+  const [path, options] = mocks.post.mock.calls[0];
+  expect(path).toBe("/api/admin/flashcards/media");
+  expect(options.headers["content-type"]).toMatch(/^multipart\/form-data;/);
+  const body = new TextDecoder().decode(options.bodySerializer());
+  expect(body).toContain('filename="media"');
+  expect(body).toContain("content-type: image/png");
+});
+it("types a WAV by its name, whatever the browser reports", async () => {
+  mocks.post.mockResolvedValueOnce({
+    data: { objectKey: "k", url: "u" },
+    response: new Response(null, { status: 200 }),
+  });
+  render(
+    <Providers>
+      <AuthoringMedia kind="DICTATION_LESSON" image onUploaded={vi.fn()} />
+    </Providers>,
+  );
+  fireEvent.change(document.querySelector('input[type="file"]')!, {
+    target: {
+      files: [
+        new File([new Uint8Array(20)], "clip.WAV", { type: "audio/x-wav" }),
+      ],
+    },
+  });
+  await waitFor(() => expect(mocks.post).toHaveBeenCalledOnce());
+  expect(mocks.post.mock.calls[0][0]).toBe("/api/admin/dictation/media");
+  expect(
+    new TextDecoder().decode(mocks.post.mock.calls[0][1].bodySerializer()),
+  ).toContain("content-type: audio/wav");
 });

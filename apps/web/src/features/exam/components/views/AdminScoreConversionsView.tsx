@@ -1,4 +1,5 @@
 "use client";
+import { ApiError, examKeys, examMutations, examQueries } from "@englow3/api";
 import {
   Alert,
   Button,
@@ -10,42 +11,24 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import {
-  scoreConversions,
-  publishScoreConversions,
-  ScoreConfigurationError,
-  type ScoreConversion,
-} from "../../api/scoreConversions";
 export function AdminScoreConversionsView() {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<{
-    revision: number;
-    rows?: ScoreConversion[];
-    error?: boolean;
-  }>({ revision: -1 });
+  const queryClient = useQueryClient();
+  const table = useQuery(examQueries.scoreConversions(api));
+  const { mutateAsync: configure } = useMutation(
+    examMutations.configureToeicScores(api),
+  );
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [source, setSource] = useState("");
   const [json, setJson] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const abort = new AbortController();
-    void scoreConversions(
-      AbortSignal.any([abort.signal, AbortSignal.timeout(15_000)]),
-    )
-      .then((rows) => {
-        if (!abort.signal.aborted) setState({ revision, rows });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setState({ revision, error: true });
-      });
-    return () => abort.abort();
-  }, [revision]);
   async function publish() {
     if (busy) return;
     setError(null);
@@ -67,12 +50,16 @@ export function AdminScoreConversionsView() {
     }
     setBusy(true);
     try {
-      const result = await publishScoreConversions(date, source.trim(), rows);
-      setState({ revision, rows: result });
+      const result = await configure({
+        effectiveFrom: date,
+        sourceReference: source.trim(),
+        rows,
+      });
+      // The answer is every row of every table: the list as it now stands.
+      queryClient.setQueryData(examKeys.scoreConversions(), result);
       setJson("");
     } catch (failure) {
-      const code =
-        failure instanceof ScoreConfigurationError ? failure.code : "UNKNOWN";
+      const code = failure instanceof ApiError ? failure.code : "UNKNOWN";
       setError(
         code === "SCORE_TABLE_EXISTS"
           ? tr(
@@ -143,9 +130,9 @@ export function AdminScoreConversionsView() {
             {tr("Xuất bản bảng quy đổi", "Publish conversion table")}
           </Button>
         </Group>
-        {state.revision !== revision ? (
+        {table.isPending ? (
           <Skeleton height={120} />
-        ) : state.error ? (
+        ) : table.isError ? (
           <Alert color="orange" role="alert">
             <Group justify="space-between">
               {tr(
@@ -155,13 +142,13 @@ export function AdminScoreConversionsView() {
               <Button
                 size="xs"
                 variant="light"
-                onClick={() => setRevision((v) => v + 1)}
+                onClick={() => void table.refetch()}
               >
                 {tr("Thử lại", "Retry")}
               </Button>
             </Group>
           </Alert>
-        ) : state.rows?.length ? (
+        ) : table.data.length ? (
           <Table.ScrollContainer minWidth={600}>
             <Table>
               <Table.Thead>
@@ -178,7 +165,7 @@ export function AdminScoreConversionsView() {
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {state.rows.map((r) => (
+                {table.data.map((r) => (
                   <Table.Tr key={r.id}>
                     <Table.Td>{r.effectiveFrom}</Table.Td>
                     <Table.Td>{r.sectionType}</Table.Td>

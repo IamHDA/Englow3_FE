@@ -1,7 +1,4 @@
-import {
-  AdjustmentReason,
-  RoadmapContentKind,
-} from "@/lib/graphql/generated/schemaTypes";
+import type { AdjustmentReason, RoadmapContentKind } from "../types";
 
 type Words = { vi: string; en: string };
 
@@ -12,11 +9,11 @@ export function contentHref(
   examId?: string | null,
 ): string {
   switch (kind) {
-    case RoadmapContentKind.FLASHCARD_SET:
+    case "FLASHCARD_SET":
       return `/study/flashcards/${contentId}/study`;
-    case RoadmapContentKind.DICTATION_LESSON:
+    case "DICTATION_LESSON":
       return `/study/dictation/${contentId}`;
-    case RoadmapContentKind.EXAM_PART:
+    case "EXAM_PART":
       // The paper's page lists its parts to practise; the roadmap starts the
       // practice of this one part straight away (`RoadmapItemLink`) and falls
       // back to this page when it cannot.
@@ -25,36 +22,36 @@ export function contentHref(
 }
 
 export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, Words> = {
-  [RoadmapContentKind.FLASHCARD_SET]: { vi: "Thẻ từ", en: "Flashcards" },
-  [RoadmapContentKind.DICTATION_LESSON]: { vi: "Nghe chép", en: "Dictation" },
-  [RoadmapContentKind.EXAM_PART]: {
+  FLASHCARD_SET: { vi: "Thẻ từ", en: "Flashcards" },
+  DICTATION_LESSON: { vi: "Nghe chép", en: "Dictation" },
+  EXAM_PART: {
     vi: "Viết / Nói IELTS",
     en: "IELTS Writing / Speaking",
   },
 };
 
 export const ADJUSTMENT_LABELS: Record<AdjustmentReason, Words> = {
-  [AdjustmentReason.MILESTONE_PASSED]: {
+  MILESTONE_PASSED: {
     vi: "Đạt mốc, sang giai đoạn sau",
     en: "Milestone passed, next stage",
   },
-  [AdjustmentReason.MILESTONE_FAILED]: {
+  MILESTONE_FAILED: {
     vi: "Chưa đạt mốc, thêm bài cho phần yếu",
     en: "Milestone missed, more practice added",
   },
-  [AdjustmentReason.BEHIND_SCHEDULE]: {
+  BEHIND_SCHEDULE: {
     vi: "Chậm hơn kế hoạch, sắp xếp lại",
     en: "Behind schedule, replanned",
   },
-  [AdjustmentReason.AHEAD_OF_SCHEDULE]: {
+  AHEAD_OF_SCHEDULE: {
     vi: "Nhanh hơn kế hoạch",
     en: "Ahead of schedule",
   },
-  [AdjustmentReason.GOAL_CHANGED]: {
+  GOAL_CHANGED: {
     vi: "Mục tiêu thay đổi",
     en: "Goal changed",
   },
-  [AdjustmentReason.LEVEL_REASSESSED]: {
+  LEVEL_REASSESSED: {
     vi: "Đo lại trình độ",
     en: "Level measured again",
   },

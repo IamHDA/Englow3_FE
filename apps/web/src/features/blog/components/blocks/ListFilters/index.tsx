@@ -11,7 +11,7 @@ import {
   Text,
 } from "@mantine/core";
 
-import { BlogPostSort } from "@/lib/graphql/generated";
+import { BlogPostSort } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { tagLabel } from "../../parts/TagBadges";

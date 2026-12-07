@@ -1,4 +1,12 @@
+import {
+  blogKeys,
+  blogMutations,
+  blogQueries,
+  type BlogComment,
+  type BlogCommentPage,
+} from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
@@ -8,22 +16,8 @@ import { POST_STATUS_LABELS } from "@/features/blog/PostCard";
 import { askReportReason } from "@/features/blog/report";
 import { Avatar } from "@/features/shared/Avatar";
 import { formatDateTime } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  useBlogCommentsQuery,
-  useBlogPostQuery,
-  useCreateBlogCommentMutation,
-  useDeleteBlogCommentMutation,
-  useDeleteBlogPostMutation,
-  useLikeBlogPostMutation,
-  useReportBlogCommentMutation,
-  useReportBlogPostMutation,
-  useSaveBlogPostMutation,
-  useUnlikeBlogPostMutation,
-  useUnsaveBlogPostMutation,
-  useUpdateBlogCommentMutation,
-  type BlogCommentFieldsFragment,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -45,22 +39,18 @@ export default function BlogPostScreen() {
     postId: string;
     saved?: string;
   }>();
-  const post = useBlogPostQuery({
-    variables: { id: postId },
-    fetchPolicy: "cache-and-network",
-  });
+  const post = useQuery(blogQueries.postDetail(api, postId));
   const [commentPage, setCommentPage] = useState(0);
-  const comments = useBlogCommentsQuery({
-    variables: { postId, page: commentPage, size: 20 },
-    fetchPolicy: "cache-and-network",
-  });
-  const [like] = useLikeBlogPostMutation();
-  const [unlike] = useUnlikeBlogPostMutation();
-  const [save] = useSaveBlogPostMutation();
-  const [unsave] = useUnsaveBlogPostMutation();
-  const [reportPost] = useReportBlogPostMutation();
-  const [deletePost] = useDeleteBlogPostMutation();
-  const [createComment, createState] = useCreateBlogCommentMutation();
+  const comments = useQuery(
+    blogQueries.commentList(api, { postId, page: commentPage, size: 20 }),
+  );
+  const like = useMutation(blogMutations.likePost(api));
+  const unlike = useMutation(blogMutations.unlikePost(api));
+  const save = useMutation(blogMutations.savePost(api));
+  const unsave = useMutation(blogMutations.unsavePost(api));
+  const reportPost = useMutation(blogMutations.reportPost(api));
+  const deletePost = useMutation(blogMutations.deletePost(api));
+  const createComment = useMutation(blogMutations.createComment(api));
   const [saved, setSaved] = useState(savedParam === "1");
   const [comment, setComment] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -69,16 +59,16 @@ export default function BlogPostScreen() {
 
   return (
     <Screen
-      refreshing={post.loading && Boolean(post.data)}
+      refreshing={post.isFetching && Boolean(post.data)}
       onRefresh={() => {
         void post.refetch();
         void comments.refetch();
       }}
     >
       <QueryView
-        loading={post.loading}
+        loading={post.isFetching}
         error={post.error}
-        data={post.data?.blogPost}
+        data={post.data}
         onRetry={() => void post.refetch()}
       >
         {(item) => {
@@ -117,9 +107,8 @@ export default function BlogPostScreen() {
                                           text: "Xoá",
                                           style: "destructive",
                                           onPress: () =>
-                                            void deletePost({
-                                              variables: { id: postId },
-                                            })
+                                            void deletePost
+                                              .mutateAsync({ id: postId })
                                               .then(() => router.back())
                                               .catch(fail),
                                         },
@@ -134,9 +123,8 @@ export default function BlogPostScreen() {
                                   onPress: () =>
                                     askReportReason(
                                       (reason) =>
-                                        void reportPost({
-                                          variables: { id: postId, reason },
-                                        })
+                                        void reportPost
+                                          .mutateAsync({ id: postId, reason })
                                           .then(() =>
                                             setNotice(
                                               "Đã gửi báo cáo. Cảm ơn bạn.",
@@ -223,10 +211,10 @@ export default function BlogPostScreen() {
                     onPress={() =>
                       void (
                         item.likedByMe
-                          ? unlike({ variables: { id: postId } })
-                          : like({ variables: { id: postId } })
+                          ? unlike.mutateAsync({ id: postId })
+                          : like.mutateAsync({ id: postId })
                       )
-                        .then(() => post.refetch())
+                        .then(() => post.refetch({ throwOnError: true }))
                         .catch(fail)
                     }
                   />
@@ -238,17 +226,10 @@ export default function BlogPostScreen() {
                     onPress={() =>
                       void (
                         saved
-                          ? unsave({ variables: { id: postId } })
-                          : save({ variables: { id: postId } })
+                          ? unsave.mutateAsync({ id: postId })
+                          : save.mutateAsync({ id: postId })
                       )
-                        .then(({ data }) => {
-                          const result =
-                            data &&
-                            ("saveBlogPost" in data
-                              ? data.saveBlogPost
-                              : data.unsaveBlogPost);
-                          if (result) setSaved(result.saved);
-                        })
+                        .then((result) => setSaved(result.saved))
                         .catch(fail)
                     }
                   />
@@ -268,12 +249,11 @@ export default function BlogPostScreen() {
                     <Button
                       title="Gửi bình luận"
                       size="sm"
-                      loading={createState.loading}
+                      loading={createComment.isPending}
                       disabled={!comment.trim()}
                       onPress={() =>
-                        void createComment({
-                          variables: { postId, body: comment.trim() },
-                        })
+                        void createComment
+                          .mutateAsync({ postId, body: comment.trim() })
                           .then(() => {
                             setComment("");
                             void comments.refetch();
@@ -288,7 +268,7 @@ export default function BlogPostScreen() {
                     />
                   </>
                 ) : null}
-                {comments.data?.blogComments.items.map((entry) => (
+                {comments.data?.items.map((entry) => (
                   <CommentRow
                     key={entry.id}
                     comment={entry}
@@ -298,8 +278,8 @@ export default function BlogPostScreen() {
                 ))}
                 {comments.data ? (
                   <Pager
-                    page={comments.data.blogComments.page}
-                    totalPages={comments.data.blogComments.totalPages}
+                    page={comments.data.page}
+                    totalPages={comments.data.totalPages}
                     onChange={setCommentPage}
                   />
                 ) : null}
@@ -317,15 +297,16 @@ function CommentRow({
   onChanged,
   onError,
 }: {
-  comment: BlogCommentFieldsFragment;
+  comment: BlogComment;
   onChanged: () => void;
   onError: (failure: unknown) => void;
 }) {
+  const client = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState(comment.body);
-  const [update, updateState] = useUpdateBlogCommentMutation();
-  const [remove] = useDeleteBlogCommentMutation();
-  const [report] = useReportBlogCommentMutation();
+  const update = useMutation(blogMutations.updateComment(api));
+  const remove = useMutation(blogMutations.deleteComment(api));
+  const report = useMutation(blogMutations.reportComment(api));
 
   return (
     <Card style={{ marginBottom: spacing.sm }}>
@@ -356,7 +337,8 @@ function CommentRow({
                       text: "Xoá",
                       style: "destructive" as const,
                       onPress: () =>
-                        void remove({ variables: { id: comment.id } })
+                        void remove
+                          .mutateAsync({ id: comment.id })
                           .then(onChanged)
                           .catch(onError),
                     },
@@ -368,9 +350,9 @@ function CommentRow({
                       onPress: () =>
                         askReportReason(
                           (reason) =>
-                            void report({
-                              variables: { id: comment.id, reason },
-                            }).catch(onError),
+                            void report
+                              .mutateAsync({ id: comment.id, reason })
+                              .catch(onError),
                         ),
                     },
                   ]),
@@ -397,13 +379,24 @@ function CommentRow({
             <Button
               title="Lưu"
               size="sm"
-              loading={updateState.loading}
+              loading={update.isPending}
               disabled={!body.trim()}
               onPress={() =>
-                void update({
-                  variables: { id: comment.id, body: body.trim() },
-                })
-                  .then(() => {
+                void update
+                  .mutateAsync({ id: comment.id, body: body.trim() })
+                  .then((updated) => {
+                    // A comment the server sent back replaces the copy the lists
+                    // hold.
+                    client.setQueriesData<BlogCommentPage>(
+                      { queryKey: blogKeys.commentLists(updated.postId) },
+                      (page) =>
+                        page && {
+                          ...page,
+                          items: page.items.map((entry) =>
+                            entry.id === updated.id ? updated : entry,
+                          ),
+                        },
+                    );
                     setEditing(false);
                     onChanged();
                   })

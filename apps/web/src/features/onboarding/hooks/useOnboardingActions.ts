@@ -1,51 +1,58 @@
 "use client";
 
+import {
+  CertificateType,
+  ExamAttemptMode,
+  ExamSortBy,
+  ExamType,
+  examMutations,
+  examQueries,
+  onboardingMutations,
+  roadmapMutations,
+  type CefrLevel,
+  type LearningGoalVariables,
+  type LearningSkill,
+  type OnboardingState,
+  type OnboardingStep,
+  type TargetCertificate,
+} from "@englow3/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 
 import { useAccountProfile } from "@/features/account";
+import { api } from "@/lib/api/client";
 import { useOnboarding } from "@/features/onboarding/hooks/useOnboarding";
 import {
   ONBOARDING_ERROR_MESSAGES,
   NO_IELTS_PLACEMENT,
   ONBOARDING_GENERIC_ERROR,
 } from "@/features/onboarding/constants/onboardingSteps";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useCompleteOnboardingMutation,
-  useSelectLearningPurposesMutation,
-  useSelectTargetSkillsMutation,
-  useSetCertificateTargetMutation,
-  useSetCurrentLevelMutation,
-  useSetLearningGoalMutation,
-  usePlacementExamLazyQuery,
-  usePlacementIeltsPapersLazyQuery,
-  useStartExamAttemptMutation,
-  useCreateRoadmapMutation,
-} from "@/lib/graphql/generated/hooks";
 import { notifications } from "@mantine/notifications";
 
-import { ExamAttemptMode, OnboardingStep } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
 import { LEVEL_CHECK_START_HREF } from "@/shared/constants/levelCheck";
 import { pickIeltsMockPaper } from "../ieltsMockPaper";
-import type {
-  CefrLevel,
-  LearningGoalInput,
-  LearningSkill,
-  OnboardingStateFieldsFragment,
-  TargetCertificate,
-} from "@/lib/graphql/generated";
 import type { PurposeSelection } from "@/features/onboarding/purposeSelection";
 
 /**
- * Mã miền BFF gửi kèm ở `extensions.backendCode`. Thông báo gốc của Spring đã
- * bị chặn lại từ BFF nên đây là thứ duy nhất đủ ổn định để bắt lỗi theo trường
- * hợp cụ thể. Trước đây hàm này đọc `error.graphQLErrors` - Apollo Client 4 đã
- * bỏ thuộc tính đó, nên mọi lỗi đều rơi về câu chung chung.
+ * The IELTS mock tests onboarding picks from: published four-section papers
+ * (the catalogue lists no other IELTS paper), newest first.
+ */
+const IELTS_MOCK_PAPERS = {
+  examType: ExamType.MOCK,
+  certificateType: CertificateType.IELTS,
+  sortBy: ExamSortBy.NEWEST,
+  page: 0,
+  size: 20,
+} as const;
+
+/**
+ * Mã miền của backend (`ApiError.code`). Thông báo gốc của Spring không bao giờ
+ * tới giao diện nên đây là thứ duy nhất đủ ổn định để bắt lỗi theo trường hợp
+ * cụ thể.
  */
 function messageForError(error: unknown, isVi: boolean): string {
   const backendCode = backendCodeOf(error);
@@ -73,18 +80,50 @@ export function useOnboardingActions() {
   const { isVi } = useLanguage();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [selectPurposes, purposesState] = useSelectLearningPurposesMutation();
-  const [setCertificate, certificateState] = useSetCertificateTargetMutation();
-  const [setLevel, levelState] = useSetCurrentLevelMutation();
-  const [setGoal, goalState] = useSetLearningGoalMutation();
-  const [selectSkills, skillsState] = useSelectTargetSkillsMutation();
-  const [complete, completeState] = useCompleteOnboardingMutation();
-  const [loadPlacementExam, placementState] = usePlacementExamLazyQuery();
-  const [loadIeltsPapers, ieltsPapersState] = usePlacementIeltsPapersLazyQuery({
-    fetchPolicy: "network-only",
-  });
-  const [startExamAttempt, examStartState] = useStartExamAttemptMutation();
-  const [createRoadmap] = useCreateRoadmapMutation();
+  const { mutateAsync: selectPurposes, isPending: purposesPending } =
+    useMutation(onboardingMutations.selectLearningPurposes(api));
+  const { mutateAsync: setCertificate, isPending: certificatePending } =
+    useMutation(onboardingMutations.setCertificateTarget(api));
+  const { mutateAsync: setLevel, isPending: levelPending } = useMutation(
+    onboardingMutations.setCurrentLevel(api),
+  );
+  const { mutateAsync: setGoal, isPending: goalPending } = useMutation(
+    onboardingMutations.setLearningGoal(api),
+  );
+  const { mutateAsync: selectSkills, isPending: skillsPending } = useMutation(
+    onboardingMutations.selectTargetSkills(api),
+  );
+  const { mutateAsync: complete, isPending: completePending } = useMutation(
+    onboardingMutations.complete(api),
+  );
+  const client = useQueryClient();
+  // One of the "take a test instead" reads is on its way. Their reads are made
+  // one after the other, so one flag covers the whole of them.
+  const [reading, setReading] = useState(false);
+  const { mutateAsync: startExamAttempt, isPending: examStarting } =
+    useMutation(examMutations.startAttempt(api));
+  // The placement paper is kept once it has been read; a refusal is not, so
+  // the next try asks again. The IELTS papers are read afresh every time,
+  // since which of them the learner has sat changes.
+  const readPlacementExam = useCallback(
+    () =>
+      client.fetchQuery({
+        ...examQueries.placement(api),
+        staleTime: Infinity,
+      }),
+    [client],
+  );
+  const readIeltsPapers = useCallback(
+    () =>
+      client.fetchQuery({
+        ...examQueries.library(api, IELTS_MOCK_PAPERS),
+        staleTime: 0,
+      }),
+    [client],
+  );
+  const { mutateAsync: createRoadmap } = useMutation(
+    roadmapMutations.create(api),
+  );
 
   /**
    * Leaving onboarding for a test page. The popup stays open, its button
@@ -103,22 +142,17 @@ export function useOnboardingActions() {
   );
 
   const pending =
-    purposesState.loading ||
-    certificateState.loading ||
-    levelState.loading ||
-    goalState.loading ||
-    skillsState.loading ||
-    completeState.loading ||
-    placementState.loading ||
-    ieltsPapersState.loading ||
-    examStartState.loading ||
+    purposesPending ||
+    certificatePending ||
+    levelPending ||
+    goalPending ||
+    skillsPending ||
+    completePending ||
+    reading ||
+    examStarting ||
     navigating;
   /** One of the "take a test instead" buttons is on its way. */
-  const startingTest =
-    placementState.loading ||
-    ieltsPapersState.loading ||
-    examStartState.loading ||
-    navigating;
+  const startingTest = reading || examStarting || navigating;
 
   /**
    * Chạy mutation rồi ghi trạng thái mới vào hồ sơ. Lỗi được giữ lại thành lời
@@ -126,21 +160,18 @@ export function useOnboardingActions() {
    */
   const run = useCallback(
     async (
-      mutate: () => Promise<OnboardingStateFieldsFragment | null | undefined>,
+      mutate: () => Promise<OnboardingState>,
       /** Where an edit of finished goals goes next; null when this was the last step. */
-      nextWhenEditing: (
-        state: OnboardingStateFieldsFragment,
-      ) => OnboardingStep | null,
+      nextWhenEditing: (state: OnboardingState) => OnboardingStep | null,
     ) => {
       setErrorMessage(null);
-      let state: OnboardingStateFieldsFragment | null | undefined;
+      let state: OnboardingState;
       try {
         state = await mutate();
       } catch (error) {
         setErrorMessage(messageForError(error, isVi));
         return;
       }
-      if (!state) return;
       applyOnboardingState(state);
       if (editing) {
         const next = nextWhenEditing(state);
@@ -159,19 +190,16 @@ export function useOnboardingActions() {
 
   const startPlacementTest = useCallback(async () => {
     setErrorMessage(null);
+    setReading(true);
     try {
-      const { data, error } = await loadPlacementExam();
-
-      if (error || !data) {
-        setErrorMessage(messageForError(error, isVi));
-        return;
-      }
-
-      leaveFor(`/exams/${data.placementExam.id}`);
+      const placement = await readPlacementExam();
+      leaveFor(`/exams/${placement.id}`);
     } catch (error) {
       setErrorMessage(messageForError(error, isVi));
+    } finally {
+      setReading(false);
     }
-  }, [loadPlacementExam, leaveFor, isVi]);
+  }, [readPlacementExam, leaveFor, isVi]);
 
   return {
     pending,
@@ -180,52 +208,34 @@ export function useOnboardingActions() {
     submitLearningPurposes: useCallback(
       (selection: PurposeSelection) =>
         run(
-          async () => {
-            const { data } = await selectPurposes({
-              variables: selection,
-            });
-            return data?.selectLearningPurposes;
-          },
+          () => selectPurposes(selection),
           (state) =>
             // The same branch the backend takes for a learner still onboarding.
-            state.certificateLearner
-              ? OnboardingStep.CERTIFICATE_TARGET
-              : OnboardingStep.CURRENT_LEVEL,
+            state.certificateLearner ? "CERTIFICATE_TARGET" : "CURRENT_LEVEL",
         ),
       [run, selectPurposes],
     ),
     submitCertificateTarget: useCallback(
       (certificateType: TargetCertificate) =>
         run(
-          async () => {
-            const { data } = await setCertificate({
-              variables: { certificateType },
-            });
-            return data?.setCertificateTarget;
-          },
-          () => OnboardingStep.CURRENT_LEVEL,
+          () => setCertificate({ certificateType }),
+          () => "CURRENT_LEVEL",
         ),
       [run, setCertificate],
     ),
     submitCurrentLevel: useCallback(
       (level: CefrLevel) =>
         run(
-          async () => {
-            const { data } = await setLevel({ variables: { level } });
-            return data?.setCurrentLevel;
-          },
-          () => OnboardingStep.LEARNING_GOAL,
+          () => setLevel({ level }),
+          () => "LEARNING_GOAL",
         ),
       [run, setLevel],
     ),
     submitLearningGoal: useCallback(
-      (input: LearningGoalInput) =>
+      (input: LearningGoalVariables) =>
         run(
-          async () => {
-            const { data } = await setGoal({ variables: { input } });
-            return data?.setLearningGoal;
-          },
-          () => OnboardingStep.TARGET_SKILLS,
+          () => setGoal(input),
+          () => "TARGET_SKILLS",
         ),
       [run, setGoal],
     ),
@@ -251,37 +261,30 @@ export function useOnboardingActions() {
      */
     startIeltsMock: useCallback(async () => {
       setErrorMessage(null);
+      setReading(true);
       try {
-        const { data, error } = await loadIeltsPapers();
-        if (error) {
-          setErrorMessage(messageForError(error, isVi));
-          return;
-        }
-        const chosen = pickIeltsMockPaper(data?.exams.items ?? []);
+        const papers = await readIeltsPapers();
+        const chosen = pickIeltsMockPaper(papers.items);
         if (!chosen) {
           // No IELTS paper yet: the general placement test stands in, if there is one.
-          const placement = await loadPlacementExam();
-          if (placement.data) {
-            leaveFor(`/exams/${placement.data.placementExam.id}`);
-            return;
+          try {
+            const placement = await readPlacementExam();
+            leaveFor(`/exams/${placement.id}`);
+          } catch (failure) {
+            setErrorMessage(
+              backendCodeOf(failure) === "PLACEMENT_EXAM_NOT_FOUND"
+                ? isVi
+                  ? NO_IELTS_PLACEMENT.vi
+                  : NO_IELTS_PLACEMENT.en
+                : messageForError(failure, isVi),
+            );
           }
-          setErrorMessage(
-            backendCodeOf(placement.error) === "PLACEMENT_EXAM_NOT_FOUND"
-              ? isVi
-                ? NO_IELTS_PLACEMENT.vi
-                : NO_IELTS_PLACEMENT.en
-              : messageForError(placement.error, isVi),
-          );
           return;
         }
-        const { data: started } = await startExamAttempt({
-          variables: {
-            examId: chosen.id,
-            input: { mode: ExamAttemptMode.FULL },
-          },
+        const attempt = await startExamAttempt({
+          examId: chosen.id,
+          input: { mode: ExamAttemptMode.FULL },
         });
-        const attempt = started?.startExamAttempt;
-        if (!attempt) return;
         // A paper with a submission window is sat section by section; the
         // paper's own page is the way in for anything else.
         leaveFor(
@@ -291,37 +294,36 @@ export function useOnboardingActions() {
         );
       } catch (error) {
         setErrorMessage(messageForError(error, isVi));
+      } finally {
+        setReading(false);
       }
-    }, [loadIeltsPapers, loadPlacementExam, startExamAttempt, leaveFor, isVi]),
+    }, [readIeltsPapers, readPlacementExam, startExamAttempt, leaveFor, isVi]),
     submitTargetSkills: useCallback(
       (skills: LearningSkill[]) =>
         run(
           async () => {
-            await selectSkills({ variables: { skills } });
-            const { data } = await complete();
+            await selectSkills({ skills });
+            const state = await complete();
             // The roadmap is made by the system as soon as the goal is known. A
             // refusal here (no content yet, say) is not the learner's problem to
             // solve in onboarding; the roadmap page offers to try again.
-            if (data?.completeOnboarding) {
-              const state = data.completeOnboarding;
-              const hasGoal = state.certificateLearner
-                ? state.targetScore != null
-                : state.targetLevel != null;
-              if (hasGoal)
-                void createRoadmap().catch(() => {
-                  notifications.show({
-                    color: "orange",
-                    autoClose: false,
-                    title: isVi
-                      ? "Đã lưu mục tiêu, chưa tạo được lộ trình"
-                      : "Goals saved; roadmap is not ready",
-                    message: isVi
-                      ? "Mở Học tập → Lộ trình để kiểm tra và thử lại. Bạn vẫn có thể tự luyện trong thư viện."
-                      : "Open Study → Roadmap to check and retry. You can keep practising in the library.",
-                  });
+            const hasGoal = state.certificateLearner
+              ? state.targetScore != null
+              : state.targetLevel != null;
+            if (hasGoal)
+              void createRoadmap().catch(() => {
+                notifications.show({
+                  color: "orange",
+                  autoClose: false,
+                  title: isVi
+                    ? "Đã lưu mục tiêu, chưa tạo được lộ trình"
+                    : "Goals saved; roadmap is not ready",
+                  message: isVi
+                    ? "Mở Học tập → Lộ trình để kiểm tra và thử lại. Bạn vẫn có thể tự luyện trong thư viện."
+                    : "Open Study → Roadmap to check and retry. You can keep practising in the library.",
                 });
-            }
-            return data?.completeOnboarding;
+              });
+            return state;
           },
           () => null,
         ),

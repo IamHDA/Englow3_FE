@@ -1,15 +1,27 @@
+import { ApiError } from "@englow3/api";
 import { beforeEach, expect, it, vi } from "vitest";
-import { importExamFolder, newFolderImportSession } from "./importExamFolder";
+import {
+  importExamFolder as run,
+  newFolderImportSession,
+  type FolderImportSession,
+  type ImportProgress,
+} from "./importExamFolder";
 import type { PreparedExamFolder } from "./examFolder";
-import { AuthoringError } from "@/features/content/api/authoring";
-const mocks = vi.hoisted(() => ({ request: vi.fn(), upload: vi.fn() }));
-vi.mock("@/features/content/api/authoring", async (original) => ({
-  ...(await original<typeof import("@/features/content/api/authoring")>()),
-  authoringRequest: mocks.request,
+const mocks = vi.hoisted(() => ({
+  validate: vi.fn(),
+  save: vi.fn(),
+  upload: vi.fn(),
 }));
-vi.mock("@/features/content/api/examMedia", () => ({
-  uploadExamMedia: mocks.upload,
-}));
+const steps = {
+  validate: mocks.validate,
+  save: mocks.save,
+  uploadMedia: mocks.upload,
+};
+const importExamFolder = (
+  folder: PreparedExamFolder,
+  session: FolderImportSession,
+  progress: (value: ImportProgress) => void,
+) => run(folder, session, progress, steps);
 const document = {
   version: 0,
   metadata: {
@@ -34,37 +46,46 @@ const folder: PreparedExamFolder = {
   warnings: [],
   questionCount: 1,
 };
+const created = (variables: { id?: string }) =>
+  variables.id === undefined
+    ? { ...document, id: "draft", version: 1 }
+    : { ...document, id: "draft", version: 2, status: "DRAFT" };
+const creates = () =>
+  mocks.save.mock.calls.filter(([variables]) => variables.id === undefined);
 beforeEach(() => {
-  mocks.request.mockReset();
+  mocks.validate.mockReset();
+  mocks.save.mockReset();
   mocks.upload.mockReset();
-  mocks.request.mockImplementation(async (path, method) => {
-    if (path === "EXAM/validate") return;
-    if (path === "EXAM" && method === "POST")
-      return { ...document, id: "draft", version: 1 };
-    return { ...document, id: "draft", version: 2, status: "DRAFT" };
-  });
+  mocks.validate.mockResolvedValue(undefined);
+  mocks.save.mockImplementation(async (variables) => created(variables));
   mocks.upload.mockResolvedValue({ objectKey: "draft/audios/sealed.wav" });
 });
 it("validates before creating, uploads once, then saves one draft without publishing", async () => {
   const session = newFolderImportSession();
   const result = await importExamFolder(folder, session, vi.fn());
   expect(result.status).toBe("DRAFT");
-  expect(mocks.request.mock.calls.map((call) => [call[0], call[1]])).toEqual([
-    ["EXAM/validate", "POST"],
-    ["EXAM", "POST"],
-    ["EXAM/draft", "PUT"],
+  expect(mocks.validate).toHaveBeenCalledOnce();
+  expect(mocks.save.mock.calls.map(([v]) => [v.kind, v.id])).toEqual([
+    ["EXAM", undefined],
+    ["EXAM", "draft"],
   ]);
   expect(mocks.upload).toHaveBeenCalledOnce();
-  expect(mocks.request.mock.calls[2][2].version).toBe(1);
+  expect(mocks.upload).toHaveBeenCalledWith("draft", folder.assets[0].file);
+  expect(mocks.save.mock.calls[1][0].body.version).toBe(1);
+});
+it("creates the draft with no content, which the save after the uploads fills in", async () => {
+  await importExamFolder(folder, newFolderImportSession(), vi.fn());
+  expect(mocks.save.mock.calls[0][0].body.content).toEqual({ sections: [] });
 });
 it("does not create or upload when server validation refuses the tree", async () => {
-  mocks.request.mockRejectedValueOnce(
-    new AuthoringError("QUESTION_TYPE_NOT_IN_SECTION"),
+  mocks.validate.mockRejectedValueOnce(
+    new ApiError({ status: 400, code: "QUESTION_TYPE_NOT_IN_SECTION" }),
   );
   await expect(
     importExamFolder(folder, newFolderImportSession(), vi.fn()),
-  ).rejects.toThrow();
-  expect(mocks.request).toHaveBeenCalledOnce();
+  ).rejects.toMatchObject({ code: "QUESTION_TYPE_NOT_IN_SECTION" });
+  expect(mocks.validate).toHaveBeenCalledOnce();
+  expect(mocks.save).not.toHaveBeenCalled();
   expect(mocks.upload).not.toHaveBeenCalled();
 });
 it("resumes uploads into the same draft after a failed upload", async () => {
@@ -73,28 +94,52 @@ it("resumes uploads into the same draft after a failed upload", async () => {
   await expect(importExamFolder(folder, session, vi.fn())).rejects.toThrow();
   expect(session.draft?.id).toBe("draft");
   await importExamFolder(folder, session, vi.fn());
-  expect(
-    mocks.request.mock.calls.filter((c) => c[0] === "EXAM" && c[1] === "POST"),
-  ).toHaveLength(1);
+  expect(creates()).toHaveLength(1);
 });
 it("does not replay an uncertain create or save", async () => {
   const session = newFolderImportSession();
-  mocks.request.mockImplementation(async (path) => {
-    if (path === "EXAM/validate") return;
-    throw new AuthoringError("BACKEND_UNREACHABLE");
-  });
+  mocks.save.mockRejectedValue(new TypeError("Failed to fetch"));
   await expect(importExamFolder(folder, session, vi.fn())).rejects.toThrow();
   expect(session.uncertain).toBe(true);
-  const calls = mocks.request.mock.calls.length;
+  const calls = mocks.save.mock.calls.length;
   await expect(importExamFolder(folder, session, vi.fn())).rejects.toThrow(
     "IMPORT_CONFIRM_DRAFT_FIRST",
   );
-  expect(mocks.request).toHaveBeenCalledTimes(calls);
+  expect(mocks.save).toHaveBeenCalledTimes(calls);
 });
+it.each([
+  [401, "UNAUTHENTICATED"],
+  [403, "ACCESS_DENIED"],
+  [400, "VALIDATION_FAILED"],
+  [400, "INVALID_REQUEST"],
+])(
+  "knows nothing was created when the backend refused the create with %s %s",
+  async (status, code) => {
+    const session = newFolderImportSession();
+    mocks.save.mockRejectedValueOnce(new ApiError({ status, code }));
+    await expect(importExamFolder(folder, session, vi.fn())).rejects.toThrow();
+    expect(session.uncertain).toBe(false);
+    expect(session.draft).toBeUndefined();
+    await importExamFolder(folder, session, vi.fn());
+    expect(creates()).toHaveLength(2);
+  },
+);
+it.each([
+  [500, "INTERNAL_ERROR"],
+  [409, "EXAM_SLUG_TAKEN"],
+])(
+  "cannot tell whether the draft was created after %s %s",
+  async (status, code) => {
+    const session = newFolderImportSession();
+    mocks.save.mockRejectedValueOnce(new ApiError({ status, code }));
+    await expect(importExamFolder(folder, session, vi.fn())).rejects.toThrow();
+    expect(session.uncertain).toBe(true);
+  },
+);
 it("refuses simultaneous imports in one session", async () => {
   const session = newFolderImportSession();
   let finish!: () => void;
-  mocks.request.mockImplementationOnce(
+  mocks.validate.mockImplementationOnce(
     () =>
       new Promise<void>((resolve) => {
         finish = resolve;
@@ -104,9 +149,7 @@ it("refuses simultaneous imports in one session", async () => {
   await expect(importExamFolder(folder, session, vi.fn())).rejects.toThrow();
   finish();
   await first;
-  expect(
-    mocks.request.mock.calls.filter((c) => c[0] === "EXAM" && c[1] === "POST"),
-  ).toHaveLength(1);
+  expect(creates()).toHaveLength(1);
 });
 it("sends the submission window and task types in the validate, create and save requests", async () => {
   const paper = {
@@ -152,12 +195,12 @@ it("sends the submission window and task types in the validate, create and save 
     newFolderImportSession(),
     vi.fn(),
   );
-  const [validate, create, save] = mocks.request.mock.calls;
-  for (const body of [validate[2], create[2], save[2]])
+  const validate = mocks.validate.mock.calls[0][0];
+  const [create, save] = mocks.save.mock.calls.map(([v]) => v.body);
+  for (const body of [validate, create, save])
     expect(body.metadata.submissionWindowSeconds).toBe(604800);
   expect(
-    validate[2].content.sections[0].parts[0].questionSets[0].questions[0]
-      .taskType,
+    validate.content.sections[0].parts[0].questionSets[0].questions[0].taskType,
   ).toBe("TASK_1");
-  expect(save[2].content.sections[0].timeLimitSeconds).toBe(3600);
+  expect(save.content.sections[0].timeLimitSeconds).toBe(3600);
 });

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { useHeartbeatExamAttemptMutation } from "@/lib/graphql/generated/hooks";
+import { examMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 
 /** Mỗi chừng này giây, trình duyệt báo "tôi vẫn ở bài thi này". Ngắn hơn nhiều so với thời gian ân hạn của backend (2 phút). */
 export const PRESENCE_INTERVAL_MS = 30_000;
@@ -18,7 +20,7 @@ export function useExamPresence(
   enabled: boolean,
   onEnded: () => void,
 ) {
-  const [heartbeat] = useHeartbeatExamAttemptMutation();
+  const { mutateAsync: heartbeat } = useMutation(examMutations.heartbeat(api));
   const ended = useRef(onEnded);
   useEffect(() => {
     ended.current = onEnded;
@@ -29,11 +31,9 @@ export function useExamPresence(
     let stopped = false;
     const beat = async () => {
       if (stopped) return;
-      const response = await heartbeat({ variables: { attemptId } }).catch(
-        () => null,
-      );
-      if (stopped || !response?.data) return;
-      if (response.data.heartbeatExamAttempt === false) {
+      const open = await heartbeat({ attemptId }).catch(() => null);
+      if (stopped || open === null) return;
+      if (open === false) {
         stopped = true;
         ended.current();
       }

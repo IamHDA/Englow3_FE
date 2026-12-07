@@ -2,16 +2,13 @@
 import { useState } from "react";
 import { Alert, Button, Stack, Tabs, Text } from "@mantine/core";
 import { IconBook, IconFlag, IconRefresh } from "@tabler/icons-react";
+import { tutorQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { ADMIN_ROLE, useAuth } from "@/features/auth";
 import { useAccountProfile } from "@/features/account";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { Page, PageHeader } from "@/shared/components/Page";
-import {
-  useTutorOperationsQuery,
-  useTutorResourcesQuery,
-  useTutorReportsQuery,
-  useTutorStaffMembersQuery,
-} from "@/lib/graphql/generated/hooks";
 
 import { TutorDecisionModal } from "../../blocks/TutorDecisionModal";
 import { TutorPolicyControls } from "../../blocks/TutorPolicyControls";
@@ -41,34 +38,33 @@ export function TutorManagementView() {
   const { busy, error, setError, run } = useTutorManagementTask();
   const reportFilter = useStatusFilter();
   const resourceFilter = useStatusFilter();
-  const operations = useTutorOperationsQuery({
-    skip: !admin,
-    fetchPolicy: "cache-and-network",
+  const operations = useQuery({
+    ...tutorQueries.operations(api),
+    enabled: admin,
   });
-  const resources = useTutorResourcesQuery({
-    variables: resourceFilter.variables,
-    fetchPolicy: "cache-and-network",
-    skip: tab !== TutorManagementTab.RESOURCES,
+  const resources = useQuery({
+    ...tutorQueries.resources(api, resourceFilter.variables),
+    enabled: tab === TutorManagementTab.RESOURCES,
   });
-  const reports = useTutorReportsQuery({
-    variables: reportFilter.variables,
-    fetchPolicy: "cache-and-network",
-    skip: tab !== TutorManagementTab.REPORTS,
+  const reports = useQuery({
+    ...tutorQueries.reports(api, reportFilter.variables),
+    enabled: tab === TutorManagementTab.REPORTS,
   });
-  const staff = useTutorStaffMembersQuery({
-    skip: !admin,
-    fetchPolicy: "cache-and-network",
-  });
+  const staff = useQuery({ ...tutorQueries.staff(api), enabled: admin });
+  // A reload a task waits for has to fail the task when it fails: `refetch`
+  // alone settles with the error instead of throwing it.
+  const reloadResources = () => resources.refetch({ throwOnError: true });
+  const reloadReports = () => reports.refetch({ throwOnError: true });
   const resourceActions = useTutorResourceActions({
     run,
     onError: setError,
-    refetch: resources.refetch,
+    refetch: reloadResources,
     showStatus: resourceFilter.changeStatus,
   });
   const review = useTutorReportReview({
     run,
     onError: setError,
-    refetchReports: reports.refetch,
+    refetchReports: reloadReports,
   });
   return (
     <Page>
@@ -82,8 +78,8 @@ export function TutorManagementView() {
               onClick={() =>
                 void run(() =>
                   tab === TutorManagementTab.RESOURCES
-                    ? resources.refetch()
-                    : reports.refetch(),
+                    ? reloadResources()
+                    : reloadReports(),
                 )
               }
             >
@@ -105,10 +101,10 @@ export function TutorManagementView() {
         {admin && <TutorPolicyControls />}
         {admin && (
           <TutorQueueStatus
-            operations={operations.data?.tutorOperations}
-            loading={operations.loading}
-            failed={!!operations.error}
-            onRefresh={() => void operations.refetch().catch(() => undefined)}
+            operations={operations.data}
+            loading={operations.isFetching}
+            failed={operations.isError}
+            onRefresh={() => void operations.refetch()}
           />
         )}
         {error && (
@@ -133,9 +129,9 @@ export function TutorManagementView() {
           </Tabs.List>
           <Tabs.Panel value={TutorManagementTab.REPORTS} pt="lg">
             <TutorReportQueue
-              reports={reports.data?.tutorReports}
-              loading={reports.loading}
-              failed={!!reports.error}
+              reports={reports.data}
+              loading={reports.isFetching}
+              failed={reports.isError}
               admin={admin}
               status={reportFilter.status}
               page={reportFilter.page}
@@ -146,9 +142,9 @@ export function TutorManagementView() {
           </Tabs.Panel>
           <Tabs.Panel value={TutorManagementTab.RESOURCES} pt="lg">
             <TutorResourceLibrary
-              resources={resources.data?.tutorResources}
-              loading={resources.loading}
-              failed={!!resources.error}
+              resources={resources.data}
+              loading={resources.isFetching}
+              failed={resources.isError}
               viewer={viewer}
               busy={busy}
               status={resourceFilter.status}
@@ -191,8 +187,8 @@ export function TutorManagementView() {
           error={error}
           busy={busy}
           admin={admin}
-          reviewers={staff.data?.tutorStaffMembers}
-          reviewersFailed={!!staff.error}
+          reviewers={staff.data}
+          reviewersFailed={staff.isError}
           draft={review.draft}
           onDraftChange={review.changeDraft}
           onAssign={() => void review.assign()}

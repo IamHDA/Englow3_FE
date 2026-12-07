@@ -36,16 +36,13 @@ import type {
 import { ExamPracticePicker } from "../ExamPracticePicker";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import classes from "./ExamOverview.module.css";
-import {
-  useActiveExamAttemptQuery,
-  useAttemptPaperQuery,
-  useExamDraftQuery,
-} from "@/lib/graphql/generated/hooks";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { fromDraftAnswers } from "../../../examAnswers";
 import { progressByPart } from "../../../examParts";
 import { ResumeProgress } from "./ResumeProgress";
 import { ResumeProgressSkeleton } from "./ResumeProgress/ResumeProgressSkeleton";
-import { ExamAttemptMode, OpenAttemptChoice } from "@/lib/graphql/generated";
+import { ExamAttemptMode, OpenAttemptChoice, examQueries } from "@englow3/api";
 
 export interface ExamOverviewProps {
   /**
@@ -84,31 +81,31 @@ export function ExamOverview({
   const ieltsMock = exam.certificateType === "IELTS";
   const [resumeOpened, setResumeOpened] = useState(false);
   const [previewAt, setPreviewAt] = useState(0);
-  const activeQuery = useActiveExamAttemptQuery({
-    variables: { examId: exam.id, mode: ExamAttemptMode.PRACTICE },
-    skip: !practiceAllowed,
-    fetchPolicy: "network-only",
+  // The three reads below are always made afresh, and what an earlier visit
+  // left is dropped when this unmounts: an attempt that was handed in since is
+  // never offered for resuming, nor its old progress shown.
+  const activeQuery = useQuery({
+    ...examQueries.activeAttempt(api, exam.id, ExamAttemptMode.PRACTICE),
+    enabled: practiceAllowed,
+    gcTime: 0,
   });
-  const active = activeQuery.data?.activeExamAttempt;
-  const preview = useAttemptPaperQuery({
-    variables: { attemptId: active?.id ?? "" },
-    skip: !resumeOpened || !active,
-    fetchPolicy: "network-only",
+  const active = activeQuery.data;
+  const preview = useQuery({
+    ...examQueries.paper(api, active?.id ?? ""),
+    enabled: resumeOpened && !!active,
+    gcTime: 0,
   });
   // What was saved so far: the sitting saves its draft as the learner answers.
-  const draft = useExamDraftQuery({
-    variables: { attemptId: active?.id ?? "" },
-    skip: !resumeOpened || !active,
-    fetchPolicy: "network-only",
+  const draft = useQuery({
+    ...examQueries.draft(api, active?.id ?? ""),
+    enabled: resumeOpened && !!active,
+    gcTime: 0,
   });
-  const progressLoading = preview.loading || draft.loading;
+  const progressLoading = preview.isFetching || draft.isFetching;
   const progressError = preview.error ?? draft.error;
   const progress =
     preview.data && draft.data
-      ? progressByPart(
-          preview.data.attemptPaper,
-          fromDraftAnswers(draft.data.examDraft.answers),
-        )
+      ? progressByPart(preview.data, fromDraftAnswers(draft.data.answers))
       : null;
 
   const durationMinutes = Math.round(exam.durationSeconds / 60);
@@ -247,7 +244,7 @@ export function ExamOverview({
                   loading={outlineLoading}
                   failed={outlineFailed}
                   starting={
-                    starting || activeQuery.loading || !!activeQuery.error
+                    starting || activeQuery.isFetching || !!activeQuery.error
                   }
                   hasActiveAttempt={!!active}
                   onResume={() => {
@@ -285,9 +282,7 @@ export function ExamOverview({
                     </Text>
                     <Button
                       variant="subtle"
-                      onClick={() =>
-                        void activeQuery.refetch().catch(() => undefined)
-                      }
+                      onClick={() => void activeQuery.refetch()}
                     >
                       {tr("Thử lại", "Retry")}
                     </Button>
@@ -514,10 +509,7 @@ export function ExamOverview({
                   </Text>
                   <Button
                     onClick={() =>
-                      void Promise.all([
-                        preview.refetch(),
-                        draft.refetch(),
-                      ]).catch(() => undefined)
+                      void Promise.all([preview.refetch(), draft.refetch()])
                     }
                   >
                     {tr("Thử lại", "Retry")}

@@ -1,13 +1,11 @@
+import { userMutations, userQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { router, usePathname } from "expo-router";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 
 import { isBackOfficeRole, useAuth } from "@/features/auth/AuthProvider";
-import {
-  OnboardingStep,
-  useCompleteMyTourMutation,
-  useMyTourStatusQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { AppText, Button, Notice, Row } from "@/ui/components";
 import { colors, radius, spacing } from "@/ui/theme";
 
@@ -37,14 +35,16 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const home = backOffice ? "/admin" : "/";
   const eligible = Boolean(
     me &&
-    (backOffice ||
-      (role === "LEARNER" && me.onboardingStep === OnboardingStep.COMPLETED)),
+    (backOffice || (role === "LEARNER" && me.onboardingStep === "COMPLETED")),
   );
-  const status = useMyTourStatusQuery({
-    skip: !eligible,
-    fetchPolicy: "network-only",
+  // Asked afresh each time the tour could open, never from an earlier answer:
+  // it was a network-only read, and `gcTime: 0` keeps it one.
+  const status = useQuery({
+    ...userQueries.tourStatus(api),
+    enabled: eligible,
+    gcTime: 0,
   });
-  const [complete, completing] = useCompleteMyTourMutation();
+  const completing = useMutation(userMutations.completeTour(api));
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [replaying, setReplaying] = useState<string | null>(null);
   const [run, setRun] = useState(0);
@@ -54,14 +54,14 @@ export function TourProvider({ children }: { children: ReactNode }) {
     role,
     Boolean(me?.onboardingState?.placementAttemptId),
   );
-  const completed = status.data?.myTourStatus.completed === true;
+  const completed = status.data?.completed === true;
   const opened =
     eligible &&
     steps.length > 0 &&
     pathname === home &&
     identity !== null &&
     (replaying === identity ||
-      (!status.loading &&
+      (!status.isFetching &&
         !status.error &&
         status.data != null &&
         !completed &&
@@ -72,9 +72,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
     setFailed(false);
     if (!completed) {
       try {
-        const result = await complete();
-        if (!result.data?.completeMyTour.completed)
-          throw new Error("Not saved");
+        const result = await completing.mutateAsync();
+        if (!result.completed) throw new Error("Not saved");
         await status.refetch().catch(() => undefined);
       } catch {
         setFailed(true);
@@ -105,7 +104,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
         <TourModal
           key={`${identity}:${run}`}
           steps={steps}
-          busy={completing.loading}
+          busy={completing.isPending}
           failed={failed}
           onFinish={() => void finish()}
           onOpen={(href) => {

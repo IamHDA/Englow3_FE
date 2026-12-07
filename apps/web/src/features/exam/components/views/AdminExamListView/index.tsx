@@ -24,20 +24,14 @@ import { AdminExamTable } from "../../blocks/AdminExamTable";
 import { AdminExamTableSkeleton } from "../../blocks/AdminExamTable/AdminExamTableSkeleton";
 import { RejectExamModal } from "../../blocks/RejectExamModal";
 
-import { Role } from "@/lib/graphql/generated";
-import type { AdminExamFieldsFragment } from "@/lib/graphql/generated/documents";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
+import { useAccountProfile } from "@/features/account";
 import {
-  useAdminExamsQuery,
-  useApproveExamMutation,
-  useArchiveExamMutation,
-  useRestoreExamMutation,
-  useCurrentUserQuery,
-  usePublishExamMutation,
-  useRejectExamMutation,
-  useSubmitExamForReviewMutation,
-} from "@/lib/graphql/generated/hooks";
+  examMutations,
+  examQueries,
+  type AdminExamListItem,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { backendCodeOf, errorCodeOf } from "@/shared/network/loadError";
 import { Page, PageHeader } from "@/shared/components/Page";
 
@@ -47,7 +41,7 @@ const INITIAL_FILTERS: AdminExamFiltersState = {
   title: "",
 };
 
-/** BFF trả mã này khi backend đáp 403 - tài khoản không có vai trò cần thiết. */
+/** Loại lỗi của một lời đáp 403 từ backend - tài khoản không có vai trò cần thiết. */
 const FORBIDDEN_CODE = "FORBIDDEN";
 
 function isForbidden(error: unknown): boolean {
@@ -61,33 +55,37 @@ export function AdminExamListView() {
     useState<AdminExamFiltersState>(INITIAL_FILTERS);
   const [page, setPage] = useState(0);
   const [busyExamId, setBusyExamId] = useState<string | null>(null);
-  const [rejecting, setRejecting] = useState<AdminExamFieldsFragment | null>(
-    null,
-  );
+  const [rejecting, setRejecting] = useState<AdminExamListItem | null>(null);
 
-  const { data, loading, error, refetch } = useAdminExamsQuery({
-    variables: {
+  // Shown from what was read before while it is read again: a list another
+  // person has been changing is never taken as current.
+  const {
+    data,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(
+    examQueries.adminList(api, {
       status: filters.status,
       examType: filters.examType,
       title: filters.title === "" ? null : filters.title,
       page,
       size: ADMIN_EXAMS_PAGE_SIZE,
-    },
-    fetchPolicy: "cache-and-network",
-  });
+    }),
+  );
 
   // Vai trò chỉ để vẽ giao diện. Backend vẫn tự kiểm tra từ token, nên ẩn nút ở
   // đây không phải là lớp bảo vệ - nó chỉ đỡ cho nhân viên nội dung một cú bấm
   // chắc chắn bị 403.
-  const { data: meData } = useCurrentUserQuery();
-  const canReview = meData?.me.role === Role.ADMIN;
+  const { profile } = useAccountProfile();
+  const canReview = profile?.role === "ADMIN";
 
-  const [publishExam] = usePublishExamMutation();
-  const [archiveExam] = useArchiveExamMutation();
-  const [restoreExam] = useRestoreExamMutation();
-  const [submitExamForReview] = useSubmitExamForReviewMutation();
-  const [approveExam] = useApproveExamMutation();
-  const [rejectExam] = useRejectExamMutation();
+  const publishExam = useMutation(examMutations.publish(api));
+  const archiveExam = useMutation(examMutations.archive(api));
+  const restoreExam = useMutation(examMutations.restore(api));
+  const submitExamForReview = useMutation(examMutations.submitForReview(api));
+  const approveExam = useMutation(examMutations.approve(api));
+  const rejectExam = useMutation(examMutations.reject(api));
 
   function handleFiltersChange(next: AdminExamFiltersState) {
     setFilters(next);
@@ -108,7 +106,7 @@ export function AdminExamListView() {
     try {
       await action();
       notifications.show({ color: "green", message: successMessage });
-      await refetch().catch(() =>
+      await refetch({ throwOnError: true }).catch(() =>
         notifications.show({
           color: "orange",
           message: tr(
@@ -135,8 +133,8 @@ export function AdminExamListView() {
     }
   }
 
-  const exams = data?.adminExams.items ?? [];
-  const totalPages = data?.adminExams.totalPages ?? 0;
+  const exams = data?.items ?? [];
+  const totalPages = data?.totalPages ?? 0;
 
   return (
     <Page>
@@ -189,10 +187,7 @@ export function AdminExamListView() {
                   "Kiểm tra kết nối rồi thử lại.",
                   "Check the connection and try again.",
                 )}{" "}
-                <Button
-                  variant="light"
-                  onClick={() => void refetch().catch(() => undefined)}
-                >
+                <Button variant="light" onClick={() => void refetch()}>
                   {tr("Thử lại", "Try again")}
                 </Button>
               </Text>
@@ -224,14 +219,14 @@ export function AdminExamListView() {
               onSubmitForReview={(id) =>
                 runAction(
                   id,
-                  () => submitExamForReview({ variables: { id } }),
+                  () => submitExamForReview.mutateAsync({ id }),
                   tr("Đã gửi đề đi duyệt.", "Submitted for review."),
                 )
               }
               onApprove={(id) =>
                 runAction(
                   id,
-                  () => approveExam({ variables: { id } }),
+                  () => approveExam.mutateAsync({ id }),
                   tr(
                     "Đã duyệt và phát hành đề thi.",
                     "Approved and published.",
@@ -242,21 +237,21 @@ export function AdminExamListView() {
               onPublish={(id) =>
                 runAction(
                   id,
-                  () => publishExam({ variables: { id } }),
+                  () => publishExam.mutateAsync({ id }),
                   tr("Đã phát hành đề thi.", "Published."),
                 )
               }
               onArchive={(id) =>
                 runAction(
                   id,
-                  () => archiveExam({ variables: { id } }),
+                  () => archiveExam.mutateAsync({ id }),
                   tr("Đã lưu trữ đề thi.", "Archived."),
                 )
               }
               onRestore={(id) =>
                 runAction(
                   id,
-                  () => restoreExam({ variables: { id } }),
+                  () => restoreExam.mutateAsync({ id }),
                   tr("Đã khôi phục đề thi.", "Restored."),
                 )
               }
@@ -289,7 +284,7 @@ export function AdminExamListView() {
           if (target === null) return false;
           const succeeded = await runAction(
             target.id,
-            () => rejectExam({ variables: { id: target.id, note } }),
+            () => rejectExam.mutateAsync({ id: target.id, note }),
             tr("Đã trả lại đề kèm lý do.", "Returned with a reason."),
           );
           if (succeeded) setRejecting(null);

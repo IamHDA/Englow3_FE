@@ -1,6 +1,8 @@
 "use client";
 
+import { blogQueries, friendshipQueries } from "@englow3/api";
 import { Stack } from "@mantine/core";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { isBackOfficeRole, useAuth } from "@/features/auth";
@@ -9,26 +11,23 @@ import {
   WallPosts,
   WallPostsSkeleton,
 } from "@/features/blog/wall";
-import { RelationshipStatus } from "@/lib/graphql/generated";
-import { useUserWallQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { hasBackendCode } from "@/shared/network/loadError";
 
-import { BACKEND_CODES, FRIENDS_ROUTES } from "../../../constants/friends";
+import { FRIENDS_ROUTES } from "../../../constants/friends";
 import { useRelationshipActions } from "../../../hooks/useRelationshipActions";
 import { RelationshipConfirmModal } from "../../blocks/RelationshipConfirmModal";
 import { WallHeader } from "../../blocks/WallHeader";
-import { WallProfileError } from "../../blocks/WallProfileError";
 import { WallSkeleton } from "../../blocks/WallSkeleton";
 import { RelationshipActions } from "../../parts/RelationshipActions";
 
 /**
- * /people/[userId]: the wall of one account. The BFF makes one call to ask how
- * the viewer stands with it and fetches the profile and the friend count next
- * to it. The query keeps the data that
- * did arrive when one of those fails (errorPolicy "all"), so a failing friend
- * count or profile costs that piece, not the page.
+ * /people/[userId]: the wall of one account. How the viewer stands with it, its
+ * friend count and its profile come from the REST API as one read
+ * (`friendshipQueries.wall`). The posts are the blog's own REST read, asked at
+ * the same time; the wall is drawn once both have answered - and if the posts
+ * fail it is drawn all the same, with the posts section saying so.
  */
 export function WallView({ userId }: { userId: string }) {
   const { t } = useLanguage();
@@ -36,28 +35,37 @@ export function WallView({ userId }: { userId: string }) {
   const back = { href: FRIENDS_ROUTES.home, label: copy.backLabel };
   const { session } = useAuth();
   const [postsPage, setPostsPage] = useState(1);
-  const { data, previousData, error, loading, refetch } = useUserWallQuery({
-    variables: {
+  // Who stands where changes without this screen's help, so a visit always asks
+  // again and shows what it has meanwhile.
+  const wallQuery = useQuery(friendshipQueries.wall(api, userId));
+  // Asking for another page of posts is a new query: until it answers, the
+  // posts that were on screen are what is shown.
+  const postsQuery = useQuery({
+    ...blogQueries.wallList(api, {
       userId,
-      postsPage: postsPage - 1,
-      postsSize: WALL_POSTS_PAGE_SIZE,
-    },
-    errorPolicy: "all",
-    // Who stands where changes without this screen's help.
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
+      page: postsPage - 1,
+      size: WALL_POSTS_PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
   });
   const actions = useRelationshipActions();
-  const retry = () => void refetch().catch(() => undefined);
+  const retry = () => {
+    void wallQuery.refetch();
+    void postsQuery.refetch();
+  };
 
-  // Asking for another page of posts is a new query: until it answers, the
-  // wall that was on screen is what is shown.
-  const wall = (data ?? previousData)?.userWall;
-  const changingPage =
-    loading && data === undefined && previousData !== undefined;
-  if (!wall) {
-    // Neither the wall nor a verdict yet: loading, or the query itself failed
-    // (a malformed id is "not found" too - nothing could ever be there).
+  const wall = wallQuery.data;
+  const posts = postsQuery.data;
+  const changingPage = postsQuery.isPlaceholderData;
+  // The posts have a verdict once they arrived or failed: a failure is the
+  // posts section's to show, not the page's.
+  const postsSettled = posts !== undefined || postsQuery.isError;
+  if (!wall || !postsSettled) {
+    // Neither the wall nor a verdict yet: loading, or the wall failed (an id
+    // that names no account, or a malformed one, is "not found": nothing could
+    // ever be there).
+    const error = wallQuery.error;
+    const loading = wallQuery.isFetching || postsQuery.isFetching;
     return loading || !error ? (
       <Stack gap="xl">
         <WallSkeleton />
@@ -74,10 +82,10 @@ export function WallView({ userId }: { userId: string }) {
     );
   }
 
-  const { relationship, profile, friendCount, posts } = wall;
+  const { relationship, profile, friendCount } = wall;
   const target = {
     userId,
-    displayName: profile?.displayName ?? copy.fallbackName,
+    displayName: profile.displayName,
     requestId: relationship.requestId,
   };
   const buttons = (
@@ -90,9 +98,8 @@ export function WallView({ userId }: { userId: string }) {
     />
   );
 
-  let content;
-  if (profile) {
-    content = (
+  return (
+    <Stack gap="xl">
       <WallHeader
         profile={profile}
         // Staff have no friends to count. The backend says so for everyone but
@@ -101,33 +108,9 @@ export function WallView({ userId }: { userId: string }) {
         friendCount={profile.staff ? null : friendCount}
         actions={buttons}
       />
-    );
-  } else if (hasBackendCode(error, BACKEND_CODES.userNotFound)) {
-    // The id names no account: nothing to show and nothing to do about it.
-    return (
-      <LoadErrorState
-        kind="not-found"
-        thing={copy.thing}
-        back={back}
-        notFoundDescription={copy.notFoundDescription}
-      />
-    );
-  } else {
-    content = (
-      <WallProfileError
-        friendCount={friendCount}
-        actions={buttons}
-        onRetry={retry}
-      />
-    );
-  }
-
-  return (
-    <Stack gap="xl">
-      {content}
       <WallPosts
         posts={posts ?? null}
-        isOwn={relationship.status === RelationshipStatus.SELF}
+        isOwn={relationship.status === "SELF"}
         loading={changingPage}
         page={postsPage}
         onPageChange={(next) => {

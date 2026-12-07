@@ -4,20 +4,11 @@ import type { TutorStudyContext } from "./tutorStudyContext";
 import type { TutorMode } from "../constants/tutorModes";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TutorMessageStatus, tutorMutations, tutorQueries } from "@englow3/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
-import { TutorMessageStatus } from "@/lib/graphql/generated/schemaTypes";
-import {
-  useSummarizeTutorConversationMutation,
-  useSendTutorMessageMutation,
-  useBranchTutorConversationMutation,
-  useTutorMessagesLazyQuery,
-  useTutorReplyLazyQuery,
-  useTutorReceiptLazyQuery,
-  useRetryTutorReplyMutation,
-  useRegenerateTutorReplyMutation,
-  useCancelTutorReplyMutation,
-} from "@/lib/graphql/generated/hooks";
 import { readTutorStream } from "./tutorStream";
 import type { TutorConversationSummary, TutorMessage } from "../types";
 import {
@@ -104,19 +95,44 @@ export function useTutorChat(
   const storageKey = accountScope
     ? `englow:tutor:outbox:${accountScope}`
     : null;
-  const [summarizeConversation] = useSummarizeTutorConversationMutation();
-  const [sendMessage] = useSendTutorMessageMutation();
-  const [branchConversation] = useBranchTutorConversationMutation();
-  const [fetchMessages] = useTutorMessagesLazyQuery({
-    fetchPolicy: "network-only",
-  });
-  const [fetchReply] = useTutorReplyLazyQuery({ fetchPolicy: "network-only" });
-  const [fetchReceipt] = useTutorReceiptLazyQuery({
-    fetchPolicy: "network-only",
-  });
-  const [retryReply] = useRetryTutorReplyMutation();
-  const [regenerateReply] = useRegenerateTutorReplyMutation();
-  const [cancelReply] = useCancelTutorReplyMutation();
+  const client = useQueryClient();
+  const { mutateAsync: summarizeConversation } = useMutation(
+    tutorMutations.summarize(api),
+  );
+  const { mutateAsync: sendMessage } = useMutation(tutorMutations.send(api));
+  const { mutateAsync: branchConversation } = useMutation(
+    tutorMutations.branch(api),
+  );
+  const { mutateAsync: retryReply } = useMutation(tutorMutations.retry(api));
+  const { mutateAsync: regenerateReply } = useMutation(
+    tutorMutations.regenerate(api),
+  );
+  const { mutateAsync: cancelReply } = useMutation(tutorMutations.cancel(api));
+  /** What the conversation reads ask of the network every time, never of what was read before: a reply is only worth reading while it is changing. */
+  const fetchMessages = useCallback(
+    (id: string, page: number) =>
+      client.fetchQuery({
+        ...tutorQueries.messages(api, id, { page, size: 30 }),
+        staleTime: 0,
+      }),
+    [client],
+  );
+  const fetchReply = useCallback(
+    (conversationId: string, messageId: string) =>
+      client.fetchQuery({
+        ...tutorQueries.reply(api, conversationId, messageId),
+        staleTime: 0,
+      }),
+    [client],
+  );
+  const fetchReceipt = useCallback(
+    (clientMessageId: string) =>
+      client.fetchQuery({
+        ...tutorQueries.receipt(api, clientMessageId),
+        staleTime: 0,
+      }),
+    [client],
+  );
 
   const stopPolling = useCallback(() => {
     generation.current++;
@@ -353,11 +369,8 @@ export function useTutorChat(
                 return;
               }
             }
-            const { data } = await fetchReply({
-              variables: { conversationId: id, messageId },
-            });
+            const reply = await fetchReply(id, messageId);
             if (version !== generation.current) return;
-            const reply = data?.tutorReply;
             if (!reply) throw new Error("Reply unavailable");
             setMessages((current) => merge(current, [reply]));
             setError(null);
@@ -401,12 +414,9 @@ export function useTutorChat(
       setPage(0);
       setTotalPages(0);
       try {
-        const { data } = await fetchMessages({
-          variables: { id, page: 0, size: 30 },
-        });
+        const thread = await fetchMessages(id, 0);
         if (version !== generation.current) return;
-        if (!data?.tutorMessages) throw new Error("Conversation unavailable");
-        const thread = data.tutorMessages;
+        if (!thread) throw new Error("Conversation unavailable");
         setConversation(thread.conversation);
         setMessages(thread.messages);
         setTotalPages(thread.totalPages);
@@ -430,13 +440,11 @@ export function useTutorChat(
       version = generation.current;
     setLoading(true);
     try {
-      const { data } = await fetchMessages({
-        variables: { id, page: page + 1, size: 30 },
-      });
-      if (version !== generation.current || !data?.tutorMessages) return;
-      setMessages((current) => merge(current, data.tutorMessages.messages));
+      const older = await fetchMessages(id, page + 1);
+      if (version !== generation.current || !older) return;
+      setMessages((current) => merge(current, older.messages));
       setPage(page + 1);
-      setTotalPages(data.tutorMessages.totalPages);
+      setTotalPages(older.totalPages);
     } catch (failure) {
       if (version === generation.current) setError(explain(failure));
     } finally {
@@ -487,50 +495,38 @@ export function useTutorChat(
       try {
         let result: Accepted | undefined;
         if (action.kind === "summary") {
-          result = (
-            await summarizeConversation({
-              variables: {
-                conversationId: action.conversationId!,
-                clientMessageId: action.key,
-              },
-            })
-          ).data?.summarizeTutorConversation;
-        } else if (action.kind === "branch") {
-          result = (
-            await branchConversation({
-              variables: {
-                conversationId: action.conversationId!,
-                messageId: action.messageId!,
-                message: action.message,
-                clientMessageId: action.key,
-                personalized: action.personalized,
-              },
-            })
-          ).data?.branchTutorConversation;
-        } else if (action.kind === "send") {
-          const { data } = await sendMessage({
-            variables: {
-              conversationId: action.conversationId,
-              message: action.message,
-              clientMessageId: action.key,
-              mode: action.mode,
-              personalized: action.personalized,
-              examAttemptId: action.examAttemptId,
-              examQuestionId: action.examQuestionId,
-            },
+          result = await summarizeConversation({
+            conversationId: action.conversationId!,
+            clientMessageId: action.key,
           });
-          result = data?.sendTutorMessage;
+        } else if (action.kind === "branch") {
+          result = await branchConversation({
+            conversationId: action.conversationId!,
+            messageId: action.messageId!,
+            message: action.message,
+            clientMessageId: action.key,
+            personalized: action.personalized,
+          });
+        } else if (action.kind === "send") {
+          result = await sendMessage({
+            conversationId: action.conversationId,
+            message: action.message,
+            clientMessageId: action.key,
+            mode: action.mode,
+            personalized: action.personalized,
+            examAttemptId: action.examAttemptId,
+            examQuestionId: action.examQuestionId,
+          });
         } else {
           const variables = {
             conversationId: action.conversationId!,
             messageId: action.messageId!,
             clientMessageId: action.key,
           };
-          if (action.kind === "retry")
-            result = (await retryReply({ variables })).data?.retryTutorReply;
-          else
-            result = (await regenerateReply({ variables })).data
-              ?.regenerateTutorReply;
+          result =
+            action.kind === "retry"
+              ? await retryReply(variables)
+              : await regenerateReply(variables);
         }
         if (!result) throw new Error("Request unconfirmed");
         accept(result, version);
@@ -661,13 +657,11 @@ export function useTutorChat(
     setSending(true);
     busy.current = true;
     try {
-      const { data } = await fetchReceipt({
-        variables: { clientMessageId: action.key },
-      });
-      if (!data?.tutorReceipt) throw new Error("Receipt unavailable");
+      const receipt = await fetchReceipt(action.key);
+      if (!receipt) throw new Error("Receipt unavailable");
       if (version === generation.current) {
-        accept(data.tutorReceipt, version);
-        await open(data.tutorReceipt.conversation.id);
+        accept(receipt, version);
+        await open(receipt.conversation.id);
       }
     } catch (failure) {
       if (backendCodeOf(failure) === "TUTOR_REQUEST_NOT_FOUND") {
@@ -710,13 +704,11 @@ export function useTutorChat(
       setSending(true);
       busy.current = true;
       try {
-        const { data } = await cancelReply({
-          variables: { conversationId, messageId },
-        });
+        const cancelled = await cancelReply({ conversationId, messageId });
         if (version !== generation.current) return;
-        if (data?.cancelTutorReply) {
+        if (cancelled) {
           stopPolling();
-          setMessages((current) => merge(current, [data.cancelTutorReply]));
+          setMessages((current) => merge(current, [cancelled]));
           setError(null);
           setUpdated((value) => value + 1);
         }

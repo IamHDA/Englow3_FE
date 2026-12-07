@@ -7,29 +7,21 @@ import React, {
   useCallback,
   useRef,
 } from "react";
-import { useApolloClient } from "@apollo/client/react";
-import {
-  ExamDraftDocument,
-  AttemptPaperDocument,
-} from "@/lib/graphql/generated/documents";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useExamAutosave } from "../../../hooks/useExamAutosave";
 import { useRouter } from "next/navigation";
 import { Alert, Box, Card, Grid, Text } from "@mantine/core";
 
-import {
-  useAttemptPaperQuery,
-  useExamDetailQuery,
-  useExamOutlineQuery,
-  useStartExamAttemptMutation,
-  useSubmitExamAttemptMutation,
-} from "@/lib/graphql/generated/hooks";
 import { useAccountProfile } from "@/features/account";
 import {
   ExamAttemptMode,
   ExamType,
   OpenAttemptChoice,
+  examMutations,
+  examQueries,
   type StartExamAttemptInput,
-} from "@/lib/graphql/generated";
+} from "@englow3/api";
+import { api } from "@/lib/api/client";
 import { backendCodeOf } from "@/shared/network/loadError";
 import { FocusMode } from "@/shared/components/SiteHeader/FocusMode";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -87,7 +79,7 @@ export function ExamSittingView({
   practicePartId = null,
 }: ExamSittingViewProps) {
   const router = useRouter();
-  const client = useApolloClient();
+  const client = useQueryClient();
   const [openingDraft, setOpeningDraft] = useState(false);
   const [draftLoadFailed, setDraftLoadFailed] = useState(false);
   const { t, isVi } = useLanguage();
@@ -114,42 +106,54 @@ export function ExamSittingView({
   const [savingAndSubmitting, setSavingAndSubmitting] = useState(false);
 
   // Bản tóm tắt đề cho màn giới thiệu - đọc được trước khi đồng hồ chạy.
+  // Read once and kept for the visit, as the page has always read them: the
+  // summary, the outline, and - once an attempt is open - its paper, which the
+  // start below has already fetched and put in the cache.
   const {
-    data: detailData,
-    loading: detailLoading,
+    data: exam,
+    isPending: detailLoading,
     error: detailError,
     refetch: refetchDetail,
-  } = useExamDetailQuery({ variables: { id: examId } });
-
-  const [
-    startAttempt,
-    { loading: starting, error: startError, reset: resetStart },
-  ] = useStartExamAttemptMutation();
-  const {
-    data: outlineData,
-    loading: outlineLoading,
-    error: outlineError,
-    refetch: refetchOutline,
-  } = useExamOutlineQuery({ variables: { examId } });
-  const [
-    submitAttempt,
-    { loading: submitting, error: submitError, reset: resetSubmit },
-  ] = useSubmitExamAttemptMutation();
-
-  const {
-    data,
-    loading: paperLoading,
-    error: paperError,
-    refetch: refetchPaper,
-  } = useAttemptPaperQuery({
-    variables: { attemptId: attemptId ?? "" },
-    skip: attemptId === null,
-    fetchPolicy: "cache-first",
+  } = useQuery({
+    ...examQueries.detail(api, examId),
+    staleTime: Infinity,
   });
 
-  const paper = data?.attemptPaper;
+  const {
+    mutateAsync: startAttempt,
+    isPending: starting,
+    error: startError,
+    reset: resetStart,
+  } = useMutation(examMutations.startAttempt(api));
+  const {
+    data: outline,
+    isPending: outlineLoading,
+    error: outlineError,
+    refetch: refetchOutline,
+  } = useQuery({
+    ...examQueries.outline(api, examId),
+    staleTime: Infinity,
+  });
+  const {
+    mutateAsync: submitAttempt,
+    isPending: submitting,
+    error: submitError,
+    reset: resetSubmit,
+  } = useMutation(examMutations.submitAttempt(api));
+
+  const {
+    data: paper,
+    isPending: paperLoading,
+    error: paperError,
+    refetch: refetchPaper,
+  } = useQuery({
+    ...examQueries.paper(api, attemptId ?? ""),
+    enabled: attemptId !== null,
+    staleTime: Infinity,
+  });
+
   const paperQuestions = useMemo(() => answerSlots(paper), [paper]);
-  const isPlacement = detailData?.exam?.examType === ExamType.PLACEMENT;
+  const isPlacement = exam?.examType === ExamType.PLACEMENT;
 
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
 
@@ -218,14 +222,15 @@ export function ExamSittingView({
       const payload = toAnswerInputs(validAnswers);
 
       let failure: unknown = null;
-      const response = await submitAttempt({
-        variables: { attemptId, answers: payload },
+      const submitted = await submitAttempt({
+        attemptId,
+        answers: payload,
       }).catch((error: unknown) => {
         failure = error;
         return null;
       });
 
-      if (!response?.data) {
+      if (!submitted) {
         const code = failure ? backendCodeOf(failure) : null;
         // Lượt thi đã được chốt ở máy chủ (hết giờ, hoặc đã bị kết thúc vì bỏ dở):
         // không có gì để nộp nữa, lấy kết quả đã chấm thay vì báo lỗi.
@@ -243,7 +248,7 @@ export function ExamSittingView({
       }
       setSubmitCode(null);
 
-      setResult(response.data.submitExamAttempt);
+      setResult(submitted);
       clearProgress(attemptId);
 
       // Chấm xong một đề xếp trình độ là backend vừa ghi trình độ và đẩy bước
@@ -303,13 +308,10 @@ export function ExamSittingView({
     )
       return;
     try {
-      const response = await client.query({
-        query: ExamDraftDocument,
-        variables: { attemptId },
-        fetchPolicy: "network-only",
+      const draft = await client.fetchQuery({
+        ...examQueries.draft(api, attemptId),
+        staleTime: 0,
       });
-      if (!response.data) return;
-      const draft = response.data.examDraft;
       const restored = fromDraftAnswers(draft.answers);
       autosave.initialize(attemptId, draft.version, restored, restored);
       setAnswers(restored);
@@ -340,18 +342,16 @@ export function ExamSittingView({
               timeLimitMinutes: choice.timeLimitMinutes,
               onOpen,
             };
-      const attempt = await startAttempt({
-        variables: { examId, input },
-      })
-        .then((r) => r.data?.startExamAttempt)
-        .catch((failure: unknown) => {
+      const attempt = await startAttempt({ examId, input }).catch(
+        (failure: unknown) => {
           // Đề đang có một lượt khác còn dở: hỏi người học thay vì báo lỗi cả trang.
           if (backendCodeOf(failure) === "ATTEMPT_IN_PROGRESS") {
             resetStart();
             setBlockedChoice(choice);
           }
           return null;
-        });
+        },
+      );
 
       if (!attempt) {
         pending.current = false;
@@ -371,22 +371,20 @@ export function ExamSittingView({
       setOpeningDraft(true);
       setDraftLoadFailed(false);
       try {
-        const [response, paperResponse] = await Promise.all([
-          client.query({
-            query: ExamDraftDocument,
-            variables: { attemptId: attempt.id },
-            fetchPolicy: "network-only",
+        // Both are read afresh, whatever an earlier visit left: a resumed
+        // attempt may have been saved to since. The paper stays in the cache
+        // for the sitting's own read below.
+        const [draft, openedPaper] = await Promise.all([
+          client.fetchQuery({
+            ...examQueries.draft(api, attempt.id),
+            staleTime: 0,
           }),
-          client.query({
-            query: AttemptPaperDocument,
-            variables: { attemptId: attempt.id },
-            fetchPolicy: "network-only",
+          client.fetchQuery({
+            ...examQueries.paper(api, attempt.id),
+            staleTime: 0,
           }),
         ]);
-        if (!response.data || !paperResponse.data)
-          throw new Error("Missing draft or paper");
-        const questions = answerSlots(paperResponse.data.attemptPaper);
-        const draft = response.data.examDraft;
+        const questions = answerSlots(openedPaper);
         const restored = restoreSitting(
           questions,
           draft,
@@ -473,7 +471,7 @@ export function ExamSittingView({
   };
 
   const error =
-    (!detailData ? detailError : undefined) ??
+    (!exam ? detailError : undefined) ??
     startError ??
     (!paper ? paperError : undefined);
 
@@ -485,13 +483,11 @@ export function ExamSittingView({
           thing={{ vi: "đề thi", en: "exam" }}
           back={{ href: "/exams", label: t.exam.returnToLibrary }}
           onRetry={() => {
-            void (
-              attemptId
-                ? refetchPaper()
-                : startError
-                  ? handleStart()
-                  : refetchDetail()
-            ).catch(() => undefined);
+            void (attemptId
+              ? refetchPaper()
+              : startError
+                ? handleStart()
+                : refetchDetail());
           }}
         />
       </Page>
@@ -520,7 +516,6 @@ export function ExamSittingView({
     );
   // 1. Overview Mode (Briefing) - chưa mở lượt thi nào
   if (attemptId === null || !paper) {
-    const exam = detailData?.exam;
     if (detailLoading || !exam || (attemptId !== null && paperLoading)) {
       return <ExamOverviewSkeleton />;
     }
@@ -535,10 +530,10 @@ export function ExamSittingView({
         )}
         <ExamOverview
           exam={exam}
-          outline={outlineData?.examOutline.sections ?? null}
-          outlineLoading={outlineLoading && !outlineData}
-          outlineFailed={!!outlineError && !outlineData}
-          onRetryOutline={() => void refetchOutline().catch(() => undefined)}
+          outline={outline?.sections ?? null}
+          outlineLoading={outlineLoading}
+          outlineFailed={!!outlineError && !outline}
+          onRetryOutline={() => void refetchOutline()}
           practicePartId={practicePartId}
           starting={starting || openingDraft}
           onStart={(choice, onOpen) => void handleStart(choice, onOpen)}

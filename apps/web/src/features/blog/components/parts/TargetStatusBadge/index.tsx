@@ -2,7 +2,7 @@
 
 import { Badge } from "@mantine/core";
 
-import type { BlogTargetStatus } from "@/lib/graphql/generated";
+import type { BlogTargetStatus } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import {

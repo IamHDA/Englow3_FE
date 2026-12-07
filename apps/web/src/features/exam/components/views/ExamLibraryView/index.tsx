@@ -13,7 +13,9 @@ import {
   Text,
 } from "@mantine/core";
 
-import { useExamLibraryQuery } from "@/lib/graphql/generated/hooks";
+import { examQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { ExamCard } from "../../blocks/ExamCard";
 import { ExamEmptyState } from "../../blocks/ExamEmptyState";
@@ -22,13 +24,13 @@ import { ExamFilters } from "../../blocks/ExamFilters";
 import { ExamLibrarySkeleton } from "../../blocks/ExamLibrarySkeleton";
 import { EXAM_TYPE_TABS } from "../../../constants/examLibrary";
 import type { ExamFiltersState } from "../../../types";
-import type {
-  CertificateType,
-  CertificateVariant,
-  ExamSortBy,
+import {
   ExamType,
-  TargetLevel,
-} from "@/lib/graphql/generated/schemaTypes";
+  type CertificateType,
+  type CertificateVariant,
+  type ExamSortBy,
+  type TargetLevel,
+} from "@englow3/api";
 import { Page, PageHeader } from "@/shared/components/Page";
 
 const PAGE_SIZE = 8;
@@ -56,7 +58,7 @@ export function ExamLibraryView() {
 
   const queryVariables = useMemo(() => {
     return {
-      examType: "MOCK" as ExamType,
+      examType: ExamType.MOCK,
       certificateType: activeTab?.certificateType as
         CertificateType | undefined,
       certificateVariant: activeTab?.certificateVariant as
@@ -79,9 +81,11 @@ export function ExamLibraryView() {
     filters.page,
   ]);
 
-  const { data, loading, error, refetch } = useExamLibraryQuery({
-    variables: queryVariables,
-    notifyOnNetworkStatusChange: true,
+  // Read once per page and filter, then kept for the visit: going back to a
+  // page already seen shows it without asking again.
+  const { data, isPending, error, refetch } = useQuery({
+    ...examQueries.library(api, queryVariables),
+    staleTime: Infinity,
   });
 
   const handleFilterChange = (newFilters: Partial<ExamFiltersState>) => {
@@ -100,7 +104,7 @@ export function ExamLibraryView() {
     });
   };
 
-  const examPage = data?.exams;
+  const examPage = data;
   const totalItems = examPage?.totalItems ?? 0;
   const totalPages = Math.max(examPage?.totalPages ?? 1, 1);
   const currentPage = filters.page;
@@ -126,7 +130,7 @@ export function ExamLibraryView() {
         {productiveFocus && <ProductiveSkillsNotice />}
 
         {/* Content Area */}
-        {loading && !data ? (
+        {isPending ? (
           <ExamLibrarySkeleton />
         ) : error ? (
           <Center py={64}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { DailyTaskKind, DailyTaskStatus, progressQueries } from "@englow3/api";
 import {
   Alert,
   Badge,
@@ -30,6 +31,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { useAccountProfile } from "@/features/account";
@@ -42,10 +44,7 @@ import {
   TASK_KIND_LABELS,
   TASK_UNIT_LABELS,
 } from "@/features/daily-path";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useDailyPathQuery } from "@/lib/graphql/generated/hooks";
-import { DailyTaskKind, DailyTaskStatus } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -128,10 +127,12 @@ const SHORTCUTS: Shortcut[] = [
 export function LearnerHomeView() {
   const { isVi, t } = useLanguage();
   const { profile } = useAccountProfile();
-  const { data, loading, error, refetch } = useDailyPathQuery({
-    fetchPolicy: "cache-and-network",
-  });
-  const path = data?.dailyPath;
+  const {
+    data: path,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(progressQueries.dailyPath(api));
 
   const tasks = [...(path?.tasks ?? [])]
     .filter((task) => task.status !== DailyTaskStatus.COMPLETED)
@@ -175,11 +176,7 @@ export function LearnerHomeView() {
       {error && !path && (
         <Alert color="warn" radius="lg">
           {t.home.pathLoadErrorMessage}
-          <Button
-            variant="light"
-            ml="sm"
-            onClick={() => void refetch().catch(() => {})}
-          >
+          <Button variant="light" ml="sm" onClick={() => void refetch()}>
             {isVi ? "Thử lại" : "Retry"}
           </Button>
         </Alert>

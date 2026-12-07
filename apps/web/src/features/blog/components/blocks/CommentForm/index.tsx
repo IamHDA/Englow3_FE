@@ -24,7 +24,7 @@ type CommentFormProps = {
   initialBody?: string;
   /** What the button says. */
   submitLabel: string;
-  /** Saves the text. Rejects with the BFF's error when the backend refused. */
+  /** Saves the text. Rejects with the call's `ApiError` when the backend refused. */
   onSubmit: (body: string) => Promise<void>;
   /** Shown as a second button, to stop editing. */
   onCancel?: () => void;

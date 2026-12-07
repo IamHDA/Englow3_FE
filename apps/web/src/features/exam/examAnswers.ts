@@ -1,4 +1,4 @@
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
+import { ExamQuestionType } from "@englow3/api";
 import type { ExamPaper } from "./types";
 
 /**

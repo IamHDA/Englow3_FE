@@ -1,7 +1,8 @@
+import type { RelationshipStatus } from "@englow3/api";
+
 import {
   BlogModerationAction,
   BlogRecommendationKind,
-  RelationshipStatus,
   BlogPostStatus,
   BlogReportReason,
   BlogReportStatus,
@@ -9,7 +10,7 @@ import {
   BlogTargetType,
   BlogTagKind,
   BlogCommentStatus,
-} from "@/lib/graphql/generated";
+} from "@englow3/api";
 import type { BlogTranslations } from "@/shared/constants/translations";
 
 /*
@@ -204,12 +205,12 @@ export const REPORT_STATUS_COLOR = {
  * words; null for who needs none (a stranger, or an account with no friends).
  */
 export const RELATIONSHIP_KEY = {
-  [RelationshipStatus.FRIENDS]: "friends",
-  [RelationshipStatus.REQUEST_SENT]: "requestSent",
-  [RelationshipStatus.REQUEST_RECEIVED]: "requestReceived",
-  [RelationshipStatus.SELF]: "self",
-  [RelationshipStatus.NONE]: null,
-  [RelationshipStatus.NOT_APPLICABLE]: null,
+  FRIENDS: "friends",
+  REQUEST_SENT: "requestSent",
+  REQUEST_RECEIVED: "requestReceived",
+  SELF: "self",
+  NONE: null,
+  NOT_APPLICABLE: null,
 } as const satisfies Record<
   RelationshipStatus,
   keyof BlogTranslations["search"]["relationship"] | null

@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
-import { FlashcardReviewStatus, ReviewRating } from "@/lib/graphql/generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { FlashcardReviewStatus } from "@englow3/api";
 import { FlashcardItem, FlashcardReviewReceipt } from "../types";
 import { useFlashcardStudy } from "./useFlashcardStudy";
 
-/** Shaped like the fragment the BFF returns, so the hook is tested against the real card. */
+/** Shaped like the card the backend returns, so the hook is tested against the real card. */
 function card(
   id: string,
   lemma: string,
@@ -40,7 +40,7 @@ function savedReview(
 ): FlashcardReviewReceipt {
   return {
     flashcardId,
-    status: FlashcardReviewStatus.REVIEW,
+    status: "REVIEW",
     repetitions: 1,
     intervalDays: 1,
     dueAt: "2026-09-27T10:00:00.000Z",
@@ -106,8 +106,8 @@ afterEach(() => {
 });
 
 const mockCards: FlashcardItem[] = [
-  card("c1", "comprehensive", FlashcardReviewStatus.REVIEW),
-  card("c2", "substantiate", FlashcardReviewStatus.LEARNING),
+  card("c1", "comprehensive", "REVIEW"),
+  card("c2", "substantiate", "LEARNING"),
 ];
 
 describe("useFlashcardStudy", () => {
@@ -120,13 +120,13 @@ describe("useFlashcardStudy", () => {
       useFlashcardStudy({ cards: mockCards, setName: "Test", onRate }),
     );
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
     expect(result.current.currentIndex).toBe(0);
     expect(result.current.saveError).toBe(true);
     expect(result.current.summaryData.breakdown.good).toBe(0);
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
     expect(result.current.currentIndex).toBe(1);
     expect(result.current.saveError).toBe(false);
@@ -145,10 +145,10 @@ describe("useFlashcardStudy", () => {
     );
     let request!: Promise<void>;
     act(() => {
-      request = result.current.rateCard(ReviewRating.GOOD);
+      request = result.current.rateCard("GOOD");
     });
     await act(async () => {
-      await result.current.rateCard(ReviewRating.EASY);
+      await result.current.rateCard("EASY");
     });
     expect(onRate).toHaveBeenCalledTimes(1);
     expect(result.current.currentIndex).toBe(0);
@@ -217,7 +217,7 @@ describe("useFlashcardStudy", () => {
 
     // Rate first card
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
 
     expect(result.current.currentIndex).toBe(1);
@@ -226,7 +226,7 @@ describe("useFlashcardStudy", () => {
 
     // Rate second (last) card
     await act(async () => {
-      await result.current.rateCard(ReviewRating.EASY);
+      await result.current.rateCard("EASY");
     });
 
     expect(result.current.isCompleted).toBe(true);
@@ -261,7 +261,7 @@ describe("useFlashcardStudy", () => {
     );
 
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
 
     expect(result.current.currentIndex).toBe(0);
@@ -282,7 +282,7 @@ describe("useFlashcardStudy", () => {
     );
 
     await act(async () => {
-      await result.current.rateCard(ReviewRating.HARD);
+      await result.current.rateCard("HARD");
     });
 
     expect(result.current.summaryData.selfAssessedRecallPercent).toBe(100);
@@ -292,8 +292,8 @@ describe("useFlashcardStudy", () => {
     const audio = stubAudio(() => Promise.resolve());
     const { speechSynthesis } = stubSpeech();
     const audioCards = [
-      card("c1", "agenda", FlashcardReviewStatus.NEW, null, "agenda-uk.mp3"),
-      card("c2", "briefing", FlashcardReviewStatus.NEW, "briefing-us.mp3"),
+      card("c1", "agenda", "NEW", null, "agenda-uk.mp3"),
+      card("c2", "briefing", "NEW", "briefing-us.mp3"),
     ];
     const { result, unmount } = renderHook(() =>
       useFlashcardStudy({
@@ -312,7 +312,7 @@ describe("useFlashcardStudy", () => {
     expect(speechSynthesis.speak).not.toHaveBeenCalled();
 
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
     expect(audio[0].pause).toHaveBeenCalled();
     expect(audio[0].removeAttribute).toHaveBeenCalledWith("src");
@@ -332,9 +332,7 @@ describe("useFlashcardStudy", () => {
     const { speechSynthesis } = stubSpeech();
     const { result } = renderHook(() =>
       useFlashcardStudy({
-        cards: [
-          card("c1", "agenda", FlashcardReviewStatus.NEW, "expired-audio.mp3"),
-        ],
+        cards: [card("c1", "agenda", "NEW", "expired-audio.mp3")],
         setName: "Test Set",
         onRate: successfulSave(),
       }),
@@ -375,7 +373,7 @@ describe("useFlashcardStudy", () => {
     });
     const canceledUtterance = utterance();
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
     act(() => {
       canceledUtterance?.onerror?.({
@@ -398,10 +396,10 @@ describe("useFlashcardStudy", () => {
     );
 
     await act(async () => {
-      await result.current.rateCard(ReviewRating.AGAIN);
+      await result.current.rateCard("AGAIN");
     });
     await act(async () => {
-      await result.current.rateCard(ReviewRating.GOOD);
+      await result.current.rateCard("GOOD");
     });
 
     expect(result.current.isCompleted).toBe(true);

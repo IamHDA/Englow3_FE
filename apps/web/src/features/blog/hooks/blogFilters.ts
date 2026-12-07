@@ -1,6 +1,6 @@
 // Plain TypeScript, no "use client": the route reads the address with it on the
 // server, and the list's hook writes the address with it in the browser.
-import { BlogPostSort } from "@/lib/graphql/generated";
+import { BlogPostSort } from "@englow3/api";
 
 /** What narrows and orders the list at /blog. Everything but the sort and the page is optional. */
 export type BlogListFilters = {

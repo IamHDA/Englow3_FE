@@ -8,8 +8,8 @@ interface SetDetailPageProps {
 }
 
 /**
- * Tiêu đề trang không lấy tên bộ thẻ nữa: tên nằm sau một lượt gọi BFF có xác
- * thực, mà metadata chạy phía server trước khi biết người dùng là ai. Đổi lại
+ * Tiêu đề trang không lấy tên bộ thẻ nữa: tên nằm sau một lượt gọi backend có
+ * xác thực, mà metadata chạy phía server trước khi biết người dùng là ai. Đổi lại
  * là một tiêu đề chung, thay vì một lượt gọi thứ hai chỉ để lấy cái tên.
  */
 export const metadata: Metadata = {

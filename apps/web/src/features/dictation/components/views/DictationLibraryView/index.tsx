@@ -1,14 +1,11 @@
 "use client";
 
+import { dictationQueries } from "@englow3/api";
 import { Alert, Box, Button, Pagination, Stack, Text } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import { DictationStatsSkeleton } from "../../blocks/DictationStatsSkeleton";
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useDictationCatalogueQuery,
-  useDictationStatsQuery,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { STATS_PERIOD_DAYS, toStatsData } from "./statsMapping";
 import { DictationLibrarySkeleton } from "../../blocks/DictationLibrarySkeleton";
@@ -63,26 +60,23 @@ export function DictationLibraryView({
   // trả giá cho một lượt tổng hợp mình chưa nhìn tới.
   const {
     data: statsData,
-    loading: statsLoading,
+    isFetching: statsLoading,
     error: statsError,
     refetch: refetchStats,
-  } = useDictationStatsQuery({
-    variables: { periodDays: STATS_PERIOD_DAYS[period] },
-    skip: activeTab !== "stats",
-    fetchPolicy: "cache-and-network",
+  } = useQuery({
+    ...dictationQueries.stats(api, { periodDays: STATS_PERIOD_DAYS[period] }),
+    enabled: activeTab === "stats",
   });
 
-  const stats = statsData
-    ? toStatsData(statsData.dictationStats, period, isVi)
-    : null;
+  const stats = statsData ? toStatsData(statsData, period, isVi) : null;
 
   const {
-    data: catalogueData,
-    loading,
+    data: catalogue,
+    isFetching: loading,
     error,
     refetch,
-  } = useDictationCatalogueQuery({
-    variables: {
+  } = useQuery({
+    ...dictationQueries.catalogue(api, {
       topic: selectedTopic === "ALL" ? null : selectedTopic,
       level: selectedLevel === "ALL" ? null : selectedLevel,
       progress:
@@ -92,11 +86,9 @@ export function DictationLibraryView({
       order: selectedSort,
       page: page - 1,
       size: PAGE_SIZE,
-    },
-    skip: activeTab !== "lessons",
-    fetchPolicy: "cache-and-network",
+    }),
+    enabled: activeTab === "lessons",
   });
-  const catalogue = catalogueData?.dictationCatalogue;
   const lessons = catalogue?.items ?? [];
   const continueLesson = catalogue?.continueLesson ?? null;
   const totalItems = catalogue?.totalItems ?? 0;
@@ -161,10 +153,7 @@ export function DictationLibraryView({
             {error && lessons.length === 0 && (
               <Alert color="warn" title={t.dictation.couldNotLoadLessons}>
                 {t.dictation.checkConnectionReload}
-                <Button
-                  variant="light"
-                  onClick={() => void refetch().catch(() => undefined)}
-                >
+                <Button variant="light" onClick={() => void refetch()}>
                   {isVi ? "Thử lại" : "Retry"}
                 </Button>
               </Alert>
@@ -231,7 +220,7 @@ export function DictationLibraryView({
           </Stack>
         ) : statsError ? (
           <Alert color="warn" title={t.dictation.couldNotLoadLessons}>
-            <Button onClick={() => void refetchStats().catch(() => undefined)}>
+            <Button onClick={() => void refetchStats()}>
               {isVi ? "Thử lại" : "Retry"}
             </Button>
           </Alert>

@@ -1,8 +1,8 @@
-import type { FlashcardStatsQuery } from "@/lib/graphql/generated/documents";
+import type { FlashcardStats } from "@englow3/api";
 
 import type { FlashcardStatsData } from "../../../types";
 
-type ApiStats = FlashcardStatsQuery["flashcardStats"];
+type ApiStats = FlashcardStats;
 
 /** Số ngày cho mỗi mốc thời gian trên tab thống kê. */
 export const STATS_PERIOD_DAYS: Record<FlashcardStatsData["period"], number> = {

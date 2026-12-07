@@ -1,4 +1,4 @@
-import { ExamQuestionType } from "@/lib/graphql/generated";
+import { ExamQuestionType } from "@englow3/api";
 
 import { fromDraft, toSubmitInput, type Paper } from "../answers";
 

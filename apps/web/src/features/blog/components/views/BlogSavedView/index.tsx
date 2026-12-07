@@ -1,12 +1,14 @@
 "use client";
 
+import { blogKeys, blogQueries } from "@englow3/api";
 import { Button, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { useSavedBlogPostsQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -22,7 +24,7 @@ import { BlogPagination } from "../../parts/BlogPagination";
 import classes from "./BlogSavedView.module.css";
 
 /** What a save or an unsave changes the answer of here: the list itself, so an unsaved post leaves it, and the count on the list page. */
-const SAVE_REFETCH = ["SavedBlogPosts", "BlogSavedCount"];
+const SAVE_REFETCH = [blogKeys.savedLists(), blogKeys.savedCount()] as const;
 
 /**
  * /blog/saved: the posts the viewer saved and may still read, the latest save
@@ -36,12 +38,19 @@ export function BlogSavedView() {
   const messageFor = useBlogErrorMessage();
   const [page, setPage] = useState(1);
 
-  const { data, previousData, loading, error, refetch } =
-    useSavedBlogPostsQuery({
-      variables: { page: page - 1, size: SAVED_POSTS_PAGE_SIZE },
-      fetchPolicy: "cache-and-network",
-      notifyOnNetworkStatusChange: true,
-    });
+  // Another page is a new query: until it answers, the page on screen is shown.
+  const {
+    data: posts,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery({
+    ...blogQueries.savedList(api, {
+      page: page - 1,
+      size: SAVED_POSTS_PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
+  });
   const save = useBlogSave({
     refetch: SAVE_REFETCH,
     onError: (failure) =>
@@ -51,7 +60,6 @@ export function BlogSavedView() {
         message: messageFor(failure),
       }),
   });
-  const posts = (data ?? previousData)?.savedBlogPosts;
 
   let body;
   if (posts && (posts.items.length > 0 || posts.totalPages > 0)) {
@@ -91,7 +99,7 @@ export function BlogSavedView() {
         title={copy.loadErrorTitle}
         description={copy.loadErrorDescription}
         retryLabel={copy.retry}
-        onRetry={() => void refetch().catch(() => undefined)}
+        onRetry={() => void refetch()}
       />
     );
   } else {

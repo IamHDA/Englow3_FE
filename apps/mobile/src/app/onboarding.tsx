@@ -1,3 +1,20 @@
+import {
+  CertificateType,
+  ExamAttemptMode,
+  ExamSortBy,
+  ExamType,
+  examMutations,
+  examQueries,
+  onboardingMutations,
+  onboardingQueries,
+  roadmapMutations,
+  type CefrLevel,
+  type LearningGoalVariables,
+  type LearningSkill,
+  type OnboardingStep,
+  type TargetCertificate,
+} from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -14,25 +31,8 @@ import {
   purposeSelection,
   type PurposeSelection,
 } from "@/features/onboarding/purposeSelection";
+import { api } from "@/lib/api/client";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
-import {
-  CefrLevel,
-  ExamAttemptMode,
-  LearningSkill,
-  OnboardingStep,
-  TargetCertificate,
-  useCompleteOnboardingMutation,
-  useCreateRoadmapMutation,
-  useLearningPurposesQuery,
-  usePlacementExamLazyQuery,
-  usePlacementIeltsPapersLazyQuery,
-  useSelectLearningPurposesMutation,
-  useSelectTargetSkillsMutation,
-  useSetCertificateTargetMutation,
-  useSetCurrentLevelMutation,
-  useSetLearningGoalMutation,
-  useStartExamAttemptMutation,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -47,12 +47,24 @@ import {
 import { QueryView } from "@/ui/QueryView";
 import { spacing } from "@/ui/theme";
 
-const STEP_ORDER = [
-  OnboardingStep.LEARNING_PURPOSES,
-  OnboardingStep.CERTIFICATE_TARGET,
-  OnboardingStep.CURRENT_LEVEL,
-  OnboardingStep.LEARNING_GOAL,
-  OnboardingStep.TARGET_SKILLS,
+/**
+ * The IELTS mock tests onboarding picks from: published four-section papers
+ * (the catalogue lists no other IELTS paper), newest first.
+ */
+const IELTS_MOCK_PAPERS = {
+  examType: ExamType.MOCK,
+  certificateType: CertificateType.IELTS,
+  sortBy: ExamSortBy.NEWEST,
+  page: 0,
+  size: 20,
+} as const;
+
+const STEP_ORDER: readonly OnboardingStep[] = [
+  "LEARNING_PURPOSES",
+  "CERTIFICATE_TARGET",
+  "CURRENT_LEVEL",
+  "LEARNING_GOAL",
+  "TARGET_SKILLS",
 ];
 
 const ONBOARDING_ERRORS: Record<string, string> = {
@@ -75,38 +87,40 @@ const ONBOARDING_ERRORS: Record<string, string> = {
 export default function OnboardingScreen() {
   const { me, refetchMe } = useAuth();
   const [error, setError] = useState<string | null>(null);
-  const [selectPurposes, purposesState] = useSelectLearningPurposesMutation();
-  const [setCertificate, certificateState] = useSetCertificateTargetMutation();
-  const [setLevel, levelState] = useSetCurrentLevelMutation();
-  const [setGoal, goalState] = useSetLearningGoalMutation();
-  const [selectSkills, skillsState] = useSelectTargetSkillsMutation();
-  const [complete, completeState] = useCompleteOnboardingMutation();
-  const [createRoadmap] = useCreateRoadmapMutation();
-  const [loadPlacement, placementState] = usePlacementExamLazyQuery({
-    fetchPolicy: "network-only",
-  });
-  const [loadIeltsPapers, ieltsPapersState] = usePlacementIeltsPapersLazyQuery({
-    fetchPolicy: "network-only",
-  });
-  const [startExamAttempt, examStartState] = useStartExamAttemptMutation();
+  const purposesState = useMutation(
+    onboardingMutations.selectLearningPurposes(api),
+  );
+  const certificateState = useMutation(
+    onboardingMutations.setCertificateTarget(api),
+  );
+  const levelState = useMutation(onboardingMutations.setCurrentLevel(api));
+  const goalState = useMutation(onboardingMutations.setLearningGoal(api));
+  const skillsState = useMutation(onboardingMutations.selectTargetSkills(api));
+  const completeState = useMutation(onboardingMutations.complete(api));
+  const { mutateAsync: createRoadmap } = useMutation(
+    roadmapMutations.create(api),
+  );
+  const client = useQueryClient();
+  // One of the "take a test" reads is on its way. They are made one after the
+  // other, so one flag covers them all.
+  const [reading, setReading] = useState(false);
+  const { mutateAsync: startExamAttempt, isPending: examStarting } =
+    useMutation(examMutations.startAttempt(api));
 
   const pending =
-    purposesState.loading ||
-    certificateState.loading ||
-    levelState.loading ||
-    goalState.loading ||
-    skillsState.loading ||
-    completeState.loading;
-  const startingTest =
-    placementState.loading ||
-    ieltsPapersState.loading ||
-    examStartState.loading;
+    purposesState.isPending ||
+    certificateState.isPending ||
+    levelState.isPending ||
+    goalState.isPending ||
+    skillsState.isPending ||
+    completeState.isPending;
+  const startingTest = reading || examStarting;
 
   if (!me) return null;
   const step = me.onboardingStep;
   const state = me.onboardingState;
 
-  if (step === OnboardingStep.COMPLETED) {
+  if (step === "COMPLETED") {
     return (
       <Screen>
         <AppText variant="heading">Lộ trình của bạn đã sẵn sàng 🎉</AppText>
@@ -135,21 +149,28 @@ export default function OnboardingScreen() {
 
   async function takePlacementTest() {
     setError(null);
+    setReading(true);
     try {
-      if (state?.targetCertificateType === TargetCertificate.IELTS) {
+      if (state?.targetCertificateType === "IELTS") {
         // An IELTS mock test: one four-section paper, sat section by section.
-        // With none published the general placement test stands in.
-        const papers = (await loadIeltsPapers()).data?.exams.items ?? [];
+        // With none published - or none that could be read - the general
+        // placement test stands in. Read from the server every time, since
+        // which of the papers the learner has sat changes.
+        const papers = await client
+          .fetchQuery({
+            ...examQueries.library(api, IELTS_MOCK_PAPERS),
+            staleTime: 0,
+          })
+          .then(
+            (page) => page.items,
+            () => [],
+          );
         const chosen = pickIeltsMockPaper(papers);
         if (chosen) {
-          const { data } = await startExamAttempt({
-            variables: {
-              examId: chosen.id,
-              input: { mode: ExamAttemptMode.FULL },
-            },
+          const attempt = await startExamAttempt({
+            examId: chosen.id,
+            input: { mode: ExamAttemptMode.FULL },
           });
-          const attempt = data?.startExamAttempt;
-          if (!attempt) return;
           leaveFor(
             attempt.deadlineAt
               ? {
@@ -162,16 +183,19 @@ export default function OnboardingScreen() {
         }
       }
       if (state?.certificateLearner) {
-        const placement = await loadPlacement();
-        if (placement.data) {
+        try {
+          const placement = await client.fetchQuery({
+            ...examQueries.placement(api),
+            staleTime: 0,
+          });
           leaveFor({
             pathname: "/exams/[id]",
-            params: { id: placement.data.placementExam.id },
+            params: { id: placement.id },
           });
-        } else {
+        } catch (failure) {
           setError(
-            ONBOARDING_ERRORS[backendCodeOf(placement.error) ?? ""] ??
-              errorMessage(placement.error),
+            ONBOARDING_ERRORS[backendCodeOf(failure) ?? ""] ??
+              errorMessage(failure),
           );
         }
         return;
@@ -181,12 +205,13 @@ export default function OnboardingScreen() {
       leaveFor({ pathname: "/study/level-check", params: { start: "1" } });
     } catch (failure) {
       setError(errorMessage(failure, ONBOARDING_ERRORS));
+    } finally {
+      setReading(false);
     }
   }
 
   const visibleSteps = STEP_ORDER.filter(
-    (item) =>
-      item !== OnboardingStep.CERTIFICATE_TARGET || state?.certificateLearner,
+    (item) => item !== "CERTIFICATE_TARGET" || state?.certificateLearner,
   );
   const stepNumber = Math.max(1, visibleSteps.indexOf(step) + 1);
 
@@ -205,72 +230,62 @@ export default function OnboardingScreen() {
       </Row>
       <Notice message={error} />
 
-      {step === OnboardingStep.LEARNING_PURPOSES ? (
+      {step === "LEARNING_PURPOSES" ? (
         <PurposesStep
           pending={pending}
           onContinue={(selection) =>
-            run(() => selectPurposes({ variables: selection }))
+            run(() => purposesState.mutateAsync(selection))
           }
         />
       ) : null}
 
-      {step === OnboardingStep.CERTIFICATE_TARGET ? (
+      {step === "CERTIFICATE_TARGET" ? (
         <CertificateStep
-          initial={
-            (state?.targetCertificateType as TargetCertificate | null) ?? null
-          }
+          initial={state?.targetCertificateType ?? null}
           pending={pending}
           onContinue={(certificateType) =>
-            run(() => setCertificate({ variables: { certificateType } }))
+            run(() => certificateState.mutateAsync({ certificateType }))
           }
         />
       ) : null}
 
-      {step === OnboardingStep.CURRENT_LEVEL ? (
+      {step === "CURRENT_LEVEL" ? (
         <CurrentLevelStep
           initial={state?.currentLevel ?? null}
           pending={pending}
           startingTest={startingTest}
           certificateLearner={Boolean(state?.certificateLearner)}
-          ieltsLearner={
-            state?.targetCertificateType === TargetCertificate.IELTS
-          }
-          onContinue={(level) => run(() => setLevel({ variables: { level } }))}
+          ieltsLearner={state?.targetCertificateType === "IELTS"}
+          onContinue={(level) => run(() => levelState.mutateAsync({ level }))}
           onTakeTest={takePlacementTest}
         />
       ) : null}
 
-      {step === OnboardingStep.LEARNING_GOAL ? (
+      {step === "LEARNING_GOAL" ? (
         <LearningGoalStep
           certificateLearner={Boolean(state?.certificateLearner)}
-          certificate={
-            (state?.targetCertificateType as TargetCertificate | null) ??
-            TargetCertificate.IELTS
-          }
+          certificate={state?.targetCertificateType ?? "IELTS"}
           currentLevel={state?.currentLevel ?? null}
           initialScore={state?.targetScore ?? null}
           initialDate={state?.targetDate ?? null}
           initialLevel={state?.targetLevel ?? null}
           initialMinutes={state?.dailyStudyMinutes ?? null}
           pending={pending}
-          onContinue={(input) => run(() => setGoal({ variables: { input } }))}
+          onContinue={(input) => run(() => goalState.mutateAsync(input))}
         />
       ) : null}
 
-      {step === OnboardingStep.TARGET_SKILLS ? (
+      {step === "TARGET_SKILLS" ? (
         <TargetSkillsStep
           initial={state?.targetSkills ?? []}
           pending={pending}
           onContinue={(skills) =>
             run(async () => {
-              await selectSkills({ variables: { skills } });
-              const { data } = await complete();
-              const done = data?.completeOnboarding;
-              const hasGoal = done
-                ? done.certificateLearner
-                  ? done.targetScore != null
-                  : done.targetLevel != null
-                : false;
+              await skillsState.mutateAsync({ skills });
+              const done = await completeState.mutateAsync();
+              const hasGoal = done.certificateLearner
+                ? done.targetScore != null
+                : done.targetLevel != null;
               // The roadmap is a convenience; onboarding is finished either way.
               if (hasGoal) void createRoadmap().catch(() => undefined);
             })
@@ -297,11 +312,11 @@ function PurposesStep({
   pending: boolean;
   onContinue: (selection: PurposeSelection) => void;
 }) {
-  const purposes = useLearningPurposesQuery();
+  const purposes = useQuery(onboardingQueries.learningPurposes(api));
   const [selected, setSelected] = useState<number[]>([]);
   const [primaryId, setPrimaryId] = useState<number | null>(null);
   const selection = purposeSelection(selected, primaryId);
-  const chosen = (purposes.data?.learningPurposes ?? []).filter((purpose) =>
+  const chosen = (purposes.data ?? []).filter((purpose) =>
     selected.includes(purpose.id),
   );
   return (
@@ -311,9 +326,9 @@ function PurposesStep({
         subtitle="Điều này giúp chúng tôi cá nhân hoá lộ trình học hằng ngày cho bạn. Có thể chọn nhiều mục."
       />
       <QueryView
-        loading={purposes.loading}
+        loading={purposes.isFetching}
         error={purposes.error}
-        data={purposes.data?.learningPurposes}
+        data={purposes.data}
         onRetry={() => void purposes.refetch()}
       >
         {(items) =>
@@ -376,7 +391,7 @@ function CertificateStep({
         title="Bạn muốn luyện chứng chỉ nào?"
         subtitle="Lộ trình sẽ bám theo định dạng đề của chứng chỉ này."
       />
-      {[TargetCertificate.IELTS, TargetCertificate.TOEIC].map((certificate) => (
+      {(["IELTS", "TOEIC"] as const).map((certificate) => (
         <Choice
           key={certificate}
           label={certificate}
@@ -485,13 +500,7 @@ function LearningGoalStep({
   initialLevel: CefrLevel | null;
   initialMinutes: number | null;
   pending: boolean;
-  onContinue: (input: {
-    certificateType: TargetCertificate;
-    targetScore: number | null;
-    targetDate: string | null;
-    targetLevel: CefrLevel | null;
-    dailyStudyMinutes: number | null;
-  }) => void;
+  onContinue: (input: LearningGoalVariables) => void;
 }) {
   const levelChoices = CEFR_ORDER.filter(
     (level) =>

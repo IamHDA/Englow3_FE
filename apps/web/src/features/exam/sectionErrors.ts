@@ -1,4 +1,4 @@
-import { RestError } from "@/shared/network/rest";
+import { ApiError } from "@englow3/api";
 
 /** What the learner was doing when a section call failed. */
 export type SectionFailureContext = "save" | "open";
@@ -13,7 +13,7 @@ export function sectionErrorMessage(
   context: SectionFailureContext = "save",
 ): string {
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const code = failure instanceof RestError ? failure.code : null;
+  const code = failure instanceof ApiError ? failure.code : null;
   if (code === DRAFT_CHANGED)
     return tr(
       "Bản nháp đã thay đổi trên thiết bị khác. Tải lại rồi chọn bản cần khôi phục.",

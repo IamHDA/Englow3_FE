@@ -1,12 +1,19 @@
-import { act, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
+  BlogModerationAction,
   BlogReportReason,
   BlogReportStatus,
   BlogTargetStatus,
   BlogTargetType,
-} from "@/lib/graphql/generated";
+  blogKeys,
+  blogQueries,
+  createQueryClient,
+} from "@englow3/api";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { act, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { api } from "@/lib/api/client";
 
 import { createAccountStore } from "../../../testing/accountStore";
 import { renderInApp, resetLanguage } from "../../../testing/providers";
@@ -14,6 +21,11 @@ import { renderInApp, resetLanguage } from "../../../testing/providers";
 import { AdminBlogTargetView } from "./index";
 
 const refresh = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  show: vi.fn(),
+}));
 const account = vi.hoisted(() => ({
   store: null as ReturnType<typeof createAccountStore> | null,
 }));
@@ -27,14 +39,18 @@ vi.mock("@/features/account", async () => {
       ),
   };
 });
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useAdminBlogTargetQuery: () => ({
-    data: { adminBlogTarget: TARGET },
-    error: undefined,
-    refetch: vi.fn(),
-  }),
-  useAdminModerateBlogMutation: () => [vi.fn()],
+vi.mock("@/lib/api/client", () => ({
+  api: { GET: mocks.get, POST: mocks.post },
 }));
+vi.mock("@mantine/notifications", () => ({
+  notifications: { show: mocks.show },
+}));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
 
 const AUTHOR = { userId: "author-1", displayName: "An", avatarUrl: null };
 
@@ -66,7 +82,14 @@ const TARGET = {
   actions: [],
 };
 
+let client = createQueryClient();
+
 beforeEach(() => {
+  client = createQueryClient();
+  // The target is in the cache, and nothing asks for it again.
+  client.setQueryDefaults(blogKeys.all, { staleTime: Infinity });
+  client.setQueryData(blogKeys.adminTarget(BlogTargetType.POST, "p1"), TARGET);
+  vi.clearAllMocks();
   refresh.mockClear();
   account.store = createAccountStore({
     profile: null,
@@ -75,11 +98,16 @@ beforeEach(() => {
     refresh,
   });
 });
-afterEach(resetLanguage);
+afterEach(() => {
+  resetLanguage();
+  client.clear();
+});
 
 function draw(language: "vi" | "en" = "vi") {
   renderInApp(
-    <AdminBlogTargetView type={BlogTargetType.POST} id="p1" />,
+    <QueryClientProvider client={client}>
+      <AdminBlogTargetView type={BlogTargetType.POST} id="p1" />
+    </QueryClientProvider>,
     language,
   );
 }
@@ -161,5 +189,97 @@ describe("AdminBlogTargetView: the form and whose content it is", () => {
     );
 
     expect(formControls().length).toBeGreaterThan(0);
+  });
+});
+
+/** The queue, held open the way the page behind a target would hold it. */
+function QueueOpen() {
+  useQuery(blogQueries.adminQueue(api));
+  return null;
+}
+
+describe("AdminBlogTargetView: acting on the content", () => {
+  it("sends the action, shows the content as the answer says it now, and asks the queue on screen again", async () => {
+    const moderated = { ...TARGET, targetStatus: BlogTargetStatus.HIDDEN };
+    mocks.get.mockResolvedValue(
+      answer(200, {
+        items: [],
+        page: 0,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      }),
+    );
+    mocks.post.mockResolvedValue(answer(200, moderated));
+    account.store = createAccountStore({
+      profile: { id: "moderator-1" },
+      hasError: false,
+      loading: false,
+      refresh,
+    });
+    const user = userEvent.setup();
+    renderInApp(
+      <QueryClientProvider client={client}>
+        <QueueOpen />
+        <AdminBlogTargetView type={BlogTargetType.POST} id="p1" />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(1));
+    expect(mocks.get).toHaveBeenCalledWith(
+      "/api/admin/blog/queue",
+      expect.anything(),
+    );
+
+    await user.click(screen.getByRole("radio", { name: /^Ẩn/ }));
+    await user.type(screen.getByLabelText(/^Lý do/), "Spam links");
+    await user.click(screen.getByRole("button", { name: "Thực hiện" }));
+
+    await waitFor(() =>
+      expect(mocks.show).toHaveBeenCalledWith({
+        color: "teal",
+        message: "Đã xử lý.",
+      }),
+    );
+    // The type is in the path in lower case; the action and reason are the body.
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/api/admin/blog/targets/{type}/{id}/actions",
+      {
+        params: { path: { type: "post", id: "p1" } },
+        body: { action: BlogModerationAction.HIDE, reason: "Spam links" },
+      },
+    );
+    expect(
+      client.getQueryData(blogKeys.adminTarget(BlogTargetType.POST, "p1")),
+    ).toEqual(moderated);
+    // The queue on screen was asked again, the target was not.
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(2));
+    expect(mocks.get.mock.calls.map(([path]) => path)).toEqual([
+      "/api/admin/blog/queue",
+      "/api/admin/blog/queue",
+    ]);
+  });
+
+  it("shows nothing as done when the backend refuses", async () => {
+    mocks.post.mockResolvedValue(
+      answer(403, { code: "BLOG_MODERATION_OWN_CONTENT" }),
+    );
+    account.store = createAccountStore({
+      profile: { id: "moderator-1" },
+      hasError: false,
+      loading: false,
+      refresh,
+    });
+    const user = userEvent.setup();
+    draw();
+
+    await user.click(screen.getByRole("radio", { name: /^Ẩn/ }));
+    await user.type(screen.getByLabelText(/^Lý do/), "Spam links");
+    await user.click(screen.getByRole("button", { name: "Thực hiện" }));
+
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledTimes(1));
+    expect(mocks.show).not.toHaveBeenCalled();
+    expect(
+      client.getQueryData(blogKeys.adminTarget(BlogTargetType.POST, "p1")),
+    ).toEqual(TARGET);
   });
 });

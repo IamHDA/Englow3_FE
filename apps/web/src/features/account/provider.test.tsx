@@ -1,3 +1,5 @@
+import { createQueryClient } from "@englow3/api";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode, useContext } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,14 +18,35 @@ vi.mock("@/features/auth", () => ({
     session: mocks.userId ? { userId: mocks.userId } : null,
   }),
 }));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useCurrentUserLazyQuery: () => [mocks.load, { loading: false }],
+vi.mock("@/lib/api/client", () => ({
+  api: { GET: (...args: unknown[]) => mocks.load(...args) },
 }));
 vi.mock("@mantine/notifications", () => ({
   notifications: { show: mocks.notify },
 }));
 
 const empty: AccountProfileResult = { profile: null, hasError: false };
+
+/** What `api.GET("/api/user/me/bootstrap")` settles to, as the package's `unwrap` reads it. */
+const loaded = (id: string) => ({
+  data: { user: { id }, onboardingState: null },
+  response: new Response(null, { status: 200 }),
+});
+
+/**
+ * One query cache per signed-in account, as the root layout gives (it keys the
+ * provider by user): a request still in flight for the previous account is not
+ * shared with the next one.
+ */
+const clients = new Map<string, QueryClient>();
+function clientFor(userId: string) {
+  let client = clients.get(userId);
+  if (!client) {
+    client = createQueryClient();
+    clients.set(userId, client);
+  }
+  return client;
+}
 
 function Consumer() {
   const account = useContext(AccountContext)!;
@@ -38,9 +61,11 @@ function Consumer() {
 
 function tree(initialProfile = empty) {
   return (
-    <AccountProvider initialProfile={initialProfile}>
-      <Consumer />
-    </AccountProvider>
+    <QueryClientProvider client={clientFor(mocks.userId)}>
+      <AccountProvider initialProfile={initialProfile}>
+        <Consumer />
+      </AccountProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -48,6 +73,7 @@ beforeEach(() => {
   mocks.userId = "auth-user";
   mocks.load.mockReset();
   mocks.notify.mockReset();
+  clients.clear();
 });
 
 describe("AccountProvider", () => {
@@ -70,9 +96,7 @@ describe("AccountProvider", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByText("no profile")).toBeInTheDocument();
     await waitFor(() => expect(mocks.load).toHaveBeenCalledOnce());
-    await act(async () =>
-      resolveNext({ data: { me: { id: "next-application-id" } } }),
-    );
+    await act(async () => resolveNext(loaded("next-application-id")));
     expect(screen.getByText("next-application-id")).toBeInTheDocument();
   });
   it("recovers the failed profile when backend readiness returns", async () => {
@@ -80,9 +104,7 @@ describe("AccountProvider", () => {
     mocks.load.mockRejectedValueOnce(new Error("Backend unavailable"));
     render(tree());
     await screen.findByText("failed");
-    mocks.load.mockResolvedValueOnce({
-      data: { me: { id: "recovered-profile" } },
-    });
+    mocks.load.mockResolvedValueOnce(loaded("recovered-profile"));
     vi.stubGlobal(
       "fetch",
       vi
@@ -104,7 +126,7 @@ describe("AccountProvider", () => {
     vi.unstubAllGlobals();
   });
   it("loads the profile in Strict Mode", async () => {
-    mocks.load.mockResolvedValueOnce({ data: { me: { id: "profile-id" } } });
+    mocks.load.mockResolvedValueOnce(loaded("profile-id"));
     render(<StrictMode>{tree()}</StrictMode>);
     await screen.findByText("profile-id");
     expect(mocks.load).toHaveBeenCalledOnce();
@@ -117,7 +139,7 @@ describe("AccountProvider", () => {
     // React phases; a busy CI runner may expose the error before the effect.
     await waitFor(() => expect(mocks.notify).toHaveBeenCalledTimes(1));
 
-    mocks.load.mockResolvedValueOnce({ data: { me: { id: "profile-id" } } });
+    mocks.load.mockResolvedValueOnce(loaded("profile-id"));
     await act(async () => screen.getByText("Retry").click());
     // Waited for rather than read at once: the retry settles a few microtasks
     // after the click, and under a loaded parallel run act() can return first.
@@ -126,7 +148,7 @@ describe("AccountProvider", () => {
   });
 
   it("handles rejection from an explicit refresh", async () => {
-    mocks.load.mockResolvedValueOnce({ data: { me: { id: "profile-id" } } });
+    mocks.load.mockResolvedValueOnce(loaded("profile-id"));
     render(tree());
     await screen.findByText("profile-id");
     mocks.load.mockRejectedValueOnce(new Error("Connection refused"));
@@ -152,10 +174,10 @@ describe("AccountProvider", () => {
     const view = render(tree());
     await waitFor(() => expect(mocks.load).toHaveBeenCalledOnce());
     mocks.userId = "other-auth-user";
-    mocks.load.mockResolvedValueOnce({ data: { me: { id: "new-profile" } } });
+    mocks.load.mockResolvedValueOnce(loaded("new-profile"));
     view.rerender(tree());
     await screen.findByText("new-profile");
-    await act(async () => resolveOld({ data: { me: { id: "old-profile" } } }));
+    await act(async () => resolveOld(loaded("old-profile")));
     expect(screen.queryByText("old-profile")).not.toBeInTheDocument();
     expect(screen.getByText("new-profile")).toBeInTheDocument();
   });
@@ -190,11 +212,9 @@ describe("AccountProvider", () => {
     await act(async () => screen.getByText("Retry").click());
     mocks.userId = "";
     view.rerender(tree());
-    await act(async () =>
-      resolveOld({ data: { me: { id: "stale-profile" } } }),
-    );
+    await act(async () => resolveOld(loaded("stale-profile")));
     mocks.userId = "auth-user";
-    mocks.load.mockResolvedValueOnce({ data: { me: { id: "fresh-profile" } } });
+    mocks.load.mockResolvedValueOnce(loaded("fresh-profile"));
     view.rerender(tree());
     expect(screen.queryByText("stale-profile")).not.toBeInTheDocument();
     await screen.findByText("fresh-profile");

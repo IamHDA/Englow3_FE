@@ -9,13 +9,10 @@ import {
   Stack,
   Title,
 } from "@mantine/core";
+import { dictationMutations, dictationQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useDictationLessonDetailQuery,
-  useSubmitDictationMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { DictationPracticeSkeleton } from "../../blocks/DictationPracticeSkeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -56,17 +53,18 @@ export function DictationPracticeView({
   const { session } = useAuth();
   const { isVi, t } = useLanguage();
 
-  const { data, loading, error, refetch } = useDictationLessonDetailQuery({
-    variables: { id: lessonId },
-    fetchPolicy: "cache-and-network",
-  });
-  const [submitDictation] = useSubmitDictationMutation();
-
-  const lesson = data?.dictationLesson.lesson;
-  const sentences = useMemo(
-    () => data?.dictationLesson.sentences ?? [],
-    [data],
+  const {
+    data,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(dictationQueries.lesson(api, lessonId));
+  const { mutateAsync: submitDictation } = useMutation(
+    dictationMutations.submit(api),
   );
+
+  const lesson = data?.lesson;
+  const sentences = useMemo(() => data?.sentences ?? [], [data]);
 
   /**
    * Ghi một lần trả lời lên server. Câu đã được chấm ngay trên trình duyệt;
@@ -74,10 +72,12 @@ export function DictationPracticeView({
    */
   const recordAttempt = useCallback(
     async (sentenceId: string, typed: string, submissionId: string) => {
-      const response = await submitDictation({
-        variables: { sentenceId, response: typed, submissionId },
+      const submission = await submitDictation({
+        sentenceId,
+        response: typed,
+        submissionId,
       }).catch(() => null);
-      return Boolean(response?.data?.submitDictation);
+      return Boolean(submission);
     },
     [submitDictation],
   );
@@ -180,7 +180,7 @@ export function DictationPracticeView({
             href: "/study/dictation",
             label: t.dictation.backToLessonsButton,
           }}
-          onRetry={() => void refetch().catch(() => undefined)}
+          onRetry={() => void refetch()}
         />
       </Page>
     );

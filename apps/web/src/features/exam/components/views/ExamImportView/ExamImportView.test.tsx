@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ExamImportView } from "./index";
@@ -23,9 +25,11 @@ function renderView() {
   URL.createObjectURL = vi.fn(() => "blob:sample");
   URL.revokeObjectURL = vi.fn();
   render(
-    <MantineProvider>
-      <ExamImportView />
-    </MantineProvider>,
+    <QueryClientProvider client={createQueryClient()}>
+      <MantineProvider>
+        <ExamImportView />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 }
 function files() {

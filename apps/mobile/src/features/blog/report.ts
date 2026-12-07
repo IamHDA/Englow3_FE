@@ -1,6 +1,5 @@
+import { BlogReportReason } from "@englow3/api";
 import { Alert } from "react-native";
-
-import { BlogReportReason } from "@/lib/graphql/generated";
 
 const REASONS: { reason: BlogReportReason; label: string }[] = [
   { reason: BlogReportReason.SPAM, label: "Spam / quảng cáo" },

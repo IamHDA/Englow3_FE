@@ -156,7 +156,7 @@ song song với GitHub Actions. Đừng bật lại.
 - Vercel CLI được **pin cứng version** trong
   [`.github/actions/vercel-deploy/action.yml`](.github/actions/vercel-deploy/action.yml).
   Nâng version là một thay đổi có chủ đích, không dùng `@latest`.
-- ⚠️ **Cần bật `CI / quality (web|bff|mobile)` làm required check** cho `dev` và `main`
+- ⚠️ **Cần bật `CI / quality (web|bff|mobile|api)` làm required check** cho `dev` và `main`
   trong Settings → Branches. Chưa bật thì deploy không chờ CI, mà merge cũng không
   chờ CI — tức là **không có cổng chặn tự động nào**. Đây là việc duy nhất còn lại
   phải làm trên giao diện GitHub.

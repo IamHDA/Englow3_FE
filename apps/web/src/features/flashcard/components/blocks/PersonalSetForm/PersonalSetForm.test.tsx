@@ -1,7 +1,6 @@
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { FlashcardSetVisibility } from "@/lib/graphql/generated";
 import { theme } from "@/lib/mantine/theme";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 import {
@@ -16,7 +15,7 @@ const NEW_SET: PersonalSetValues = {
   description: "",
   topic: "",
   targetLevel: "",
-  visibility: FlashcardSetVisibility.PRIVATE,
+  visibility: "PRIVATE",
   friendIds: [],
   cards: [{ ...EMPTY_PERSONAL_CARD }],
 };
@@ -64,7 +63,7 @@ describe("PersonalSetForm", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     const values = onSubmit.mock.calls[0][0] as PersonalSetValues;
     expect(values.name).toBe("Airport words");
-    expect(values.visibility).toBe(FlashcardSetVisibility.PRIVATE);
+    expect(values.visibility).toBe("PRIVATE");
     expect(values.cards[0].lemma).toBe("boarding pass");
   });
 
@@ -86,7 +85,7 @@ describe("PersonalSetForm", () => {
         ...NEW_SET,
         name: "Airport words",
         topic: "Travel",
-        visibility: FlashcardSetVisibility.SELECTED_FRIENDS,
+        visibility: "SELECTED_FRIENDS",
         cards: [],
       },
     });
@@ -106,7 +105,7 @@ describe("PersonalSetForm", () => {
       friends: [],
       defaultValues: {
         ...NEW_SET,
-        visibility: FlashcardSetVisibility.SELECTED_FRIENDS,
+        visibility: "SELECTED_FRIENDS",
       },
     });
 
@@ -195,7 +194,7 @@ describe("toPersonalSetInput", () => {
     ...NEW_SET,
     name: "Airport words",
     topic: "Travel",
-    visibility: FlashcardSetVisibility.PUBLIC,
+    visibility: "PUBLIC",
     friendIds: ["u2"],
     cards: [{ ...EMPTY_PERSONAL_CARD, lemma: "gate", definitionVi: "cổng" }],
   };
@@ -203,10 +202,8 @@ describe("toPersonalSetInput", () => {
   it("drops friends picked before switching away from selected friends", () => {
     expect(toPersonalSetInput(values, null).friendIds).toEqual([]);
     expect(
-      toPersonalSetInput(
-        { ...values, visibility: FlashcardSetVisibility.SELECTED_FRIENDS },
-        null,
-      ).friendIds,
+      toPersonalSetInput({ ...values, visibility: "SELECTED_FRIENDS" }, null)
+        .friendIds,
     ).toEqual(["u2"]);
   });
 

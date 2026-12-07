@@ -1,9 +1,11 @@
+import { CertificateType, examQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { formatDuration } from "@/features/shared/labels";
-import { CertificateType, useExamLibraryQuery } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -35,19 +37,18 @@ export default function ExamLibraryScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const exams = useExamLibraryQuery({
-    variables: {
+  const exams = useQuery(
+    examQueries.library(api, {
       title: title || null,
       certificateType: certificate,
       page,
       size: 15,
-    },
-    fetchPolicy: "cache-and-network",
-  });
+    }),
+  );
 
   return (
     <Screen
-      refreshing={exams.loading && Boolean(exams.data)}
+      refreshing={exams.isFetching && Boolean(exams.data)}
       onRefresh={() => void exams.refetch()}
     >
       <ListItem
@@ -85,9 +86,9 @@ export default function ExamLibraryScreen() {
           ))}
         </ChipRow>
         <QueryView
-          loading={exams.loading}
+          loading={exams.isFetching}
           error={exams.error}
-          data={exams.data?.exams}
+          data={exams.data}
           onRetry={() => void exams.refetch()}
           isEmpty={(data) => data.items.length === 0}
           empty={

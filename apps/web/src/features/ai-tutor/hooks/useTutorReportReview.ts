@@ -3,10 +3,13 @@
 import { useRef, useState } from "react";
 
 import {
-  useReviewTutorReportMutation,
-  useTutorReportLazyQuery,
-} from "@/lib/graphql/generated/hooks";
-import type { TutorReviewInput } from "@/lib/graphql/generated/schemaTypes";
+  tutorMutations,
+  tutorQueries,
+  type TutorReviewInput,
+} from "@englow3/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { TutorReportAction } from "../constants/tutorReview";
@@ -55,10 +58,12 @@ export function useTutorReportReview({
   const [report, setReport] = useState<TutorReport | null>(null);
   /** How many times the window has been opened or closed; an open is current only while it is the last. */
   const latestOpen = useRef(0);
-  const [getReport, detail] = useTutorReportLazyQuery({
-    fetchPolicy: "network-only",
-  });
-  const [reviewReport] = useReviewTutorReportMutation();
+  /** Whether the latest `open` is still waiting for its fetch. */
+  const [loading, setLoading] = useState(false);
+  const client = useQueryClient();
+  const { mutateAsync: reviewReport } = useMutation(
+    tutorMutations.reviewReport(api),
+  );
 
   async function open(id: string) {
     const thisOpen = ++latestOpen.current;
@@ -66,13 +71,19 @@ export function useTutorReportReview({
     setReport(null);
     onError(null);
     setDraft(reportDraftOf());
+    setLoading(true);
     try {
-      const result = await getReport({ variables: { id } });
+      const fetched = await client.fetchQuery({
+        ...tutorQueries.report(api, id),
+        staleTime: 0,
+      });
       if (thisOpen !== latestOpen.current) return;
-      setReport(result.data?.tutorReport ?? null);
-      setDraft(reportDraftOf(result.data?.tutorReport));
+      setReport(fetched ?? null);
+      setDraft(reportDraftOf(fetched));
+      setLoading(false);
     } catch {
       if (thisOpen !== latestOpen.current) return;
+      setLoading(false);
       onError(
         tr(
           "Không mở được báo cáo. Báo cáo có thể đã được phân công lại.",
@@ -86,6 +97,7 @@ export function useTutorReportReview({
     latestOpen.current += 1;
     setSelected(null);
     setReport(null);
+    setLoading(false);
   }
 
   const changeDraft = (change: Partial<TutorReportDraft>) =>
@@ -94,7 +106,7 @@ export function useTutorReportReview({
   async function answer(input: TutorReviewInput) {
     if (!selected) return false;
     return run(async () => {
-      await reviewReport({ variables: { id: selected, input } });
+      await reviewReport({ id: selected, ...input });
       await open(selected);
       await refetchReports();
     });
@@ -119,7 +131,7 @@ export function useTutorReportReview({
   return {
     selected,
     report,
-    loading: detail.loading,
+    loading,
     draft,
     open,
     close,

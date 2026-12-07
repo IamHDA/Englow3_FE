@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { theme } from "@/lib/mantine/theme";
-import { Gender, OnboardingStep, Role } from "@/lib/graphql/generated";
 import type { AccountProfile } from "../../../types";
 import { ProfileForm } from "./index";
 
@@ -13,12 +12,12 @@ const mockProfile: NonNullable<AccountProfile> = {
   email: "learner@example.com",
   fullName: "Nguyen Van A",
   displayName: "vana",
-  gender: Gender.MALE,
+  gender: "MALE",
   birthDate: "2000-01-15",
   avatarUrl: null,
   bannerUrl: null,
-  onboardingStep: OnboardingStep.COMPLETED,
-  role: Role.LEARNER,
+  onboardingStep: "COMPLETED",
+  role: "LEARNER",
   onboardingState: null,
 };
 
@@ -122,7 +121,7 @@ describe("ProfileForm", () => {
         expect.objectContaining({
           fullName: "Nguyen Van B",
           displayName: "vana",
-          gender: Gender.MALE,
+          gender: "MALE",
           birthDate: "2000-01-15",
         }),
       );

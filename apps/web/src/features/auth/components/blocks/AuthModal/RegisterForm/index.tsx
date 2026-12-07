@@ -25,7 +25,6 @@ import {
   getBirthMonthOptions,
   getGenderOptions,
 } from "@/features/auth/constants/authOptions";
-import { Gender } from "@/lib/graphql/generated";
 import { authErrorMessage } from "@/features/auth/authErrorMessage";
 import { signUp } from "@/features/auth/api/authClient";
 import { announceSessionChange } from "@/features/auth/api/sessionSync";
@@ -103,7 +102,7 @@ function registerSchema(isVi: boolean) {
         .string()
         .min(1, tr("Vui lòng chọn tháng sinh", "Pick a month")),
       birthYear: z.string().min(1, tr("Vui lòng chọn năm sinh", "Pick a year")),
-      gender: z.enum(Gender),
+      gender: z.enum(["MALE", "FEMALE", "OTHER"]),
       acceptedTerms: z
         .boolean()
         .refine(
@@ -154,7 +153,7 @@ export function RegisterForm({ onSuccess, next }: RegisterFormProps) {
       birthDay: "",
       birthMonth: "",
       birthYear: "",
-      gender: Gender.MALE,
+      gender: "MALE",
       acceptedTerms: false,
     },
   });

@@ -1,4 +1,4 @@
-import { CombinedGraphQLErrors } from "@apollo/client";
+import { ApiError } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -15,11 +15,9 @@ vi.mock("@/shared/hooks/useLanguage", () => ({
 const BACK = { href: "/study/flashcards", label: "Về thư viện bộ thẻ" };
 const THING = { vi: "bộ thẻ", en: "deck" };
 
-function errorWithCode(code: string) {
-  return new CombinedGraphQLErrors({
-    errors: [{ message: "failed", extensions: { code } }],
-  });
-}
+const missing = () =>
+  new ApiError({ status: 404, code: "FLASHCARD_SET_NOT_FOUND" });
+const unavailable = () => new ApiError({ status: 503 });
 
 function renderState(props: Partial<Parameters<typeof LoadErrorState>[0]>) {
   render(
@@ -32,7 +30,7 @@ function renderState(props: Partial<Parameters<typeof LoadErrorState>[0]>) {
 describe("LoadErrorState", () => {
   /** A missing deck is not a connection problem, and retrying will not find it. */
   it("says a missing thing does not exist and offers only the way back", () => {
-    renderState({ error: errorWithCode("NOT_FOUND"), onRetry: vi.fn() });
+    renderState({ error: missing(), onRetry: vi.fn() });
 
     expect(screen.getByText("Không tìm thấy bộ thẻ")).toBeInTheDocument();
     expect(
@@ -43,7 +41,7 @@ describe("LoadErrorState", () => {
 
   it("says the server did not answer and offers to try again", () => {
     const onRetry = vi.fn();
-    renderState({ error: errorWithCode("BACKEND_UNAVAILABLE"), onRetry });
+    renderState({ error: unavailable(), onRetry });
 
     expect(screen.getByText("Không tải được bộ thẻ")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Thử lại/ }));

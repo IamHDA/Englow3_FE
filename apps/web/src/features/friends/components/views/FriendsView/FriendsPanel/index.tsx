@@ -1,6 +1,9 @@
 "use client";
 
-import { useFriendsQuery } from "@/lib/graphql/generated/hooks";
+import { friendshipQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { FRIENDS_PAGE_SIZE } from "../../../../constants/friends";
@@ -28,23 +31,26 @@ export function FriendsPanel({
 }: FriendsPanelProps) {
   const title = useLanguage().t.friends.sections.friends;
   const { page, setPage, fitTo } = usePageNumber();
-  const { data, loading, error, refetch } = useFriendsQuery({
-    variables: { page: page - 1, size: FRIENDS_PAGE_SIZE },
-    // Friends change without this screen's help (someone accepts, someone
-    // unfriends), so a visit always asks again and shows what it has meanwhile.
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
-  });
-  const friends = data?.friends;
+  // Friends change without this screen's help (someone accepts, someone
+  // unfriends), so a visit always asks again and shows what it has meanwhile.
+  const {
+    data: friends,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(
+    friendshipQueries.friends(api, {
+      page: page - 1,
+      size: FRIENDS_PAGE_SIZE,
+    }),
+  );
   fitTo(friends?.totalPages);
 
   if (!friends) {
     return (
       <PeoplePanel title={title}>
         {error && !loading ? (
-          <ListLoadError
-            onRetry={() => void refetch().catch(() => undefined)}
-          />
+          <ListLoadError onRetry={() => void refetch()} />
         ) : (
           <FriendListSkeleton />
         )}

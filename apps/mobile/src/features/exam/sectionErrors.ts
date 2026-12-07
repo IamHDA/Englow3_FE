@@ -1,4 +1,4 @@
-import { RestError } from "@/lib/rest";
+import { ApiError } from "@englow3/api";
 
 /** What the learner was doing when a section call failed. */
 export type SectionFailureContext = "save" | "open";
@@ -11,7 +11,7 @@ export function sectionErrorMessage(
   failure: unknown,
   context: SectionFailureContext = "save",
 ): string {
-  const code = failure instanceof RestError ? failure.code : null;
+  const code = failure instanceof ApiError ? failure.code : null;
   if (code === DRAFT_CHANGED)
     return "Bản nháp đã đổi từ nơi khác. Mở lại lượt thi để tải bản mới nhất.";
   if (code === DAILY_LIMIT)

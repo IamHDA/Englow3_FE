@@ -29,9 +29,9 @@ import {
   OVERVIEW_KINDS,
   overviewKindHref,
 } from "@/features/admin/constants/contentKinds";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useAdminOverviewQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
+import { progressQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -106,10 +106,11 @@ export function AdminOverviewView() {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const locale = isVi ? "vi-VN" : "en-GB";
-  const { data, loading, error } = useAdminOverviewQuery({
-    fetchPolicy: "cache-and-network",
-  });
-  const overview = data?.adminOverview;
+  const {
+    data: overview,
+    isFetching: loading,
+    error,
+  } = useQuery(progressQueries.adminOverview(api));
 
   if (!overview) {
     return (

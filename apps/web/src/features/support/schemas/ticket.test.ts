@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SupportTicketStatus } from "@/lib/graphql/generated";
+import { SupportTicketStatus } from "@englow3/api";
 import { ticketSchema, handleTicketSchema } from "./ticket";
 describe("support validation", () => {
   const valid = { title: " Bug ", description: " Steps ", image: null };

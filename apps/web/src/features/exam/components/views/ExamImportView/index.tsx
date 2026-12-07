@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { FolderUp, ListPlus } from "lucide-react";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { AuthoringError } from "@/features/content/api/authoring";
+import { ApiError } from "@englow3/api";
 import {
   ExamFolderError,
   prepareExamFolder,
@@ -28,6 +28,7 @@ import {
   newFolderImportSession,
   type ImportProgress,
 } from "../../../import/importExamFolder";
+import { useExamImportSteps } from "../../../hooks/useExamImportSteps";
 import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { FolderPreview } from "./FolderPreview";
 
@@ -36,6 +37,7 @@ export function ExamImportView() {
   const t = (vi: string, en: string) => (isVi ? vi : en);
   const input = useRef<HTMLInputElement>(null),
     errorSummary = useRef<HTMLDivElement>(null);
+  const steps = useExamImportSteps();
   const session = useRef(newFolderImportSession());
   const lock = useRef(false);
   const [mode, setMode] = useState(false),
@@ -89,10 +91,10 @@ export function ExamImportView() {
     setBusy(true);
     setIssues([]);
     try {
-      await importExamFolder(folder, session.current, setProgress);
+      await importExamFolder(folder, session.current, setProgress, steps);
     } catch (error) {
       const expired =
-        error instanceof AuthoringError && error.code === "UNAUTHENTICATED";
+        error instanceof ApiError && error.kind === "UNAUTHENTICATED";
       showErrors([
         expired
           ? t(
@@ -110,14 +112,13 @@ export function ExamImportView() {
               ),
         // The backend's own refusal (a missing submission window, a question
         // without its task type...), in words the author can act on.
-        ...(error instanceof AuthoringError &&
-        ADMIN_EXAM_ERROR_MESSAGES[error.code]
+        ...(error instanceof ApiError && ADMIN_EXAM_ERROR_MESSAGES[error.code]
           ? [
               `${error.code}: ${ADMIN_EXAM_ERROR_MESSAGES[error.code][isVi ? "vi" : "en"]}`,
             ]
           : []),
-        ...(error instanceof AuthoringError
-          ? Object.entries(error.fields).map(
+        ...(error instanceof ApiError
+          ? Object.entries(error.fieldErrors).map(
               ([field, message]) => `${field}: ${message}`,
             )
           : []),

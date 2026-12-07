@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Card, Group, Stack, Text } from "@mantine/core";
-import {
-  useTutorMemoryQuery,
-  useClearTutorMemoryMutation,
-} from "@/lib/graphql/generated/hooks";
+import { tutorMutations, tutorQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 export function TutorMemoryControls({
@@ -24,11 +23,15 @@ export function TutorMemoryControls({
 }) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const query = useTutorMemoryQuery({
-    variables: { conversationId },
-    fetchPolicy: "network-only",
+  // Always read from the network, never from what an earlier visit left: the
+  // notes change while a reply is being written. Dropped as soon as it is left.
+  const query = useQuery({
+    ...tutorQueries.memory(api, conversationId),
+    gcTime: 0,
   });
-  const [clear, mutation] = useClearTutorMemoryMutation();
+  const { mutateAsync: clear, isPending: clearing } = useMutation(
+    tutorMutations.clearMemory(api),
+  );
   const [error, setError] = useState(false);
   const guard = useRef(false);
   const prior = useRef(updated);
@@ -36,10 +39,10 @@ export function TutorMemoryControls({
   useEffect(() => {
     if (prior.current !== updated) {
       prior.current = updated;
-      void refetch().catch(() => undefined);
+      void refetch();
     }
   }, [updated, refetch]);
-  const memory = query.data?.tutorMemory;
+  const memory = query.data;
   if (!memory && !query.error) return null;
   if (
     memory &&
@@ -54,8 +57,8 @@ export function TutorMemoryControls({
     guard.current = true;
     setError(false);
     try {
-      await clear({ variables: { conversationId } });
-      await query.refetch();
+      await clear(conversationId);
+      await query.refetch({ throwOnError: true });
     } catch {
       setError(true);
     } finally {
@@ -72,8 +75,8 @@ export function TutorMemoryControls({
           <Button
             variant="subtle"
             mih={44}
-            loading={query.loading}
-            onClick={() => void query.refetch().catch(() => undefined)}
+            loading={query.isFetching}
+            onClick={() => void query.refetch()}
           >
             {tr("Cập nhật trạng thái", "Refresh status")}
           </Button>
@@ -134,7 +137,7 @@ export function TutorMemoryControls({
                     busy ||
                     !!memory.pendingMessageId ||
                     memory.remainingMessages === 0 ||
-                    mutation.loading
+                    clearing
                   }
                   onClick={() => void onSummarize().catch(() => setError(true))}
                 >
@@ -149,7 +152,7 @@ export function TutorMemoryControls({
                   mih={44}
                   variant="subtle"
                   color="red"
-                  loading={mutation.loading}
+                  loading={clearing}
                   disabled={busy}
                   onClick={() => void clearNotes()}
                 >

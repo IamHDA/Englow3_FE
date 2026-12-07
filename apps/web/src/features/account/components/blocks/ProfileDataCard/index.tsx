@@ -13,19 +13,16 @@ import {
   ThemeIcon,
   Title,
 } from "@mantine/core";
+import { accountMutations, ApiError } from "@englow3/api";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { Download, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { isBackOfficeRole, useAuth } from "@/features/auth";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-
-import {
-  AccountApiError,
-  eraseAccount,
-  fetchExport,
-} from "../../../api/accountApi";
 
 import classes from "./ProfileDataCard.module.css";
 
@@ -128,43 +125,44 @@ export function ProfileDataCard({ email }: { email: string }) {
   // Staff own published content, so their removal is an administrator's call and the button would only fail.
   const { session } = useAuth();
   const canErase = !isBackOfficeRole(session?.role);
-  const [exporting, setExporting] = useState(false);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
-  const [erasing, setErasing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const exportData = useMutation(accountMutations.exportFile(api));
+  const eraseAccount = useMutation(accountMutations.erase(api));
+  const exporting = exportData.isPending;
+  // Stays set once the request has succeeded: the page is on its way out, and
+  // the button must not come back for a second try.
+  const erasing = eraseAccount.isPending || eraseAccount.isSuccess;
 
   async function download() {
-    setExporting(true);
     try {
-      saveFile(await fetchExport(), "englow3-my-data.json");
+      saveFile(await exportData.mutateAsync(), "englow3-my-data.json");
       notifications.show({ color: "teal", message: c.exported });
     } catch (failure) {
       const limited =
-        failure instanceof AccountApiError && failure.code === "RATE_LIMITED";
+        failure instanceof ApiError && failure.code === "RATE_LIMITED";
       notifications.show({
         color: "warn",
         message: limited ? c.errors.RATE_LIMITED : c.exportFailed,
       });
     } finally {
-      setExporting(false);
+      // The export is the learner's whole history: not kept in memory once saved.
+      exportData.reset();
     }
   }
 
   async function erase() {
-    setErasing(true);
     setError(null);
     try {
-      await eraseAccount(typed.trim());
+      await eraseAccount.mutateAsync({ confirmEmail: typed.trim() });
       notifications.show({ color: "teal", message: c.erased });
       // A full navigation, not a router push: every provider above this page
       // still believes someone is signed in, and a fresh load is what drops it.
       window.location.href = window.location.origin;
     } catch (failure) {
-      const code =
-        failure instanceof AccountApiError ? failure.code : "default";
+      const code = failure instanceof ApiError ? failure.code : "default";
       setError(c.errors[code] ?? c.errors.default);
-      setErasing(false);
     }
   }
 

@@ -1,5 +1,6 @@
-import { CombinedGraphQLErrors } from "@apollo/client";
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -7,7 +8,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LearnerStartCard } from "./index";
 
 const state = vi.hoisted(() => ({
@@ -49,23 +50,32 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
 vi.mock("@/shared/hooks/useLanguage", () => ({
   useLanguage: () => ({ isVi: true }),
 }));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  usePlacementExamLazyQuery: () => [state.load],
-}));
+vi.mock("@/lib/api/client", () => ({ api: { GET: state.load } }));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+
+let client = createQueryClient();
 beforeEach(() => {
   vi.clearAllMocks();
+  client = createQueryClient();
   state.requiresOnboarding = false;
   state.profile = { id: "application-id", role: "LEARNER" };
   state.hasError = false;
-  state.load.mockResolvedValue({
-    data: { placementExam: { id: "published-paper" } },
-  });
+  state.load.mockReset();
+  state.load.mockResolvedValue(answer(200, { id: "published-paper" }));
 });
+afterEach(() => client.clear());
 const show = () =>
   render(
-    <MantineProvider>
-      <LearnerStartCard />
-    </MantineProvider>,
+    <QueryClientProvider client={client}>
+      <MantineProvider>
+        <LearnerStartCard />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 
 it("keeps the guide and placement test visible after setup was completed", () => {
@@ -78,15 +88,8 @@ it("keeps the guide and placement test visible after setup was completed", () =>
   expect(state.load).not.toHaveBeenCalled();
 });
 it("shows missing published content explicitly instead of hiding the feature", async () => {
-  state.load.mockRejectedValue(
-    new CombinedGraphQLErrors({
-      errors: [
-        {
-          message: "Missing",
-          extensions: { backendCode: "PLACEMENT_EXAM_NOT_FOUND" },
-        },
-      ],
-    }),
+  state.load.mockResolvedValue(
+    answer(404, { code: "PLACEMENT_EXAM_NOT_FOUND" }),
   );
   show();
   fireEvent.click(screen.getByRole("button", { name: "Làm bài test đầu vào" }));
@@ -107,6 +110,21 @@ it("can retry after a temporary failure and opens the actual published paper", a
   );
   expect(state.close).toHaveBeenCalledOnce();
 });
+it("asks the server for the placement paper each time, so a newly published one is the one opened", async () => {
+  show();
+  fireEvent.click(screen.getByRole("button", { name: "Làm bài test đầu vào" }));
+  await waitFor(() =>
+    expect(state.push).toHaveBeenLastCalledWith("/exams/published-paper"),
+  );
+
+  state.load.mockResolvedValue(answer(200, { id: "newer-paper" }));
+  fireEvent.click(screen.getByRole("button", { name: "Làm bài test đầu vào" }));
+
+  await waitFor(() =>
+    expect(state.push).toHaveBeenLastCalledWith("/exams/newer-paper"),
+  );
+  expect(state.load).toHaveBeenCalledTimes(2);
+});
 it("prevents repeated clicks from starting parallel requests", async () => {
   let resolve!: (value: unknown) => void;
   state.load.mockReturnValue(
@@ -119,7 +137,7 @@ it("prevents repeated clicks from starting parallel requests", async () => {
   fireEvent.click(button);
   fireEvent.click(button);
   expect(state.load).toHaveBeenCalledOnce();
-  await act(async () => resolve({ data: { placementExam: { id: "paper" } } }));
+  await act(async () => resolve(answer(200, { id: "paper" })));
 });
 it("lets an unfinished learner reopen setup and explains when the guide appears", () => {
   state.requiresOnboarding = true;

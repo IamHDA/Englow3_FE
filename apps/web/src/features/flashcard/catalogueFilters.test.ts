@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { FlashcardSetScope } from "@/lib/graphql/generated";
 import { flashcardFiltersFromUrl } from "./catalogueFilters";
 
 it("restores server-side filter and sort conditions from a shared URL", () => {
@@ -10,7 +9,7 @@ it("restores server-side filter and sort conditions from a shared URL", () => {
       ),
     ),
   ).toEqual({
-    scope: FlashcardSetScope.CATALOGUE,
+    scope: "CATALOGUE",
     topic: "TOEIC",
     q: "travel",
     sort: "progress",
@@ -27,7 +26,7 @@ it("normalizes defaults and invalid query values", () => {
       page: "-8",
     }),
   ).toEqual({
-    scope: FlashcardSetScope.CATALOGUE,
+    scope: "CATALOGUE",
     topic: "ALL",
     q: "",
     sort: "due",
@@ -43,7 +42,7 @@ it("accepts repeated URL parameters without throwing during server rendering", (
       page: [],
     }),
   ).toEqual({
-    scope: FlashcardSetScope.CATALOGUE,
+    scope: "CATALOGUE",
     topic: "TOEIC",
     q: "travel",
     sort: "due",
@@ -54,11 +53,11 @@ it("accepts repeated URL parameters without throwing during server rendering", (
 it("opens the learner's own shelf or the community shelf from the URL", () => {
   expect(
     flashcardFiltersFromUrl({ scope: "MINE", sort: "recent" }),
-  ).toMatchObject({ scope: FlashcardSetScope.MINE, sort: "recent" });
+  ).toMatchObject({ scope: "MINE", sort: "recent" });
   expect(flashcardFiltersFromUrl({ scope: "COMMUNITY" }).scope).toBe(
-    FlashcardSetScope.COMMUNITY,
+    "COMMUNITY",
   );
   expect(flashcardFiltersFromUrl({ scope: "everyone" }).scope).toBe(
-    FlashcardSetScope.CATALOGUE,
+    "CATALOGUE",
   );
 });

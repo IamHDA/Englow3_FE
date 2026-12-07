@@ -1,5 +1,7 @@
+import { ExamQuestionType, examMutations, examQueries } from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
@@ -12,16 +14,11 @@ import {
   type SectionState,
   type SectionType,
   type SubmittedAnswer,
-  type RecordingTicket,
 } from "@englow3/contracts";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useCountdown } from "@/features/shared/useCountdown";
 import { formatDuration } from "@/features/shared/labels";
-import {
-  ExamQuestionType,
-  useAttemptPaperQuery,
-} from "@/lib/graphql/generated";
-import { rest } from "@/lib/rest";
+import { api } from "@/lib/api/client";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { ExamQuestion, Stimulus } from "@/features/exam/ExamQuestion";
 import { isTyped, type Paper, type ExamAnswer } from "@/features/exam/answers";
@@ -52,13 +49,30 @@ import {
   TextField,
 } from "@/ui/components";
 import { spacing } from "@/ui/theme";
+/**
+ * The sections of an attempt, read from the server every time it is asked: a
+ * sitting changes under the learner (a clock runs out, a marking arrives), so
+ * what an earlier read left in the cache is never the answer.
+ */
+function useSectionsReader(attemptId: string) {
+  const client = useQueryClient();
+  return useCallback(
+    () =>
+      client.fetchQuery({
+        ...examQueries.sections(api, attemptId),
+        staleTime: 0,
+      }),
+    [client, attemptId],
+  );
+}
 export default function SectionSittingScreen() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
+  const readSections = useSectionsReader(attemptId);
   const [initial, setInitial] = useState<SectionSitting | null>(null),
     [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
-    rest<SectionSitting>(`/exam-attempts/${attemptId}/sections`)
+    readSections()
       .then((v) => {
         if (active) setInitial(v);
       })
@@ -68,7 +82,7 @@ export default function SectionSittingScreen() {
     return () => {
       active = false;
     };
-  }, [attemptId]);
+  }, [readSections]);
   return initial ? (
     <Loaded key={attemptId} initial={initial} />
   ) : (
@@ -81,7 +95,7 @@ export default function SectionSittingScreen() {
             title="Thử lại"
             onPress={() => {
               setError(false);
-              void rest<SectionSitting>(`/exam-attempts/${attemptId}/sections`)
+              void readSections()
                 .then(setInitial)
                 .catch(() => setError(true));
             }}
@@ -103,24 +117,33 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     );
   const pending = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const prefix = `/exam-attempts/${initial.attemptId}`;
+  const attemptId = initial.attemptId;
+  const readSections = useSectionsReader(attemptId);
+  const { mutateAsync: saveSectionDraft } = useMutation(
+    examMutations.saveSectionDraft(api),
+  );
+  const { mutateAsync: openSection } = useMutation(
+    examMutations.openSection(api),
+  );
+  const { mutateAsync: submitSection } = useMutation(
+    examMutations.submitSection(api),
+  );
   const [writer] = useState(() =>
     createSectionDraftWriter(initial.draftVersion, (type, version, answers) =>
-      rest<SectionSitting>(
-        `/exam-attempts/${initial.attemptId}/sections/${type}/draft`,
-        { method: "PUT", body: { version, answers } },
-      ),
+      saveSectionDraft({ attemptId, section: type, version, answers }),
     ),
   );
-  const paper = useAttemptPaperQuery({
-    variables: { attemptId: initial.attemptId },
-    fetchPolicy: "network-only",
+  // Read afresh on every visit, and not kept after it: the links to the
+  // paper's audio and images are signed and expire.
+  const paper = useQuery({
+    ...examQueries.paper(api, attemptId),
+    gcTime: 0,
   });
   const current = data.sections.find((s) => s.type === selected);
   const seconds = useCountdown(
     current?.status === "IN_PROGRESS" ? current.expiresAt : null,
     () => {
-      void rest<SectionSitting>(`${prefix}/sections`)
+      void readSections()
         .then(setData)
         .catch(() =>
           setError({
@@ -133,14 +156,12 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   useEffect(() => {
     const tick = setInterval(() => {
       if (!pending.current)
-        void rest<SectionSitting>(
-          `/exam-attempts/${initial.attemptId}/sections`,
-        )
+        void readSections()
           .then(setData)
           .catch(() => undefined);
     }, SITTING_POLL_INTERVAL_MS);
     return () => clearInterval(tick);
-  }, [initial.attemptId]);
+  }, [readSections]);
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
@@ -177,13 +198,14 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         setSelected(type);
         return;
       }
-      const result = await rest<SectionSitting>(
-        `${prefix}/sections/${type}/${action}`,
-        {
-          method: "POST",
-          ...(action === "submit" ? { body: { answers: answers ?? [] } } : {}),
-        },
-      );
+      const result =
+        action === "submit"
+          ? await submitSection({
+              attemptId,
+              section: type,
+              answers: answers ?? [],
+            })
+          : await openSection({ attemptId, section: type });
       setData(result);
       setSelected(type);
     } catch (f) {
@@ -202,10 +224,8 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         .catch((f) => setError(explain(f)));
     }, 600);
   }
-  const section = paper.data?.attemptPaper.sections.find(
-    (s) => s.sectionType === selected,
-  );
-  const awaiting = awaitingAnswers(data.answers, paper.data?.attemptPaper);
+  const section = paper.data?.sections.find((s) => s.sectionType === selected);
+  const awaiting = awaitingAnswers(data.answers, paper.data);
   return (
     <Screen>
       <Stack.Screen options={{ title: data.title }} />
@@ -514,6 +534,12 @@ function RecordingInput({
     [sending, setSending] = useState(false),
     [error, setError] = useState<string | null>(null);
   const flight = useRef(false);
+  const { mutateAsync: recordingTicket } = useMutation(
+    examMutations.recordingTicket(api),
+  );
+  const { mutateAsync: sealRecording } = useMutation(
+    examMutations.sealRecording(api),
+  );
   const recorder = useRecorder(limit, setRecording);
   useEffect(() => {
     onBusy(recorder.isRecording || sending);
@@ -525,23 +551,18 @@ function RecordingInput({
     setSending(true);
     setError(null);
     try {
-      const ticket = await rest<RecordingTicket>(
-        `/exam-attempts/${attemptId}/recordings`,
-        {
-          method: "POST",
-          body: { questionId, contentLength: recording.bytes.length },
-        },
-      );
+      const ticket = await recordingTicket({
+        attemptId,
+        questionId,
+        contentLength: recording.bytes.length,
+      });
       const response = await fetch(ticket.uploadUrl, {
         method: "PUT",
         headers: { "content-type": "audio/wav" },
         body: new Uint8Array(recording.bytes),
       });
       if (!response.ok) throw new Error("upload");
-      await rest(
-        `/exam-attempts/${attemptId}/recordings/${ticket.uploadId}/seal`,
-        { method: "POST" },
-      );
+      await sealRecording({ attemptId, uploadId: ticket.uploadId });
       onUploaded(ticket.uploadId);
       try {
         const file = new File(recording.uri);

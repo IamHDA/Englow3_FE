@@ -1,4 +1,4 @@
-import { OverviewContentKind } from "@/lib/graphql/generated";
+import { OverviewContentKind } from "@englow3/api";
 
 /**
  * How the overview names each kind of content, and where its list lives.

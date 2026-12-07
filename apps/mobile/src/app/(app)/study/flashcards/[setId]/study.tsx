@@ -1,15 +1,16 @@
+import {
+  flashcardMutations,
+  flashcardQueries,
+  type ReviewRating,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useCallback } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStudySession } from "@/features/flashcard/useStudySession";
-import {
-  ReviewRating,
-  useFlashcardSetSummaryQuery,
-  useFlashcardStudyQueueQuery,
-  useRateFlashcardMutation,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { useAudio, PlayButton } from "@/ui/audio";
 import {
   AppText,
@@ -33,25 +34,25 @@ const RATINGS: {
   color: string;
 }[] = [
   {
-    rating: ReviewRating.AGAIN,
+    rating: "AGAIN",
     label: "Quên",
     hint: "Học lại",
     color: colors.danger,
   },
   {
-    rating: ReviewRating.HARD,
+    rating: "HARD",
     label: "Khó",
     hint: "Nhớ mang máng",
     color: colors.accent,
   },
   {
-    rating: ReviewRating.GOOD,
+    rating: "GOOD",
     label: "Nhớ",
     hint: "Nghĩ một chút",
     color: colors.primary,
   },
   {
-    rating: ReviewRating.EASY,
+    rating: "EASY",
     label: "Dễ",
     hint: "Nhớ ngay",
     color: colors.success,
@@ -60,32 +61,41 @@ const RATINGS: {
 
 export default function FlashcardStudyScreen() {
   const { setId } = useLocalSearchParams<{ setId: string }>();
-  const queue = useFlashcardStudyQueueQuery({
-    variables: { setId },
-    fetchPolicy: "network-only",
+  // Read afresh on each visit (nothing is kept once the screen is left, as
+  // `network-only` did) and then only when the learner asks for another round.
+  // Every read is a new queue: the session starts over when the queue it is
+  // given is not the one it had, and an unchanged answer must not hide that.
+  const queue = useQuery({
+    ...flashcardQueries.studyQueue(api, { setId }),
+    gcTime: 0,
+    staleTime: Infinity,
+    structuralSharing: false,
   });
-  const summary = useFlashcardSetSummaryQuery({ variables: { id: setId } });
-  const [rateFlashcard] = useRateFlashcardMutation();
+  // Read once and kept, as a cache-first query was.
+  const summary = useQuery({
+    ...flashcardQueries.setSummary(api, setId),
+    staleTime: Infinity,
+  });
+  const { mutateAsync: rateFlashcard } = useMutation(
+    flashcardMutations.rate(api),
+  );
   const audio = useAudio();
 
   const rate = useCallback(
     (flashcardId: string, rating: ReviewRating, timeSpentSeconds: number) =>
-      rateFlashcard({ variables: { flashcardId, rating, timeSpentSeconds } }),
+      rateFlashcard({ flashcardId, rating, timeSpentSeconds }),
     [rateFlashcard],
   );
-  const session = useStudySession(
-    queue.data?.flashcardStudyQueue ?? NO_CARDS,
-    rate,
-  );
-  const title = summary.data?.flashcardSetSummary.name ?? "Học thẻ";
+  const session = useStudySession(queue.data ?? NO_CARDS, rate);
+  const title = summary.data?.name ?? "Học thẻ";
 
   return (
     <Screen scroll>
       <Stack.Screen options={{ title }} />
       <QueryView
-        loading={queue.loading}
+        loading={queue.isFetching}
         error={queue.error}
-        data={queue.data?.flashcardStudyQueue}
+        data={queue.data}
         onRetry={() => void queue.refetch()}
         isEmpty={(cards) => cards.length === 0}
         empty={

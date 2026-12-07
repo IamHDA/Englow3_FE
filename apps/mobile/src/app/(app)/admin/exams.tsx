@@ -1,3 +1,11 @@
+import {
+  ExamStatus,
+  ExamType,
+  examMutations,
+  examQueries,
+  type AdminExamListItem,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -9,19 +17,8 @@ import {
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
 import { formatDateTime } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  ExamStatus,
-  ExamType,
-  useAdminExamsQuery,
-  useApproveExamMutation,
-  useArchiveExamMutation,
-  usePublishExamMutation,
-  useRejectExamMutation,
-  useRestoreExamMutation,
-  useSubmitExamForReviewMutation,
-  type AdminExamFieldsFragment,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -121,16 +118,21 @@ export default function AdminExamsScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const exams = useAdminExamsQuery({
-    variables: { status, examType, title: title || null, page, size: 20 },
-    fetchPolicy: "cache-and-network",
-  });
-  const [submit] = useSubmitExamForReviewMutation();
-  const [approve] = useApproveExamMutation();
-  const [reject] = useRejectExamMutation();
-  const [publish] = usePublishExamMutation();
-  const [archive] = useArchiveExamMutation();
-  const [restore] = useRestoreExamMutation();
+  const exams = useQuery(
+    examQueries.adminList(api, {
+      status,
+      examType,
+      title: title || null,
+      page,
+      size: 20,
+    }),
+  );
+  const submit = useMutation(examMutations.submitForReview(api));
+  const approve = useMutation(examMutations.approve(api));
+  const reject = useMutation(examMutations.reject(api));
+  const publish = useMutation(examMutations.publish(api));
+  const archive = useMutation(examMutations.archive(api));
+  const restore = useMutation(examMutations.restore(api));
 
   async function run(id: string, action: () => Promise<unknown>, done: string) {
     if (pending.current) return;
@@ -140,7 +142,8 @@ export default function AdminExamsScreen() {
     try {
       await action();
       setNotice({ text: done, tone: "success" });
-      await exams.refetch().catch(() => undefined);
+      // A list that cannot be read again leaves the one on screen, as before.
+      await exams.refetch();
     } catch (failure) {
       setNotice({
         text: errorMessage(failure, EXAM_ADMIN_ERRORS),
@@ -152,7 +155,7 @@ export default function AdminExamsScreen() {
     }
   }
 
-  async function rejectWithNote(exam: AdminExamFieldsFragment) {
+  async function rejectWithNote(exam: AdminExamListItem) {
     const note = await prompt.ask({
       title: "Trả lại đề",
       message: "Tác giả sẽ thấy lý do này.",
@@ -162,12 +165,12 @@ export default function AdminExamsScreen() {
     if (note)
       await run(
         exam.id,
-        () => reject({ variables: { id: exam.id, note } }),
+        () => reject.mutateAsync({ id: exam.id, note }),
         "Đã trả lại đề.",
       );
   }
 
-  function confirmArchive(exam: AdminExamFieldsFragment) {
+  function confirmArchive(exam: AdminExamListItem) {
     Alert.alert("Lưu trữ đề?", "Học viên sẽ không thấy đề này nữa.", [
       { text: "Huỷ", style: "cancel" },
       {
@@ -176,7 +179,7 @@ export default function AdminExamsScreen() {
         onPress: () =>
           void run(
             exam.id,
-            () => archive({ variables: { id: exam.id } }),
+            () => archive.mutateAsync({ id: exam.id }),
             "Đã lưu trữ.",
           ),
       },
@@ -185,7 +188,7 @@ export default function AdminExamsScreen() {
 
   return (
     <Screen
-      refreshing={exams.loading && Boolean(exams.data)}
+      refreshing={exams.isFetching && Boolean(exams.data)}
       onRefresh={() => void exams.refetch()}
     >
       {prompt.element}
@@ -251,9 +254,9 @@ export default function AdminExamsScreen() {
       />
       <Notice message={notice?.text} tone={notice?.tone} />
       <QueryView
-        loading={exams.loading}
+        loading={exams.isFetching}
         error={exams.error}
-        data={exams.data?.adminExams}
+        data={exams.data}
         onRetry={() => void exams.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={
@@ -318,7 +321,7 @@ export default function AdminExamsScreen() {
                         onPress={() =>
                           void run(
                             exam.id,
-                            () => submit({ variables: { id: exam.id } }),
+                            () => submit.mutateAsync({ id: exam.id }),
                             "Đã gửi duyệt.",
                           )
                         }
@@ -332,7 +335,7 @@ export default function AdminExamsScreen() {
                         onPress={() =>
                           void run(
                             exam.id,
-                            () => approve({ variables: { id: exam.id } }),
+                            () => approve.mutateAsync({ id: exam.id }),
                             "Đã duyệt và xuất bản.",
                           )
                         }
@@ -355,7 +358,7 @@ export default function AdminExamsScreen() {
                         onPress={() =>
                           void run(
                             exam.id,
-                            () => publish({ variables: { id: exam.id } }),
+                            () => publish.mutateAsync({ id: exam.id }),
                             "Đã xuất bản.",
                           )
                         }
@@ -370,7 +373,7 @@ export default function AdminExamsScreen() {
                         onPress={() =>
                           void run(
                             exam.id,
-                            () => restore({ variables: { id: exam.id } }),
+                            () => restore.mutateAsync({ id: exam.id }),
                             "Đã khôi phục.",
                           )
                         }

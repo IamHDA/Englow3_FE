@@ -1,7 +1,7 @@
 import { fetch } from "expo/fetch";
 
 /**
- * PUTs a file to a pre-signed storage URL the BFF handed out. The content type
+ * PUTs a file to a pre-signed storage URL the backend handed out. The content type
  * must be the one the URL was signed for, or storage refuses the upload.
  */
 export async function uploadToSignedUrl(

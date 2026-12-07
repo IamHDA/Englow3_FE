@@ -1,4 +1,4 @@
-import { ExamStatus, ExamType } from "@/lib/graphql/generated";
+import { ExamStatus, ExamType } from "@englow3/api";
 
 /**
  * Nhãn và màu của từng trạng thái đề. `Record` khoá bằng enum sinh ra, nên

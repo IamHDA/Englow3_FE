@@ -1,0 +1,187 @@
+import { createQueryClient } from "@englow3/api";
+import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { theme } from "@/lib/mantine/theme";
+import { LanguageProvider } from "@/shared/context/LanguageContext";
+
+import { AdminScoreConversionsView } from "./AdminScoreConversionsView";
+
+const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+
+vi.mock("@/lib/api/client", () => ({
+  api: { GET: mocks.get, POST: mocks.post },
+}));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+
+const row = (id: number, over: Record<string, unknown> = {}) => ({
+  id,
+  sectionType: "LISTENING",
+  rawScoreFrom: 0,
+  rawScoreTo: 5,
+  convertedScore: 5,
+  effectiveFrom: "2026-01-01",
+  sourceReference: "ETS 2026",
+  ...over,
+});
+
+const RANGES = JSON.stringify([
+  { sectionType: "LISTENING", rawScoreFrom: 0, rawScoreTo: 100 },
+  { sectionType: "READING", rawScoreFrom: 0, rawScoreTo: 100 },
+]);
+
+let client = createQueryClient();
+
+function renderView() {
+  return render(
+    <QueryClientProvider client={client}>
+      <MantineProvider theme={theme} env="test">
+        <LanguageProvider>
+          <AdminScoreConversionsView />
+        </LanguageProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
+  );
+}
+
+/** Fills the form the way an administrator would, and presses publish. */
+async function publish(
+  user: ReturnType<typeof userEvent.setup>,
+  ranges = RANGES,
+) {
+  await user.type(screen.getByLabelText("Reference / document version"), "ETS");
+  // `{` and `[` are keyboard syntax; the ranges are pasted.
+  await user.click(screen.getByLabelText("Conversion ranges (JSON)"));
+  await user.paste(ranges);
+  await user.click(
+    screen.getByRole("button", { name: "Publish conversion table" }),
+  );
+}
+
+beforeEach(() => {
+  localStorage.setItem("englow3_lang", "en");
+  client = createQueryClient();
+  mocks.get.mockReset();
+  mocks.post.mockReset();
+  mocks.get.mockResolvedValue(answer(200, [row(1)]));
+});
+afterEach(() => client.clear());
+
+describe("the table", () => {
+  it("reads every version of the table from the backend, once", async () => {
+    renderView();
+
+    expect(await screen.findByText("ETS 2026")).toBeVisible();
+    expect(screen.getByText("0–5")).toBeVisible();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+    expect(mocks.get).toHaveBeenCalledWith(
+      "/api/admin/exam-score-conversions/toeic",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+  });
+
+  it("says there is none when there is none", async () => {
+    mocks.get.mockResolvedValue(answer(200, []));
+    renderView();
+
+    expect(
+      await screen.findByText(/No TOEIC table is configured/),
+    ).toBeVisible();
+  });
+
+  it("offers a retry when it cannot be read, and shows it once it can", async () => {
+    const user = userEvent.setup();
+    mocks.get.mockResolvedValue(answer(503));
+    renderView();
+
+    expect(
+      await screen.findByText(/Could not load configuration/),
+    ).toBeVisible();
+
+    mocks.get.mockResolvedValue(answer(200, [row(1)]));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("ETS 2026")).toBeVisible();
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("publishing a table", () => {
+  it("sends the date, the source and the ranges as typed, and shows the answer without a second read", async () => {
+    const user = userEvent.setup();
+    mocks.post.mockResolvedValue(
+      answer(200, [
+        row(1),
+        row(2, { effectiveFrom: "2026-06-01", sourceReference: "ETS 2027" }),
+      ]),
+    );
+    renderView();
+    await screen.findByText("ETS 2026");
+
+    await publish(user);
+
+    expect(await screen.findByText("ETS 2027")).toBeVisible();
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    const [path, options] = mocks.post.mock.calls[0];
+    expect(path).toBe("/api/admin/exam-score-conversions/toeic");
+    expect(options.body).toEqual({
+      effectiveFrom: new Date().toISOString().slice(0, 10),
+      sourceReference: "ETS",
+      rows: JSON.parse(RANGES),
+    });
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [
+      "SCORE_TABLE_EXISTS",
+      "This date already has a table. Choose a later effective date.",
+    ],
+    [
+      "TOEIC_CONVERSION_INVALID",
+      "Both skills must cover 0–100 correct answers without overlap, with nondecreasing scores 5–495 in steps of five.",
+    ],
+    [
+      "SOMETHING_ELSE",
+      "Could not save. Check the reference, effective date and connection.",
+    ],
+  ])("explains %s", async (code, message) => {
+    const user = userEvent.setup();
+    mocks.post.mockResolvedValue(answer(409, { code }));
+    renderView();
+    await screen.findByText("ETS 2026");
+
+    await publish(user);
+
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.getByText("ETS 2026")).toBeVisible();
+  });
+
+  it("says so, and sends nothing, for ranges that are not JSON or not enough", async () => {
+    const user = userEvent.setup();
+    renderView();
+    await screen.findByText("ETS 2026");
+
+    await publish(user, "not json");
+    expect(await screen.findByText("Enter a valid JSON array.")).toBeVisible();
+
+    await user.clear(screen.getByLabelText("Conversion ranges (JSON)"));
+    await user.click(screen.getByLabelText("Conversion ranges (JSON)"));
+    await user.paste("[]");
+    await user.click(
+      screen.getByRole("button", { name: "Publish conversion table" }),
+    );
+    expect(
+      await screen.findByText("Provide 2–202 score ranges for both skills."),
+    ).toBeVisible();
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+});

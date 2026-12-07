@@ -1,15 +1,16 @@
+import {
+  BlogTagKind,
+  blogKeys,
+  blogMutations,
+  blogQueries,
+  type BlogTagInput,
+} from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 
+import { api } from "@/lib/api/client";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
-import {
-  BlogTagKind,
-  useBlogTagCatalogueQuery,
-  useCreateBlogPostMutation,
-  useStartBlogImageUploadMutation,
-  useUpdateBlogPostMutation,
-  type BlogTagInput,
-} from "@/lib/graphql/generated";
 import { pickImage } from "@/lib/pickImage";
 import { uploadToSignedUrl } from "@/lib/upload";
 import {
@@ -52,16 +53,17 @@ type Initial = {
 
 /** Write or edit a post: Markdown body, photos inserted as references, up to eight tags. */
 export function PostEditor({ initial }: { initial?: Initial }) {
-  const catalogue = useBlogTagCatalogueQuery();
-  const [create, createState] = useCreateBlogPostMutation();
-  const [update, updateState] = useUpdateBlogPostMutation();
-  const [startUpload] = useStartBlogImageUploadMutation();
+  const client = useQueryClient();
+  const catalogue = useQuery(blogQueries.tagCatalogue(api));
+  const create = useMutation(blogMutations.createPost(api));
+  const update = useMutation(blogMutations.updatePost(api));
+  const startUpload = useMutation(blogMutations.startImageUpload(api));
   const [title, setTitle] = useState(initial?.title ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [tags, setTags] = useState<BlogTagInput[]>(initial?.tags ?? []);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const saving = createState.loading || updateState.loading;
+  const saving = create.isPending || update.isPending;
 
   const toggleTag = (kind: BlogTagKind, value: string) =>
     setTags((current) => {
@@ -91,21 +93,18 @@ export function PostEditor({ initial }: { initial?: Initial }) {
     }
     setUploading(true);
     try {
-      const { data } = await startUpload({
-        variables: {
-          contentType: picked.contentType,
-          contentLength: picked.bytes.byteLength,
-        },
+      const ticket = await startUpload.mutateAsync({
+        contentType: picked.contentType,
+        contentLength: picked.bytes.byteLength,
       });
-      if (!data) throw new Error("No upload ticket");
       await uploadToSignedUrl(
-        data.startBlogImageUpload.uploadUrl,
-        data.startBlogImageUpload.contentType,
+        ticket.uploadUrl,
+        ticket.contentType,
         picked.bytes,
       );
       setBody(
         (current) =>
-          `${current}${current.endsWith("\n") || !current ? "" : "\n\n"}${imageMarkdown(data.startBlogImageUpload.reference, "ảnh")}\n`,
+          `${current}${current.endsWith("\n") || !current ? "" : "\n\n"}${imageMarkdown(ticket.reference, "ảnh")}\n`,
       );
     } catch (failure) {
       setError(errorMessage(failure, BLOG_ERRORS));
@@ -121,17 +120,21 @@ export function PostEditor({ initial }: { initial?: Initial }) {
     const input = { title: title.trim(), body, tags };
     try {
       if (initial) {
-        await update({
-          variables: { id: initial.id, input, version: initial.version },
+        const saved = await update.mutateAsync({
+          id: initial.id,
+          input,
+          version: initial.version,
         });
+        // The post as the server has it now replaces the reader's copy.
+        client.setQueryData(blogKeys.postDetail(saved.id), saved);
         router.back();
       } else {
-        const { data } = await create({ variables: { input } });
-        if (data)
-          router.replace({
-            pathname: "/blog/[postId]",
-            params: { postId: data.createBlogPost.id },
-          });
+        const created = await create.mutateAsync(input);
+        client.setQueryData(blogKeys.postDetail(created.id), created);
+        router.replace({
+          pathname: "/blog/[postId]",
+          params: { postId: created.id },
+        });
       }
     } catch (failure) {
       setError(
@@ -141,21 +144,9 @@ export function PostEditor({ initial }: { initial?: Initial }) {
   }
 
   const groups: [BlogTagKind, string, string[]][] = [
-    [
-      BlogTagKind.SKILL,
-      "Kỹ năng",
-      catalogue.data?.blogTagCatalogue.skills ?? [],
-    ],
-    [
-      BlogTagKind.LEVEL,
-      "Trình độ",
-      catalogue.data?.blogTagCatalogue.levels ?? [],
-    ],
-    [
-      BlogTagKind.CERTIFICATE,
-      "Chứng chỉ",
-      catalogue.data?.blogTagCatalogue.certificates ?? [],
-    ],
+    [BlogTagKind.SKILL, "Kỹ năng", catalogue.data?.skills ?? []],
+    [BlogTagKind.LEVEL, "Trình độ", catalogue.data?.levels ?? []],
+    [BlogTagKind.CERTIFICATE, "Chứng chỉ", catalogue.data?.certificates ?? []],
   ];
 
   return (

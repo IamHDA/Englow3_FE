@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@apollo/client": "^4.2.12",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.112.3",
+    "@tanstack/react-query": "^5.108.5",
     "aes-js": "^3.1.2",
     "expo": "~58.0.26",
     "expo-audio": "~58.0.12",
@@ -22,7 +22,6 @@
     "expo-sharing": "~58.0.24",
     "expo-status-bar": "~58.0.5",
     "expo-web-browser": "~58.1.0",
-    "graphql": "^16.14.2",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-get-random-values": "~1.11.0",
@@ -31,13 +30,10 @@
     "react-native-screens": "~4.30.1",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7",
-    "@englow3/contracts": "workspace:*"
+    "@englow3/contracts": "workspace:*",
+    "@englow3/api": "workspace:*"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^7.4.6",
-    "@graphql-codegen/typescript": "^6.1.2",
-    "@graphql-codegen/typescript-operations": "^6.2.0",
-    "@graphql-codegen/typescript-react-apollo": "^4.4.2",
     "@testing-library/react-native": "^14.1.0",
     "@types/aes-js": "^3.1.4",
     "@types/jest": "^30.0.0",
@@ -54,8 +50,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest --ci --runInBand",
-    "codegen": "graphql-codegen --config codegen.ts && node ../web/scripts/fixSuspenseOverload.mjs src/lib/graphql/generated/graphql.ts"
+    "test": "jest --ci --runInBand"
   },
   "private": true,
   "jest": {

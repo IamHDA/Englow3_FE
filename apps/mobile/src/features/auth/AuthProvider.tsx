@@ -1,5 +1,6 @@
-import { useApolloClient } from "@apollo/client/react";
+import { userQueries, type Me } from "@englow3/api";
 import type { Session } from "@supabase/supabase-js";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import {
@@ -12,11 +13,8 @@ import {
   type ReactNode,
 } from "react";
 
-import { setUnauthenticatedHandler } from "@/lib/apollo";
-import {
-  useCurrentUserQuery,
-  type CurrentUserQuery,
-} from "@/lib/graphql/generated";
+import { setUnauthenticatedHandler } from "@/lib/session";
+import { api } from "@/lib/api/client";
 import { supabase } from "@/lib/supabase";
 
 import type { AuthErrorLike } from "./authErrorMessage";
@@ -24,7 +22,7 @@ import type { RegistrationInput } from "./validation";
 
 WebBrowser.maybeCompleteAuthSession();
 
-export type Me = CurrentUserQuery["me"];
+export type { Me };
 
 type Result = { error: AuthErrorLike | null };
 
@@ -32,7 +30,7 @@ type AuthContextValue = {
   /** Still reading the stored session at start-up. */
   initializing: boolean;
   session: Session | null;
-  /** The signed-in learner's profile from the BFF; null while loading or signed out. */
+  /** The signed-in learner's profile; null while loading or signed out. */
   me: Me | null;
   meLoading: boolean;
   meError: unknown;
@@ -79,7 +77,7 @@ export async function completeAuthRedirect(
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const client = useApolloClient();
+  const queryClient = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   const [initializing, setInitializing] = useState(true);
   const [recovering, setRecovering] = useState(false);
@@ -96,14 +94,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === "PASSWORD_RECOVERY") setRecovering(true);
       if (event === "SIGNED_OUT") {
         setRecovering(false);
-        void client.clearStore();
+        // The next person to sign in on this phone must not see this one's data.
+        queryClient.clear();
       }
     });
     return () => {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [client]);
+  }, [queryClient]);
 
   // Links that open the app (cold start or while running).
   useEffect(() => {
@@ -125,9 +124,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const meQuery = useCurrentUserQuery({
-    skip: !session,
-    fetchPolicy: "cache-and-network",
+  // Shown from the cache while it is read again: every mount asks, and the
+  // last answer stands in.
+  const meQuery = useQuery({
+    ...userQueries.me(api),
+    enabled: Boolean(session),
   });
 
   const signIn = useCallback(async (email: string, password: string) => {
@@ -206,10 +207,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       initializing,
       session,
-      me: session ? (meQuery.data?.me ?? null) : null,
-      meLoading: Boolean(session) && meQuery.loading && !meQuery.data,
+      me: session ? (meQuery.data ?? null) : null,
+      meLoading: Boolean(session) && meQuery.isFetching && !meQuery.data,
       meError: meQuery.error,
-      refetchMe: () => meQuery.refetch(),
+      // Rejects when the read fails, so the screens that wait for it show the
+      // failure.
+      refetchMe: () => meQuery.refetch({ throwOnError: true }),
       recovering,
       signIn,
       signUp,

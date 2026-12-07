@@ -1,9 +1,9 @@
 "use client";
 
-import {
-  useBlogSearchSuggestQuery,
-  useSearchLearnersQuery,
-} from "@/lib/graphql/generated/hooks";
+import { blogQueries, friendshipQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 
 import { SUGGESTED_PEOPLE, SUGGESTED_POSTS } from "../constants/blog";
 import type {
@@ -31,23 +31,32 @@ export function useBlogSearchSuggestions(
   term: string | null,
   includePeople: boolean,
 ): BlogSearchSuggestions {
-  const posts = useBlogSearchSuggestQuery({
-    variables: { q: term ?? "", size: SUGGESTED_POSTS },
-    skip: term === null,
+  // A term's titles are asked once and then kept, as a query with no policy of
+  // its own was.
+  const posts = useQuery({
+    ...blogQueries.searchSuggestions(api, {
+      q: term ?? "",
+      size: SUGGESTED_POSTS,
+    }),
+    enabled: term !== null,
+    staleTime: Infinity,
   });
-  const people = useSearchLearnersQuery({
-    variables: { q: term ?? "", size: SUGGESTED_PEOPLE },
-    skip: term === null || !includePeople,
-    // A relationship moves as people are befriended or unfriended.
-    fetchPolicy: "cache-and-network",
+  // A relationship moves as people are befriended or unfriended, so a settled
+  // term is always asked again and the answer kept meanwhile is shown.
+  const people = useQuery({
+    ...friendshipQueries.searchLearners(api, {
+      q: term ?? "",
+      size: SUGGESTED_PEOPLE,
+    }),
+    enabled: term !== null && includePeople,
   });
 
   return {
     posts: posts.data
       ? {
           status: "ready",
-          items: posts.data.blogPosts.items,
-          total: posts.data.blogPosts.totalItems,
+          items: posts.data.items,
+          total: posts.data.totalItems,
         }
       : posts.error
         ? { status: "failed" }
@@ -57,8 +66,8 @@ export function useBlogSearchSuggestions(
       : people.data
         ? {
             status: "ready",
-            items: people.data.searchLearners.items,
-            total: people.data.searchLearners.totalItems,
+            items: people.data.items,
+            total: people.data.totalItems,
           }
         : people.error
           ? { status: "failed" }

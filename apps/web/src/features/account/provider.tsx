@@ -2,7 +2,9 @@
 
 import { readStoredLanguage } from "@/shared/context/LanguageContext";
 
+import { userKeys, userQueries, type OnboardingState } from "@englow3/api";
 import { notifications } from "@mantine/notifications";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
@@ -14,19 +16,16 @@ import {
 } from "react";
 
 import { useAuth } from "@/features/auth";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useCurrentUserLazyQuery } from "@/lib/graphql/generated/hooks";
-import type { OnboardingStateFieldsFragment } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 
 import type { AccountProfileResult } from "@/features/account/types";
 import { onBackendRecovered } from "@/shared/network/serviceAvailability";
 
 type AccountContextValue = AccountProfileResult & {
-  /** Đang gọi BFF lấy hồ sơ (sau khi đăng nhập, hoặc thử lại sau lỗi). */
+  /** Đang gọi backend lấy hồ sơ (sau khi đăng nhập, hoặc thử lại sau lỗi). */
   loading: boolean;
   /**
-   * Đọc lại hồ sơ từ BFF theo yêu cầu - dùng khi một hành động ở nơi khác (ví
+   * Đọc lại hồ sơ từ backend theo yêu cầu - dùng khi một hành động ở nơi khác (ví
    * dụ đóng popup onboarding) có thể đã đổi `onboardingStep` phía server.
    */
   refresh: () => Promise<void>;
@@ -35,7 +34,7 @@ type AccountContextValue = AccountProfileResult & {
    * trả về bước kế tiếp, nên không cần gọi lại cả `CurrentUser` (hai lượt tới
    * backend) chỉ để biết đang ở bước nào.
    */
-  applyOnboardingState: (state: OnboardingStateFieldsFragment) => void;
+  applyOnboardingState: (state: OnboardingState) => void;
 };
 
 export const AccountContext = createContext<AccountContextValue | null>(null);
@@ -58,16 +57,22 @@ export function AccountProvider({
     ...initialProfile,
     authUserId,
   }));
-  const [loadProfile, { loading }] = useCurrentUserLazyQuery({
-    fetchPolicy: "network-only",
-  });
+  // Always asks the server (what `network-only` was): the profile is read again
+  // on demand, after an onboarding step or a recovered connection, and an
+  // answer an earlier read left in the cache must not stand in for it.
+  const queryClient = useQueryClient();
+  const loading = useIsFetching({ queryKey: userKeys.me() }) > 0;
+  const loadProfile = useCallback(
+    () => queryClient.fetchQuery({ ...userQueries.me(api), staleTime: 0 }),
+    [queryClient],
+  );
 
   /**
    * Id Supabase của phiên đã tải hồ sơ. Khi server đã lấy hồ sơ, lần mount
-   * đầu effect dưới không gọi BFF lần nữa - bỏ so sánh này thì
+   * đầu effect dưới không gọi backend lần nữa - bỏ so sánh này thì
    * mỗi lần tải trang sẽ gọi `CurrentUser` hai lượt (một server, một client).
    *
-   * Khi server gọi BFF hỏng, `profile` là null nên id không trùng session và
+   * Khi server gọi backend hỏng, `profile` là null nên id không trùng session và
    * client thử lại một lần - đúng ý đồ, lỗi tạm thời tự phục hồi.
    */
   const loadedUserId = useRef(
@@ -82,14 +87,10 @@ export function AccountProvider({
     if (!authUserId) return;
     const version = ++requestVersion.current;
     try {
-      const { data, error } = await loadProfile();
+      const me = await loadProfile();
       if (version !== requestVersion.current) return;
-      needsRecovery.current = Boolean(error) || !data?.me;
-      setFetched({
-        authUserId,
-        profile: data?.me ?? null,
-        hasError: Boolean(error) || !data?.me,
-      });
+      needsRecovery.current = false;
+      setFetched({ authUserId, profile: me, hasError: false });
     } catch {
       if (version !== requestVersion.current) return;
       needsRecovery.current = true;
@@ -129,7 +130,7 @@ export function AccountProvider({
   }, [session?.userId, refresh]);
 
   const applyOnboardingState = useCallback(
-    (state: OnboardingStateFieldsFragment) => {
+    (state: OnboardingState) => {
       setFetched((current) =>
         current.profile == null || current.authUserId !== authUserId
           ? current
@@ -138,17 +139,7 @@ export function AccountProvider({
               profile: {
                 ...current.profile,
                 onboardingStep: state.step,
-                onboardingState: {
-                  certificateLearner: state.certificateLearner,
-                  currentLevel: state.currentLevel,
-                  targetCertificateType: state.targetCertificateType,
-                  targetScore: state.targetScore,
-                  targetDate: state.targetDate,
-                  targetLevel: state.targetLevel,
-                  dailyStudyMinutes: state.dailyStudyMinutes,
-                  targetSkills: state.targetSkills,
-                  placementAttemptId: state.placementAttemptId,
-                },
+                onboardingState: state,
               },
             },
       );

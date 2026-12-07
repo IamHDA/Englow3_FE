@@ -37,7 +37,7 @@ import {
   type SortKey,
 } from "../../../constants/examLibrary";
 import type { ExamFiltersState } from "../../../types";
-import type { TargetLevel } from "@/lib/graphql/generated/schemaTypes";
+import type { TargetLevel } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 /** Where a filter's value is "all": the filter is not narrowing anything. */

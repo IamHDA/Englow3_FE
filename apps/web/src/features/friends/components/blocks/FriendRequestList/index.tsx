@@ -2,7 +2,6 @@
 
 import { Inbox, SendHorizontal } from "lucide-react";
 
-import { RelationshipStatus } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import type { RequestDirection } from "../../../constants/friends";
@@ -79,11 +78,7 @@ export function FriendRequestList({
           }}
           actions={
             <RelationshipActions
-              status={
-                incoming
-                  ? RelationshipStatus.REQUEST_RECEIVED
-                  : RelationshipStatus.REQUEST_SENT
-              }
+              status={incoming ? "REQUEST_RECEIVED" : "REQUEST_SENT"}
               target={{
                 userId: request.userId,
                 displayName: request.displayName,

@@ -1,11 +1,10 @@
+import { tutorQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { formatDateTime } from "@/features/shared/labels";
-import {
-  useTutorHistoryQuery,
-  useTutorUsageQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Button,
@@ -27,12 +26,11 @@ export default function TutorHomeScreen() {
   const [term, setTerm] = useState("");
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState(0);
-  const usage = useTutorUsageQuery({ fetchPolicy: "cache-and-network" });
-  const history = useTutorHistoryQuery({
-    variables: { page, size: 20, search: term || null, archived },
-    fetchPolicy: "cache-and-network",
-  });
-  const quota = usage.data?.tutorUsage;
+  const usage = useQuery(tutorQueries.usage(api));
+  const history = useQuery(
+    tutorQueries.history(api, { page, size: 20, search: term, archived }),
+  );
+  const quota = usage.data;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -44,7 +42,7 @@ export default function TutorHomeScreen() {
 
   return (
     <Screen
-      refreshing={history.loading && Boolean(history.data)}
+      refreshing={history.isFetching && Boolean(history.data)}
       onRefresh={() => {
         void history.refetch();
         void usage.refetch();
@@ -113,9 +111,9 @@ export default function TutorHomeScreen() {
         />
       </ChipRow>
       <QueryView
-        loading={history.loading}
+        loading={history.isFetching}
         error={history.error}
-        data={history.data?.tutorHistory}
+        data={history.data}
         onRetry={() => void history.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={

@@ -80,7 +80,7 @@ runs:
         # Preview env vars can be scoped to a single git branch, but `pull` only
         # returns that scoped set when told which branch to resolve for. Without
         # it, `dev` and `testing` are both target=preview and get the same
-        # unscoped values -- web on `testing` would build against the dev BFF.
+        # unscoped values -- web on `testing` would build against the dev backend.
         pull=(--yes --environment="$TARGET")
         [ "$TARGET" = "preview" ] && pull+=(--git-branch "$GITHUB_REF_NAME")
 

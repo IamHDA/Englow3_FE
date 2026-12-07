@@ -1,6 +1,9 @@
 "use client";
 
-import { useSearchLearnersQuery } from "@/lib/graphql/generated/hooks";
+import { friendshipQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { FRIENDS_PAGE_SIZE } from "../../../../../constants/friends";
@@ -28,12 +31,18 @@ type SearchResultsProps = {
 export function SearchResults({ term, pending, onAction }: SearchResultsProps) {
   const copy = useLanguage().t.friends.search;
   const { page, setPage, fitTo } = usePageNumber();
-  const { data, loading, error, refetch } = useSearchLearnersQuery({
-    variables: { q: term, page: page - 1, size: FRIENDS_PAGE_SIZE },
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
-  });
-  const results = data?.searchLearners;
+  const {
+    data: results,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(
+    friendshipQueries.searchLearners(api, {
+      q: term,
+      page: page - 1,
+      size: FRIENDS_PAGE_SIZE,
+    }),
+  );
   fitTo(results?.totalPages);
 
   if (!results) {
@@ -42,7 +51,7 @@ export function SearchResults({ term, pending, onAction }: SearchResultsProps) {
         {error && !loading ? (
           <ListLoadError
             title={copy.loadErrorTitle}
-            onRetry={() => void refetch().catch(() => undefined)}
+            onRetry={() => void refetch()}
           />
         ) : (
           <LearnerSearchResultsSkeleton />

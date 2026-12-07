@@ -10,7 +10,7 @@ import {
   EXAM_TYPE_LABELS,
 } from "../../../constants/adminExams";
 
-import { ExamStatus, ExamType } from "@/lib/graphql/generated";
+import { ExamStatus, ExamType } from "@englow3/api";
 
 export type AdminExamFiltersState = {
   status: ExamStatus | null;

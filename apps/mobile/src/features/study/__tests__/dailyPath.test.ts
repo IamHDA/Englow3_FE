@@ -1,4 +1,4 @@
-import { DailyTaskKind } from "@/lib/graphql/generated";
+import { DailyTaskKind } from "@englow3/api";
 
 import { taskHref, taskKey } from "../dailyPath";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
+import { ExamAttemptMode, ExamQuestionType, ExamType } from "@englow3/api";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -34,7 +34,6 @@ import type {
   ExamAttemptResult,
   ExamPaper,
 } from "../../../types";
-import { ExamAttemptMode, ExamType } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import type { FlatQuestionItem } from "../QuestionPalette";
 import { PlacementLevelCard, type PartScore } from "../PlacementLevelCard";

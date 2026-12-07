@@ -1,15 +1,15 @@
 import { supportCopy } from "../../../constants/copy";
 import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import type { SupportTicketFieldsFragment } from "@/lib/graphql/generated";
+import type { SupportTicket } from "@englow3/api";
 import { supportStatuses } from "../../../constants/support";
 export function TicketList({
   tickets,
   isVi,
   onSelect,
 }: {
-  tickets: SupportTicketFieldsFragment[];
+  tickets: SupportTicket[];
   isVi: boolean;
-  onSelect: (ticket: SupportTicketFieldsFragment) => void;
+  onSelect: (ticket: SupportTicket) => void;
 }) {
   const copy = supportCopy[isVi ? "vi" : "en"];
   return (

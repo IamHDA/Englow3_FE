@@ -32,7 +32,7 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
-import { FlashcardSetVisibility } from "@/lib/graphql/generated";
+import type { FlashcardSetVisibility } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import {
   CEFR_LEVELS,
@@ -254,7 +254,7 @@ export function PersonalSetForm({
                 >
                   <Stack gap="xs">
                     <Radio.Card
-                      value={FlashcardSetVisibility.PRIVATE}
+                      value={"PRIVATE"}
                       p="sm"
                       radius="md"
                       disabled={submitting}
@@ -273,7 +273,7 @@ export function PersonalSetForm({
                       </Group>
                     </Radio.Card>
                     <Radio.Card
-                      value={FlashcardSetVisibility.PUBLIC}
+                      value={"PUBLIC"}
                       p="sm"
                       radius="md"
                       disabled={submitting}
@@ -295,7 +295,7 @@ export function PersonalSetForm({
                       </Group>
                     </Radio.Card>
                     <Radio.Card
-                      value={FlashcardSetVisibility.SELECTED_FRIENDS}
+                      value={"SELECTED_FRIENDS"}
                       p="sm"
                       radius="md"
                       disabled={submitting}
@@ -320,7 +320,7 @@ export function PersonalSetForm({
                 </Radio.Group>
               )}
             />
-            {visibility === FlashcardSetVisibility.SELECTED_FRIENDS &&
+            {visibility === "SELECTED_FRIENDS" &&
               (!friendsLoading && friends.length === 0 ? (
                 <Alert color="gray" variant="light">
                   {tr(

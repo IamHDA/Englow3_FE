@@ -1,4 +1,4 @@
-import type { TutorUsageQuery } from "@/lib/graphql/generated/documents";
+import type { TutorUsage } from "@englow3/api";
 
 import { TUTOR_MODES, type TutorMode } from "../constants/tutorModes";
 import type { TutorConversationSummary } from "../types";
@@ -8,7 +8,7 @@ import type { TutorStudyContext } from "./tutorStudyContext";
 const EXAM_CONTEXT = "EXAM";
 
 type Quota = Pick<
-  TutorUsageQuery["tutorUsage"],
+  TutorUsage,
   "enabled" | "remaining" | "allowedModes" | "supportedContexts"
 >;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { flashcardQueries } from "@englow3/api";
 import {
   ActionIcon,
   Badge,
@@ -23,13 +24,11 @@ import {
   IconPlayerPlay,
   IconVolume,
 } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import React, { useState } from "react";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { FlashcardReviewStatus } from "@/lib/graphql/generated";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useFlashcardSetDetailQuery } from "@/lib/graphql/generated/hooks";
 import { FlashcardStudySkeleton } from "../../blocks/FlashcardStudySkeleton";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { Page } from "@/shared/components/Page";
@@ -45,10 +44,16 @@ interface FlashcardSetDetailViewProps {
 export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
   const { isVi, t } = useLanguage();
   const [page, setPage] = useState(1);
-  const { data, loading, error, refetch } = useFlashcardSetDetailQuery({
-    variables: { id: setId, page: page - 1, size: 30 },
-    fetchPolicy: "cache-and-network",
-  });
+  // Shown from what was read last time while it is read again, as
+  // `cache-and-network` was.
+  const {
+    data,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(
+    flashcardQueries.setDetail(api, { id: setId, page: page - 1, size: 30 }),
+  );
 
   if (loading && !data) {
     return <FlashcardStudySkeleton />;
@@ -64,16 +69,16 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
             href: "/study/flashcards",
             label: t.flashcard.backToDecksButton,
           }}
-          onRetry={() => void refetch().catch(() => undefined)}
+          onRetry={() => void refetch()}
         />
       </Page>
     );
   }
 
-  const set = data.flashcardSet.set;
+  const set = data.set;
   const description = learnerSetDescription(set.description);
   const ownership = setOwnershipLabel(set, isVi);
-  const cards = data.flashcardSet.cards;
+  const cards = data.cards;
   const masteredPercent = computeMasteredPercent(set);
   const lastStudiedLabel = set.lastStudiedAt
     ? new Date(set.lastStudiedAt).toLocaleDateString(isVi ? "vi-VN" : "en-GB")
@@ -296,22 +301,22 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
                         </Text>
                       </Table.Td>
                       <Table.Td miw={140}>
-                        {card.status === FlashcardReviewStatus.MASTERED && (
+                        {card.status === "MASTERED" && (
                           <Badge color="teal" variant="light" size="xs">
                             {t.flashcard.mastered}
                           </Badge>
                         )}
-                        {card.status === FlashcardReviewStatus.REVIEW && (
+                        {card.status === "REVIEW" && (
                           <Badge color="indigo" variant="light" size="xs">
                             {t.flashcard.reviewStatusBadge}
                           </Badge>
                         )}
-                        {card.status === FlashcardReviewStatus.LEARNING && (
+                        {card.status === "LEARNING" && (
                           <Badge color="blue" variant="light" size="xs">
                             {t.flashcard.learningStatusBadge}
                           </Badge>
                         )}
-                        {card.status === FlashcardReviewStatus.NEW && (
+                        {card.status === "NEW" && (
                           <Badge color="gray" variant="light" size="xs">
                             {t.flashcard.newStatusBadge}
                           </Badge>
@@ -336,9 +341,9 @@ export function FlashcardSetDetailView({ setId }: FlashcardSetDetailViewProps) {
                 </Table.Tbody>
               </Table>
             </Table.ScrollContainer>
-            {(data.flashcardSet.totalPages ?? 0) > 1 && (
+            {(data.totalPages ?? 0) > 1 && (
               <Pagination
-                total={data.flashcardSet.totalPages}
+                total={data.totalPages}
                 value={page}
                 onChange={setPage}
                 disabled={loading}

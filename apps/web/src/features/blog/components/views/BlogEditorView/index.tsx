@@ -1,19 +1,15 @@
 "use client";
 
+import { blogKeys, blogMutations, blogQueries } from "@englow3/api";
 import { Button } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import {
-  useBlogPostQuery,
-  useBlogTagCatalogueQuery,
-  useCreateBlogPostMutation,
-  useStartBlogImageUploadMutation,
-  useUpdateBlogPostMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -43,6 +39,7 @@ export function BlogEditorView({ postId }: { postId?: string }) {
   const { t } = useLanguage();
   const copy = t.blog;
   const router = useRouter();
+  const client = useQueryClient();
   const editing = postId !== undefined;
   // Bumped to build the form again from a post fetched anew.
   const [round, setRound] = useState(0);
@@ -53,25 +50,26 @@ export function BlogEditorView({ postId }: { postId?: string }) {
   // what BLOG_POST_STALE is for.
   const [opened, setOpened] = useState<BlogPostData | null>(null);
 
-  const catalogue = useBlogTagCatalogueQuery({ fetchPolicy: "cache-first" });
-  const existing = useBlogPostQuery({
-    variables: { id: postId ?? "" },
-    skip: !editing,
-    // Not the cache: the version to be saved against is the server's.
-    fetchPolicy: "network-only",
+  // The words change only with a release: asked once, then kept.
+  const catalogue = useQuery({
+    ...blogQueries.tagCatalogue(api),
+    staleTime: Infinity,
   });
-  const answered = existing.data?.blogPost ?? null;
+  const existing = useQuery({
+    ...blogQueries.postForEdit(api, postId ?? ""),
+    enabled: editing,
+    // Not a copy kept from before: the version to be saved against is the
+    // server's, so nothing is left behind for the next edit to start from.
+    gcTime: 0,
+  });
+  const answered = existing.data ?? null;
   if (answered && opened === null) setOpened(answered);
 
-  const [createPost] = useCreateBlogPostMutation();
-  const [updatePost] = useUpdateBlogPostMutation();
-  const [startImageUpload] = useStartBlogImageUploadMutation();
+  const createPost = useMutation(blogMutations.createPost(api));
+  const updatePost = useMutation(blogMutations.updatePost(api));
+  const startImageUpload = useMutation(blogMutations.startImageUpload(api));
   const { validate, upload } = useBlogImageUpload({
-    startUpload: async (variables) => {
-      const { data } = await startImageUpload({ variables });
-      if (!data) throw new Error("The BFF answered with no upload");
-      return data.startBlogImageUpload;
-    },
+    startUpload: (variables) => startImageUpload.mutateAsync(variables),
   });
 
   const back = { href: BLOG_ROUTES.list, label: copy.backToList };
@@ -84,7 +82,7 @@ export function BlogEditorView({ postId }: { postId?: string }) {
         thing={copy.thing}
         back={back}
         notFoundDescription={copy.notFoundDescription}
-        onRetry={() => void existing.refetch().catch(() => undefined)}
+        onRetry={() => void existing.refetch()}
       />
     ) : (
       <>
@@ -116,14 +114,15 @@ export function BlogEditorView({ postId }: { postId?: string }) {
 
   async function save(values: PostFormValues) {
     const saved = post
-      ? (
-          await updatePost({
-            variables: { id: post.id, input: values, version: post.version },
-          })
-        ).data?.updateBlogPost
-      : (await createPost({ variables: { input: values } })).data
-          ?.createBlogPost;
-    if (!saved) throw new Error("The BFF answered with no post");
+      ? await updatePost.mutateAsync({
+          id: post.id,
+          input: values,
+          version: post.version,
+        })
+      : await createPost.mutateAsync(values);
+    // The page of the post opens on what was just saved, not on the copy it
+    // read before and is about to read again.
+    client.setQueryData(blogKeys.postDetail(saved.id), saved);
     notifications.show({
       color: "teal",
       message: post ? copy.editor.savedEdit : copy.editor.savedNew,
@@ -145,7 +144,7 @@ export function BlogEditorView({ postId }: { postId?: string }) {
             : EMPTY_POST
         }
         savedImages={post?.images ?? []}
-        catalogue={catalogue.data?.blogTagCatalogue ?? null}
+        catalogue={catalogue.data ?? null}
         validateImage={validate}
         uploadImage={upload}
         onSave={save}
@@ -154,10 +153,10 @@ export function BlogEditorView({ postId }: { postId?: string }) {
         }
         onReload={() =>
           void existing
-            .refetch()
+            .refetch({ throwOnError: true })
             .then((result) => {
               if (!result.data) return;
-              setOpened(result.data.blogPost);
+              setOpened(result.data);
               setRound((current) => current + 1);
             })
             .catch(() => undefined)

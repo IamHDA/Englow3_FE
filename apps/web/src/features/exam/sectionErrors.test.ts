@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { RestError } from "@/shared/network/rest";
+import { ApiError } from "@englow3/api";
 import { sectionErrorMessage } from "./sectionErrors";
 
-const conflict = (code: string) => new RestError(code, 409);
+const conflict = (code: string) => new ApiError({ status: 409, code });
 
 describe("sectionErrorMessage", () => {
   it("explains the daily AI marking allowance in both languages", () => {
@@ -44,7 +44,7 @@ describe("sectionErrorMessage", () => {
       /could not be opened/,
     );
     expect(
-      sectionErrorMessage(new RestError("UNKNOWN", 400), true, "open"),
+      sectionErrorMessage(new ApiError({ status: 400 }), true, "open"),
     ).toMatch(/Chưa mở được/);
   });
 

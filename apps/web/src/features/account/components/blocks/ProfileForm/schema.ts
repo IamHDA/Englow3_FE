@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { Gender } from "@/lib/graphql/generated";
 import {
   DISPLAY_NAME_MAX_LENGTH,
   FULL_NAME_MAX_LENGTH,
@@ -30,7 +29,7 @@ export function profileFormSchema(isVi: boolean) {
           `Display name is at most ${DISPLAY_NAME_MAX_LENGTH} characters`,
         ),
       ),
-    gender: z.nativeEnum(Gender).nullable().optional(),
+    gender: z.enum(["MALE", "FEMALE", "OTHER"]).nullable().optional(),
     birthDate: z
       .string()
       .refine(

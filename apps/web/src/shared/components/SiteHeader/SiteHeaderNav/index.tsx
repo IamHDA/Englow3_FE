@@ -44,7 +44,7 @@ function isLinkActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Đang đăng nhập nhưng BFF không trả về tên, và tài khoản cũng không có email. */
+/** Đang đăng nhập nhưng backend không trả về tên, và tài khoản cũng không có email. */
 const ACCOUNT_FALLBACK_NAME = "Tài khoản";
 
 type SiteHeaderNavProps = {
@@ -59,7 +59,7 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
   const { t } = useLanguage();
 
   // Hai nguồn tách biệt: `session` quyết định hiện nút đăng nhập hay menu tài
-  // khoản, `profile` chỉ lo tên và avatar. BFF hỏng thì mất tên chứ không đá
+  // khoản, `profile` chỉ lo tên và avatar. backend hỏng thì mất tên chứ không đá
   // người dùng về trạng thái khách.
   const { session } = useAuth();
 

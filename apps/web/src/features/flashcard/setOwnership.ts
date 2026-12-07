@@ -1,16 +1,13 @@
-import {
-  FlashcardSetKind,
-  FlashcardSetVisibility,
-} from "@/lib/graphql/generated";
+import type { FlashcardSetVisibility } from "@englow3/api";
 import type { FlashcardSet } from "./types";
 
 function visibilityLabel(visibility: FlashcardSetVisibility, isVi: boolean) {
   switch (visibility) {
-    case FlashcardSetVisibility.PRIVATE:
+    case "PRIVATE":
       return isVi ? "Riêng tư" : "Private";
-    case FlashcardSetVisibility.PUBLIC:
+    case "PUBLIC":
       return isVi ? "Công khai" : "Public";
-    case FlashcardSetVisibility.SELECTED_FRIENDS:
+    case "SELECTED_FRIENDS":
       return isVi ? "Bạn bè được chọn" : "Selected friends";
   }
 }
@@ -25,9 +22,9 @@ export function setOwnershipLabel(
   isVi: boolean,
 ): string | null {
   switch (set.kind) {
-    case FlashcardSetKind.CATALOGUE:
+    case "CATALOGUE":
       return null;
-    case FlashcardSetKind.PERSONAL:
+    case "PERSONAL":
       if (set.canEdit) {
         return `${isVi ? "Của bạn" : "Yours"} · ${visibilityLabel(set.visibility, isVi)}`;
       }

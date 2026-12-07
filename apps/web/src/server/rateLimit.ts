@@ -1,10 +1,10 @@
 /**
  * A fixed-window ceiling per caller, kept in memory.
  *
- * Best effort and deliberately simple, like the BFF's own limiter: each server
- * instance counts for itself and a cold start resets it. It exists because the
- * BFF now sees only this app's servers, not the people behind them, so the
- * per-person ceiling has to be applied here, where the real address is known.
+ * Best effort and deliberately simple: each server instance counts for itself
+ * and a cold start resets it. Spring sees only this app's servers, not the
+ * people behind them, so the per-person ceiling is applied here, where the real
+ * address is known.
  */
 export function createRateLimiter({
   windowMs,
@@ -29,6 +29,12 @@ export function createRateLimiter({
     return current.count <= max;
   };
 }
+
+/** The ceiling for an ordinary proxied route, set per deployment by the env. */
+export const generalLimit = {
+  windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60_000,
+  max: Number(process.env.RATE_LIMIT_MAX) || 300,
+};
 
 /**
  * The caller's address. On Vercel `x-vercel-forwarded-for` is set by the

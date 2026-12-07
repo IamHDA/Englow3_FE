@@ -14,7 +14,7 @@ import {
 
 import classes from "./OnboardingStepShell.module.css";
 
-import type { OnboardingStep } from "@/lib/graphql/generated";
+import type { OnboardingStep } from "@englow3/api";
 
 type OnboardingStepShellProps = {
   step: OnboardingStep;

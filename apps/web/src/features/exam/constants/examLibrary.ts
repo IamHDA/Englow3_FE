@@ -2,7 +2,7 @@ import type {
   CertificateType,
   CertificateVariant,
   TargetLevel,
-} from "@/lib/graphql/generated/schemaTypes";
+} from "@englow3/api";
 
 export type ExamTypeTab = {
   id: string;

@@ -1,5 +1,11 @@
+import type { FlashcardSetVisibility } from "@englow3/api";
 import { z } from "zod";
-import { FlashcardSetVisibility } from "@/lib/graphql/generated";
+
+const VISIBILITIES = [
+  "PRIVATE",
+  "PUBLIC",
+  "SELECTED_FRIENDS",
+] as const satisfies readonly FlashcardSetVisibility[];
 
 export const metadataSchema = z
   .object({
@@ -7,13 +13,11 @@ export const metadataSchema = z
     description: z.string().trim().max(2000),
     topic: z.string().trim().min(1, "Nhập chủ đề.").max(60),
     targetLevel: z.enum(["", "A1", "A2", "B1", "B2", "C1", "C2"]),
-    visibility: z.enum(FlashcardSetVisibility),
+    visibility: z.enum(VISIBILITIES),
     friendIds: z.array(z.string()).max(200),
   })
   .refine(
-    (v) =>
-      v.visibility !== FlashcardSetVisibility.SELECTED_FRIENDS ||
-      v.friendIds.length > 0,
+    (v) => v.visibility !== "SELECTED_FRIENDS" || v.friendIds.length > 0,
     {
       message: "Chọn ít nhất một người bạn để chia sẻ.",
       path: ["friendIds"],
@@ -39,7 +43,7 @@ export function isMetadataDraft(value: unknown): value is SetMetadata {
     [v.name, v.description, v.topic, v.targetLevel].every(
       (x) => typeof x === "string",
     ) &&
-    Object.values(FlashcardSetVisibility).includes(v.visibility) &&
+    VISIBILITIES.includes(v.visibility) &&
     Array.isArray(v.friendIds) &&
     v.friendIds.length <= 200 &&
     v.friendIds.every((x) => typeof x === "string")

@@ -3,7 +3,6 @@
 import { Button } from "@mantine/core";
 import { Search, Users } from "lucide-react";
 
-import { RelationshipStatus } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import type {
@@ -76,7 +75,7 @@ export function FriendList({
           }}
           actions={
             <RelationshipActions
-              status={RelationshipStatus.FRIENDS}
+              status="FRIENDS"
               target={{
                 userId: friend.userId,
                 displayName: friend.displayName,

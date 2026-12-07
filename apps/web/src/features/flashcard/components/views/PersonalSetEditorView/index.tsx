@@ -1,28 +1,21 @@
 "use client";
 
+import {
+  flashcardKeys,
+  flashcardMutations,
+  flashcardQueries,
+  friendshipQueries,
+  type PersonalFlashcard,
+  type PersonalFlashcardSet,
+} from "@englow3/api";
 import { Alert, Button, Group, Modal, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import {
-  FlashcardSetVisibility,
-  type PersonalFlashcardFieldsFragment,
-  type PersonalFlashcardSetFieldsFragment,
-} from "@/lib/graphql/generated";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useAddMyFlashcardMutation,
-  useDeleteMyFlashcardMutation,
-  useDeleteMyFlashcardSetMutation,
-  useFlashcardTopicsQuery,
-  useFriendsQuery,
-  useMyFlashcardSetQuery,
-  useUpdateMyFlashcardMutation,
-  useUpdateMyFlashcardSetMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -44,11 +37,7 @@ import { PersonalCardTable } from "../../blocks/PersonalCardTable";
 import { PersonalFlashcardImport } from "../../blocks/PersonalFlashcardImport";
 import { PersonalSetEditorSkeleton } from "../../blocks/PersonalSetEditorSkeleton";
 import { PersonalSetForm } from "../../blocks/PersonalSetForm";
-import {
-  appendPersonalFlashcards,
-  createPersonalFlashcardSet,
-  flashcardImportErrorMessage,
-} from "../../../import/flashcardImportApi";
+import { flashcardImportErrorMessage } from "../../../import/flashcardImportErrors";
 
 const MY_SETS_HREF = "/study/flashcards?scope=MINE";
 
@@ -57,12 +46,12 @@ const NEW_SET: PersonalSetValues = {
   description: "",
   topic: "",
   targetLevel: "",
-  visibility: FlashcardSetVisibility.PRIVATE,
+  visibility: "PRIVATE",
   friendIds: [],
   cards: [{ ...EMPTY_PERSONAL_CARD }],
 };
 
-function valuesOf(set: PersonalFlashcardSetFieldsFragment): PersonalSetValues {
+function valuesOf(set: PersonalFlashcardSet): PersonalSetValues {
   return {
     name: set.name,
     description: set.description,
@@ -74,9 +63,7 @@ function valuesOf(set: PersonalFlashcardSetFieldsFragment): PersonalSetValues {
   };
 }
 
-function cardValuesOf(
-  card: PersonalFlashcardFieldsFragment,
-): PersonalCardValues {
+function cardValuesOf(card: PersonalFlashcard): PersonalCardValues {
   return {
     lemma: card.lemma,
     definitionVi: card.definitionVi,
@@ -91,7 +78,7 @@ function cardValuesOf(
 
 /** Which card the modal is editing: a new one, or an existing one. */
 type CardEditing =
-  { kind: "new" } | { kind: "existing"; card: PersonalFlashcardFieldsFragment };
+  { kind: "new" } | { kind: "existing"; card: PersonalFlashcard };
 
 /**
  * Creating a learner's own set (no `setId`) or editing one. Details and who
@@ -104,25 +91,40 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   const router = useRouter();
   const editing = setId !== undefined;
 
-  const setQuery = useMyFlashcardSetQuery({
-    variables: { id: setId ?? "" },
-    skip: !editing,
-    fetchPolicy: "cache-and-network",
+  const queryClient = useQueryClient();
+  // Shown from what was read last time while it is read again, as
+  // `cache-and-network` was.
+  const setQuery = useQuery({
+    ...flashcardQueries.mySet(api, setId ?? ""),
+    enabled: editing,
   });
-  const friendsQuery = useFriendsQuery({
-    variables: { page: 0, size: FRIEND_PICKER_PAGE_SIZE },
+  // Read once and kept, as a cache-first query was: a friendship change marks it
+  // stale (it is not on screen to refresh), and it is read again next time.
+  const friendsQuery = useQuery({
+    ...friendshipQueries.friends(api, {
+      page: 0,
+      size: FRIEND_PICKER_PAGE_SIZE,
+    }),
+    staleTime: Infinity,
   });
-  const topicsQuery = useFlashcardTopicsQuery();
+  // Read once and kept, as a cache-first query was.
+  const topicsQuery = useQuery({
+    ...flashcardQueries.catalogueInfo(api),
+    staleTime: Infinity,
+  });
 
-  const [updateSet, updateState] = useUpdateMyFlashcardSetMutation();
-  const [deleteSet, deleteState] = useDeleteMyFlashcardSetMutation();
-  const [addCard, addState] = useAddMyFlashcardMutation();
-  const [updateCard, updateCardState] = useUpdateMyFlashcardMutation();
-  const [deleteCard, deleteCardState] = useDeleteMyFlashcardMutation();
+  const createSet = useMutation(flashcardMutations.createMySet(api));
+  const updateSet = useMutation(flashcardMutations.updateMySet(api));
+  const deleteSet = useMutation(flashcardMutations.deleteMySet(api));
+  const addCard = useMutation(flashcardMutations.addMyCard(api));
+  const updateCard = useMutation(flashcardMutations.updateMyCard(api));
+  const deleteCard = useMutation(flashcardMutations.deleteMyCard(api));
+  const importCards = useMutation(flashcardMutations.importCards(api));
 
   const [cardEditing, setCardEditing] = useState<CardEditing | null>(null);
-  const [cardToDelete, setCardToDelete] =
-    useState<PersonalFlashcardFieldsFragment | null>(null);
+  const [cardToDelete, setCardToDelete] = useState<PersonalFlashcard | null>(
+    null,
+  );
   const [confirmingSetDelete, setConfirmingSetDelete] = useState(false);
   const [creatingSet, setCreatingSet] = useState(false);
   const [createdSet, setCreatedSet] = useState(false);
@@ -145,16 +147,14 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
     });
   };
 
-  const friends = (friendsQuery.data?.friends.items ?? []).map((friend) => ({
+  const friends = (friendsQuery.data?.items ?? []).map((friend) => ({
     id: friend.userId,
     displayName: friend.displayName,
   }));
-  const topics = topicsQuery.data?.flashcardCatalogueInfo.topics ?? [];
-  const knownSet =
-    (setQuery.data ?? setQuery.previousData)?.myFlashcardSet ?? null;
-  const set = knownSet?.id === setId ? knownSet : null;
+  const topics = topicsQuery.data?.topics ?? [];
+  const set = setQuery.data ?? null;
 
-  if (editing && setQuery.loading && !set) {
+  if (editing && setQuery.isFetching && !set) {
     return <PersonalSetEditorSkeleton />;
   }
   if (editing && !set) {
@@ -167,7 +167,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
             href: MY_SETS_HREF,
             label: tr("Về bộ thẻ của tôi", "Back to my sets"),
           }}
-          onRetry={() => void setQuery.refetch().catch(() => undefined)}
+          onRetry={() => void setQuery.refetch()}
         />
       </Page>
     );
@@ -180,7 +180,9 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
       setCreatingSet(true);
       let created: { id: string };
       try {
-        created = await createPersonalFlashcardSet(values);
+        created = await createSet.mutateAsync({
+          input: toPersonalSetInput(values, null),
+        });
       } catch (failure) {
         createPending.current = false;
         setCreatingSet(false);
@@ -199,12 +201,13 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
       return;
     }
     try {
-      await updateSet({
-        variables: {
-          id: set.id,
-          input: toPersonalSetInput(values, set.version),
-        },
+      // What the save answers replaces what was read, as the cache did by id:
+      // the new version restarts the form from what the backend now holds.
+      const saved = await updateSet.mutateAsync({
+        id: set.id,
+        input: toPersonalSetInput(values, set.version),
       });
+      queryClient.setQueryData(flashcardKeys.mySet(set.id), saved);
       notifications.show({
         color: "teal",
         message: tr("Đã lưu bộ thẻ.", "Set saved."),
@@ -221,14 +224,18 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
     if (!set) throw new Error(t.flashcard.importer.missingSet);
     let result;
     try {
-      result = await appendPersonalFlashcards(set.id, cards, policy);
+      result = await importCards.mutateAsync({
+        setId: set.id,
+        cards: cards.map(toPersonalCardInput),
+        duplicatePolicy: policy,
+      });
     } catch (failure) {
       throw new Error(
         flashcardImportErrorMessage(failure, t.flashcard.importer),
       );
     }
     try {
-      await setQuery.refetch();
+      await setQuery.refetch({ throwOnError: true });
       setRefreshCardsFailed(false);
     } catch {
       setRefreshCardsFailed(true);
@@ -241,7 +248,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
 
   async function refreshImportedCards() {
     try {
-      await setQuery.refetch();
+      await setQuery.refetch({ throwOnError: true });
       setRefreshCardsFailed(false);
     } catch {
       setRefreshCardsFailed(true);
@@ -252,18 +259,29 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
     if (!set || !cardEditing) return;
     try {
       if (cardEditing.kind === "new") {
-        await addCard({
-          variables: { setId: set.id, input: toPersonalCardInput(values) },
+        await addCard.mutateAsync({
+          setId: set.id,
+          input: toPersonalCardInput(values),
         });
-        await setQuery.refetch();
+        await setQuery.refetch({ throwOnError: true });
       } else {
-        await updateCard({
-          variables: {
-            setId: set.id,
-            cardId: cardEditing.card.id,
-            input: toPersonalCardInput(values),
-          },
+        // The card the save answers replaces the one in the set, as the cache
+        // did by id.
+        const saved = await updateCard.mutateAsync({
+          setId: set.id,
+          cardId: cardEditing.card.id,
+          input: toPersonalCardInput(values),
         });
+        queryClient.setQueryData<PersonalFlashcardSet>(
+          flashcardKeys.mySet(set.id),
+          (known) =>
+            known && {
+              ...known,
+              cards: known.cards.map((card) =>
+                card.id === saved.id ? saved : card,
+              ),
+            },
+        );
       }
       setCardEditing(null);
     } catch (failure) {
@@ -274,10 +292,8 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   async function handleDeleteCard() {
     if (!set || !cardToDelete) return;
     try {
-      await deleteCard({
-        variables: { setId: set.id, cardId: cardToDelete.id },
-      });
-      await setQuery.refetch();
+      await deleteCard.mutateAsync({ setId: set.id, cardId: cardToDelete.id });
+      await setQuery.refetch({ throwOnError: true });
       setCardToDelete(null);
     } catch (failure) {
       refuse(failure);
@@ -287,7 +303,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   async function handleDeleteSet() {
     if (!set) return;
     try {
-      await deleteSet({ variables: { id: set.id } });
+      await deleteSet.mutateAsync({ id: set.id });
       notifications.show({
         color: "teal",
         message: tr("Đã xóa bộ thẻ.", "Set deleted."),
@@ -300,7 +316,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   }
 
   const cardBusy =
-    addState.loading || updateCardState.loading || deleteCardState.loading;
+    addCard.isPending || updateCard.isPending || deleteCard.isPending;
 
   return (
     <Page>
@@ -345,9 +361,9 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
           mode={set ? "edit" : "create"}
           defaultValues={set ? valuesOf(set) : NEW_SET}
           friends={friends}
-          friendsLoading={friendsQuery.loading}
+          friendsLoading={friendsQuery.isLoading}
           topicSuggestions={topics}
-          submitting={creatingSet || createdSet || updateState.loading}
+          submitting={creatingSet || createdSet || updateSet.isPending}
           onSubmit={handleSaveSet}
         />
 
@@ -413,7 +429,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
                 ? cardValuesOf(cardEditing.card)
                 : EMPTY_PERSONAL_CARD
             }
-            submitting={addState.loading || updateCardState.loading}
+            submitting={addCard.isPending || updateCard.isPending}
             onSubmit={handleSaveCard}
             onCancel={() => setCardEditing(null)}
           />
@@ -438,7 +454,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
             </Button>
             <Button
               color="red"
-              loading={deleteCardState.loading}
+              loading={deleteCard.isPending}
               onClick={() => void handleDeleteCard()}
             >
               {tr("Xóa thẻ", "Delete card")}
@@ -468,7 +484,7 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
             </Button>
             <Button
               color="red"
-              loading={deleteState.loading}
+              loading={deleteSet.isPending}
               onClick={() => void handleDeleteSet()}
             >
               {tr("Xóa bộ thẻ", "Delete set")}

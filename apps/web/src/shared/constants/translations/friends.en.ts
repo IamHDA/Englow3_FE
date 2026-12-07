@@ -95,7 +95,6 @@ export const friendsEn: FriendsTranslations = {
   },
   wall: {
     backLabel: "Back to home",
-    fallbackName: "this person",
     thing: "user",
     notFoundDescription:
       "This user does not exist, or the link is wrong. Try finding them by name.",
@@ -103,10 +102,6 @@ export const friendsEn: FriendsTranslations = {
     joined: "Joined",
     friendCountOne: "{count} friend",
     friendCountOther: "{count} friends",
-    profileErrorTitle: "Could not load the profile",
-    profileErrorDescription:
-      "The server did not answer. Try again in a few minutes.",
-    retry: "Try again",
   },
   requestBadge: {
     labelOne: "{count} friend request waiting",

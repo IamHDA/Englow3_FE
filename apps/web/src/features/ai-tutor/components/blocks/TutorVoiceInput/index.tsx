@@ -22,6 +22,11 @@ type Receipt = {
   transcript?: string | null;
   errorCode?: string | null;
 };
+/**
+ * The recording calls go through the proxy with the platform's `fetch` rather
+ * than the typed client: Spring takes the upload as a raw `audio/wav` body,
+ * which its spec cannot describe (it shows no request body for it).
+ */
 class AudioError extends Error {
   constructor(readonly status: number) {
     super("Audio request failed");
@@ -32,7 +37,7 @@ async function audioRequest(
   method = "GET",
   body?: Blob,
 ): Promise<Receipt | null> {
-  const base = "/api/bff/rest/tutor/recordings";
+  const base = "/api/backend/api/tutor/recordings";
   const url =
     method === "DELETE"
       ? `${base}/${encodeURIComponent(query.recordingId)}`

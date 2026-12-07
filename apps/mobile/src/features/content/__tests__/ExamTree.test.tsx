@@ -1,4 +1,7 @@
+import { createQueryClient } from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import type { ReactElement } from "react";
 
 import { OptionPicker } from "@/ui/OptionPicker";
 
@@ -9,6 +12,13 @@ import type { ExamSection } from "../types";
 jest.mock("expo-document-picker", () => ({
   getDocumentAsync: jest.fn(),
 }));
+// The media uploads inside the tree send nothing here.
+jest.mock("@/lib/api/client", () => ({ api: {} }));
+
+const client = createQueryClient();
+const renderTree = (tree: ReactElement) =>
+  render(<QueryClientProvider client={client}>{tree}</QueryClientProvider>);
+afterEach(() => client.clear());
 
 function oneQuestionExam(): ExamSection[] {
   return normalizeExam([
@@ -33,7 +43,7 @@ function oneQuestionExam(): ExamSection[] {
 describe("ExamTree", () => {
   it("adds a Reading section with one part to an empty exam", async () => {
     const change = jest.fn();
-    await render(<ExamTree sections={[]} change={change} errors={{}} />);
+    await renderTree(<ExamTree sections={[]} change={change} errors={{}} />);
 
     await fireEvent.press(screen.getByText("Thêm kỹ năng"));
 
@@ -44,7 +54,7 @@ describe("ExamTree", () => {
   });
 
   it("asks for media only once the exam is saved", async () => {
-    await render(
+    await renderTree(
       <ExamTree sections={oneQuestionExam()} change={jest.fn()} errors={{}} />,
     );
     expect(
@@ -54,7 +64,7 @@ describe("ExamTree", () => {
 
   it("switches a question to a gap and shows where its spellings go", async () => {
     const change = jest.fn();
-    await render(
+    await renderTree(
       <ExamTree sections={oneQuestionExam()} change={change} errors={{}} />,
     );
 
@@ -85,7 +95,7 @@ describe("ExamTree", () => {
         ],
       },
     ]);
-    await render(
+    await renderTree(
       <ExamTree
         sections={writing}
         change={jest.fn()}
@@ -131,7 +141,9 @@ describe("ExamTree", () => {
         ],
       },
     ]);
-    await render(<ExamTree sections={speaking} change={change} errors={{}} />);
+    await renderTree(
+      <ExamTree sections={speaking} change={change} errors={{}} />,
+    );
     expect(screen.queryByText(/Số từ tối thiểu/)).toBeNull();
 
     await fireEvent.press(screen.getByText("Part 2 (bài nói dài)"));
@@ -143,7 +155,7 @@ describe("ExamTree", () => {
   });
 
   it("shows a field's error from validation", async () => {
-    await render(
+    await renderTree(
       <ExamTree
         sections={oneQuestionExam()}
         change={jest.fn()}
@@ -160,7 +172,7 @@ describe("ExamTree", () => {
 describe("OptionPicker", () => {
   it("shows the pick and changes it from the list", async () => {
     const onChange = jest.fn();
-    await render(
+    await renderTree(
       <OptionPicker
         label="Đề Listening + Reading"
         value="a"

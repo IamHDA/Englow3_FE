@@ -4,9 +4,8 @@ import { Anchor, Button } from "@mantine/core";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { RoadmapContentKind } from "@/lib/graphql/generated/schemaTypes";
-
 import { contentHref } from "../../../constants/roadmap";
+import type { RoadmapContentKind } from "../../../types";
 import { useStartExamPartPractice } from "../../../hooks/useStartExamPartPractice";
 
 type RoadmapItemLinkProps = {
@@ -34,8 +33,7 @@ export function RoadmapItemLink({
 }: RoadmapItemLinkProps) {
   const practice = useStartExamPartPractice();
   const href = contentHref(item.kind, item.contentId, item.examId);
-  const startsPractice =
-    item.kind === RoadmapContentKind.EXAM_PART && item.examId != null;
+  const startsPractice = item.kind === "EXAM_PART" && item.examId != null;
   const examId = item.examId;
   const open = () => {
     if (examId) void practice.start(examId, item.contentId);

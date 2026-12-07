@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
 
-import { AdjustmentReason, RoadmapContentKind } from "@/lib/graphql/generated";
+import type { AdjustmentReason, RoadmapContentKind } from "./types";
 
 /** Same destinations as the web's contentHref (apps/web/src/features/roadmap/constants/roadmap.ts). */
 export function contentHref(
@@ -9,17 +9,17 @@ export function contentHref(
   examId?: string | null,
 ): Href {
   switch (kind) {
-    case RoadmapContentKind.FLASHCARD_SET:
+    case "FLASHCARD_SET":
       return {
         pathname: "/study/flashcards/[setId]/study",
         params: { setId: contentId },
       };
-    case RoadmapContentKind.DICTATION_LESSON:
+    case "DICTATION_LESSON":
       return {
         pathname: "/study/dictation/[lessonId]",
         params: { lessonId: contentId },
       };
-    case RoadmapContentKind.EXAM_PART:
+    case "EXAM_PART":
       // The paper's page lists its parts to practise; the roadmap screen starts
       // the practice of this one part straight away and falls back to this page.
       return examId
@@ -29,18 +29,18 @@ export function contentHref(
 }
 
 export const CONTENT_KIND_LABELS: Record<RoadmapContentKind, string> = {
-  [RoadmapContentKind.FLASHCARD_SET]: "Thẻ từ",
-  [RoadmapContentKind.DICTATION_LESSON]: "Nghe chép",
-  [RoadmapContentKind.EXAM_PART]: "Viết / Nói IELTS",
+  FLASHCARD_SET: "Thẻ từ",
+  DICTATION_LESSON: "Nghe chép",
+  EXAM_PART: "Viết / Nói IELTS",
 };
 
 export const ADJUSTMENT_LABELS: Record<AdjustmentReason, string> = {
-  [AdjustmentReason.MILESTONE_PASSED]: "Đạt mốc, sang giai đoạn sau",
-  [AdjustmentReason.MILESTONE_FAILED]: "Chưa đạt mốc, thêm bài cho phần yếu",
-  [AdjustmentReason.BEHIND_SCHEDULE]: "Chậm hơn kế hoạch, sắp xếp lại",
-  [AdjustmentReason.AHEAD_OF_SCHEDULE]: "Nhanh hơn kế hoạch",
-  [AdjustmentReason.GOAL_CHANGED]: "Mục tiêu thay đổi",
-  [AdjustmentReason.LEVEL_REASSESSED]: "Đo lại trình độ",
+  MILESTONE_PASSED: "Đạt mốc, sang giai đoạn sau",
+  MILESTONE_FAILED: "Chưa đạt mốc, thêm bài cho phần yếu",
+  BEHIND_SCHEDULE: "Chậm hơn kế hoạch, sắp xếp lại",
+  AHEAD_OF_SCHEDULE: "Nhanh hơn kế hoạch",
+  GOAL_CHANGED: "Mục tiêu thay đổi",
+  LEVEL_REASSESSED: "Đo lại trình độ",
 };
 
 export const ROADMAP_ERRORS: Record<string, string> = {

@@ -1,15 +1,17 @@
+import {
+  ApiError,
+  examKeys,
+  examMutations,
+  examQueries,
+  type ScoreConversion,
+} from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import {
-  publishScoreConversions,
-  scoreConversions,
-  type ScoreConversion,
-} from "@/features/admin/adminApi";
 import { AdminOnly } from "@/features/admin/AdminOnly";
-import { RestError } from "@/lib/rest";
-import { useRest } from "@/lib/useRest";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Button,
@@ -48,7 +50,11 @@ export default function ScoreConversionsScreen() {
 }
 
 function ScoreConversions() {
-  const table = useRest("toeic", scoreConversions);
+  const queryClient = useQueryClient();
+  const table = useQuery(examQueries.scoreConversions(api));
+  const { mutateAsync: configure } = useMutation(
+    examMutations.configureToeicScores(api),
+  );
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [source, setSource] = useState("");
   const [json, setJson] = useState("");
@@ -77,12 +83,20 @@ function ScoreConversions() {
     }
     setBusy(true);
     try {
-      table.setData(await publishScoreConversions(date, source.trim(), rows));
+      // The answer is every row of every table: the list as it now stands.
+      queryClient.setQueryData(
+        examKeys.scoreConversions(),
+        await configure({
+          effectiveFrom: date,
+          sourceReference: source.trim(),
+          rows,
+        }),
+      );
       setJson("");
       setPublished(true);
     } catch (failure) {
       setError(
-        (failure instanceof RestError && PUBLISH_ERRORS[failure.code]) ||
+        (failure instanceof ApiError && PUBLISH_ERRORS[failure.code]) ||
           "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
       );
     } finally {
@@ -93,8 +107,8 @@ function ScoreConversions() {
   const rows = table.data ?? [];
   return (
     <Screen
-      refreshing={table.loading && Boolean(table.stale)}
-      onRefresh={table.reload}
+      refreshing={table.isFetching && Boolean(table.data)}
+      onRefresh={() => void table.refetch()}
     >
       <Stack.Screen options={{ title: "Quy đổi điểm TOEIC" }} />
       <Notice
@@ -141,12 +155,12 @@ function ScoreConversions() {
       </Section>
 
       <Section title="Bảng hiện có">
-        {table.loading && !table.stale ? (
+        {table.isPending ? (
           <LoadingState />
-        ) : table.error ? (
+        ) : table.isError ? (
           <ErrorState
             message="Không tải được cấu hình."
-            onRetry={table.reload}
+            onRetry={() => void table.refetch()}
           />
         ) : rows.length === 0 ? (
           <EmptyState

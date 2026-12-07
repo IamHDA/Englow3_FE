@@ -1,31 +1,27 @@
+import { ExamAttemptStatus, examQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useState } from "react";
 
 import { formatDateTime } from "@/features/shared/labels";
-import {
-  ExamAttemptStatus,
-  useExamAttemptHistoryQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { Badge, EmptyState, ListItem, Pager, Screen } from "@/ui/components";
 import { QueryView } from "@/ui/QueryView";
 
 export default function ExamHistoryScreen() {
   const [page, setPage] = useState(0);
-  const history = useExamAttemptHistoryQuery({
-    variables: { page, size: 20 },
-    fetchPolicy: "cache-and-network",
-  });
+  const history = useQuery(examQueries.attemptList(api, { page, size: 20 }));
 
   return (
     <Screen
-      refreshing={history.loading && Boolean(history.data)}
+      refreshing={history.isFetching && Boolean(history.data)}
       onRefresh={() => void history.refetch()}
     >
       <Stack.Screen options={{ title: "Lịch sử làm đề" }} />
       <QueryView
-        loading={history.loading}
+        loading={history.isFetching}
         error={history.error}
-        data={history.data?.examAttempts}
+        data={history.data}
         onRetry={() => void history.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={

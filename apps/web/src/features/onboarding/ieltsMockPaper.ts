@@ -1,6 +1,6 @@
-import type { PlacementIeltsPapersQuery } from "@/lib/graphql/generated/documents";
+import type { LearnerExam } from "@englow3/api";
 
-type Paper = PlacementIeltsPapersQuery["exams"]["items"][number];
+type Paper = Pick<LearnerExam, "id" | "certificateVariant" | "attemptStatus">;
 
 /**
  * The IELTS mock test onboarding sends a learner to, out of the catalogue's

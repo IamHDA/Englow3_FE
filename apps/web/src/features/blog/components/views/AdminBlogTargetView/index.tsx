@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  BlogReportStatus,
+  BlogTargetType,
+  blogKeys,
+  blogMutations,
+  blogQueries,
+} from "@englow3/api";
+import {
   Alert,
   Badge,
   Button,
@@ -11,18 +18,11 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 
-import {
-  AdminBlogTargetDocument,
-  BlogReportStatus,
-  BlogTargetType,
-} from "@/lib/graphql/generated";
-import {
-  useAdminBlogTargetQuery,
-  useAdminModerateBlogMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -67,14 +67,15 @@ export function AdminBlogTargetView({ type, id }: AdminBlogTargetViewProps) {
   const { t } = useLanguage();
   const copy = t.blog.admin.target;
   const viewer = useBlogViewer();
-  const { data, error, refetch } = useAdminBlogTargetQuery({
-    variables: { type, id },
-    fetchPolicy: "cache-and-network",
-  });
-  const [moderate] = useAdminModerateBlogMutation();
+  const client = useQueryClient();
+  const {
+    data: target,
+    error,
+    refetch,
+  } = useQuery(blogQueries.adminTarget(api, type, id));
+  const moderate = useMutation(blogMutations.moderate(api));
 
   const back = { href: BLOG_ROUTES.adminQueue, label: copy.back };
-  const target = data?.adminBlogTarget;
 
   if (!target) {
     return error ? (
@@ -82,7 +83,7 @@ export function AdminBlogTargetView({ type, id }: AdminBlogTargetViewProps) {
         error={error}
         thing={copy.thing}
         back={back}
-        onRetry={() => void refetch().catch(() => undefined)}
+        onRetry={() => void refetch()}
       />
     ) : (
       <AdminBlogTargetViewSkeleton />
@@ -95,18 +96,12 @@ export function AdminBlogTargetView({ type, id }: AdminBlogTargetViewProps) {
   const content = target.content;
 
   async function act({ action, reason }: ModerationFormValues) {
-    await moderate({
-      variables: { type, id, action, reason },
-      update: (cache, { data: result }) => {
-        if (!result) return;
-        // The answer is the content as it is now; its key is the query's, so it is written there.
-        cache.writeQuery({
-          query: AdminBlogTargetDocument,
-          variables: { type, id },
-          data: { adminBlogTarget: result.adminModerateBlog },
-        });
-      },
-      refetchQueries: ["AdminBlogQueue"],
+    const result = await moderate.mutateAsync({ type, id, action, reason });
+    // The answer is the content as it is now; its key is the query's, so it is written there.
+    client.setQueryData(blogKeys.adminTarget(type, id), result);
+    void client.invalidateQueries({
+      queryKey: blogKeys.adminQueues(),
+      refetchType: "active",
     });
     notifications.show({ color: "teal", message: t.blog.admin.form.done });
   }

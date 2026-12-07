@@ -1,4 +1,6 @@
+import { DailyTaskStatus, progressQueries } from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
@@ -14,11 +16,7 @@ import {
   taskHref,
   taskKey,
 } from "@/features/study/dailyPath";
-import {
-  DailyTaskStatus,
-  OnboardingStep,
-  useDailyPathQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -35,10 +33,10 @@ import { colors, spacing } from "@/ui/theme";
 
 export default function HomeScreen() {
   const { me } = useAuth();
-  const daily = useDailyPathQuery({ fetchPolicy: "cache-and-network" });
+  const daily = useQuery(progressQueries.dailyPath(api));
   const offeredOnboarding = useRef(false);
 
-  const onboardingDone = me?.onboardingStep === OnboardingStep.COMPLETED;
+  const onboardingDone = me?.onboardingStep === "COMPLETED";
   const backOffice = isBackOfficeRole(me?.role);
 
   // Offer the set-up once per launch, as the web's dismissible dialog does.
@@ -51,14 +49,16 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void daily.refetch();
+      // Not cancelling a read the mount just started: the focus that comes with
+      // the mount would otherwise ask twice.
+      void daily.refetch({ cancelRefetch: false });
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
 
   return (
     <Screen
-      refreshing={daily.loading && Boolean(daily.data)}
+      refreshing={daily.isFetching && Boolean(daily.data)}
       onRefresh={() => void daily.refetch()}
     >
       <AppText variant="title">Chào {me?.displayName ?? "bạn"} 👋</AppText>
@@ -97,9 +97,9 @@ export default function HomeScreen() {
       ) : null}
 
       <QueryView
-        loading={daily.loading}
+        loading={daily.isFetching}
         error={daily.error}
-        data={daily.data?.dailyPath}
+        data={daily.data}
         onRetry={() => void daily.refetch()}
       >
         {(path) => (

@@ -1,4 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
+import {
+  TutorMessageRole,
+  TutorMessageStatus,
+  tutorMutations,
+  tutorQueries,
+  type TutorConversation,
+  type TutorMessage,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,21 +24,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { transcribe } from "@/features/tutor/voice";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  TutorMessageRole,
-  TutorMessageStatus,
-  useArchiveTutorConversationMutation,
-  useCancelTutorReplyMutation,
-  useRegenerateTutorReplyMutation,
-  useRenameTutorConversationMutation,
-  useReportTutorMessageMutation,
-  useRetryTutorReplyMutation,
-  useSendTutorMessageMutation,
-  useTutorConversationQuery,
-  useTutorUsageQuery,
-  type TutorMessageFieldsFragment,
-} from "@/lib/graphql/generated";
 import { randomUUID } from "@/lib/uuid";
 import { useRecorder } from "@/ui/audio";
 import { usePrompt } from "@/ui/usePrompt";
@@ -50,6 +46,12 @@ const MODES: { value: string; label: string }[] = [
   { value: "PRACTICE", label: "Luyện tập" },
 ];
 
+/** How often a conversation is read again while a reply is being written. */
+const POLL_INTERVAL_MS = 1500;
+
+const hasPending = (messages: readonly TutorMessage[]) =>
+  messages.some((message) => message.status === TutorMessageStatus.PENDING);
+
 const TUTOR_ERRORS: Record<string, string> = {
   TUTOR_DISABLED: "Gia sư AI đang tạm tắt.",
   TUTOR_QUOTA_EXCEEDED: "Bạn đã dùng hết lượt hỏi hôm nay.",
@@ -61,50 +63,45 @@ export default function TutorChatScreen() {
   const [conversationId, setConversationId] = useState<string | null>(
     params.id === "new" ? null : params.id,
   );
-  const conversation = useTutorConversationQuery({
-    variables: { id: conversationId ?? "" },
-    skip: conversationId === null,
-    fetchPolicy: "cache-and-network",
+  // While a reply is being written, the conversation is read again every
+  // 1.5 s; the backend also streams, but a short poll works on every network and
+  // needs no extra client.
+  const conversation = useQuery({
+    ...tutorQueries.conversation(api, conversationId ?? ""),
+    enabled: conversationId !== null,
+    refetchInterval: (query) =>
+      query.state.data && hasPending(query.state.data.messages)
+        ? POLL_INTERVAL_MS
+        : false,
   });
-  const usage = useTutorUsageQuery({ fetchPolicy: "cache-and-network" });
-  const [send, sendState] = useSendTutorMessageMutation();
-  const [cancel] = useCancelTutorReplyMutation();
-  const [retry] = useRetryTutorReplyMutation();
-  const [regenerate] = useRegenerateTutorReplyMutation();
-  const [report] = useReportTutorMessageMutation();
-  const [archive] = useArchiveTutorConversationMutation();
-  const [rename] = useRenameTutorConversationMutation();
+  const usage = useQuery(tutorQueries.usage(api));
+  const { mutateAsync: send, isPending: sending } = useMutation(
+    tutorMutations.send(api),
+  );
+  const { mutateAsync: cancel } = useMutation(tutorMutations.cancel(api));
+  const { mutateAsync: retry } = useMutation(tutorMutations.retry(api));
+  const { mutateAsync: regenerate } = useMutation(
+    tutorMutations.regenerate(api),
+  );
+  const { mutateAsync: report } = useMutation(tutorMutations.report(api));
+  const { mutateAsync: archive } = useMutation(tutorMutations.archive(api));
+  const { mutateAsync: rename } = useMutation(tutorMutations.rename(api));
   const [text, setText] = useState("");
   const [mode, setMode] = useState("GENERAL");
   const [error, setError] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const recorder = useRecorder(120);
-  const list = useRef<FlatList<TutorMessageFieldsFragment>>(null);
+  const list = useRef<FlatList<TutorMessage>>(null);
   const prompt = usePrompt();
 
-  const quota = usage.data?.tutorUsage;
+  const quota = usage.data;
   const allowedModes = MODES.filter(
     (item) => !quota || quota.allowedModes.includes(item.value),
   );
   const messages = [
-    ...(conversation.data?.tutorConversation.conversation
-      ? conversation.data.tutorConversation.messages
-      : []),
+    ...(conversation.data?.conversation ? conversation.data.messages : []),
   ].sort((a, b) => a.orderNo - b.orderNo);
-  const pending = messages.some(
-    (message) => message.status === TutorMessageStatus.PENDING,
-  );
-  const title =
-    conversation.data?.tutorConversation.conversation.title || "Gia sư AI";
-  const { startPolling, stopPolling } = conversation;
-
-  // While a reply is being written, re-read the conversation; the BFF also
-  // streams, but a short poll works on every network and needs no extra client.
-  useEffect(() => {
-    if (!pending) return;
-    startPolling(1500);
-    return () => stopPolling();
-  }, [pending, startPolling, stopPolling]);
+  const title = conversation.data?.conversation.title || "Gia sư AI";
 
   // Follow the newest message, including a reply that is still growing.
   const lastContent = messages[messages.length - 1]?.content;
@@ -115,20 +112,18 @@ export default function TutorChatScreen() {
 
   async function submit() {
     const message = text.trim();
-    if (!message || sendState.loading) return;
+    if (!message || sending) return;
     setError(null);
     try {
-      const { data } = await send({
-        variables: {
-          conversationId,
-          message,
-          clientMessageId: randomUUID(),
-          mode,
-        },
+      const sent: TutorConversation | undefined = await send({
+        conversationId,
+        message,
+        clientMessageId: randomUUID(),
+        mode,
       });
-      if (data) {
+      if (sent) {
         setText("");
-        const id = data.sendTutorMessage.conversation.id;
+        const id = sent.conversation.id;
         if (!conversationId) {
           setConversationId(id);
           router.setParams({ id });
@@ -165,7 +160,7 @@ export default function TutorChatScreen() {
     }
   }
 
-  function messageActions(message: TutorMessageFieldsFragment) {
+  function messageActions(message: TutorMessage) {
     if (!conversationId || message.role !== TutorMessageRole.ASSISTANT) return;
     const options: {
       text: string;
@@ -177,11 +172,9 @@ export default function TutorChatScreen() {
         text: "Tạo câu trả lời khác",
         onPress: () =>
           void regenerate({
-            variables: {
-              conversationId,
-              messageId: message.id,
-              clientMessageId: randomUUID(),
-            },
+            conversationId,
+            messageId: message.id,
+            clientMessageId: randomUUID(),
           })
             .then(() => conversation.refetch())
             .catch((failure) => setError(errorMessage(failure, TUTOR_ERRORS))),
@@ -191,9 +184,7 @@ export default function TutorChatScreen() {
           text: "Báo cáo câu trả lời",
           style: "destructive",
           onPress: () =>
-            void report({
-              variables: { conversationId, messageId: message.id },
-            })
+            void report({ conversationId, messageId: message.id })
               .then(() =>
                 Alert.alert(
                   "Đã gửi báo cáo",
@@ -221,19 +212,13 @@ export default function TutorChatScreen() {
               confirmLabel: "Lưu",
             })
             .then((value) => {
-              if (value)
-                void rename({
-                  variables: { id: conversationId, title: value },
-                });
+              if (value) void rename({ id: conversationId, title: value });
             }),
       },
       {
         text: "Lưu trữ",
         style: "destructive",
-        onPress: () =>
-          void archive({ variables: { id: conversationId } }).then(() =>
-            router.back(),
-          ),
+        onPress: () => void archive(conversationId).then(() => router.back()),
       },
       { text: "Đóng", style: "cancel" },
     ]);
@@ -268,7 +253,7 @@ export default function TutorChatScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={90}
       >
-        {conversationId && conversation.loading && !conversation.data ? (
+        {conversationId && conversation.isFetching && !conversation.data ? (
           <LoadingState />
         ) : conversationId && conversation.error && !conversation.data ? (
           <ErrorState
@@ -301,18 +286,16 @@ export default function TutorChatScreen() {
                 onLongPress={() => messageActions(item)}
                 onCancel={() =>
                   conversationId &&
-                  void cancel({
-                    variables: { conversationId, messageId: item.id },
-                  }).then(() => conversation.refetch())
+                  void cancel({ conversationId, messageId: item.id }).then(() =>
+                    conversation.refetch(),
+                  )
                 }
                 onRetry={() =>
                   conversationId &&
                   void retry({
-                    variables: {
-                      conversationId,
-                      messageId: item.id,
-                      clientMessageId: randomUUID(),
-                    },
+                    conversationId,
+                    messageId: item.id,
+                    clientMessageId: randomUUID(),
                   })
                     .then(() => conversation.refetch())
                     .catch((failure) =>
@@ -390,13 +373,13 @@ export default function TutorChatScreen() {
               accessibilityRole="button"
               accessibilityLabel="Gửi"
               onPress={() => void submit()}
-              disabled={!text.trim() || sendState.loading || disabled}
+              disabled={!text.trim() || sending || disabled}
               style={[
                 styles.send,
                 (!text.trim() || disabled) && { opacity: 0.4 },
               ]}
             >
-              {sendState.loading ? (
+              {sending ? (
                 <ActivityIndicator color={colors.white} />
               ) : (
                 <Ionicons name="arrow-up" size={20} color={colors.white} />
@@ -415,7 +398,7 @@ function MessageBubble({
   onCancel,
   onRetry,
 }: {
-  message: TutorMessageFieldsFragment;
+  message: TutorMessage;
   onLongPress: () => void;
   onCancel: () => void;
   onRetry: () => void;

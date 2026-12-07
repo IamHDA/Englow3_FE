@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { useApolloClient } from "@apollo/client/react";
-import { ExamAttemptResultDocument } from "@/lib/graphql/generated/documents";
+import { examQueries } from "@englow3/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { RESULT_POLL_INTERVAL_MS } from "../constants/examSitting";
 import type { ExamAttemptResult } from "../types";
 
@@ -18,7 +19,7 @@ export function useServerResultPolling(
   hasResult: boolean,
   onResult: (result: ExamAttemptResult) => void,
 ) {
-  const client = useApolloClient();
+  const client = useQueryClient();
   const received = useRef(onResult);
   useEffect(() => {
     received.current = onResult;
@@ -29,13 +30,13 @@ export function useServerResultPolling(
     let active = true;
     const readResult = async () => {
       try {
-        const response = await client.query({
-          query: ExamAttemptResultDocument,
-          variables: { id: attemptId },
-          fetchPolicy: "network-only",
+        // Every read goes to the server: a result read before the attempt
+        // closed would be the unscored one.
+        const result = await client.fetchQuery({
+          ...examQueries.result(api, attemptId),
+          staleTime: 0,
         });
-        if (active && response.data)
-          received.current(response.data.examAttempt);
+        if (active) received.current(result);
       } catch {
         /* Keep the retry action visible while the server finalizes. */
       }

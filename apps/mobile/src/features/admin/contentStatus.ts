@@ -1,4 +1,4 @@
-import { ExamStatus } from "@/lib/graphql/generated";
+import { ExamStatus } from "@englow3/api";
 
 export const CONTENT_STATUS_LABELS: Record<ExamStatus, string> = {
   [ExamStatus.DRAFT]: "Bản nháp",

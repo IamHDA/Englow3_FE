@@ -1,34 +1,31 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { examMediaType, uploadExamMedia } from "./examMedia";
-const mocks = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock("./authoring", async (original) => ({
-  ...(await original<typeof import("./authoring")>()),
-  authoringRequest: mocks.request,
-}));
+const mocks = vi.hoisted(() => ({ start: vi.fn(), complete: vi.fn() }));
+const steps = { start: mocks.start, complete: mocks.complete };
 afterEach(() => {
   vi.restoreAllMocks();
-  mocks.request.mockReset();
+  mocks.start.mockReset();
+  mocks.complete.mockReset();
 });
 it("sends bytes only to storage without cookies and finalizes only after PUT succeeds", async () => {
   const file = new File([new Uint8Array(24)], "track.MP3");
-  mocks.request
-    .mockResolvedValueOnce({
-      objectKey: "exam/incoming/pending.mp3",
-      uploadUrl: "https://storage.example/signed",
-    })
-    .mockResolvedValueOnce({
-      objectKey: "exam/audios/sealed.mp3",
-      mediaUrl: "https://storage.example/read",
-    });
+  mocks.start.mockResolvedValueOnce({
+    objectKey: "exam/incoming/pending.mp3",
+    uploadUrl: "https://storage.example/signed",
+  });
+  mocks.complete.mockResolvedValueOnce({
+    objectKey: "exam/audios/sealed.mp3",
+    mediaUrl: "https://storage.example/read",
+  });
   const fetch = vi
     .spyOn(globalThis, "fetch")
     .mockResolvedValue(new Response(null, { status: 200 }));
-  const result = await uploadExamMedia("exam", file);
-  expect(mocks.request.mock.calls[0]).toEqual([
-    "EXAM/exam/media/uploads",
-    "POST",
-    { contentType: "audio/mpeg", contentLength: 24 },
-  ]);
+  const result = await uploadExamMedia("exam", file, steps);
+  expect(mocks.start).toHaveBeenCalledExactlyOnceWith({
+    id: "exam",
+    contentType: "audio/mpeg",
+    contentLength: 24,
+  });
   expect(fetch).toHaveBeenCalledExactlyOnceWith(
     "https://storage.example/signed",
     expect.objectContaining({
@@ -38,15 +35,14 @@ it("sends bytes only to storage without cookies and finalizes only after PUT suc
       headers: { "content-type": "audio/mpeg" },
     }),
   );
-  expect(mocks.request.mock.calls[1]).toEqual([
-    "EXAM/exam/media/uploads/complete",
-    "POST",
-    { objectKey: "exam/incoming/pending.mp3" },
-  ]);
+  expect(mocks.complete).toHaveBeenCalledExactlyOnceWith({
+    id: "exam",
+    objectKey: "exam/incoming/pending.mp3",
+  });
   expect(result.objectKey).toBe("exam/audios/sealed.mp3");
 });
 it("does not finalize or automatically retry a failed storage upload", async () => {
-  mocks.request.mockResolvedValueOnce({
+  mocks.start.mockResolvedValueOnce({
     objectKey: "pending",
     uploadUrl: "https://storage.example/signed",
   });
@@ -54,20 +50,22 @@ it("does not finalize or automatically retry a failed storage upload", async () 
     .spyOn(globalThis, "fetch")
     .mockResolvedValue(new Response(null, { status: 503 }));
   await expect(
-    uploadExamMedia("exam", new File([new Uint8Array(24)], "track.mp3")),
+    uploadExamMedia("exam", new File([new Uint8Array(24)], "track.mp3"), steps),
   ).rejects.toThrow("MEDIA_STORAGE_UNREACHABLE");
-  expect(mocks.request).toHaveBeenCalledOnce();
+  expect(mocks.start).toHaveBeenCalledOnce();
+  expect(mocks.complete).not.toHaveBeenCalled();
   expect(fetch).toHaveBeenCalledOnce();
 });
 it("rejects insecure non-local upload destinations before sending bytes", async () => {
-  mocks.request.mockResolvedValueOnce({
+  mocks.start.mockResolvedValueOnce({
     objectKey: "pending",
     uploadUrl: "http://external.example/upload",
   });
   const fetch = vi.spyOn(globalThis, "fetch");
   await expect(
-    uploadExamMedia("exam", new File([new Uint8Array(24)], "track.mp3")),
+    uploadExamMedia("exam", new File([new Uint8Array(24)], "track.mp3"), steps),
   ).rejects.toThrow("MEDIA_UPLOAD_URL_INVALID");
+  expect(mocks.complete).not.toHaveBeenCalled();
   expect(fetch).not.toHaveBeenCalled();
 });
 it("enforces different image/audio size limits before requesting a ticket", () => {
@@ -80,5 +78,5 @@ it("enforces different image/audio size limits before requesting a ticket", () =
   expect(() =>
     examMediaType(new File([new Uint8Array(24)], "image.svg")),
   ).toThrow();
-  expect(mocks.request).not.toHaveBeenCalled();
+  expect(mocks.start).not.toHaveBeenCalled();
 });

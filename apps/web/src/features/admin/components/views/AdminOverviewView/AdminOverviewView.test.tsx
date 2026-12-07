@@ -1,53 +1,76 @@
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { theme } from "@/lib/mantine/theme";
 
 import { AdminOverviewView } from "./index";
 
-const query = vi.hoisted(() => ({
-  result: {} as { data?: unknown; loading: boolean; error?: unknown },
-}));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useAdminOverviewQuery: () => query.result,
-}));
+const mocks = vi.hoisted(() => ({ get: vi.fn() }));
+
+vi.mock("@/lib/api/client", () => ({ api: { GET: mocks.get } }));
+
+/** The pair `api.GET` settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
 
 function overview(content: unknown[], pendingReviewTotal = 0) {
   return {
-    adminOverview: {
-      content,
-      pendingReviewTotal,
-      learners: 4,
-      newLearners: 1,
-      activeLearners: 2,
-      cardReviews: 40,
-      dictationSentences: 12,
-      examsSubmitted: 1,
-      periodDays: 7,
-    },
+    content,
+    pendingReviewTotal,
+    learners: 4,
+    newLearners: 1,
+    activeLearners: 2,
+    cardReviews: 40,
+    dictationSentences: 12,
+    examsSubmitted: 1,
+    periodDays: 7,
   };
 }
 
-function renderView() {
+let client = createQueryClient();
+
+/** Reads the overview from `/api/admin/overview`, which the mock answers with `body`. */
+async function renderView(body: unknown, status = 200) {
+  mocks.get.mockResolvedValue(answer(status, body));
   render(
-    <MantineProvider theme={theme}>
-      <AdminOverviewView />
-    </MantineProvider>,
+    <QueryClientProvider client={client}>
+      <MantineProvider theme={theme}>
+        <AdminOverviewView />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 }
 
 beforeEach(() => {
-  query.result = { loading: false };
+  client = createQueryClient();
+  mocks.get.mockReset();
 });
+afterEach(() => client.clear());
 
 describe("AdminOverviewView", () => {
+  it("reads every figure from one request to /api/admin/overview", async () => {
+    await renderView(
+      overview([{ kind: "EXAM", drafts: 0, pendingReview: 0, published: 9 }]),
+    );
+
+    expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+    expect(mocks.get).toHaveBeenCalledWith(
+      "/api/admin/overview",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+  });
+
   // Waiting on review is what needs a decision, so it links straight to the
   // queue of that kind rather than to the full list.
-  it("links what waits on review to that kind's review queue", () => {
-    query.result = {
-      loading: false,
-      data: overview(
+  it("links what waits on review to that kind's review queue", async () => {
+    await renderView(
+      overview(
         [
           {
             kind: "DICTATION_LESSON",
@@ -58,10 +81,11 @@ describe("AdminOverviewView", () => {
         ],
         2,
       ),
-    };
-    renderView();
+    );
 
-    const link = screen.getByText(/bài nghe chép đang chờ duyệt/).closest("a");
+    const link = (
+      await screen.findByText(/bài nghe chép đang chờ duyệt/)
+    ).closest("a");
     expect(link).toHaveAttribute(
       "href",
       "/admin/content?kind=DICTATION_LESSON&status=PENDING_REVIEW",
@@ -70,10 +94,9 @@ describe("AdminOverviewView", () => {
 
   // Writing and Speaking are questions inside exam papers now: the rows say so
   // and lead to the exam list, which has no status in its address.
-  it("labels Writing and Speaking as exam-paper questions and links the exam list", () => {
-    query.result = {
-      loading: false,
-      data: overview(
+  it("labels Writing and Speaking as exam-paper questions and links the exam list", async () => {
+    await renderView(
+      overview(
         [
           {
             kind: "WRITING_ASSESSMENT",
@@ -90,12 +113,11 @@ describe("AdminOverviewView", () => {
         ],
         6,
       ),
-    };
-    renderView();
+    );
 
-    const writing = screen
-      .getByText(/câu Writing trong đề thi đang chờ duyệt/)
-      .closest("a");
+    const writing = (
+      await screen.findByText(/câu Writing trong đề thi đang chờ duyệt/)
+    ).closest("a");
     expect(writing).toHaveAttribute("href", "/admin/exams");
     const speaking = screen
       .getByText(/câu Speaking trong đề thi đang chờ duyệt/)
@@ -111,39 +133,36 @@ describe("AdminOverviewView", () => {
 
   // Imported content lands as drafts; an overview that said "nothing to do"
   // while 35 of them sat there would hide the one job left.
-  it("lists drafts as work still to do", () => {
-    query.result = {
-      loading: false,
-      data: overview([
+  it("lists drafts as work still to do", async () => {
+    await renderView(
+      overview([
         { kind: "FLASHCARD_SET", drafts: 5, pendingReview: 0, published: 0 },
       ]),
-    };
-    renderView();
+    );
 
-    expect(screen.getByText(/bộ thẻ còn ở bản nháp/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/bộ thẻ còn ở bản nháp/),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Không có việc gì đang chờ.")).toBeNull();
   });
 
-  it("says so when nothing waits", () => {
-    query.result = {
-      loading: false,
-      data: overview([
-        { kind: "EXAM", drafts: 0, pendingReview: 0, published: 9 },
-      ]),
-    };
-    renderView();
+  it("says so when nothing waits", async () => {
+    await renderView(
+      overview([{ kind: "EXAM", drafts: 0, pendingReview: 0, published: 9 }]),
+    );
 
     expect(
-      screen.getByText(
+      await screen.findByText(
         "Không có đề chờ duyệt trong các nhóm nội dung bên dưới.",
       ),
     ).toBeInTheDocument();
   });
 
-  it("says the figures could not be loaded instead of showing zeros", () => {
-    query.result = { loading: false, error: new Error("down") };
-    renderView();
+  it("says the figures could not be loaded instead of showing zeros", async () => {
+    await renderView({ code: "BACKEND_DOWN" }, 503);
 
-    expect(screen.getByText("Không tải được số liệu")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Không tải được số liệu"),
+    ).toBeInTheDocument();
   });
 });

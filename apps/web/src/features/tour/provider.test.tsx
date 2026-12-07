@@ -1,8 +1,8 @@
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { OnboardingStep, Role } from "@/lib/graphql/generated";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { UserTourProvider, useUserTour } from "./provider";
 import { ADMIN_TOUR, LEARNER_TOUR } from "./constants/tourSteps";
@@ -12,8 +12,8 @@ const state = vi.hoisted(() => ({
   pathname: "/",
   requiresOnboarding: false,
   completed: false,
-  loading: false,
-  statusError: null as Error | null,
+  statusError: false,
+  read: vi.fn(),
   complete: vi.fn(),
   push: vi.fn(),
   targetClick: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock("@/features/account", () => ({
     profile: {
       id: "application-user-id",
       role: state.role,
-      onboardingStep: OnboardingStep.COMPLETED,
+      onboardingStep: "COMPLETED",
     },
   }),
 }));
@@ -41,14 +41,20 @@ vi.mock("@/features/onboarding", () => ({
 vi.mock("@/shared/hooks/useLanguage", () => ({
   useLanguage: () => ({ isVi: true }),
 }));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useMyTourStatusQuery: () => ({
-    data: { myTourStatus: { completed: state.completed } },
-    loading: state.loading,
-    error: state.statusError,
-  }),
-  useCompleteMyTourMutation: () => [state.complete],
+vi.mock("@/lib/api/client", () => ({
+  api: {
+    GET: (...args: unknown[]) => state.read(...args),
+    PUT: (...args: unknown[]) => state.complete(...args),
+  },
 }));
+
+/** The pair `api.GET` and `api.PUT` settle to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+
+let client = createQueryClient();
 
 function ReplayButton() {
   const { replay } = useUserTour();
@@ -57,20 +63,24 @@ function ReplayButton() {
 
 function renderTour() {
   return render(
-    <MantineProvider>
-      <UserTourProvider>
-        <ReplayButton />
-        {Array.from(
-          new Set([...LEARNER_TOUR, ...ADMIN_TOUR].map((step) => step.target)),
-        ).map((target) => (
-          <button
-            key={target}
-            data-tour={target}
-            onClick={state.targetClick}
-          >{`Open ${target}`}</button>
-        ))}
-      </UserTourProvider>
-    </MantineProvider>,
+    <QueryClientProvider client={client}>
+      <MantineProvider>
+        <UserTourProvider>
+          <ReplayButton />
+          {Array.from(
+            new Set(
+              [...LEARNER_TOUR, ...ADMIN_TOUR].map((step) => step.target),
+            ),
+          ).map((target) => (
+            <button
+              key={target}
+              data-tour={target}
+              onClick={state.targetClick}
+            >{`Open ${target}`}</button>
+          ))}
+        </UserTourProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -82,18 +92,25 @@ beforeEach(() => {
       return new DOMRect(100, 200, 180, 48);
     },
   );
-  state.role = Role.LEARNER;
+  state.role = "LEARNER";
   state.pathname = "/";
   state.requiresOnboarding = false;
   state.completed = false;
-  state.loading = false;
-  state.statusError = null;
+  state.statusError = false;
+  client = createQueryClient();
+  state.read = vi
+    .fn()
+    .mockImplementation(async () =>
+      state.statusError
+        ? answer(503)
+        : answer(200, { completed: state.completed }),
+    );
   state.push.mockReset();
   state.targetClick.mockReset();
-  state.complete = vi
-    .fn()
-    .mockResolvedValue({ data: { completeMyTour: { completed: true } } });
+  state.complete = vi.fn().mockResolvedValue(answer(200, { completed: true }));
 });
+
+afterEach(() => client.clear());
 
 describe("UserTourProvider", () => {
   it("highlights a real control for a learner whose application UUID differs from the Supabase UUID", async () => {
@@ -108,7 +125,7 @@ describe("UserTourProvider", () => {
   });
 
   it("allows manual guidance if the status request failed, without reopening automatically", async () => {
-    state.statusError = new Error("Service unavailable");
+    state.statusError = true;
     renderTour();
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Replay tour" }));
@@ -185,7 +202,7 @@ describe("UserTourProvider", () => {
   });
 
   it("shows the staff tour only inside administration", async () => {
-    state.role = Role.STAFF;
+    state.role = "STAFF";
     state.pathname = "/admin";
     renderTour();
 
@@ -194,7 +211,7 @@ describe("UserTourProvider", () => {
   });
 
   it("lets an admin replay a completed tour without writing again", async () => {
-    state.role = Role.ADMIN;
+    state.role = "ADMIN";
     state.pathname = "/admin";
     state.completed = true;
     renderTour();

@@ -4,7 +4,7 @@ import { supportCopy } from "../../../constants/copy";
 import { Alert, Button, Select, Stack, Textarea } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import type { SupportTicketFieldsFragment } from "@/lib/graphql/generated";
+import type { SupportTicket } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import {
   MAX_RESPONSE_LENGTH,
@@ -19,7 +19,7 @@ export function HandleTicketForm({
   ticket,
   onSubmit,
 }: {
-  ticket: SupportTicketFieldsFragment;
+  ticket: SupportTicket;
   onSubmit: (values: HandleTicketFormValues) => Promise<void>;
 }) {
   const { isVi } = useLanguage();

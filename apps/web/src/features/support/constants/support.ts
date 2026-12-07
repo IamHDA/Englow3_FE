@@ -1,4 +1,4 @@
-import { SupportTicketStatus } from "@/lib/graphql/generated";
+import { SupportTicketStatus } from "@englow3/api";
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_DESCRIPTION_LENGTH = 10000;
 export const MAX_RESPONSE_LENGTH = 5000;

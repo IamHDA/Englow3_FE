@@ -1,19 +1,17 @@
+import {
+  ApiError,
+  contentImportMutations,
+  type ImportReport,
+} from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
+import { api } from "@/lib/api/client";
 import { AppText, Button, Card, Notice, Row } from "@/ui/components";
 import { spacing } from "@/ui/theme";
-
-import {
-  ImportSessionExpiredError,
-  importDictation,
-  importFlashcards,
-  validateDictationImport,
-  validateFlashcardImport,
-  type ImportReport,
-} from "./importApi";
 
 /**
  * Imports a generated batch: a dry run first, then the real import, which
@@ -34,6 +32,18 @@ export function ImportPanel({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const { mutateAsync: validateFlashcards } = useMutation(
+    contentImportMutations.validateFlashcardImport(api),
+  );
+  const { mutateAsync: importCards } = useMutation(
+    contentImportMutations.importFlashcards(api),
+  );
+  const { mutateAsync: validateDictation } = useMutation(
+    contentImportMutations.validateDictationImport(api),
+  );
+  const { mutateAsync: importLessons } = useMutation(
+    contentImportMutations.importDictation(api),
+  );
 
   async function choose() {
     setError(null);
@@ -69,20 +79,23 @@ export function ImportPanel({
       if (dictation)
         setReport(
           commit
-            ? await importDictation(file.json)
-            : await validateDictationImport(file.json),
+            ? await importLessons(file.json)
+            : await validateDictation(file.json),
         );
       else if (setId)
         setReport(
           commit
-            ? await importFlashcards(setId, file.json)
-            : await validateFlashcardImport(file.json),
+            ? await importCards({ setId, json: file.json })
+            : await validateFlashcards(file.json),
         );
     } catch (failure) {
       setReport(null);
+      // The backend's message names the row or the reason; show it as it came.
       setError(
-        failure instanceof ImportSessionExpiredError
-          ? "Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại."
+        failure instanceof ApiError
+          ? failure.kind === "UNAUTHENTICATED"
+            ? "Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại."
+            : (failure.serverMessage ?? "Không import được tệp này.")
           : failure instanceof Error
             ? failure.message
             : "Không đọc được tệp.",

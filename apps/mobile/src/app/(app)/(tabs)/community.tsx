@@ -1,13 +1,10 @@
+import { BlogPostSort, blogQueries, friendshipQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { PostCard } from "@/features/blog/PostCard";
-import {
-  BlogPostSort,
-  useBlogPostsQuery,
-  useBlogTagCatalogueQuery,
-  useIncomingFriendRequestCountQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   Badge,
   Button,
@@ -30,14 +27,11 @@ export default function CommunityScreen() {
   const [sort, setSort] = useState<BlogPostSort>(BlogPostSort.NEWEST);
   const [skill, setSkill] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const requests = useIncomingFriendRequestCountQuery({
-    fetchPolicy: "cache-and-network",
-  });
-  const catalogue = useBlogTagCatalogueQuery();
-  const posts = useBlogPostsQuery({
-    variables: { q: q || null, sort, skill, page, size: 10 },
-    fetchPolicy: "cache-and-network",
-  });
+  const requests = useQuery(friendshipQueries.incomingRequestCount(api));
+  const catalogue = useQuery(blogQueries.tagCatalogue(api));
+  const posts = useQuery(
+    blogQueries.postList(api, { q, sort, skill, page, size: 10 }),
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -47,11 +41,11 @@ export default function CommunityScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const requestCount = requests.data?.incomingFriendRequestCount ?? 0;
+  const requestCount = requests.data ?? 0;
 
   return (
     <Screen
-      refreshing={posts.loading && Boolean(posts.data)}
+      refreshing={posts.isFetching && Boolean(posts.data)}
       onRefresh={() => {
         void posts.refetch();
         void requests.refetch();
@@ -105,7 +99,7 @@ export default function CommunityScreen() {
               setPage(0);
             }}
           />
-          {(catalogue.data?.blogTagCatalogue.skills ?? []).map((item) => (
+          {(catalogue.data?.skills ?? []).map((item) => (
             <Chip
               key={item}
               label={`#${item}`}
@@ -127,9 +121,9 @@ export default function CommunityScreen() {
           />
         </Row>
         <QueryView
-          loading={posts.loading}
+          loading={posts.isFetching}
           error={posts.error}
-          data={posts.data?.blogPosts}
+          data={posts.data}
           onRetry={() => void posts.refetch()}
           isEmpty={(data) => data.items.length === 0}
           empty={

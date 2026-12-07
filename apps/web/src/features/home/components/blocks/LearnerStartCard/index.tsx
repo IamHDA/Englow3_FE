@@ -11,14 +11,15 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { examQueries } from "@englow3/api";
+import { useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck, CircleHelp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useAccountProfile } from "@/features/account";
 import { useOnboarding } from "@/features/onboarding";
 import { useUserTour } from "@/features/tour";
-import { Role } from "@/lib/graphql/generated";
-import { usePlacementExamLazyQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
@@ -28,9 +29,7 @@ export function LearnerStartCard() {
   const { canReplay, replay } = useUserTour();
   const { isVi } = useLanguage();
   const router = useRouter();
-  const [loadPlacement] = usePlacementExamLazyQuery({
-    fetchPolicy: "network-only",
-  });
+  const client = useQueryClient();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
@@ -42,11 +41,15 @@ export function LearnerStartCard() {
     setPending(true);
     setError(null);
     try {
-      const { data, error } = await loadPlacement();
-      if (error) throw error;
-      if (!data?.placementExam?.id) throw new Error("Missing placement paper");
+      // Asked of the server each time: which paper is the placement test
+      // changes when one is published.
+      const placement = await client.fetchQuery({
+        ...examQueries.placement(api),
+        staleTime: 0,
+      });
+      if (!placement.id) throw new Error("Missing placement paper");
       close();
-      router.push(`/exams/${data.placementExam.id}`);
+      router.push(`/exams/${placement.id}`);
     } catch (error) {
       setError(
         backendCodeOf(error) === "PLACEMENT_EXAM_NOT_FOUND"
@@ -101,7 +104,7 @@ export function LearnerStartCard() {
         </Stack>
       </Alert>
     );
-  if (profile?.role !== Role.LEARNER) return null;
+  if (profile?.role !== "LEARNER") return null;
   // Once the placement test has measured a level and setup is done, nothing
   // here is still to do: the guide stays in the account menu, and the level is
   // on the profile.

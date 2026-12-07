@@ -1,7 +1,6 @@
 "use client";
 
 import { Button, Group, Kbd, Stack, Text } from "@mantine/core";
-import { ReviewRating } from "@/lib/graphql/generated";
 import {
   IconCheck,
   IconClock,
@@ -60,7 +59,7 @@ export function FlashcardStudyControls({
           variant="light"
           color="red"
           radius="md"
-          onClick={() => onRate(ReviewRating.AGAIN)}
+          onClick={() => onRate("AGAIN")}
           disabled={disabled}
           leftSection={<IconX size={18} />}
           rightSection={<Kbd size="xs">1</Kbd>}
@@ -82,7 +81,7 @@ export function FlashcardStudyControls({
           variant="light"
           color="orange"
           radius="md"
-          onClick={() => onRate(ReviewRating.HARD)}
+          onClick={() => onRate("HARD")}
           disabled={disabled}
           leftSection={<IconClock size={18} />}
           rightSection={<Kbd size="xs">2</Kbd>}
@@ -104,7 +103,7 @@ export function FlashcardStudyControls({
           variant="light"
           color="blue"
           radius="md"
-          onClick={() => onRate(ReviewRating.GOOD)}
+          onClick={() => onRate("GOOD")}
           disabled={disabled}
           leftSection={<IconCheck size={18} />}
           rightSection={<Kbd size="xs">3</Kbd>}
@@ -126,7 +125,7 @@ export function FlashcardStudyControls({
           variant="light"
           color="teal"
           radius="md"
-          onClick={() => onRate(ReviewRating.EASY)}
+          onClick={() => onRate("EASY")}
           disabled={disabled}
           leftSection={<IconMoodSmile size={18} />}
           rightSection={<Kbd size="xs">4</Kbd>}

@@ -1,20 +1,16 @@
+import {
+  contentMutations,
+  examMutations,
+  type ContentKind,
+} from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Alert, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  ContentKind,
-  useApproveContentMutation,
-  useApproveExamMutation,
-  useArchiveContentMutation,
-  useArchiveExamMutation,
-  useRejectContentMutation,
-  useRejectExamMutation,
-  useSubmitContentForReviewMutation,
-  useSubmitExamForReviewMutation,
-} from "@/lib/graphql/generated";
 import { Button, Notice, Row, TextField } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
@@ -43,14 +39,24 @@ export function ReviewActions({
 }) {
   const { me } = useAuth();
   const admin = me?.role === "ADMIN";
-  const [submitContent] = useSubmitContentForReviewMutation();
-  const [approveContent] = useApproveContentMutation();
-  const [rejectContent] = useRejectContentMutation();
-  const [archiveContent] = useArchiveContentMutation();
-  const [submitExam] = useSubmitExamForReviewMutation();
-  const [approveExam] = useApproveExamMutation();
-  const [rejectExam] = useRejectExamMutation();
-  const [archiveExam] = useArchiveExamMutation();
+  const { mutateAsync: submitContent } = useMutation(
+    contentMutations.submitForReview(api),
+  );
+  const { mutateAsync: approveContent } = useMutation(
+    contentMutations.approve(api),
+  );
+  const { mutateAsync: rejectContent } = useMutation(
+    contentMutations.reject(api),
+  );
+  const { mutateAsync: archiveContent } = useMutation(
+    contentMutations.archive(api),
+  );
+  const { mutateAsync: submitExam } = useMutation(
+    examMutations.submitForReview(api),
+  );
+  const { mutateAsync: approveExam } = useMutation(examMutations.approve(api));
+  const { mutateAsync: rejectExam } = useMutation(examMutations.reject(api));
+  const { mutateAsync: archiveExam } = useMutation(examMutations.archive(api));
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{
@@ -66,27 +72,16 @@ export function ReviewActions({
     setNotice(null);
     try {
       if (kind === "EXAM") {
-        const variables = { id, note };
-        const result =
-          action === "submit"
-            ? await submitExam({ variables })
-            : action === "approve"
-              ? await approveExam({ variables })
-              : action === "reject"
-                ? await rejectExam({ variables })
-                : await archiveExam({ variables });
-        if (!result.data) throw new Error("Missing result");
+        if (action === "submit") await submitExam({ id });
+        else if (action === "approve") await approveExam({ id });
+        else if (action === "reject") await rejectExam({ id, note });
+        else await archiveExam({ id });
       } else {
-        const variables = { id, kind: kind as ContentKind, note };
-        const result =
-          action === "submit"
-            ? await submitContent({ variables })
-            : action === "approve"
-              ? await approveContent({ variables })
-              : action === "reject"
-                ? await rejectContent({ variables })
-                : await archiveContent({ variables });
-        if (!result.data) throw new Error("Missing result");
+        const target = { id, kind: kind as ContentKind };
+        if (action === "submit") await submitContent(target);
+        else if (action === "approve") await approveContent(target);
+        else if (action === "reject") await rejectContent({ ...target, note });
+        else await archiveContent(target);
       }
       setNotice({ text: "Đã cập nhật trạng thái nội dung.", tone: "success" });
       await refresh().catch(() =>

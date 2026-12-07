@@ -19,10 +19,12 @@ import {
 } from "@mantine/core";
 import { ClipboardCheck, Mic, PenLine, RefreshCw } from "lucide-react";
 import type { GradingReview } from "@englow3/contracts";
-import { useCurrentUserQuery } from "@/lib/graphql/generated/hooks";
+import { useAccountProfile } from "@/features/account";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
-import { rest } from "@/shared/network/rest";
+import { gradingQueries } from "@englow3/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import {
   DEFAULT_GRADING_STATUS,
@@ -36,8 +38,11 @@ import { GradingReviewView } from "./components/views/GradingReviewView";
 import { GradingReviewSkeleton } from "./components/views/GradingReviewView/GradingReviewSkeleton";
 
 export function GradingQueueView() {
-  const currentUser = useCurrentUserQuery();
-  const me = currentUser.data?.me;
+  const {
+    profile: me,
+    loading: meLoading,
+    refresh: refreshMe,
+  } = useAccountProfile();
   const { isVi } = useLanguage();
   const copy = GRADING_QUEUE_COPY[isVi ? "vi" : "en"];
   const language = isVi ? "vi" : "en";
@@ -47,13 +52,20 @@ export function GradingQueueView() {
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState(false);
   const { data, loading, error, refresh } = useGradingQueue(status, page);
+  const client = useQueryClient();
 
   async function open(id: string) {
     if (openingId) return;
     setOpeningId(id);
     setOpenError(false);
     try {
-      setSelected(await rest<GradingReview>(`/admin/gradings/${id}`));
+      // Always read afresh: the marking may have changed since the queue was.
+      setSelected(
+        await client.fetchQuery({
+          ...gradingQueries.detail(api, id),
+          staleTime: 0,
+        }),
+      );
     } catch {
       setOpenError(true);
     } finally {
@@ -233,16 +245,13 @@ export function GradingQueueView() {
           title={copy.reviewTitle}
           size="xl"
         >
-          {currentUser.loading ? (
+          {meLoading ? (
             <GradingReviewSkeleton />
           ) : selected ? (
             <Alert color="warn">
               <Stack gap="sm">
                 <Text size="sm">{copy.userError}</Text>
-                <Button
-                  variant="light"
-                  onClick={() => void currentUser.refetch().catch(() => {})}
-                >
+                <Button variant="light" onClick={() => void refreshMe()}>
                   {copy.refresh}
                 </Button>
               </Stack>

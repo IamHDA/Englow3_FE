@@ -1,17 +1,18 @@
+import {
+  ExamAttemptMode,
+  ExamType,
+  OpenAttemptChoice,
+  examMutations,
+  examQueries,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 
 import { formatDuration } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
-import {
-  ExamAttemptMode,
-  ExamType,
-  OpenAttemptChoice,
-  useExamDetailQuery,
-  useExamOutlineQuery,
-  useStartExamAttemptMutation,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -37,12 +38,9 @@ export default function ExamDetailScreen() {
   // `part` comes from the daily path: a Writing or Speaking node is one part of
   // this paper, so the screen opens in practice mode with it already chosen.
   const { id, part } = useLocalSearchParams<{ id: string; part?: string }>();
-  const detail = useExamDetailQuery({
-    variables: { id },
-    fetchPolicy: "cache-and-network",
-  });
-  const outline = useExamOutlineQuery({ variables: { examId: id } });
-  const [start, startState] = useStartExamAttemptMutation();
+  const detail = useQuery(examQueries.detail(api, id));
+  const outline = useQuery(examQueries.outline(api, id));
+  const start = useMutation(examMutations.startAttempt(api));
   const [mode, setMode] = useState<ExamAttemptMode>(
     part ? ExamAttemptMode.PRACTICE : ExamAttemptMode.FULL,
   );
@@ -52,24 +50,20 @@ export default function ExamDetailScreen() {
   async function begin(onOpen?: OpenAttemptChoice) {
     setError(null);
     try {
-      const { data } = await start({
-        variables: {
-          examId: id,
-          input: {
-            mode,
-            ...(mode === ExamAttemptMode.PRACTICE && partIds.length
-              ? { partIds }
-              : {}),
-            ...(onOpen ? { onOpen } : {}),
-          },
+      const attempt = await start.mutateAsync({
+        examId: id,
+        input: {
+          mode,
+          ...(mode === ExamAttemptMode.PRACTICE && partIds.length
+            ? { partIds }
+            : {}),
+          ...(onOpen ? { onOpen } : {}),
         },
       });
-      if (data) {
-        router.push({
-          pathname: "/exams/sitting/[attemptId]",
-          params: { attemptId: data.startExamAttempt.id },
-        });
-      }
+      router.push({
+        pathname: "/exams/sitting/[attemptId]",
+        params: { attemptId: attempt.id },
+      });
     } catch (failure) {
       if (backendCodeOf(failure) === "ATTEMPT_IN_PROGRESS") {
         Alert.alert(
@@ -101,16 +95,16 @@ export default function ExamDetailScreen() {
   return (
     <Screen>
       <QueryView
-        loading={detail.loading}
+        loading={detail.isFetching}
         error={detail.error}
-        data={detail.data?.exam}
+        data={detail.data}
         onRetry={() => void detail.refetch()}
       >
         {(exam) => {
           const fullOnly =
             exam.examType === ExamType.LEVEL_CHECK ||
             exam.examType === ExamType.PLACEMENT;
-          const sections = outline.data?.examOutline.sections ?? [];
+          const sections = outline.data?.sections ?? [];
           return (
             <>
               <Stack.Screen options={{ title: exam.title }} />
@@ -210,7 +204,7 @@ export default function ExamDetailScreen() {
               <Button
                 title="Bắt đầu làm bài"
                 icon="play"
-                loading={startState.loading}
+                loading={start.isPending}
                 onPress={() => void begin()}
               />
             </>

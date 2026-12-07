@@ -1,18 +1,18 @@
 "use client";
 
 import { Alert, Button, Stack, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { roadmapQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { useAccountProfile } from "@/features/account";
 import { useOnboarding } from "@/features/onboarding";
-import { LevelCheckStatus } from "@/lib/graphql/generated/schemaTypes";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useLatestLevelCheckQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { useStartLevelCheck } from "../../../hooks/useStartLevelCheck";
+import type { LevelCheck } from "../../../types";
 import { LevelCheckStart } from "../../blocks/LevelCheckStart";
 import { LevelCheckStatus as LevelCheckStatusBlock } from "../../blocks/LevelCheckStatus";
 import { LevelCheckViewSkeleton } from "./LevelCheckViewSkeleton";
@@ -36,20 +36,31 @@ export function LevelCheckView({ startNew }: { startNew: boolean }) {
   const [includeSpeaking, setIncludeSpeaking] = useState(true);
   const start = useStartLevelCheck();
 
-  const { data, loading, error, refetch, startPolling, stopPolling } =
-    useLatestLevelCheckQuery({ fetchPolicy: "network-only" });
+  // Always asks the server and never starts from what an earlier visit saw
+  // (what `network-only` was): the status changes while the learner is away
+  // sitting the paper. `gcTime: 0` drops the answer when the page is left.
+  // Looks again every few seconds while the spoken answer is being graded, and
+  // not at all while the tab is hidden.
+  const {
+    data,
+    isLoading: loading,
+    error,
+    refetch,
+  } = useQuery({
+    ...roadmapQueries.latestLevelCheck(api),
+    gcTime: 0,
+    refetchInterval: (query) =>
+      query.state.data?.status === "AWAITING_GRADES" ? POLL_MS : false,
+    refetchIntervalInBackground: false,
+  });
 
-  const check = data?.latestLevelCheck ?? null;
-  const awaitingGrades = check?.status === LevelCheckStatus.AWAITING_GRADES;
-  useEffect(() => {
-    if (awaitingGrades) startPolling(POLL_MS);
-    else stopPolling();
-    return () => stopPolling();
-  }, [awaitingGrades, startPolling, stopPolling]);
+  // The spec types `status` as a plain string; see `LevelCheckState`.
+  const check = (data ?? null) as LevelCheck | null;
+  const awaitingGrades = check?.status === "AWAITING_GRADES";
 
-  if (loading && !data) return <LevelCheckViewSkeleton />;
+  if (loading) return <LevelCheckViewSkeleton />;
 
-  if (error && !data) {
+  if (error && data === undefined) {
     return (
       <Page width="focus">
         <Alert color="warn" radius="lg">
@@ -57,11 +68,7 @@ export function LevelCheckView({ startNew }: { startNew: boolean }) {
             "Không tải được bài đo trình độ.",
             "Could not load the level test.",
           )}
-          <Button
-            variant="light"
-            ml="sm"
-            onClick={() => void refetch().catch(() => {})}
-          >
+          <Button variant="light" ml="sm" onClick={() => void refetch()}>
             {tr("Thử lại", "Retry")}
           </Button>
         </Alert>
@@ -73,8 +80,7 @@ export function LevelCheckView({ startNew }: { startNew: boolean }) {
   // one makes way for a new start only when the learner asked for it.
   const isOpen =
     check != null &&
-    (check.status === LevelCheckStatus.IN_PROGRESS ||
-      check.status === LevelCheckStatus.AWAITING_GRADES);
+    (check.status === "IN_PROGRESS" || check.status === "AWAITING_GRADES");
   const showStart = !isOpen && (check == null || choosing);
 
   function handleContinueSetup() {
@@ -88,10 +94,7 @@ export function LevelCheckView({ startNew }: { startNew: boolean }) {
         title={tr("Bài đo trình độ", "Level test")}
         actions={
           awaitingGrades && (
-            <Button
-              variant="subtle"
-              onClick={() => void refetch().catch(() => {})}
-            >
+            <Button variant="subtle" onClick={() => void refetch()}>
               {tr("Cập nhật kết quả", "Refresh results")}
             </Button>
           )

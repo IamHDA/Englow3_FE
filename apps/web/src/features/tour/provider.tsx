@@ -1,16 +1,14 @@
 "use client";
 
+import { userMutations, userQueries, type Role } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { useAccountProfile } from "@/features/account";
 import { useAuth } from "@/features/auth";
 import { useOnboarding } from "@/features/onboarding";
-import { OnboardingStep, Role } from "@/lib/graphql/generated";
-import {
-  useCompleteMyTourMutation,
-  useMyTourStatusQuery,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import dynamic from "next/dynamic";
 const TourSpotlight = dynamic(() =>
   import("./TourSpotlight").then((m) => m.TourSpotlight),
@@ -36,11 +34,11 @@ function stepsFor(
   role: Role,
 ): readonly import("./constants/tourSteps").TourStep[] {
   switch (role) {
-    case Role.ADMIN:
+    case "ADMIN":
       return ADMIN_TOUR;
-    case Role.STAFF:
+    case "STAFF":
       return STAFF_TOUR;
-    case Role.LEARNER:
+    case "LEARNER":
       return LEARNER_TOUR;
   }
 }
@@ -53,7 +51,7 @@ export function UserTourProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const role = profile?.role;
   const identity = profile ? `${profile.id}:${role}` : null;
-  const isBackOffice = role === Role.ADMIN || role === Role.STAFF;
+  const isBackOffice = role === "ADMIN" || role === "STAFF";
   const home = isBackOffice ? "/admin" : "/";
   const eligible = Boolean(
     session &&
@@ -64,18 +62,22 @@ export function UserTourProvider({ children }: { children: ReactNode }) {
     !requiresOnboarding &&
     (isBackOffice
       ? pathname.startsWith("/admin")
-      : role === Role.LEARNER &&
-        profile.onboardingStep === OnboardingStep.COMPLETED),
+      : role === "LEARNER" && profile.onboardingStep === "COMPLETED"),
   );
+  // Asked afresh each time the guide could open, never from an earlier answer:
+  // it was a network-only read, and `gcTime: 0` keeps it one.
   const {
     data,
-    loading,
+    isFetching: loading,
     error: statusError,
-  } = useMyTourStatusQuery({
-    skip: !eligible,
-    fetchPolicy: "network-only",
+  } = useQuery({
+    ...userQueries.tourStatus(api),
+    enabled: eligible,
+    gcTime: 0,
   });
-  const [completeTour] = useCompleteMyTourMutation();
+  const { mutateAsync: completeTour } = useMutation(
+    userMutations.completeTour(api),
+  );
   const [dismissedIdentity, setDismissedIdentity] = useState<string | null>(
     null,
   );
@@ -90,7 +92,7 @@ export function UserTourProvider({ children }: { children: ReactNode }) {
     (step) => !(placementTaken && step.target === "learner-placement"),
   );
   const index = Math.min(stepIndex, Math.max(0, steps.length - 1));
-  const completed = data?.myTourStatus.completed === true;
+  const completed = data?.completed === true;
   const opened =
     eligible &&
     pathname === home &&
@@ -106,8 +108,7 @@ export function UserTourProvider({ children }: { children: ReactNode }) {
     if (!identity) return;
     if (!completed) {
       const result = await completeTour();
-      if (!result.data?.completeMyTour.completed)
-        throw new Error("Tour completion was not saved");
+      if (!result.completed) throw new Error("Tour completion was not saved");
     }
     setDismissedIdentity(identity);
     setReplayIdentity(null);

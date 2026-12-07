@@ -1,4 +1,3 @@
-import { Gender } from "@/lib/graphql/generated";
 import type { AppTranslations } from "@/shared/constants/translations";
 
 export const AuthMode = {
@@ -63,8 +62,8 @@ export const BIRTH_YEAR_OPTIONS: string[] = Array.from(
 
 export function getGenderOptions(t: AppTranslations) {
   return [
-    { value: Gender.OTHER, label: t.account.otherGender },
-    { value: Gender.MALE, label: t.account.male },
-    { value: Gender.FEMALE, label: t.account.female },
+    { value: "OTHER", label: t.account.otherGender },
+    { value: "MALE", label: t.account.male },
+    { value: "FEMALE", label: t.account.female },
   ];
 }

@@ -12,16 +12,13 @@ import {
   Text,
   UnstyledButton,
 } from "@mantine/core";
+import { userMutations, userQueries } from "@englow3/api";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { useState } from "react";
 
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useAvatarPresetsQuery,
-  useChooseAvatarMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { useAccountProfile } from "../../../hooks/useAccountProfile";
@@ -50,8 +47,13 @@ export function AvatarPicker({
   const { isVi } = useLanguage();
   const t = (vi: string, en: string) => (isVi ? vi : en);
   const { refresh } = useAccountProfile();
-  const presets = useAvatarPresetsQuery({ skip: !opened });
-  const [choose, choosing] = useChooseAvatarMutation();
+  const presets = useQuery({
+    ...userQueries.avatarPresets(api),
+    enabled: opened,
+  });
+  const { mutateAsync: choose, isPending: choosing } = useMutation(
+    userMutations.chooseAvatar(api),
+  );
   const [picked, setPicked] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -61,7 +63,7 @@ export function AvatarPicker({
     if (!picked) return;
     setFailed(false);
     try {
-      await choose({ variables: { preset: picked } });
+      await choose({ preset: picked });
       // The header and every other avatar read the profile; reload it once.
       await refresh().catch(() => undefined);
       notifications.show({
@@ -95,7 +97,7 @@ export function AvatarPicker({
               "Could not load the pictures. Try again later.",
             )}
           </Alert>
-        ) : presets.loading && !presets.data ? (
+        ) : presets.isLoading ? (
           <Group justify="center" py="lg">
             <Loader size="sm" />
           </Group>
@@ -106,7 +108,7 @@ export function AvatarPicker({
             role="radiogroup"
             aria-label={t("Ảnh đại diện", "Profile pictures")}
           >
-            {presets.data?.avatarPresets.map((preset) => {
+            {presets.data?.map((preset) => {
               const active = preset.id === selected;
               return (
                 <UnstyledButton
@@ -150,7 +152,7 @@ export function AvatarPicker({
           <Button
             color="orange"
             disabled={!picked || picked === presetIdOf(currentUrl)}
-            loading={choosing.loading}
+            loading={choosing}
             onClick={() => void save()}
           >
             {t("Lưu ảnh", "Save picture")}

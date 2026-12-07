@@ -1,19 +1,15 @@
 "use client";
 import { Alert, Button, Group, Stack, Text, Textarea } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useRef, useState } from "react";
-import { ContentKind, Role } from "@/lib/graphql/generated";
 import {
-  useApproveContentMutation,
-  useApproveExamMutation,
-  useArchiveContentMutation,
-  useArchiveExamMutation,
-  useCurrentUserQuery,
-  useRejectContentMutation,
-  useRejectExamMutation,
-  useSubmitContentForReviewMutation,
-  useSubmitExamForReviewMutation,
-} from "@/lib/graphql/generated/hooks";
+  contentMutations,
+  examMutations,
+  type ContentKind,
+} from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { useAccountProfile } from "@/features/account";
+import { api } from "@/lib/api/client";
 import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
@@ -36,16 +32,26 @@ export function AuthoringReviewActions({
   const { isVi } = useLanguage();
   const { confirm, confirmModal } = useConfirm();
   const t = (vi: string, en: string) => (isVi ? vi : en);
-  const me = useCurrentUserQuery();
-  const admin = me.data?.me.role === Role.ADMIN;
-  const [submitContent] = useSubmitContentForReviewMutation();
-  const [approveContent] = useApproveContentMutation();
-  const [rejectContent] = useRejectContentMutation();
-  const [archiveContent] = useArchiveContentMutation();
-  const [submitExam] = useSubmitExamForReviewMutation();
-  const [approveExam] = useApproveExamMutation();
-  const [rejectExam] = useRejectExamMutation();
-  const [archiveExam] = useArchiveExamMutation();
+  const { profile } = useAccountProfile();
+  const admin = profile?.role === "ADMIN";
+  const { mutateAsync: submitContent } = useMutation(
+    contentMutations.submitForReview(api),
+  );
+  const { mutateAsync: approveContent } = useMutation(
+    contentMutations.approve(api),
+  );
+  const { mutateAsync: rejectContent } = useMutation(
+    contentMutations.reject(api),
+  );
+  const { mutateAsync: archiveContent } = useMutation(
+    contentMutations.archive(api),
+  );
+  const { mutateAsync: submitExam } = useMutation(
+    examMutations.submitForReview(api),
+  );
+  const { mutateAsync: approveExam } = useMutation(examMutations.approve(api));
+  const { mutateAsync: rejectExam } = useMutation(examMutations.reject(api));
+  const { mutateAsync: archiveExam } = useMutation(examMutations.archive(api));
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   // The backend's own refusal code when it sent one (e.g. a Writing/Speaking
@@ -71,27 +77,18 @@ export function AuthoringReviewActions({
     setBusy(true);
     setError(null);
     try {
-      const result =
-        kind === "EXAM"
-          ? await (
-              action === "submit"
-                ? submitExam
-                : action === "approve"
-                  ? approveExam
-                  : action === "reject"
-                    ? rejectExam
-                    : archiveExam
-            )({ variables: { id, note } })
-          : await (
-              action === "submit"
-                ? submitContent
-                : action === "approve"
-                  ? approveContent
-                  : action === "reject"
-                    ? rejectContent
-                    : archiveContent
-            )({ variables: { id, kind: kind as ContentKind, note } });
-      if (!result.data) throw new Error("Missing result");
+      if (kind === "EXAM") {
+        if (action === "submit") await submitExam({ id });
+        else if (action === "approve") await approveExam({ id });
+        else if (action === "reject") await rejectExam({ id, note });
+        else await archiveExam({ id });
+      } else {
+        const target = { id, kind: kind as ContentKind };
+        if (action === "submit") await submitContent(target);
+        else if (action === "approve") await approveContent(target);
+        else if (action === "reject") await rejectContent({ ...target, note });
+        else await archiveContent(target);
+      }
       notifications.show({
         color: "teal",
         message: t(

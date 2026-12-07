@@ -1,4 +1,4 @@
-import type { ExamDraftQuery } from "@/lib/graphql/generated/documents";
+import type { ExamDraft } from "@englow3/api";
 import { EXAM_LOCAL_STORAGE_PREFIX } from "./constants/examSitting";
 import {
   fromDraftAnswers,
@@ -83,7 +83,7 @@ export type RestoredSitting = {
  */
 export function restoreSitting(
   questions: readonly AnswerSlot[],
-  draft: Pick<ExamDraftQuery["examDraft"], "answers" | "savedAt">,
+  draft: Pick<ExamDraft, "answers" | "savedAt">,
   local: StoredProgress | null,
 ): RestoredSitting {
   const serverAnswers = fromDraftAnswers(draft.answers);

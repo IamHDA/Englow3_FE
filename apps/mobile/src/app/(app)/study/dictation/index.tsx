@@ -1,12 +1,11 @@
+import { dictationQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { formatDate, formatDuration } from "@/features/shared/labels";
-import {
-  useDictationLessonsQuery,
-  useDictationStatsQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -36,15 +35,15 @@ export default function DictationLibraryScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const lessons = useDictationLessonsQuery({
-    variables: { title: title || null, page, size: 15 },
-  });
-  const stats = useDictationStatsQuery({ variables: { periodDays: 7 } });
-  const summary = stats.data?.dictationStats;
+  const lessons = useQuery(
+    dictationQueries.lessons(api, { title: title || null, page, size: 15 }),
+  );
+  const stats = useQuery(dictationQueries.stats(api, { periodDays: 7 }));
+  const summary = stats.data;
 
   return (
     <Screen
-      refreshing={lessons.loading && Boolean(lessons.data)}
+      refreshing={lessons.isFetching && Boolean(lessons.data)}
       onRefresh={() => {
         void lessons.refetch();
         void stats.refetch();
@@ -83,9 +82,9 @@ export default function DictationLibraryScreen() {
       />
 
       <QueryView
-        loading={lessons.loading}
+        loading={lessons.isFetching}
         error={lessons.error}
-        data={lessons.data?.dictationLessons}
+        data={lessons.data}
         onRetry={() => void lessons.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={

@@ -1,8 +1,8 @@
 "use client";
 
+import { TutorMessageStatus } from "@englow3/api";
 import { Alert, Button, Card, Modal, Stack, Text } from "@mantine/core";
 
-import { TutorMessageStatus } from "@/lib/graphql/generated/schemaTypes";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import type { TutorReplyHistory } from "../../../types";

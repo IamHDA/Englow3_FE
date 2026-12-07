@@ -1,3 +1,10 @@
+import {
+  ExamAttemptStatus,
+  examMutations,
+  examQueries,
+  type ExamAttempt,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
@@ -18,14 +25,7 @@ import {
 } from "@/features/exam/useExamSession";
 import { formatDuration } from "@/features/shared/labels";
 import { useCountdown } from "@/features/shared/useCountdown";
-import {
-  ExamAttemptStatus,
-  useAttemptPaperQuery,
-  useExamAttemptResultQuery,
-  useExamDraftQuery,
-  useSubmitExamAttemptMutation,
-  type ExamAttemptResultQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -51,18 +51,24 @@ const SECTION_LABELS: Record<string, string> = {
 
 export default function ExamSittingScreen() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
-  const attempt = useExamAttemptResultQuery({
-    variables: { id: attemptId },
-    fetchPolicy: "network-only",
+  // The attempt and its draft are read from the server every time the screen
+  // opens, never taken from an earlier read - a draft that is one save behind
+  // would be sent back with a version the server has moved past. `gcTime: 0`
+  // lets a read go when the screen does, and while one is being read there is
+  // no data, only `isFetching`.
+  const attemptQuery = useQuery({
+    ...examQueries.result(api, attemptId),
+    gcTime: 0,
   });
-  const paperQuery = useAttemptPaperQuery({ variables: { attemptId } });
-  const draft = useExamDraftQuery({
-    variables: { attemptId },
-    fetchPolicy: "network-only",
+  const paperQuery = useQuery(examQueries.paper(api, attemptId));
+  const draftQuery = useQuery({
+    ...examQueries.draft(api, attemptId),
+    gcTime: 0,
   });
 
-  const paper = paperQuery.data?.attemptPaper;
-  const info = attempt.data?.examAttempt;
+  const paper = paperQuery.data;
+  const info = attemptQuery.isFetching ? undefined : attemptQuery.data;
+  const draft = draftQuery.isFetching ? undefined : draftQuery.data;
   const finished =
     info != null &&
     !info.deadlineAt &&
@@ -84,7 +90,7 @@ export default function ExamSittingScreen() {
       });
   }, [finished, attemptId]);
 
-  const ready = paper && info && !info.deadlineAt && draft.data && !finished;
+  const ready = paper && info && !info.deadlineAt && draft && !finished;
 
   return ready ? (
     <Sitting
@@ -92,24 +98,24 @@ export default function ExamSittingScreen() {
       attemptId={attemptId}
       paper={paper}
       info={info}
-      initialAnswers={
-        draft.data?.examDraft
-          ? fromDraft(draft.data.examDraft.answers, paper)
-          : {}
-      }
-      draftVersion={draft.data?.examDraft?.version ?? 0}
+      initialAnswers={fromDraft(draft.answers, paper)}
+      draftVersion={draft.version}
     />
   ) : (
     <Screen>
       <Stack.Screen options={{ title: "Làm bài" }} />
       <QueryView
-        loading={paperQuery.loading || draft.loading || attempt.loading}
-        error={paperQuery.error ?? draft.error ?? attempt.error}
+        loading={
+          paperQuery.isFetching ||
+          draftQuery.isFetching ||
+          attemptQuery.isFetching
+        }
+        error={paperQuery.error ?? draftQuery.error ?? attemptQuery.error}
         data={undefined}
         onRetry={() => {
           void paperQuery.refetch();
-          void draft.refetch();
-          void attempt.refetch();
+          void draftQuery.refetch();
+          void attemptQuery.refetch();
         }}
       >
         {() => null}
@@ -128,11 +134,11 @@ function Sitting({
 }: {
   attemptId: string;
   paper: Paper;
-  info: NonNullable<ExamAttemptResultQuery["examAttempt"]>;
+  info: ExamAttempt;
   initialAnswers: ExamAnswers;
   draftVersion: number;
 }) {
-  const [submit, submitState] = useSubmitExamAttemptMutation();
+  const submit = useMutation(examMutations.submitAttempt(api));
   const [answers, setAnswers] = useState<ExamAnswers>(initialAnswers);
   const [partIndex, setPartIndex] = useState(0);
   const [sendFailed, setSendFailed] = useState(false);
@@ -155,15 +161,14 @@ function Sitting({
         setSendFailed(true);
         return;
       }
-      const { data } = await submit({
-        variables: { attemptId, answers: toSubmitInput(paper, answers) },
+      await submit.mutateAsync({
+        attemptId,
+        answers: toSubmitInput(paper, answers),
       });
-      if (data) {
-        router.replace({
-          pathname: "/exams/result/[attemptId]",
-          params: { attemptId },
-        });
-      } else setSendFailed(true);
+      router.replace({
+        pathname: "/exams/result/[attemptId]",
+        params: { attemptId },
+      });
     } catch {
       setSendFailed(true);
     } finally {
@@ -235,7 +240,7 @@ function Sitting({
             ) : null,
         }}
       />
-      {submitState.loading || preparingSubmit ? (
+      {submit.isPending || preparingSubmit ? (
         <LoadingState label="Đang nộp và chấm bài…" />
       ) : (
         <>

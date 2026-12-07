@@ -1,11 +1,13 @@
+import { examQueries } from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
 
 import { questionNumberLabel } from "@/features/exam/answers";
 import { formatDuration } from "@/features/shared/labels";
-import { useExamAttemptResultQuery } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Badge,
@@ -28,26 +30,23 @@ const SECTION_LABELS: Record<string, string> = {
 
 export default function ExamResultScreen() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
-  const result = useExamAttemptResultQuery({
-    variables: { id: attemptId },
-    fetchPolicy: "cache-and-network",
-  });
+  const result = useQuery(examQueries.result(api, attemptId));
 
   useEffect(() => {
-    if (result.data?.examAttempt.deadlineAt)
+    if (result.data?.deadlineAt)
       router.replace({
         pathname: "/exams/sections/[attemptId]",
         params: { attemptId },
       });
-  }, [result.data?.examAttempt.deadlineAt, attemptId]);
+  }, [result.data?.deadlineAt, attemptId]);
 
   return (
     <Screen>
       <Stack.Screen options={{ title: "Kết quả" }} />
       <QueryView
-        loading={result.loading}
+        loading={result.isFetching}
         error={result.error}
-        data={result.data?.examAttempt}
+        data={result.data}
         onRetry={() => void result.refetch()}
       >
         {(attempt) => {

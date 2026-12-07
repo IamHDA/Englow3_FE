@@ -1,12 +1,19 @@
+import {
+  ApiError,
+  authoringKeys,
+  authoringMutations,
+  authoringQueries,
+  type SaveAuthoring,
+} from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, usePreventRemove } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
-import { AuthoringError, authoringRequest } from "@/lib/authoring";
+import { api } from "@/lib/api/client";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
-import { useRest } from "@/lib/useRest";
 import { randomUUID } from "@/lib/uuid";
 import {
   AppText,
@@ -78,25 +85,36 @@ export function ContentEditor({
   id: string;
 }) {
   const creating = id === "new";
-  const loaded = useRest(`${kind}/${id}`, () =>
-    creating
-      ? Promise.resolve(initialDocument(kind))
-      : authoringRequest<AuthoringDocument>(`${kind}/${id}`).then((doc) =>
-          editableDocument(kind, doc),
-        ),
+  const queryClient = useQueryClient();
+  // Read once and edited here: a refetch would move the document under the
+  // author, so it is neither refreshed behind them nor kept once they leave.
+  const loaded = useQuery({
+    ...authoringQueries.document(api, kind, id),
+    enabled: !creating,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+  const document = useMemo(
+    () =>
+      creating
+        ? initialDocument(kind)
+        : loaded.data
+          ? editableDocument(kind, loaded.data as AuthoringDocument)
+          : undefined,
+    [creating, kind, loaded.data],
   );
 
-  if (loaded.error)
+  if (!document && loaded.isError)
     return (
       <Screen>
         <Stack.Screen options={{ title: KIND_NAMES[kind] }} />
         <ErrorState
           message="Không tải được nội dung."
-          onRetry={loaded.reload}
+          onRetry={() => void loaded.refetch()}
         />
       </Screen>
     );
-  if (!loaded.data)
+  if (!document)
     return (
       <Screen>
         <Stack.Screen options={{ title: KIND_NAMES[kind] }} />
@@ -105,11 +123,16 @@ export function ContentEditor({
     );
   return (
     <Editor
-      key={`${loaded.data.id ?? "new"}:${loaded.data.version}:${loaded.data.status ?? ""}`}
+      key={`${document.id ?? "new"}:${document.version}:${document.status ?? ""}`}
       kind={kind}
-      initial={loaded.data}
-      saved={(doc) => loaded.setData(editableDocument(kind, doc))}
-      reload={loaded.reload}
+      initial={document}
+      saved={(doc) =>
+        queryClient.setQueryData(authoringKeys.document(kind, id), doc)
+      }
+      reload={() => void loaded.refetch()}
+      refresh={async () => {
+        await loaded.refetch({ throwOnError: true });
+      }}
     />
   );
 }
@@ -119,13 +142,18 @@ function Editor({
   initial,
   saved,
   reload,
+  refresh,
 }: {
   kind: AuthoringKind;
   initial: AuthoringDocument;
   saved: (doc: AuthoringDocument) => void;
   reload: () => void;
+  refresh: () => Promise<void>;
 }) {
   const { me } = useAuth();
+  const { mutateAsync: saveDocument } = useMutation(
+    authoringMutations.save(api),
+  );
   const draft = useDeviceDraft<AuthoringDocument>(
     me?.id,
     `content:${kind}:${initial.id ?? "new"}:${initial.version}`,
@@ -213,11 +241,11 @@ function Editor({
     setBusy(true);
     setFailure(null);
     try {
-      const result = await authoringRequest<AuthoringDocument>(
-        `${kind}${initial.id ? `/${initial.id}` : ""}`,
-        initial.id ? "PUT" : "POST",
-        saveBody(kind, doc, randomUUID),
-      );
+      const result = (await saveDocument({
+        kind,
+        id: initial.id,
+        body: saveBody(kind, doc, randomUUID) as unknown as SaveAuthoring,
+      })) as AuthoringDocument;
       draft.markSaved();
       if (!initial.id && result.id) {
         allowLeave();
@@ -230,18 +258,19 @@ function Editor({
       setSavedNotice(true);
       saved(result);
     } catch (cause) {
-      if (cause instanceof AuthoringError) {
-        setErrors(cause.fields);
-        setFailure(
-          ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(cause.code)
-            ? "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ trên máy; tải bản mới trước khi lưu lại."
-            : kind === "EXAM" && EXAM_ADMIN_ERRORS[cause.code]
-              ? EXAM_ADMIN_ERRORS[cause.code]!
-              : cause.code === "UNAUTHENTICATED"
-                ? "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp."
-                : "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
-        );
-      } else setFailure("Chưa lưu được nội dung.");
+      // A failure that is not an answer from the backend is the connection.
+      const code =
+        cause instanceof ApiError ? cause.code : "BACKEND_UNREACHABLE";
+      setErrors(cause instanceof ApiError ? cause.fieldErrors : {});
+      setFailure(
+        ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(code)
+          ? "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ trên máy; tải bản mới trước khi lưu lại."
+          : kind === "EXAM" && EXAM_ADMIN_ERRORS[code]
+            ? EXAM_ADMIN_ERRORS[code]!
+            : cause instanceof ApiError && cause.kind === "UNAUTHENTICATED"
+              ? "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp."
+              : "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+      );
     } finally {
       lock.current = false;
       setBusy(false);
@@ -552,12 +581,7 @@ function Editor({
               id={initial.id}
               status={initial.status}
               dirty={draft.dirty}
-              refresh={async () => {
-                const updated = await authoringRequest<AuthoringDocument>(
-                  `${kind}/${initial.id}`,
-                );
-                saved(updated);
-              }}
+              refresh={refresh}
             />
           ) : (
             <AppText tone="muted">Lưu nháp trước khi gửi duyệt.</AppText>

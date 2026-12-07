@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BlogTagKind } from "@/lib/graphql/generated";
+import { BlogTagKind, type ApiErrorKind } from "@englow3/api";
 
 import {
   MAX_BODY_LENGTH,
@@ -348,7 +348,10 @@ describe.each(["vi", "en"] as const)(
 );
 
 describe("PostEditorForm: what the backend refuses", () => {
-  async function saveRefused(code: string, status = "BAD_USER_INPUT") {
+  async function saveRefused(
+    code: string,
+    status: ApiErrorKind = "BAD_USER_INPUT",
+  ) {
     const onSave = vi.fn().mockRejectedValue(refusal(code, status));
     const s = setup({ onSave });
     await fillValid(s);

@@ -41,24 +41,8 @@ export const REQUEST_COUNT_POLL_MS = 60_000;
 /** Beyond this the header badge says "99+". */
 export const REQUEST_BADGE_MAX = 99;
 
-/**
- * Names of the queries that show who stands where with whom: every one is
- * refreshed after a friendship change. They are the operation names in
- * graphql/*.graphql.
- */
-export const AFFECTED_QUERY_NAMES: ReadonlySet<string> = new Set([
-  "Relationship",
-  "UserWall",
-  "Friends",
-  "IncomingFriendRequests",
-  "OutgoingFriendRequests",
-  "IncomingFriendRequestCount",
-  "SearchLearners",
-]);
-
 /** Backend codes the screens branch on. */
 export const BACKEND_CODES = {
-  userNotFound: "USER_NOT_FOUND",
   friendRequestNotFound: "FRIEND_REQUEST_NOT_FOUND",
 } as const;
 

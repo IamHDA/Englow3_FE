@@ -1,5 +1,6 @@
 "use client";
 
+import type { RelationshipStatus } from "@englow3/api";
 import { Button, Group, Menu } from "@mantine/core";
 import {
   Check,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { RelationshipStatus } from "@/lib/graphql/generated";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { FRIENDS_ROUTES } from "../../../constants/friends";
@@ -58,7 +58,7 @@ export function RelationshipActions({
   });
 
   switch (status) {
-    case RelationshipStatus.SELF:
+    case "SELF":
       return (
         <Group gap="xs">
           <Button
@@ -83,7 +83,7 @@ export function RelationshipActions({
           )}
         </Group>
       );
-    case RelationshipStatus.NONE:
+    case "NONE":
       return (
         <Button
           {...button("send")}
@@ -92,7 +92,7 @@ export function RelationshipActions({
           {labels.add}
         </Button>
       );
-    case RelationshipStatus.REQUEST_SENT:
+    case "REQUEST_SENT":
       return (
         <Button
           {...button("cancel")}
@@ -102,7 +102,7 @@ export function RelationshipActions({
           {labels.cancel}
         </Button>
       );
-    case RelationshipStatus.REQUEST_RECEIVED:
+    case "REQUEST_RECEIVED":
       return (
         <Group gap="xs" wrap="nowrap">
           <Button
@@ -116,7 +116,7 @@ export function RelationshipActions({
           </Button>
         </Group>
       );
-    case RelationshipStatus.FRIENDS:
+    case "FRIENDS":
       return (
         <Menu position="bottom-end" disabled={locked}>
           <Menu.Target>
@@ -145,7 +145,7 @@ export function RelationshipActions({
           </Menu.Dropdown>
         </Menu>
       );
-    case RelationshipStatus.NOT_APPLICABLE:
+    case "NOT_APPLICABLE":
       return null;
     default: {
       const unreachable: never = status;

@@ -1,7 +1,5 @@
-import {
-  DailyQuestKind,
-  DailyTaskKind,
-} from "@/lib/graphql/generated/schemaTypes";
+import { DailyQuestKind, DailyTaskKind } from "@englow3/api";
+
 import {
   paperPartPracticePath,
   paperPath,

@@ -117,8 +117,6 @@ export interface FriendsTranslations {
   };
   wall: {
     backLabel: string;
-    /** Stands in for the name in a confirmation when the profile did not load. */
-    fallbackName: string;
     /** What the not-found page says is missing: "Không tìm thấy người dùng". */
     thing: string;
     notFoundDescription: string;
@@ -126,9 +124,6 @@ export interface FriendsTranslations {
     joined: string;
     friendCountOne: string;
     friendCountOther: string;
-    profileErrorTitle: string;
-    profileErrorDescription: string;
-    retry: string;
   };
   requestBadge: {
     labelOne: string;
@@ -227,7 +222,6 @@ export const friendsVi: FriendsTranslations = {
   },
   wall: {
     backLabel: "Về trang chủ",
-    fallbackName: "người này",
     thing: "người dùng",
     notFoundDescription:
       "Người dùng này không tồn tại, hoặc đường dẫn bị sai. Thử tìm bạn theo tên.",
@@ -235,9 +229,6 @@ export const friendsVi: FriendsTranslations = {
     joined: "Tham gia",
     friendCountOne: "{count} bạn bè",
     friendCountOther: "{count} bạn bè",
-    profileErrorTitle: "Không tải được hồ sơ",
-    profileErrorDescription: "Máy chủ chưa phản hồi. Thử lại sau ít phút.",
-    retry: "Thử lại",
   },
   requestBadge: {
     labelOne: "{count} lời mời kết bạn đang chờ",

@@ -1,97 +1,71 @@
-import {
-  ApolloClient,
-  ApolloLink,
-  InMemoryCache,
-  gql,
-  type ApolloCache,
-} from "@apollo/client";
-import { ApolloProvider } from "@apollo/client/react";
+import { createQueryClient } from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { Observable } from "rxjs";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsOf, seed } from "../testing/cacheFixtures";
 import { useBlogLike } from "./useBlogLike";
 
-const LIKES = gql`
-  fragment Likes on BlogPost {
-    likedByMe
-    likeCount
-  }
-`;
-const CARD_LIKES = gql`
-  fragment CardLikes on BlogPostSummary {
-    likedByMe
-    likeCount
-  }
-`;
+const mocks = vi.hoisted(() => ({ put: vi.fn(), del: vi.fn() }));
 
-type Answer =
-  { state: { liked: boolean; likeCount: number } } | { error: Error };
+vi.mock("@/lib/api/client", () => ({
+  api: { PUT: mocks.put, DELETE: mocks.del },
+}));
 
-/** A backend that answers each call when the test says so, and remembers what it was asked. */
-function backend() {
-  const asked: string[] = [];
-  const waiting: Array<(answer: Answer) => void> = [];
-  const link = new ApolloLink(
-    (operation) =>
-      new Observable((subscriber) => {
-        asked.push(operation.operationName ?? "");
-        waiting.push((answer) => {
-          if ("error" in answer) {
-            subscriber.error(answer.error);
-            return;
-          }
-          const field =
-            operation.operationName === "LikeBlogPost"
-              ? "likeBlogPost"
-              : "unlikeBlogPost";
-          subscriber.next({
-            data: {
-              [field]: { __typename: "BlogLikeState", ...answer.state },
-            },
-          });
-          subscriber.complete();
-        });
-      }),
-  );
-  return { link, asked, answer: (a: Answer) => waiting.shift()?.(a) };
+/** The pair `api.PUT` and `api.DELETE` settle to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+
+/** A call that is answered when the test says so. */
+function pending() {
+  let settle!: (value: unknown) => void;
+  const promise = new Promise((resolve) => {
+    settle = resolve;
+  });
+  return { promise, settle };
+}
+
+let client = createQueryClient();
+
+function wrapper({ children }: { children: ReactNode }) {
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
 function setup(start = { likedByMe: false, likeCount: 5 }) {
-  const server = backend();
-  const client = new ApolloClient({
-    cache: new InMemoryCache(),
-    link: server.link,
-  });
-  for (const [typename, fragment] of [
-    ["BlogPost", LIKES],
-    ["BlogPostSummary", CARD_LIKES],
-  ] as const) {
-    client.cache.writeFragment({
-      id: client.cache.identify({ __typename: typename, id: "p1" }),
-      fragment,
-      data: { __typename: typename, ...start },
-    });
-  }
+  seed(client, { ...start, savedByMe: false });
   const onError = vi.fn();
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <ApolloProvider client={client}>{children}</ApolloProvider>
-  );
   const hook = renderHook(() => useBlogLike({ onError }), { wrapper });
-  const read = (typename: "BlogPost" | "BlogPostSummary") =>
-    client.cache.readFragment({
-      id: client.cache.identify({ __typename: typename, id: "p1" }),
-      fragment: typename === "BlogPost" ? LIKES : CARD_LIKES,
-      // What the screen sees: the optimistic layer on top of what is stored.
-      optimistic: true,
-    });
-  return { ...hook, server, onError, read, cache: client.cache as ApolloCache };
+  return { ...hook, onError };
 }
 
+/** What every copy of the post shows of its likes. */
+function shown() {
+  const { cards, detail } = cardsOf(client);
+  return [...cards, detail].map((copy) => ({
+    likedByMe: copy?.likedByMe,
+    likeCount: copy?.likeCount,
+  }));
+}
+const everywhere = (likedByMe: boolean, likeCount: number) =>
+  Array(5).fill({ likedByMe, likeCount });
+
+beforeEach(() => {
+  client = createQueryClient();
+  vi.clearAllMocks();
+});
+
+afterEach(() => {
+  client.clear();
+});
+
 describe("useBlogLike", () => {
-  it("turns the heart and the count at once on both records of the post, then takes the state the backend answers with", async () => {
-    const { result, server, read } = setup();
+  it("turns the heart and the count at once on every copy of the post, then takes the state the backend answers with", async () => {
+    const call = pending();
+    mocks.put.mockReturnValue(call.promise);
+    const { result } = setup();
 
     let done: Promise<void> = Promise.resolve();
     act(() => {
@@ -102,30 +76,38 @@ describe("useBlogLike", () => {
       });
     });
 
-    await waitFor(() =>
-      expect(read("BlogPost")).toMatchObject({ likedByMe: true, likeCount: 6 }),
-    );
-    expect(read("BlogPostSummary")).toMatchObject({
-      likedByMe: true,
-      likeCount: 6,
+    await waitFor(() => expect(shown()).toEqual(everywhere(true, 6)));
+    expect(mocks.put).toHaveBeenCalledWith("/api/blog/posts/{id}/like", {
+      params: { path: { id: "p1" } },
     });
-    expect(server.asked).toEqual(["LikeBlogPost"]);
 
     // Somebody else liked it meanwhile: the answer is the count that stands.
     await act(async () => {
-      server.answer({ state: { liked: true, likeCount: 7 } });
+      call.settle(answer(200, { liked: true, likeCount: 7 }));
       await done;
     });
 
-    expect(read("BlogPost")).toMatchObject({ likedByMe: true, likeCount: 7 });
-    expect(read("BlogPostSummary")).toMatchObject({
-      likedByMe: true,
-      likeCount: 7,
+    expect(shown()).toEqual(everywhere(true, 7));
+  });
+
+  it("leaves the other posts alone", async () => {
+    mocks.put.mockResolvedValue(answer(200, { liked: true, likeCount: 6 }));
+    const { result } = setup();
+
+    await act(async () => {
+      await result.current.toggle({ id: "p1", likedByMe: false, likeCount: 5 });
+    });
+
+    expect(cardsOf(client, "p2").cards[0]).toMatchObject({
+      likedByMe: false,
+      likeCount: 5,
     });
   });
 
   it("puts everything back as it was, and says so, when the call fails", async () => {
-    const { result, server, read, onError } = setup();
+    const call = pending();
+    mocks.put.mockReturnValue(call.promise);
+    const { result, onError } = setup();
 
     let done: Promise<void> = Promise.resolve();
     act(() => {
@@ -135,48 +117,58 @@ describe("useBlogLike", () => {
         likeCount: 5,
       });
     });
-    await waitFor(() =>
-      expect(read("BlogPost")).toMatchObject({ likeCount: 6 }),
-    );
+    await waitFor(() => expect(shown()).toEqual(everywhere(true, 6)));
 
-    const failure = new Error("Failed to fetch");
     await act(async () => {
-      server.answer({ error: failure });
+      call.settle(answer(503, { code: "UNAVAILABLE" }));
       await done;
     });
 
-    expect(read("BlogPost")).toMatchObject({ likedByMe: false, likeCount: 5 });
-    expect(read("BlogPostSummary")).toMatchObject({
-      likedByMe: false,
-      likeCount: 5,
+    expect(shown()).toEqual(everywhere(false, 5));
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "BACKEND_UNAVAILABLE" }),
+    );
+  });
+
+  it("puts everything back as it was when the request never got there", async () => {
+    mocks.put.mockRejectedValue(new TypeError("Failed to fetch"));
+    const { result, onError } = setup();
+
+    await act(async () => {
+      await result.current.toggle({ id: "p1", likedByMe: false, likeCount: 5 });
     });
+
+    expect(shown()).toEqual(everywhere(false, 5));
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
   it("unlikes with the other call, and never takes the count below zero", async () => {
-    const { result, server, read } = setup({ likedByMe: true, likeCount: 0 });
+    const call = pending();
+    mocks.del.mockReturnValue(call.promise);
+    const { result } = setup({ likedByMe: true, likeCount: 0 });
 
     let done: Promise<void> = Promise.resolve();
     act(() => {
       done = result.current.toggle({ id: "p1", likedByMe: true, likeCount: 0 });
     });
-    await waitFor(() =>
-      expect(read("BlogPost")).toMatchObject({
-        likedByMe: false,
-        likeCount: 0,
-      }),
-    );
-    expect(server.asked).toEqual(["UnlikeBlogPost"]);
+    await waitFor(() => expect(shown()).toEqual(everywhere(false, 0)));
+    expect(mocks.del).toHaveBeenCalledWith("/api/blog/posts/{id}/like", {
+      params: { path: { id: "p1" } },
+    });
+    expect(mocks.put).not.toHaveBeenCalled();
 
     await act(async () => {
-      server.answer({ state: { liked: false, likeCount: 0 } });
+      call.settle(answer(200, { liked: false, likeCount: 0 }));
       await done;
     });
-    expect(read("BlogPost")).toMatchObject({ likedByMe: false, likeCount: 0 });
+    expect(shown()).toEqual(everywhere(false, 0));
   });
 
   it("ignores a second tap while one is on its way, and says which post is pending", async () => {
-    const { result, server } = setup();
+    const call = pending();
+    mocks.put.mockReturnValue(call.promise);
+    const { result } = setup();
 
     let done: Promise<void> = Promise.resolve();
     act(() => {
@@ -191,10 +183,11 @@ describe("useBlogLike", () => {
     await act(async () => {
       await result.current.toggle({ id: "p1", likedByMe: true, likeCount: 6 });
     });
-    expect(server.asked).toEqual(["LikeBlogPost"]);
+    expect(mocks.put).toHaveBeenCalledTimes(1);
+    expect(mocks.del).not.toHaveBeenCalled();
 
     await act(async () => {
-      server.answer({ state: { liked: true, likeCount: 6 } });
+      call.settle(answer(200, { liked: true, likeCount: 6 }));
       await done;
     });
     expect(result.current.pendingId).toBeNull();

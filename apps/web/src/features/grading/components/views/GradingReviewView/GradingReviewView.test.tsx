@@ -6,7 +6,9 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { gradingCriteria, type GradingReview } from "@englow3/contracts";
 import { AuthContext } from "@/features/auth/context";
@@ -15,14 +17,19 @@ import {
   LanguageProvider,
   preloadEnglish,
 } from "@/shared/context/LanguageContext";
-import { RestError } from "@/shared/network/rest";
 import { GradingReviewView } from "./index";
 
-const request = vi.hoisted(() => vi.fn());
-vi.mock("@/shared/network/rest", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shared/network/rest")>()),
-  rest: request,
+const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({
+  api: { GET: mocks.get, POST: mocks.post },
 }));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+const client = createQueryClient();
 const actor = "actor-1";
 function grading(skill: "WRITING" | "SPEAKING" = "WRITING"): GradingReview {
   return {
@@ -60,29 +67,31 @@ async function openReview(item = grading(), admin = true) {
   const onChanged = vi.fn(),
     onClose = vi.fn();
   const result = render(
-    <MantineProvider theme={theme} env="test">
-      <LanguageProvider>
-        <AuthContext.Provider
-          value={{
-            session: {
-              userId: actor,
-              email: null,
-              role: admin ? "ADMIN" : "STAFF",
-            },
-            isSigningOut: false,
-            signOut: async () => {},
-          }}
-        >
-          <GradingReviewView
-            grading={item}
-            actor={actor}
-            admin={admin}
-            onChanged={onChanged}
-            onClose={onClose}
-          />
-        </AuthContext.Provider>
-      </LanguageProvider>
-    </MantineProvider>,
+    <QueryClientProvider client={client}>
+      <MantineProvider theme={theme} env="test">
+        <LanguageProvider>
+          <AuthContext.Provider
+            value={{
+              session: {
+                userId: actor,
+                email: null,
+                role: admin ? "ADMIN" : "STAFF",
+              },
+              isSigningOut: false,
+              signOut: async () => {},
+            }}
+          >
+            <GradingReviewView
+              grading={item}
+              actor={actor}
+              admin={admin}
+              onChanged={onChanged}
+              onClose={onClose}
+            />
+          </AuthContext.Provider>
+        </LanguageProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
   );
   await act(async () => {});
   return { ...result, onChanged, onClose };
@@ -90,9 +99,13 @@ async function openReview(item = grading(), admin = true) {
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem("englow3_lang", "vi");
-  request.mockReset();
+  mocks.get.mockReset();
+  mocks.post.mockReset();
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  client.clear();
+});
 
 describe("grading review form", () => {
   it("keeps an empty score distinct from zero and blocks an incomplete review", async () => {
@@ -109,12 +122,12 @@ describe("grading review form", () => {
     expect(
       await screen.findByText("Điểm từ 0–9, theo bước 0,5."),
     ).toBeVisible();
-    expect(request).not.toHaveBeenCalled();
+    expect(mocks.post).not.toHaveBeenCalled();
   });
   it("saves a real zero with the current revision and prevents duplicate submissions", async () => {
-    let finish!: (value: GradingReview) => void;
-    request.mockReturnValue(
-      new Promise<GradingReview>((resolve) => {
+    let finish!: (value: ReturnType<typeof answer>) => void;
+    mocks.post.mockReturnValue(
+      new Promise<ReturnType<typeof answer>>((resolve) => {
         finish = resolve;
       }),
     );
@@ -131,9 +144,10 @@ describe("grading review form", () => {
     const submit = screen.getByRole("button", { name: "Hoàn tất đánh giá" });
     fireEvent.click(submit);
     fireEvent.click(submit);
-    expect(request).toHaveBeenCalledTimes(1);
-    const [path, options] = request.mock.calls[0];
-    expect(path).toBe("/admin/gradings/grade-1/review");
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledTimes(1));
+    const [path, options] = mocks.post.mock.calls[0]!;
+    expect(path).toBe("/api/admin/gradings/{id}/review");
+    expect(options.params).toEqual({ path: { id: "grade-1" } });
     expect(options.body).toMatchObject({
       revision: 1,
       note: "Reviewed with evidence.",
@@ -141,14 +155,15 @@ describe("grading review form", () => {
     expect(JSON.parse(options.body.report).criteria[0].score).toBe(0);
     expect(screen.getByRole("button", { name: "Đóng" })).toBeDisabled();
     const completed = { ...item, revision: 2, status: "COMPLETED" as const };
-    await act(async () => finish(completed));
+    await act(async () => finish(answer(200, completed)));
     await waitFor(() => expect(onChanged).toHaveBeenCalledWith(completed));
+    expect(mocks.post).toHaveBeenCalledTimes(1);
     expect(
       localStorage.getItem("englow3-form:actor-1:exam-grading:grade-1:1"),
     ).toBeNull();
   });
   it("keeps feedback after a concurrent update and uses the correction endpoint", async () => {
-    request.mockRejectedValue(new RestError("CONCURRENT_UPDATE", 409));
+    mocks.post.mockResolvedValue(answer(409, { code: "CONCURRENT_UPDATE" }));
     const user = userEvent.setup();
     await openReview({
       ...grading(),
@@ -167,9 +182,10 @@ describe("grading review form", () => {
     expect(screen.getByLabelText(/Lý do \/ ghi chú đánh giá/)).toHaveValue(
       "Correction with evidence.",
     );
-    expect(request).toHaveBeenCalledWith(
-      "/admin/gradings/grade-1/correct",
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/api/admin/gradings/{id}/correct",
       expect.objectContaining({
+        params: { path: { id: "grade-1" } },
         body: expect.objectContaining({ revision: 4 }),
       }),
     );
@@ -206,7 +222,9 @@ describe("grading review form", () => {
   });
   it("saves the checked Speaking transcript", async () => {
     const item = grading("SPEAKING");
-    request.mockResolvedValue({ ...item, status: "COMPLETED", revision: 2 });
+    mocks.post.mockResolvedValue(
+      answer(200, { ...item, status: "COMPLETED", revision: 2 }),
+    );
     const user = userEvent.setup();
     await openReview(item);
     await user.clear(screen.getByLabelText("Bản chép lời đã kiểm tra"));
@@ -220,8 +238,8 @@ describe("grading review form", () => {
     );
     await user.click(screen.getByRole("button", { name: "Hoàn tất đánh giá" }));
     await waitFor(() =>
-      expect(request).toHaveBeenCalledWith(
-        "/admin/gradings/grade-1/review",
+      expect(mocks.post).toHaveBeenCalledWith(
+        "/api/admin/gradings/{id}/review",
         expect.objectContaining({
           body: expect.objectContaining({
             transcript: "Checked spoken answer.",
@@ -245,21 +263,26 @@ describe("grading review form", () => {
   });
   it("loads reviewers only on demand and submits assignment concurrency fields", async () => {
     const item = grading();
-    request.mockImplementation(async (path: string) =>
-      path.endsWith("/reviewers")
-        ? [{ id: actor, displayName: "Current teacher" }]
-        : { ...item, revision: 2 },
+    mocks.get.mockResolvedValue(
+      answer(200, [{ id: actor, displayName: "Current teacher" }]),
     );
+    mocks.post.mockResolvedValue(answer(200, { ...item, revision: 2 }));
     const user = userEvent.setup();
     const { onChanged } = await openReview(item);
-    expect(request).not.toHaveBeenCalled();
+    expect(mocks.get).not.toHaveBeenCalled();
+    expect(mocks.post).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Phân công" }));
     await screen.findByRole("combobox", { name: "Giáo viên" });
     await user.click(screen.getByRole("button", { name: "Áp dụng phân công" }));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    expect(request).toHaveBeenCalledWith(
-      "/admin/gradings/grade-1/assign",
+    expect(mocks.get).toHaveBeenCalledWith(
+      "/api/admin/gradings/reviewers",
+      expect.anything(),
+    );
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/api/admin/gradings/{id}/assign",
       expect.objectContaining({
+        params: { path: { id: "grade-1" } },
         body: expect.objectContaining({
           revision: 1,
           expectedAssignee: actor,
@@ -280,13 +303,17 @@ describe("grading review form", () => {
     expect(
       await screen.findByText(/Enter feedback, a reason and all four scores/),
     ).toBeVisible();
-    expect(request).not.toHaveBeenCalled();
+    expect(mocks.post).not.toHaveBeenCalled();
   });
   it("retries a failed reviewer list and retains the form after an assignment conflict", async () => {
-    request
-      .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce([{ id: actor, displayName: "Current teacher" }])
-      .mockRejectedValueOnce(new RestError("GRADING_ASSIGNMENT_CHANGED", 409));
+    mocks.get
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce(
+        answer(200, [{ id: actor, displayName: "Current teacher" }]),
+      );
+    mocks.post.mockResolvedValueOnce(
+      answer(409, { code: "GRADING_ASSIGNMENT_CHANGED" }),
+    );
     const user = userEvent.setup();
     const { onChanged } = await openReview();
     await user.click(screen.getByRole("button", { name: "Phân công" }));

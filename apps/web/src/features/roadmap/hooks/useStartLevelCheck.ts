@@ -1,12 +1,13 @@
 "use client";
 
+import { examMutations, ExamSectionType, roadmapMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 
-import { useStartLevelCheckMutation } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
-import { rest, RestError } from "@/shared/network/rest";
 
 import {
   GENERIC_ROADMAP_ERROR,
@@ -16,12 +17,6 @@ import {
 /** Where the attempt is sat, section by section. */
 const sectionSittingHref = (attemptId: string) =>
   `/exams/sections/${attemptId}`;
-const skipSpeakingPath = (attemptId: string) =>
-  `/exam-attempts/${attemptId}/sections/SPEAKING/skip`;
-
-function codeOf(failure: unknown): string | null {
-  return failure instanceof RestError ? failure.code : backendCodeOf(failure);
-}
 
 /**
  * Starts the learner's level check and takes them to its first section.
@@ -34,7 +29,12 @@ function codeOf(failure: unknown): string | null {
 export function useStartLevelCheck() {
   const router = useRouter();
   const { isVi } = useLanguage();
-  const [startLevelCheck, startState] = useStartLevelCheckMutation();
+  const { mutateAsync: startLevelCheck, isPending: starting } = useMutation(
+    roadmapMutations.startLevelCheck(api),
+  );
+  const { mutateAsync: skipSection } = useMutation(
+    examMutations.skipSection(api),
+  );
   const [skipping, setSkipping] = useState(false);
   const [navigating, startNavigation] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export function useStartLevelCheck() {
     async (includeSpeaking: boolean) => {
       setErrorMessage(null);
       const explain = (failure: unknown) => {
-        const code = codeOf(failure);
+        const code = backendCodeOf(failure);
         const words =
           (code && ROADMAP_ERROR_MESSAGES[code]) || GENERIC_ROADMAP_ERROR;
         setErrorMessage(isVi ? words.vi : words.en);
@@ -52,10 +52,9 @@ export function useStartLevelCheck() {
       let attemptId: string;
       let resumed: boolean;
       try {
-        const { data } = await startLevelCheck();
-        if (!data) return;
-        attemptId = data.startLevelCheck.examAttemptId;
-        resumed = data.startLevelCheck.resumed;
+        const started = await startLevelCheck();
+        attemptId = started.examAttemptId;
+        resumed = started.resumed;
       } catch (failure) {
         explain(failure);
         return;
@@ -64,7 +63,10 @@ export function useStartLevelCheck() {
       if (!includeSpeaking) {
         setSkipping(true);
         try {
-          await rest(skipSpeakingPath(attemptId), { method: "POST" });
+          await skipSection({
+            attemptId,
+            section: ExamSectionType.SPEAKING,
+          });
         } catch (failure) {
           // An attempt that was already open may be past the point where
           // Speaking can be skipped; carry on with it as it stands. A fresh
@@ -79,12 +81,12 @@ export function useStartLevelCheck() {
       }
       startNavigation(() => router.push(sectionSittingHref(attemptId)));
     },
-    [startLevelCheck, router, isVi],
+    [startLevelCheck, skipSection, router, isVi],
   );
 
   return {
     begin,
-    pending: startState.loading || skipping || navigating,
+    pending: starting || skipping || navigating,
     errorMessage,
   };
 }

@@ -3,7 +3,7 @@
 import { Anchor, Badge, Group, Paper, Stack, Text } from "@mantine/core";
 import Link from "next/link";
 
-import { BlogTargetStatus, BlogTargetType } from "@/lib/graphql/generated";
+import { BlogTargetStatus, BlogTargetType } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { BLOG_ROUTES } from "../../../../constants/blog";

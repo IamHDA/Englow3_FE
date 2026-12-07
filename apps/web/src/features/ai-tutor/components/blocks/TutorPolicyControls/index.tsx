@@ -12,17 +12,20 @@ import {
   Text,
   Textarea,
 } from "@mantine/core";
-import {
-  useTutorPolicyQuery,
-  useUpdateTutorPolicyMutation,
-} from "@/lib/graphql/generated/hooks";
+import { tutorMutations, tutorQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 export function TutorPolicyControls() {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const query = useTutorPolicyQuery({ fetchPolicy: "network-only" });
-  const [save, mutation] = useUpdateTutorPolicyMutation();
+  // Always read from the network, never from what an earlier visit left: an
+  // administrator editing a stale version would be refused on saving.
+  const query = useQuery({ ...tutorQueries.policy(api), gcTime: 0 });
+  const { mutateAsync: save, isPending: saving } = useMutation(
+    tutorMutations.updatePolicy(api),
+  );
   const [edit, setEdit] = useState<{
     accepting: boolean;
     allowedModes: string[];
@@ -32,7 +35,7 @@ export function TutorPolicyControls() {
   const [error, setError] = useState(false);
   const [saved, setSaved] = useState(false);
   const guard = useRef(false);
-  const policy = query.data?.tutorPolicy;
+  const policy = query.data;
   const value = edit ?? policy;
   async function submit() {
     if (!edit || guard.current) return;
@@ -40,11 +43,11 @@ export function TutorPolicyControls() {
     setError(false);
     setSaved(false);
     try {
-      await save({ variables: { input: { ...edit, reason: reason.trim() } } });
+      await save({ ...edit, reason: reason.trim() });
       setEdit(null);
       setReason("");
       setSaved(true);
-      await query.refetch();
+      await query.refetch({ throwOnError: true });
     } catch {
       setError(true);
     } finally {
@@ -61,11 +64,11 @@ export function TutorPolicyControls() {
           <Button
             variant="default"
             mih={44}
-            loading={query.loading}
-            disabled={mutation.loading}
+            loading={query.isFetching}
+            disabled={saving}
             onClick={() =>
               void query
-                .refetch()
+                .refetch({ throwOnError: true })
                 .then(() => {
                   setEdit(null);
                   setError(false);
@@ -106,7 +109,7 @@ export function TutorPolicyControls() {
                 "Accept new questions and transcriptions",
               )}
               checked={value.accepting}
-              disabled={mutation.loading}
+              disabled={saving}
               onChange={(e) => {
                 setSaved(false);
                 setEdit({
@@ -145,7 +148,7 @@ export function TutorPolicyControls() {
                     key={mode}
                     value={mode}
                     label={label}
-                    disabled={mutation.loading}
+                    disabled={saving}
                   />
                 ))}
               </Group>
@@ -171,12 +174,12 @@ export function TutorPolicyControls() {
               minRows={2}
               maxLength={500}
               value={reason}
-              disabled={mutation.loading}
+              disabled={saving}
               onChange={(e) => setReason(e.currentTarget.value)}
             />
             <Button
               mih={44}
-              loading={mutation.loading}
+              loading={saving}
               disabled={
                 !edit ||
                 reason.trim().length < 5 ||

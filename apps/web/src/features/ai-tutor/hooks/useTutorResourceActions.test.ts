@@ -1,20 +1,33 @@
+import { createQueryClient } from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createElement, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NEW_RESOURCE, TutorResourceAction } from "../constants/tutorReview";
 import type { TutorResource } from "../types";
 import { useTutorResourceActions } from "./useTutorResourceActions";
 
-const api = vi.hoisted(() => ({
+const http = vi.hoisted(() => ({ POST: vi.fn(), PUT: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({ api: http }));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+const ok = (body: unknown) => answer(200, body);
+
+/** What the backend is asked for, one mock for each call; each settles to what `ok` says. */
+const api = {
   create: vi.fn(),
   update: vi.fn(),
   review: vi.fn(),
-}));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useCreateTutorResourceMutation: () => [api.create],
-  useUpdateTutorResourceMutation: () => [api.update],
-  useReviewTutorResourceMutation: () => [api.review],
-}));
+};
+
+let client = createQueryClient();
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client }, children);
 
 const draft: TutorResource = {
   id: "res-1",
@@ -57,18 +70,31 @@ function setup({ filterMoves = true }: { filterMoves?: boolean } = {}) {
     calls.push(`show:${status}`);
     return filterMoves;
   });
-  const hook = renderHook(() =>
-    useTutorResourceActions({ run, onError, refetch, showStatus }),
+  const hook = renderHook(
+    () => useTutorResourceActions({ run, onError, refetch, showStatus }),
+    { wrapper },
   );
   return { ...hook, run, onError, refetch, showStatus, calls };
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
-  api.create.mockResolvedValue({ data: {} });
-  api.update.mockResolvedValue({ data: {} });
-  api.review.mockResolvedValue({ data: { reviewTutorResource: revision } });
+  client = createQueryClient();
+  for (const call of Object.values(api)) call.mockReset();
+  http.POST.mockReset();
+  http.POST.mockImplementation((path: string, options: unknown) =>
+    path === "/api/admin/tutor/resources"
+      ? api.create(options)
+      : api.review(options),
+  );
+  http.PUT.mockReset();
+  http.PUT.mockImplementation((_path: string, options: unknown) =>
+    api.update(options),
+  );
+  api.create.mockResolvedValue(ok(draft));
+  api.update.mockResolvedValue(ok(draft));
+  api.review.mockResolvedValue(ok(revision));
 });
+afterEach(() => client.clear());
 
 describe("the editor", () => {
   it("opens on a resource, or on a new one, and clears the banner", () => {
@@ -96,6 +122,7 @@ describe("the editor", () => {
     const { result, calls, run } = setup();
     api.create.mockImplementation(async () => {
       calls.push("create");
+      return ok(draft);
     });
     act(() => result.current.edit(NEW_RESOURCE));
 
@@ -106,9 +133,11 @@ describe("the editor", () => {
 
     expect(finished).toBe(true);
     expect(run).toHaveBeenCalledTimes(1);
-    expect(api.create).toHaveBeenCalledWith({
-      variables: { input: { title: " Title ", body: "Body\n", rowVersion: 0 } },
-    });
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { title: " Title ", body: "Body\n", rowVersion: 0 },
+      }),
+    );
     expect(api.update).not.toHaveBeenCalled();
     expect(result.current.editor).toBeNull();
     expect(calls).toEqual(["create", "refetch"]);
@@ -120,12 +149,12 @@ describe("the editor", () => {
     await act(async () => {
       await result.current.save("New title", "New body");
     });
-    expect(api.update).toHaveBeenCalledWith({
-      variables: {
-        id: "res-1",
-        input: { title: "New title", body: "New body", rowVersion: 7 },
-      },
-    });
+    expect(api.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: { path: { id: "res-1" } },
+        body: { title: "New title", body: "New body", rowVersion: 7 },
+      }),
+    );
     expect(api.create).not.toHaveBeenCalled();
     expect(result.current.editor).toBeNull();
   });
@@ -156,13 +185,17 @@ describe("sending a resource to review", () => {
       const { result, calls } = setup();
       api.review.mockImplementation(async () => {
         calls.push("review");
+        return ok(draft);
       });
       await act(async () => {
         await result.current[method]("res-1");
       });
-      expect(api.review).toHaveBeenCalledWith({
-        variables: { id: "res-1", input: { action } },
-      });
+      expect(api.review).toHaveBeenCalledWith(
+        expect.objectContaining({
+          params: { path: { id: "res-1" } },
+          body: { action },
+        }),
+      );
       expect(calls).toEqual(["review", "refetch"]);
     },
   );
@@ -202,6 +235,7 @@ describe("a decision that needs a reason", () => {
     const { result, calls } = setup();
     api.review.mockImplementation(async () => {
       calls.push("review");
+      return ok(draft);
     });
     act(() => result.current.askDecision("res-1", TutorResourceAction.ARCHIVE));
 
@@ -211,12 +245,12 @@ describe("a decision that needs a reason", () => {
     });
 
     expect(finished).toBe(true);
-    expect(api.review).toHaveBeenCalledWith({
-      variables: {
-        id: "res-1",
-        input: { action: "ARCHIVE", note: "  Out of date " },
-      },
-    });
+    expect(api.review).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: { path: { id: "res-1" } },
+        body: { action: "ARCHIVE", note: "  Out of date " },
+      }),
+    );
     expect(result.current.decision).toBeNull();
     expect(calls).toEqual(["review", "refetch"]);
   });
@@ -251,16 +285,19 @@ describe("a new version of a published resource", () => {
     const { result, calls, refetch, onError } = setup({ filterMoves: true });
     api.review.mockImplementation(async () => {
       calls.push("review");
-      return { data: { reviewTutorResource: revision } };
+      return ok(revision);
     });
 
     await act(async () => {
       await result.current.revise("res-1");
     });
 
-    expect(api.review).toHaveBeenCalledWith({
-      variables: { id: "res-1", input: { action: "REVISION" } },
-    });
+    expect(api.review).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: { path: { id: "res-1" } },
+        body: { action: "REVISION" },
+      }),
+    );
     expect(calls).toEqual(["review", "show:DRAFT"]);
     expect(refetch).not.toHaveBeenCalled();
     expect(result.current.editor).toEqual(revision);
@@ -271,7 +308,7 @@ describe("a new version of a published resource", () => {
     const { result, calls, refetch } = setup({ filterMoves: false });
     api.review.mockImplementation(async () => {
       calls.push("review");
-      return { data: { reviewTutorResource: revision } };
+      return ok(revision);
     });
 
     await act(async () => {
@@ -285,7 +322,7 @@ describe("a new version of a published resource", () => {
 
   it("opens no editor when the backend answers with nothing", async () => {
     const { result, showStatus } = setup();
-    api.review.mockResolvedValue({});
+    api.review.mockResolvedValue(ok(undefined));
     await act(async () => {
       await result.current.revise("res-1");
     });

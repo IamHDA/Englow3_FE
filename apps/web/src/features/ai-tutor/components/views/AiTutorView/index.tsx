@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActionIcon,
   Alert,
@@ -17,7 +17,8 @@ import {
   Text,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useApolloClient } from "@apollo/client/react";
+import { tutorKeys, tutorQueries } from "@englow3/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconArchive,
   IconArrowDown,
@@ -29,11 +30,7 @@ import {
 } from "@tabler/icons-react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import {
-  useTutorHistoryQuery,
-  useTutorUsageQuery,
-  useTutorReplyHistoryQuery,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { TutorAnswerHistoryModal } from "../../blocks/TutorAnswerHistoryModal";
 import { TutorBranchModal } from "../../blocks/TutorBranchModal";
@@ -62,15 +59,15 @@ const HISTORY_PAGE_SIZE = 15;
 const SEARCH_DEBOUNCE_MS = 250;
 
 export function AiTutorView() {
-  const apollo = useApolloClient();
+  const client = useQueryClient();
   const { isVi } = useLanguage();
   const { session } = useAuth();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const usage = useTutorUsageQuery({ fetchPolicy: "cache-and-network" });
+  const usage = useQuery(tutorQueries.usage(api));
   const chat = useTutorChat(
     undefined,
     session?.userId,
-    usage.data?.tutorUsage.streaming ?? false,
+    usage.data?.streaming ?? false,
   );
   const {
     conversationId,
@@ -84,7 +81,7 @@ export function AiTutorView() {
     open,
     reset,
   } = chat;
-  const quota = usage.data?.tutorUsage;
+  const quota = usage.data;
   const [newMode, setNewMode] = useState<TutorMode>(TutorMode.GENERAL);
   const [learningPreference, setLearningPreference] = useState<{
     id?: string;
@@ -111,24 +108,26 @@ export function AiTutorView() {
     id: string;
     text: string;
   } | null>(null);
-  const versions = useTutorReplyHistoryQuery({
-    variables: {
-      conversationId: conversationId ?? "",
-      messageId: answerHistory ?? "",
-    },
-    skip: !conversationId || !answerHistory,
-    fetchPolicy: "network-only",
+  // The versions of a reply are always read from the network, and dropped when
+  // the window closes: picking one is only safe against what is there now.
+  const versions = useQuery({
+    ...tutorQueries.replyHistory(
+      api,
+      conversationId ?? "",
+      answerHistory ?? "",
+    ),
+    enabled: !!conversationId && !!answerHistory,
+    gcTime: 0,
   });
-  const history = useTutorHistoryQuery({
-    variables: {
+  const history = useQuery(
+    tutorQueries.history(api, {
       page: historyPage - 1,
       size: HISTORY_PAGE_SIZE,
       search: query,
       archived,
-    },
-    fetchPolicy: "cache-and-network",
-  });
-  const list = history.data?.tutorHistory;
+    }),
+  );
+  const list = history.data;
   const { selectedContext, choose, startNew } = useTutorUrlState({
     userId: session?.userId,
     conversationId,
@@ -139,7 +138,7 @@ export function AiTutorView() {
   const actions = useTutorActions({
     conversationId,
     open,
-    refetchHistory: history.refetch,
+    refetchHistory: () => history.refetch({ throwOnError: true }),
     onError: setActionError,
   });
   const {
@@ -176,9 +175,14 @@ export function AiTutorView() {
 
   const { refetch: refetchHistory } = history;
   const { refetch: refetchUsage } = usage;
+  // Both load by themselves when the screen opens; they are read again each
+  // time the conversation changes, which moves the history and the allowance.
+  const seenUpdate = useRef(updated);
   useEffect(() => {
-    void refetchHistory().catch(() => undefined);
-    void refetchUsage().catch(() => undefined);
+    if (seenUpdate.current === updated) return;
+    seenUpdate.current = updated;
+    void refetchHistory();
+    void refetchUsage();
   }, [updated, refetchHistory, refetchUsage]);
 
   function chooseConversation(id: string) {
@@ -201,8 +205,8 @@ export function AiTutorView() {
     <TutorHistoryPanel
       threads={list?.items}
       totalPages={list?.totalPages ?? 0}
-      loading={history.loading}
-      failed={!!history.error}
+      loading={history.isFetching}
+      failed={history.isError}
       search={search}
       searched={query}
       archived={archived}
@@ -212,7 +216,7 @@ export function AiTutorView() {
       onArchivedChange={setArchived}
       onPageChange={setHistoryPage}
       onChoose={chooseConversation}
-      onRetry={() => void history.refetch().catch(() => undefined)}
+      onRetry={() => void history.refetch()}
     />
   );
 
@@ -261,8 +265,8 @@ export function AiTutorView() {
             <Button
               variant="subtle"
               size="compact-md"
-              loading={usage.loading}
-              onClick={() => void usage.refetch().catch(() => undefined)}
+              loading={usage.isFetching}
+              onClick={() => void usage.refetch()}
             >
               {tr("Kiểm tra hạn mức", "Check allowance")}
             </Button>
@@ -299,8 +303,8 @@ export function AiTutorView() {
             )}
             <Button
               variant="subtle"
-              loading={usage.loading}
-              onClick={() => void usage.refetch().catch(() => undefined)}
+              loading={usage.isFetching}
+              onClick={() => void usage.refetch()}
             >
               {tr("Kiểm tra lại trạng thái", "Check availability")}
             </Button>
@@ -638,10 +642,9 @@ export function AiTutorView() {
               chat.forget();
               setPrivacyEpoch((value) => value + 1);
               newConversation();
-              void apollo
-                .clearStore()
-                .then(() => Promise.all([history.refetch(), usage.refetch()]))
-                .catch(() => undefined);
+              // Everything the tutor read about this learner is dropped, and
+              // what is on screen - the history and the allowance - is read again.
+              void client.resetQueries({ queryKey: tutorKeys.all });
             }}
           />
         )}
@@ -656,17 +659,17 @@ export function AiTutorView() {
         />
         <TutorAnswerHistoryModal
           opened={!!answerHistory}
-          history={versions.data?.tutorReplyHistory}
-          loading={versions.loading}
-          failed={!!versions.error}
+          history={versions.data}
+          loading={versions.isFetching}
+          failed={versions.isError}
           error={actionError}
           busy={actions.busy}
-          onRetry={() => void versions.refetch().catch(() => undefined)}
+          onRetry={() => void versions.refetch()}
           onSelect={(revision) => {
             if (answerHistory && versions.data)
               void actions.selectReply(
                 answerHistory,
-                versions.data.tutorReplyHistory.currentRevision,
+                versions.data.currentRevision,
                 revision,
                 () => setAnswerHistory(null),
               );

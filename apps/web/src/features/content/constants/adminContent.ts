@@ -1,4 +1,4 @@
-import { ContentKind, ContentStatus } from "@/lib/graphql/generated";
+import { ContentKind, ContentStatus } from "@englow3/api";
 
 /**
  * Nhãn, màu và luật hành động của khu quản trị nội dung. Mọi `Record` đều khoá
@@ -93,7 +93,7 @@ export const CONTENT_ACTIONS_BY_STATUS: Record<
 export const ADMIN_CONTENT_PAGE_SIZE = 20;
 
 /**
- * Backend từ chối kèm mã miền ổn định ở `extensions.backendCode`. Bốn loại nội
+ * Backend từ chối kèm mã miền ổn định (`ApiError.code`). Bốn loại nội
  * dung có mã riêng cho cùng một luật, trừ `REVIEW_NOTE_REQUIRED` - cái đó dùng
  * chung vì luật và câu thông báo y hệt nhau.
  */

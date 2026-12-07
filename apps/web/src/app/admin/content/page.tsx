@@ -1,5 +1,5 @@
 import { AdminContentView } from "@/features/content";
-import { ContentKind, ContentStatus } from "@/lib/graphql/generated";
+import { ContentKind, ContentStatus } from "@englow3/api";
 
 export const metadata = {
   title: "Quản lý nội dung học | Englow3",

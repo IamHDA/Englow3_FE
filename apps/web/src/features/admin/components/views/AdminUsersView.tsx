@@ -1,5 +1,13 @@
 "use client";
 import {
+  ApiError,
+  userKeys,
+  userMutations,
+  userQueries,
+  type AdminUser,
+  type Role,
+} from "@englow3/api";
+import {
   Alert,
   Badge,
   Button,
@@ -14,64 +22,51 @@ import {
   TextInput,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import {
-  searchUsers,
-  changeUserRole,
-  UserAdminError,
-  type UserPage,
-  type AdminUser,
-  type UserRole,
-} from "../../api/users";
 
 export function AdminUsersView() {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const [term, setTerm] = useState("");
   const [debounced] = useDebouncedValue(term, 300);
-  const [role, setRole] = useState<string>("");
+  const [role, setRole] = useState<Role | "">("");
   const [page, setPage] = useState(0);
-  const [revision, setRevision] = useState(0);
-  const key = JSON.stringify([debounced, role, page, revision]);
-  const [loaded, setLoaded] = useState<{
-    key: string;
-    data?: UserPage;
-    error?: boolean;
-  }>({ key: "" });
   const [selected, setSelected] = useState<AdminUser | null>(null);
-  const [nextRole, setNextRole] = useState<UserRole>("LEARNER");
-  const [busy, setBusy] = useState(false);
+  const [nextRole, setNextRole] = useState<Role>("LEARNER");
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const abort = new AbortController();
-    void searchUsers(
-      debounced,
-      role,
+  const queryClient = useQueryClient();
+  // Every search, and every reload after a role change or a failure, shows the
+  // skeleton until it answers; nothing is kept for a search left behind.
+  const loaded = useQuery({
+    ...userQueries.adminUsers(api, {
+      term: debounced,
+      role: role || null,
       page,
-      AbortSignal.any([abort.signal, AbortSignal.timeout(15_000)]),
-    )
-      .then((data) => {
-        if (!abort.signal.aborted) setLoaded({ key, data });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setLoaded({ key, error: true });
-      });
-    return () => abort.abort();
-  }, [debounced, role, page, revision, key]);
-  const loading = loaded.key !== key;
+    }),
+    gcTime: 0,
+  });
+  const loading = loaded.isFetching;
+  const { mutateAsync: changeRole, isPending: busy } = useMutation(
+    userMutations.changeRole(api),
+  );
   async function save() {
     if (!selected || busy) return;
-    setBusy(true);
     setError(null);
     try {
-      await changeUserRole(selected, nextRole);
+      await changeRole({
+        id: selected.id,
+        expectedRole: selected.role,
+        role: nextRole,
+      });
       setSelected(null);
-      setRevision((v) => v + 1);
+      await queryClient.invalidateQueries({ queryKey: userKeys.anyAdminUsers });
     } catch (failure) {
-      const code = failure instanceof UserAdminError ? failure.code : "UNKNOWN";
+      const code = failure instanceof ApiError ? failure.code : "UNKNOWN";
       setError(
         code === "SELF_ROLE_CHANGE_NOT_ALLOWED"
           ? tr(
@@ -88,8 +83,6 @@ export function AdminUsersView() {
                 "Could not save. Check your connection or sign in again if your access changed.",
               ),
       );
-    } finally {
-      setBusy(false);
     }
   }
   return (
@@ -118,7 +111,7 @@ export function AdminUsersView() {
             ]}
             value={role}
             onChange={(v) => {
-              setRole(v ?? "");
+              setRole((v ?? "") as Role | "");
               setPage(0);
             }}
           />
@@ -127,7 +120,7 @@ export function AdminUsersView() {
         </Group>
         {loading ? (
           <Skeleton height={240} />
-        ) : loaded.error ? (
+        ) : loaded.isError ? (
           <Alert color="orange" role="alert">
             <Group justify="space-between">
               {tr(
@@ -137,7 +130,7 @@ export function AdminUsersView() {
               <Button
                 size="xs"
                 variant="light"
-                onClick={() => setRevision((v) => v + 1)}
+                onClick={() => void loaded.refetch()}
               >
                 {tr("Thử lại", "Retry")}
               </Button>
@@ -215,7 +208,7 @@ export function AdminUsersView() {
                 label={tr("Vai trò mới", "New role")}
                 data={["LEARNER", "STAFF", "ADMIN"]}
                 value={nextRole}
-                onChange={(v) => setNextRole(v as UserRole)}
+                onChange={(v) => setNextRole(v as Role)}
                 allowDeselect={false}
                 disabled={busy}
               />

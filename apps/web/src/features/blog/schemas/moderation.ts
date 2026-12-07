@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BlogModerationAction } from "@/lib/graphql/generated";
+import { BlogModerationAction } from "@englow3/api";
 
 import { MAX_MODERATION_REASON_LENGTH } from "../constants/blog";
 

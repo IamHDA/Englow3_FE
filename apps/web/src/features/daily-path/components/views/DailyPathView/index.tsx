@@ -1,16 +1,15 @@
 "use client";
 
+import { progressQueries } from "@englow3/api";
 import { Alert, Anchor, Button, Grid, Skeleton, Stack } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import React from "react";
 
 import { DailyPathRoadmap } from "../../blocks/DailyPathRoadmap";
 import { DailyQuestsCard } from "../../blocks/DailyQuestsCard";
 import { DailyStreakBanner } from "../../blocks/DailyStreakBanner";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useDailyPathQuery } from "@/lib/graphql/generated/hooks";
-
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { Page, PageHeader } from "@/shared/components/Page";
 
@@ -21,15 +20,11 @@ export function DailyPathView() {
   // lưu, nên lần nào mở cũng phải lấy lại: vừa ôn xong một buổi mà vẫn thấy
   // "còn 12 thẻ đến hạn" thì còn tệ hơn là chờ thêm một nhịp.
   const {
-    data: pathData,
-    loading: pathLoading,
+    data: path,
+    isFetching: pathLoading,
     error: pathError,
     refetch: refetchPath,
-  } = useDailyPathQuery({
-    fetchPolicy: "cache-and-network",
-  });
-
-  const path = pathData?.dailyPath;
+  } = useQuery(progressQueries.dailyPath(api));
 
   return (
     <Page>

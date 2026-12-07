@@ -1,29 +1,23 @@
+import { createQueryClient, examQueries } from "@englow3/api";
 import { afterEach, expect, it, vi } from "vitest";
-import { searchUsers } from "@/features/admin/api/users";
-import { scoreConversions } from "@/features/exam/api/scoreConversions";
+import { createBrowserApi } from "@/lib/api/client";
 import { refuseCrossSite } from "./csrf";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it.each([
-  ["user search", (signal: AbortSignal) => searchUsers("", "", 0, signal)],
-  ["score conversions", scoreConversions],
-] as const)(
+it.each([["score conversions", examQueries.scoreConversions]] as const)(
   "allows the %s client through the web proxy security check",
-  async (_name, read) => {
-    const fetcher = vi.fn(async (path: string, init: RequestInit) => {
-      const refusal = refuseCrossSite(
-        new Request(new URL(path, "https://englow.test"), init),
-      );
+  async (_name, query) => {
+    const fetcher = vi.fn(async (request: Request) => {
+      const refusal = refuseCrossSite(request);
       if (refusal) return refusal;
-      return Response.json(
-        path.includes("?")
-          ? { items: [], page: 0, totalPages: 0, totalItems: 0 }
-          : [],
-      );
+      return Response.json([]);
     });
     vi.stubGlobal("fetch", fetcher);
-    await expect(read(new AbortController().signal)).resolves.toBeDefined();
+    const api = createBrowserApi("https://englow.test/api/backend");
+    await expect(
+      createQueryClient().fetchQuery(query(api)),
+    ).resolves.toBeDefined();
     expect(fetcher).toHaveBeenCalledOnce();
   },
 );

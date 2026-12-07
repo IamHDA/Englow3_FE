@@ -21,15 +21,12 @@ import { notifications } from "@mantine/notifications";
 import { RefreshCw } from "lucide-react";
 import {
   SupportTicketStatus,
-  type SupportTicketFieldsFragment,
-} from "@/lib/graphql/generated";
-import {
-  useMySupportTicketsQuery,
-  useAdminSupportTicketsQuery,
-  useCreateSupportTicketMutation,
-  useStartSupportImageUploadMutation,
-  useHandleSupportTicketMutation,
-} from "@/lib/graphql/generated/hooks";
+  supportMutations,
+  supportQueries,
+  type SupportTicket,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAuth } from "@/features/auth";
@@ -55,42 +52,33 @@ export function SupportTicketsView({ admin = false }: { admin?: boolean }) {
   const { session } = useAuth();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<SupportTicketStatus | null>(null);
-  const [selected, setSelected] = useState<SupportTicketFieldsFragment | null>(
-    null,
-  );
-  const mine = useMySupportTicketsQuery({
-    variables: { page: page - 1, size: PAGE_SIZE },
-    skip: admin || !session,
-    fetchPolicy: "network-only",
-    notifyOnNetworkStatusChange: true,
+  const [selected, setSelected] = useState<SupportTicket | null>(null);
+  // A list is read again each time it opens: it is what other people have
+  // sent or answered since, so it is never shown as current from before.
+  const mine = useQuery({
+    ...supportQueries.mine(api, { page: page - 1, size: PAGE_SIZE }),
+    enabled: !admin && !!session,
   });
-  const queue = useAdminSupportTicketsQuery({
-    variables: { page: page - 1, size: PAGE_SIZE, status },
-    skip: !admin || !session,
-    fetchPolicy: "network-only",
-    notifyOnNetworkStatusChange: true,
+  const queue = useQuery({
+    ...supportQueries.queue(api, { page: page - 1, size: PAGE_SIZE, status }),
+    enabled: admin && !!session,
   });
-  const [create] = useCreateSupportTicketMutation();
-  const [startUpload] = useStartSupportImageUploadMutation();
-  const [handle] = useHandleSupportTicketMutation();
+  const create = useMutation(supportMutations.create(api));
+  const startUpload = useMutation(supportMutations.startImageUpload(api));
+  const handle = useMutation(supportMutations.handle(api));
   const query = admin ? queue : mine;
-  const tickets = admin
-    ? queue.data?.adminSupportTickets
-    : mine.data?.mySupportTickets;
+  const tickets = query.data;
+  const loading = query.isFetching;
   const refresh = () => {
-    void query.refetch().catch(() => undefined);
+    void query.refetch();
   };
   const send = async (values: TicketFormValues) => {
     let imageId: string | undefined;
     if (values.image) {
-      const upload = await startUpload({
-        variables: {
-          contentType: values.image.type,
-          contentLength: values.image.size,
-        },
+      const target = await startUpload.mutateAsync({
+        contentType: values.image.type,
+        contentLength: values.image.size,
       });
-      const target = upload.data?.startSupportImageUpload;
-      if (!target) throw new Error("No upload authorization");
       const result = await fetch(target.uploadUrl, {
         method: "PUT",
         headers: { "Content-Type": target.contentType },
@@ -100,16 +88,11 @@ export function SupportTicketsView({ admin = false }: { admin?: boolean }) {
       if (!result.ok) throw new Error("Screenshot upload failed");
       imageId = target.imageId;
     }
-    const result = await create({
-      variables: {
-        input: {
-          title: values.title,
-          description: values.description,
-          imageId,
-        },
-      },
+    await create.mutateAsync({
+      title: values.title,
+      description: values.description,
+      imageId,
     });
-    if (!result.data) throw new Error("Ticket was not returned");
     notifications.show({
       color: "teal",
       message: copy.ticketSent,
@@ -118,16 +101,14 @@ export function SupportTicketsView({ admin = false }: { admin?: boolean }) {
     else refresh();
   };
   const save = async (
-    ticket: SupportTicketFieldsFragment,
+    ticket: SupportTicket,
     values: HandleTicketFormValues,
   ) => {
-    const result = await handle({
-      variables: {
-        id: ticket.id,
-        input: { ...values, version: ticket.version },
-      },
+    await handle.mutateAsync({
+      id: ticket.id,
+      ...values,
+      version: ticket.version,
     });
-    if (!result.data) throw new Error("Ticket update was not returned");
     setSelected(null);
     notifications.show({
       color: "teal",
@@ -157,7 +138,7 @@ export function SupportTicketsView({ admin = false }: { admin?: boolean }) {
           variant="subtle"
           leftSection={<RefreshCw size={16} />}
           onClick={refresh}
-          disabled={query.loading || !session}
+          disabled={loading || !session}
         >
           {copy.refresh}
         </Button>
@@ -189,7 +170,7 @@ export function SupportTicketsView({ admin = false }: { admin?: boolean }) {
             : supportError(query.error, isVi)}
         </Alert>
       )}
-      {query.loading ? (
+      {loading ? (
         <TicketListSkeleton />
       ) : (
         tickets && (

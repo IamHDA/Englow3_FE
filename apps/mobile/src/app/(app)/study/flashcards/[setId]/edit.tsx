@@ -1,28 +1,31 @@
+import { flashcardQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { PersonalSetEditor } from "@/features/flashcard/PersonalSetEditor";
-import { useMyFlashcardSetQuery } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { Screen } from "@/ui/components";
 import { QueryView } from "@/ui/QueryView";
 export default function EditPersonalSet() {
   const { setId } = useLocalSearchParams<{ setId: string }>();
-  const query = useMyFlashcardSetQuery({
-    variables: { id: setId },
-    fetchPolicy: "network-only",
+  // Read afresh on each visit, as `network-only` was.
+  const query = useQuery({
+    ...flashcardQueries.mySet(api, setId),
+    gcTime: 0,
   });
   return (
     <Screen>
       <Stack.Screen options={{ title: "Sửa bộ thẻ cá nhân" }} />
       <QueryView
-        loading={query.loading}
+        loading={query.isFetching}
         error={query.error}
-        data={query.data?.myFlashcardSet}
+        data={query.data}
         onRetry={() => void query.refetch()}
       >
         {(set) => (
           <PersonalSetEditor
             key={set.id}
             set={set}
-            refresh={() => query.refetch()}
+            refresh={() => query.refetch({ throwOnError: true })}
           />
         )}
       </QueryView>

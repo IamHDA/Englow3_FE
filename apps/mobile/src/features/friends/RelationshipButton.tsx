@@ -1,13 +1,9 @@
+import { friendshipMutations, type RelationshipStatus } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { Alert } from "react-native";
 
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  RelationshipStatus,
-  useAcceptFriendRequestMutation,
-  useSendFriendRequestMutation,
-  useUnfriendMutation,
-  useWithdrawFriendRequestMutation,
-} from "@/lib/graphql/generated";
 import { Button, Row } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
@@ -34,10 +30,10 @@ export function RelationshipButton({
   onChanged: () => void;
   compact?: boolean;
 }) {
-  const [send, sendState] = useSendFriendRequestMutation();
-  const [accept, acceptState] = useAcceptFriendRequestMutation();
-  const [withdraw, withdrawState] = useWithdrawFriendRequestMutation();
-  const [unfriend, unfriendState] = useUnfriendMutation();
+  const send = useMutation(friendshipMutations.sendRequest(api));
+  const accept = useMutation(friendshipMutations.acceptRequest(api));
+  const withdraw = useMutation(friendshipMutations.withdrawRequest(api));
+  const unfriend = useMutation(friendshipMutations.unfriend(api));
   const size = compact ? "sm" : "md";
 
   const run = (operation: Promise<unknown>) =>
@@ -59,57 +55,53 @@ export function RelationshipButton({
         {
           text: "Huỷ kết bạn",
           style: "destructive",
-          onPress: () => run(unfriend({ variables: { userId } })),
+          onPress: () => run(unfriend.mutateAsync({ userId })),
         },
       ],
     );
   }
 
   switch (status) {
-    case RelationshipStatus.NONE:
+    case "NONE":
       return (
         <Button
           title="Kết bạn"
           icon="person-add-outline"
           size={size}
-          loading={sendState.loading}
-          onPress={() => run(send({ variables: { addresseeId: userId } }))}
+          loading={send.isPending}
+          onPress={() => run(send.mutateAsync({ addresseeId: userId }))}
         />
       );
-    case RelationshipStatus.REQUEST_SENT:
+    case "REQUEST_SENT":
       return (
         <Button
           title="Huỷ lời mời"
           variant="secondary"
           size={size}
-          loading={withdrawState.loading}
-          onPress={() =>
-            requestId && run(withdraw({ variables: { requestId } }))
-          }
+          loading={withdraw.isPending}
+          onPress={() => requestId && run(withdraw.mutateAsync({ requestId }))}
         />
       );
-    case RelationshipStatus.REQUEST_RECEIVED:
+    case "REQUEST_RECEIVED":
       return (
         <Row gap={spacing.sm}>
           <Button
             title="Chấp nhận"
             size={size}
-            loading={acceptState.loading}
-            onPress={() =>
-              requestId && run(accept({ variables: { requestId } }))
-            }
+            loading={accept.isPending}
+            onPress={() => requestId && run(accept.mutateAsync({ requestId }))}
           />
           <Button
             title="Từ chối"
             variant="ghost"
             size={size}
             onPress={() =>
-              requestId && run(withdraw({ variables: { requestId } }))
+              requestId && run(withdraw.mutateAsync({ requestId }))
             }
           />
         </Row>
       );
-    case RelationshipStatus.FRIENDS:
+    case "FRIENDS":
       // A list of friends shows no button: unfriending is done from the wall.
       return compact ? null : (
         <Button
@@ -117,7 +109,7 @@ export function RelationshipButton({
           icon="person-remove-outline"
           variant="secondary"
           size={size}
-          loading={unfriendState.loading}
+          loading={unfriend.isPending}
           onPress={confirmUnfriend}
         />
       );

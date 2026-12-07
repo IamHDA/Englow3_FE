@@ -14,9 +14,17 @@ import { OnboardingChoiceTile } from "../../parts/OnboardingChoiceTile";
 import { OnboardingStepFooter } from "../../parts/OnboardingStepFooter";
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 
-import { LearningSkill, OnboardingStep } from "@/lib/graphql/generated";
+import type { LearningSkill } from "@englow3/api";
 
-const SKILL_CHOICES = Object.values(LearningSkill);
+const SKILL_CHOICES: readonly LearningSkill[] = [
+  "GRAMMAR",
+  "LISTENING",
+  "PRONUNCIATION",
+  "READING",
+  "SPEAKING",
+  "VOCABULARY",
+  "WRITING",
+];
 
 type TargetSkillsStepProps = {
   initialSkills: LearningSkill[];
@@ -50,7 +58,7 @@ export function TargetSkillsStep({
 
   return (
     <OnboardingStepShell
-      step={OnboardingStep.TARGET_SKILLS}
+      step={"TARGET_SKILLS"}
       title={copy.title}
       subtitle={copy.subtitle}
       footer={

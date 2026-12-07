@@ -22,10 +22,7 @@ import {
 import Link from "next/link";
 import React from "react";
 
-import {
-  DailyTaskKind,
-  DailyTaskStatus,
-} from "@/lib/graphql/generated/schemaTypes";
+import { DailyTaskKind, DailyTaskStatus } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import type { AppTranslations } from "@/shared/constants/translations";
 import {

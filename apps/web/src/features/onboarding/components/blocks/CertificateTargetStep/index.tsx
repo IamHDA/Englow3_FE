@@ -14,8 +14,7 @@ import { OnboardingChoiceTile } from "../../parts/OnboardingChoiceTile";
 import { OnboardingStepFooter } from "../../parts/OnboardingStepFooter";
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 
-import { OnboardingStep } from "@/lib/graphql/generated";
-import type { TargetCertificate } from "@/lib/graphql/generated";
+import type { TargetCertificate } from "@englow3/api";
 
 type CertificateTargetStepProps = {
   /** Đã chọn ở lần vào trước - backend giữ lại nên bước này không bắt chọn lại từ đầu. */
@@ -44,7 +43,7 @@ export function CertificateTargetStep({
 
   return (
     <OnboardingStepShell
-      step={OnboardingStep.CERTIFICATE_TARGET}
+      step={"CERTIFICATE_TARGET"}
       title={copy.title}
       subtitle={copy.subtitle}
       footer={

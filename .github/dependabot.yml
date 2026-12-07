@@ -12,8 +12,6 @@ updates:
         patterns: ["next", "eslint-config-next"]
       mantine:
         patterns: ["@mantine/*"]
-      graphql-codegen:
-        patterns: ["@graphql-codegen/*"]
       sentry:
         patterns: ["@sentry/*"]
   - package-ecosystem: github-actions

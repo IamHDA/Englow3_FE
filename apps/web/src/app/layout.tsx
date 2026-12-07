@@ -18,7 +18,7 @@ import { AuthProvider } from "@/features/auth";
 import { getServerSession } from "@/features/auth/server/getServerSession";
 import { OnboardingGate, OnboardingProvider } from "@/features/onboarding";
 import { UserTourProvider } from "@/features/tour";
-import { ApolloWrapper } from "@/lib/apollo/ApolloWrapper";
+import { QueryProvider } from "@/lib/api/QueryProvider";
 import { JitlessZod } from "@/lib/zod/JitlessZod";
 import { NavigationProgress } from "@/shared/components/NavigationProgress";
 import { SlowBackendNotice } from "@/shared/components/SlowBackendNotice";
@@ -115,7 +115,9 @@ export default async function RootLayout({
             <NavigationProgress />
           </Suspense>
           <AuthProvider initialSession={session}>
-            <ApolloWrapper key={session?.userId ?? "guest"} nonce={nonce}>
+            {/* Keyed by the user: the cache is dropped when someone signs in
+                or out, so no one is shown the previous person's data. */}
+            <QueryProvider key={session?.userId ?? "guest"}>
               <ServiceRecovery />
               <AccountProvider initialProfile={initialProfile}>
                 <LanguageProvider>
@@ -139,7 +141,7 @@ export default async function RootLayout({
                   </OnboardingProvider>
                 </LanguageProvider>
               </AccountProvider>
-            </ApolloWrapper>
+            </QueryProvider>
           </AuthProvider>
         </MantineProvider>
       </body>

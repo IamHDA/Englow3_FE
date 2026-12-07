@@ -9,16 +9,16 @@ No database, MinIO or local AI model runs on the VPS.
 | Service    | RAM limit | CPU limit | Host port        |
 | ---------- | --------- | --------- | ---------------- |
 | web        | 768 MiB   | 0.75      | `127.0.0.1:3200` |
-| BFF        | 256 MiB   | 0.5       | none             |
 | backend    | 1,280 MiB | 1.25      | none             |
 | AI service | 512 MiB   | 0.5       | none             |
 
-The combined memory limits are 2.75 GiB. Every container has an init process,
+The combined memory limits are 2.5 GiB. Every container has an init process,
 a PID limit and rotating logs. Caddy on the host continues to own ports 80/443.
 
 The two repositories deploy separate Compose projects over the shared
 `englow3-testing` Docker network. A server-side lock serializes deployments from
-both repos. A frontend push updates web/BFF; a backend push updates backend/AI.
+both repos. A frontend push updates the web container; a backend push updates
+backend/AI.
 Push compatible API changes to both `testing` branches when needed.
 
 ## One-time server configuration
@@ -34,18 +34,22 @@ two repos to the following paths and fill them in privately on the server:
 | Template                            | Server destination                 |
 | ----------------------------------- | ---------------------------------- |
 | FE `deploy/vps/web.env.example`     | `/opt/englow3-testing/web.env`     |
-| FE `deploy/vps/bff.env.example`     | `/opt/englow3-testing/bff.env`     |
 | BE `deploy/vps/backend.env.example` | `/opt/englow3-testing/backend.env` |
 | BE `deploy/vps/ai.env.example`      | `/opt/englow3-testing/ai.env`      |
 
 Make the env files readable only by the deploy user (`chmod 600`). Use one random
-`BFF_PROXY_SECRET` in web/BFF, and a different random `AI_SERVICE_INTERNAL_API_KEY`
-in backend/AI (`openssl rand -hex 32`). Never commit the populated files.
+`AI_SERVICE_INTERNAL_API_KEY` in backend/AI (`openssl rand -hex 32`). Never
+commit the populated files.
 Supabase S3 credentials are server credentials, not the public publishable key.
 Copy the S3 endpoint and project region from the Supabase dashboard. The web
 public URL/key must match the values used to build the web image.
 Compose reads these files with `format: raw` (Compose 2.30+), so write values
 literally without surrounding shell quotes. Dollar signs in passwords stay literal.
+
+The web container reaches Spring and the AI service itself: it serves
+`/api/backend` and probes readiness for `/api/system/status`. `compose.yaml`
+already sets `BACKEND_URL` and `AI_HEALTH_URL` for it, so neither belongs in
+`web.env`; change them in `compose.yaml` if a service moves.
 
 The deploy user needs write access to `/opt/englow3-testing` and access to Docker.
 Docker access is effectively root access; use a dedicated CI SSH key rather than
@@ -112,9 +116,9 @@ Both repos can override the port with variable `VPS_PORT` (default `26266`).
 1. Configure the server env files, hostname, Caddy and Repository secrets/variables above.
 2. Push the backend changes to BE's `testing`. CI must pass; both Linux images
    build on GitHub Actions and are pushed to GHCR with the full commit SHA.
-3. Push the frontend changes to FE's `testing`. CI must pass; web/BFF images
-   build on GitHub Actions. Public web configuration is baked in at this point.
-4. Each workflow uploads its Compose bundle, pulls both images before replacing
+3. Push the frontend changes to FE's `testing`. CI must pass; the web image
+   builds on GitHub Actions. Public web configuration is baked in at this point.
+4. Each workflow uploads its Compose bundle, pulls its images before replacing
    any container, then waits for service health. The shared network and distinct
    project names keep existing Zalo/Facebook containers outside these updates.
 5. Check login, a learning page, upload/download and one AI task
@@ -127,6 +131,25 @@ AI features default to disabled in the templates. To retain the demo's current
 features, configure the provider keys and enable the corresponding backend and
 AI flags before the first deployment. Runtime env changes require container
 recreation. Changing `NEXT_PUBLIC_*` values requires rebuilding the web image.
+
+### Removing the old BFF
+
+The BFF is gone: the web container talks to Spring directly. The first frontend
+deploy after this change recreates web and, because `deploy.sh` runs
+`docker compose up --remove-orphans`, also removes the stale
+`englow3-testing-frontend-bff-1` container of the old release. Only this
+component's own Compose project is touched. Once that deploy is healthy, delete
+the leftovers on the server:
+
+```sh
+rm /opt/englow3-testing/bff.env
+docker image ls | grep -- '-bff' # old BFF images; remove with `docker image rm` if wanted
+```
+
+Keep `bff.env` until then: a failed first deploy rolls back to the previous
+release, whose Compose file still defines the BFF and reads that file. On the
+GitHub side, the Vercel BFF project and its `VERCEL_PROJECT_ID_BFF` secret are no
+longer used and can be deleted.
 
 ## Failed releases and rollback
 

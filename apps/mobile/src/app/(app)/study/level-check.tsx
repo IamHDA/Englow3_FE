@@ -1,17 +1,16 @@
+import { roadmapQueries } from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import type { LevelCheck, LevelCheckState } from "@/features/roadmap/types";
 import { useStartLevelCheck } from "@/features/roadmap/useStartLevelCheck";
 import { CEFR_LABELS } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  LevelCheckStatus,
-  OnboardingStep,
-  useLatestLevelCheckQuery,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -39,43 +38,45 @@ const POLL_MS = 8000;
 export default function LevelCheckScreen() {
   const { start } = useLocalSearchParams<{ start?: string }>();
   const { me, refetchMe } = useAuth();
-  const latest = useLatestLevelCheckQuery({ fetchPolicy: "network-only" });
+  // Always asks the server and never starts from what an earlier visit saw
+  // (what `network-only` was): the status changes while the learner is away
+  // sitting the paper. `gcTime: 0` drops the answer when the screen is left.
+  // Looks again every few seconds while the spoken answer is being graded.
+  const latest = useQuery({
+    ...roadmapQueries.latestLevelCheck(api),
+    gcTime: 0,
+    refetchInterval: (query) =>
+      query.state.data?.status === "AWAITING_GRADES" ? POLL_MS : false,
+  });
   const [choosing, setChoosing] = useState(start === "1");
   const [includeSpeaking, setIncludeSpeaking] = useState(true);
   const starter = useStartLevelCheck();
-  const check = latest.data?.latestLevelCheck ?? null;
-  const { startPolling, stopPolling } = latest;
+  // The spec types `status` as a plain string; see `LevelCheckState`.
+  const check = (latest.data ?? null) as LevelCheck | null;
 
-  const awaitingGrades = check?.status === LevelCheckStatus.AWAITING_GRADES;
-  useEffect(() => {
-    if (awaitingGrades) startPolling(POLL_MS);
-    else stopPolling();
-    return () => stopPolling();
-  }, [awaitingGrades, startPolling, stopPolling]);
+  const awaitingGrades = check?.status === "AWAITING_GRADES";
 
   // A scored check moves the learner's onboarding on.
   useEffect(() => {
-    if (check?.status === LevelCheckStatus.SCORED) void refetchMe();
+    if (check?.status === "SCORED") void refetchMe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [check?.status]);
 
   const isOpen =
     check != null &&
-    (check.status === LevelCheckStatus.IN_PROGRESS ||
-      check.status === LevelCheckStatus.AWAITING_GRADES);
+    (check.status === "IN_PROGRESS" || check.status === "AWAITING_GRADES");
   const showStart = !isOpen && (check == null || choosing);
-  const settingUp =
-    me != null && me.onboardingStep !== OnboardingStep.COMPLETED;
+  const settingUp = me != null && me.onboardingStep !== "COMPLETED";
 
   return (
     <Screen
-      refreshing={latest.loading && Boolean(latest.data)}
+      refreshing={latest.isFetching && latest.data !== undefined}
       onRefresh={() => void latest.refetch()}
     >
       <Stack.Screen options={{ title: "Kiểm tra trình độ" }} />
-      {latest.loading && !latest.data ? (
+      {latest.isLoading ? (
         <LoadingState />
-      ) : latest.error && !latest.data ? (
+      ) : latest.error && latest.data === undefined ? (
         <ErrorState
           message={errorMessage(latest.error)}
           onRetry={() => void latest.refetch()}
@@ -114,11 +115,7 @@ export default function LevelCheckScreen() {
               <AppText variant="label">Kết quả từng phần</AppText>
               <Badge
                 label={statusLabel(check.status)}
-                tone={
-                  check.status === LevelCheckStatus.SCORED
-                    ? "success"
-                    : "neutral"
-                }
+                tone={check.status === "SCORED" ? "success" : "neutral"}
               />
             </Row>
             <AppText>Từ vựng và ngữ pháp: {check.vocabLevel ?? "—"}</AppText>
@@ -134,7 +131,7 @@ export default function LevelCheckScreen() {
             </AppText>
           </Card>
 
-          {check.status === LevelCheckStatus.IN_PROGRESS ? (
+          {check.status === "IN_PROGRESS" ? (
             <>
               <AppText tone="muted" style={{ marginBottom: spacing.sm }}>
                 Bạn đang làm dở bài đo. Làm tiếp và nộp từng phần để có kết quả.
@@ -146,7 +143,7 @@ export default function LevelCheckScreen() {
             </>
           ) : null}
 
-          {check.status === LevelCheckStatus.AWAITING_GRADES ? (
+          {check.status === "AWAITING_GRADES" ? (
             <>
               {check.provisionalLevel ? (
                 <Notice
@@ -166,7 +163,7 @@ export default function LevelCheckScreen() {
             </>
           ) : null}
 
-          {check.status === LevelCheckStatus.SCORED ? (
+          {check.status === "SCORED" ? (
             <Card style={{ alignItems: "center" }}>
               <Ionicons name="ribbon" size={40} color={colors.accent} />
               <AppText variant="title">{check.resultLevel ?? "—"}</AppText>
@@ -192,7 +189,7 @@ export default function LevelCheckScreen() {
             </Card>
           ) : null}
 
-          {check.status === LevelCheckStatus.EXPIRED ? (
+          {check.status === "EXPIRED" ? (
             <>
               <AppText tone="muted" style={{ marginBottom: spacing.sm }}>
                 Lượt làm này đã hết hạn nên không có kết quả. Bạn có thể làm
@@ -217,15 +214,15 @@ function openAttempt(attemptId: string) {
   });
 }
 
-function statusLabel(status: LevelCheckStatus): string {
+function statusLabel(status: LevelCheckState): string {
   switch (status) {
-    case LevelCheckStatus.IN_PROGRESS:
+    case "IN_PROGRESS":
       return "Đang làm";
-    case LevelCheckStatus.AWAITING_GRADES:
+    case "AWAITING_GRADES":
       return "Đang chờ chấm";
-    case LevelCheckStatus.SCORED:
+    case "SCORED":
       return "Đã có kết quả";
-    case LevelCheckStatus.EXPIRED:
+    case "EXPIRED":
       return "Đã hết hạn";
   }
 }

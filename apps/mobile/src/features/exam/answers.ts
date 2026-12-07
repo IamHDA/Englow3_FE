@@ -1,10 +1,10 @@
 import {
   ExamQuestionType,
-  type AttemptPaperQuery,
-  type SubmitAnswerInput,
-} from "@/lib/graphql/generated";
+  type ExamAnswerInput,
+  type ExamPaper,
+} from "@englow3/api";
 
-export type Paper = AttemptPaperQuery["attemptPaper"];
+export type Paper = ExamPaper;
 export type PaperSection = Paper["sections"][number];
 export type PaperPart = PaperSection["parts"][number];
 export type PaperSet = PaperPart["questionSets"][number];
@@ -71,7 +71,7 @@ export function choiceIds(question: PaperQuestion, set: PaperSet): Set<string> {
 export function toSubmitInput(
   paper: Paper,
   answers: ExamAnswers,
-): SubmitAnswerInput[] {
+): ExamAnswerInput[] {
   return flattenPaper(paper).map(({ question, set }) => {
     const answer = answers[question.id];
     if (question.questionType === ExamQuestionType.TEXT_ENTRY) {

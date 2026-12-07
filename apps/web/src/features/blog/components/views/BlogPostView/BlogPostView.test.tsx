@@ -1,7 +1,12 @@
+import {
+  BlogCommentStatus,
+  BlogPostStatus,
+  blogKeys,
+  createQueryClient,
+} from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { BlogCommentStatus, BlogPostStatus } from "@/lib/graphql/generated";
 
 import { createAccountStore } from "../../../testing/accountStore";
 import { renderInApp, resetLanguage } from "../../../testing/providers";
@@ -24,28 +29,9 @@ vi.mock("@/features/account", async () => {
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const idle = vi.hoisted(() => () => [vi.fn(), { loading: false }]);
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useBlogPostQuery: () => ({
-    data: { blogPost: POST },
-    error: undefined,
-    refetch: vi.fn(),
-  }),
-  useBlogCommentsQuery: () => ({
-    data: { blogComments: COMMENTS },
-    previousData: undefined,
-    loading: false,
-    error: undefined,
-    refetch: vi.fn(),
-  }),
-  useDeleteBlogPostMutation: idle,
-  useReportBlogPostMutation: idle,
-  useCreateBlogCommentMutation: idle,
-  useUpdateBlogCommentMutation: idle,
-  useDeleteBlogCommentMutation: idle,
-  useReportBlogCommentMutation: idle,
-  useLikeBlogPostMutation: idle,
-  useUnlikeBlogPostMutation: idle,
+// Everything the screen reads is in the cache, and nothing asks for it again.
+vi.mock("@/lib/api/client", () => ({
+  api: { GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() },
 }));
 
 const WRITER = { userId: "writer-1", displayName: "An", avatarUrl: null };
@@ -96,7 +82,16 @@ const COMMENTS = {
   ],
 };
 
+let client = createQueryClient();
+
 beforeEach(() => {
+  client = createQueryClient();
+  client.setQueryDefaults(blogKeys.all, { staleTime: Infinity });
+  client.setQueryData(blogKeys.postDetail("p1"), POST);
+  client.setQueryData(
+    blogKeys.commentList({ postId: "p1", page: 0, size: 20 }),
+    COMMENTS,
+  );
   refresh.mockClear();
   account.store = createAccountStore({
     profile: null,
@@ -105,10 +100,18 @@ beforeEach(() => {
     refresh,
   });
 });
-afterEach(resetLanguage);
+afterEach(() => {
+  resetLanguage();
+  client.clear();
+});
 
 const draw = (language: "vi" | "en" = "vi") =>
-  renderInApp(<BlogPostView postId="p1" />, language);
+  renderInApp(
+    <QueryClientProvider client={client}>
+      <BlogPostView postId="p1" />
+    </QueryClientProvider>,
+    language,
+  );
 
 const reports = () => screen.queryAllByRole("button", { name: "Báo cáo" });
 const commentItem = (text: string) => screen.getByText(text).closest("li")!;

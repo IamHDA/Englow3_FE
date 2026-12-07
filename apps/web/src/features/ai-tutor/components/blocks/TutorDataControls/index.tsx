@@ -10,8 +10,10 @@ import {
   TextInput,
 } from "@mantine/core";
 import { IconDownload, IconTrash } from "@tabler/icons-react";
+import { readTutorDataPage, tutorMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { CSRF_HEADER, CSRF_VALUE } from "@/lib/security/csrf";
 import { removeRecording } from "@/shared/storage/browserDrafts";
 
 export function TutorDataControls({
@@ -32,6 +34,7 @@ export function TutorDataControls({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const { mutateAsync: purgeData } = useMutation(tutorMutations.purgeData(api));
   const lock = useRef(false);
   const exportAbort = useRef<AbortController | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -65,18 +68,11 @@ export function TutorDataControls({
       ]) {
         data[kind] = [];
         for (let page = 0; page <= 100000; page++) {
-          const response = await fetch(
-            `/api/bff/rest/tutor/data?${new URLSearchParams({ kind, page: String(page) })}`,
-            {
-              headers: { [CSRF_HEADER]: CSRF_VALUE },
-              signal: AbortSignal.any([
-                controller.signal,
-                AbortSignal.timeout(40_000),
-              ]),
-            },
+          const result = await readTutorDataPage(
+            api,
+            { kind, page },
+            AbortSignal.any([controller.signal, AbortSignal.timeout(40_000)]),
           );
-          if (!response.ok) throw new Error("Export failed");
-          const result = await response.json();
           data[kind].push(...result.items);
           setExportCount((value) => value + result.items.length);
           if (!result.hasMore) break;
@@ -122,12 +118,7 @@ export function TutorDataControls({
     setError(false);
     let serverDeleted = false;
     try {
-      const response = await fetch("/api/bff/rest/tutor/data", {
-        method: "DELETE",
-        headers: { [CSRF_HEADER]: CSRF_VALUE },
-        signal: AbortSignal.timeout(40_000),
-      });
-      if (!response.ok) throw new Error("Deletion failed");
+      await purgeData();
       serverDeleted = true;
       for (let i = sessionStorage.length - 1; i >= 0; i--) {
         const key = sessionStorage.key(i);

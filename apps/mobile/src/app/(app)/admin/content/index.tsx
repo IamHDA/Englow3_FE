@@ -1,3 +1,11 @@
+import {
+  ContentKind,
+  ContentStatus,
+  contentMutations,
+  contentQueries,
+  type ContentReview,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -6,19 +14,8 @@ import { CONTENT_ERRORS } from "@/features/content/errors";
 import { ImportPanel } from "@/features/content/ImportPanel";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { formatDateTime } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  ContentKind,
-  ContentStatus,
-  useAdminContentQuery,
-  useApproveContentMutation,
-  useArchiveContentMutation,
-  usePublishContentMutation,
-  useRejectContentMutation,
-  useRestoreContentMutation,
-  useSubmitContentForReviewMutation,
-  type ContentReviewFieldsFragment,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -130,16 +127,21 @@ export default function AdminContentScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const content = useAdminContentQuery({
-    variables: { kind, status, title: title || null, page, size: 20 },
-    fetchPolicy: "cache-and-network",
-  });
-  const [submit] = useSubmitContentForReviewMutation();
-  const [approve] = useApproveContentMutation();
-  const [reject] = useRejectContentMutation();
-  const [publish] = usePublishContentMutation();
-  const [archive] = useArchiveContentMutation();
-  const [restore] = useRestoreContentMutation();
+  const content = useQuery(
+    contentQueries.list(api, {
+      kind,
+      status,
+      title: title || null,
+      page,
+      size: 20,
+    }),
+  );
+  const submit = useMutation(contentMutations.submitForReview(api));
+  const approve = useMutation(contentMutations.approve(api));
+  const reject = useMutation(contentMutations.reject(api));
+  const publish = useMutation(contentMutations.publish(api));
+  const archive = useMutation(contentMutations.archive(api));
+  const restore = useMutation(contentMutations.restore(api));
 
   async function run(id: string, action: () => Promise<unknown>, done: string) {
     if (pending.current) return;
@@ -149,7 +151,8 @@ export default function AdminContentScreen() {
     try {
       await action();
       setNotice({ text: done, tone: "success" });
-      await content.refetch().catch(() => undefined);
+      // A list that cannot be read again leaves the one on screen, as before.
+      await content.refetch();
     } catch (failure) {
       setNotice({
         text: errorMessage(failure, CONTENT_ERRORS),
@@ -161,7 +164,7 @@ export default function AdminContentScreen() {
     }
   }
 
-  async function rejectWithNote(item: ContentReviewFieldsFragment) {
+  async function rejectWithNote(item: ContentReview) {
     const note = await prompt.ask({
       title: "Trả lại nội dung",
       message: "Tác giả sẽ thấy lý do này.",
@@ -171,12 +174,12 @@ export default function AdminContentScreen() {
     if (note)
       await run(
         item.id,
-        () => reject({ variables: { kind, id: item.id, note } }),
+        () => reject.mutateAsync({ kind, id: item.id, note }),
         "Đã trả lại.",
       );
   }
 
-  function confirmArchive(item: ContentReviewFieldsFragment) {
+  function confirmArchive(item: ContentReview) {
     Alert.alert(
       "Lưu trữ nội dung?",
       "Nội dung sẽ ẩn khỏi thư viện; lịch sử học được giữ.",
@@ -188,7 +191,7 @@ export default function AdminContentScreen() {
           onPress: () =>
             void run(
               item.id,
-              () => archive({ variables: { kind, id: item.id } }),
+              () => archive.mutateAsync({ kind, id: item.id }),
               "Đã lưu trữ.",
             ),
         },
@@ -196,12 +199,12 @@ export default function AdminContentScreen() {
     );
   }
 
-  const items = content.data?.adminContent.items ?? [];
+  const items = content.data?.items ?? [];
   const draftSets = items.filter((item) => item.status === ContentStatus.DRAFT);
 
   return (
     <Screen
-      refreshing={content.loading && Boolean(content.data)}
+      refreshing={content.isFetching && Boolean(content.data)}
       onRefresh={() => void content.refetch()}
     >
       {prompt.element}
@@ -286,9 +289,9 @@ export default function AdminContentScreen() {
 
       <Notice message={notice?.text} tone={notice?.tone} />
       <QueryView
-        loading={content.loading}
+        loading={content.isFetching}
         error={content.error}
-        data={content.data?.adminContent}
+        data={content.data}
         onRetry={() => void content.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={
@@ -343,7 +346,7 @@ export default function AdminContentScreen() {
                         onPress={() =>
                           void run(
                             item.id,
-                            () => submit({ variables: { kind, id: item.id } }),
+                            () => submit.mutateAsync({ kind, id: item.id }),
                             "Đã gửi duyệt.",
                           )
                         }
@@ -357,7 +360,7 @@ export default function AdminContentScreen() {
                         onPress={() =>
                           void run(
                             item.id,
-                            () => approve({ variables: { kind, id: item.id } }),
+                            () => approve.mutateAsync({ kind, id: item.id }),
                             "Đã duyệt và xuất bản.",
                           )
                         }
@@ -380,7 +383,7 @@ export default function AdminContentScreen() {
                         onPress={() =>
                           void run(
                             item.id,
-                            () => publish({ variables: { kind, id: item.id } }),
+                            () => publish.mutateAsync({ kind, id: item.id }),
                             "Đã xuất bản.",
                           )
                         }
@@ -395,7 +398,7 @@ export default function AdminContentScreen() {
                         onPress={() =>
                           void run(
                             item.id,
-                            () => restore({ variables: { kind, id: item.id } }),
+                            () => restore.mutateAsync({ kind, id: item.id }),
                             "Đã khôi phục.",
                           )
                         }

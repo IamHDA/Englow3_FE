@@ -1,3 +1,5 @@
+import { friendshipQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -5,13 +7,7 @@ import { View } from "react-native";
 import { RelationshipButton } from "@/features/friends/RelationshipButton";
 import { Avatar } from "@/features/shared/Avatar";
 import { formatDate } from "@/features/shared/labels";
-import {
-  RelationshipStatus,
-  useFriendsQuery,
-  useIncomingFriendRequestsQuery,
-  useOutgoingFriendRequestsQuery,
-  useSearchLearnersQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Card,
@@ -103,15 +99,12 @@ export default function FriendsScreen() {
 
 function FriendList() {
   const [page, setPage] = useState(0);
-  const query = useFriendsQuery({
-    variables: { page, size: 20 },
-    fetchPolicy: "cache-and-network",
-  });
+  const query = useQuery(friendshipQueries.friends(api, { page, size: 20 }));
   return (
     <QueryView
-      loading={query.loading}
+      loading={query.isFetching}
       error={query.error}
-      data={query.data?.friends}
+      data={query.data}
       onRetry={() => void query.refetch()}
       isEmpty={(data) => data.items.length === 0}
       empty={
@@ -134,7 +127,7 @@ function FriendList() {
               action={
                 <RelationshipButton
                   userId={friend.userId}
-                  status={RelationshipStatus.FRIENDS}
+                  status="FRIENDS"
                   onChanged={() => void query.refetch()}
                   compact
                 />
@@ -154,23 +147,19 @@ function FriendList() {
 
 function Requests({ incoming }: { incoming: boolean }) {
   const [page, setPage] = useState(0);
-  const incomingQuery = useIncomingFriendRequestsQuery({
-    variables: { page, size: 20 },
-    skip: !incoming,
-    fetchPolicy: "cache-and-network",
+  const incomingQuery = useQuery({
+    ...friendshipQueries.incomingRequests(api, { page, size: 20 }),
+    enabled: incoming,
   });
-  const outgoingQuery = useOutgoingFriendRequestsQuery({
-    variables: { page, size: 20 },
-    skip: incoming,
-    fetchPolicy: "cache-and-network",
+  const outgoingQuery = useQuery({
+    ...friendshipQueries.outgoingRequests(api, { page, size: 20 }),
+    enabled: !incoming,
   });
   const query = incoming ? incomingQuery : outgoingQuery;
-  const data = incoming
-    ? incomingQuery.data?.incomingFriendRequests
-    : outgoingQuery.data?.outgoingFriendRequests;
+  const data = query.data;
   return (
     <QueryView
-      loading={query.loading}
+      loading={query.isFetching}
       error={query.error}
       data={data}
       onRetry={() => void query.refetch()}
@@ -194,11 +183,7 @@ function Requests({ incoming }: { incoming: boolean }) {
               action={
                 <RelationshipButton
                   userId={request.userId}
-                  status={
-                    incoming
-                      ? RelationshipStatus.REQUEST_RECEIVED
-                      : RelationshipStatus.REQUEST_SENT
-                  }
+                  status={incoming ? "REQUEST_RECEIVED" : "REQUEST_SENT"}
                   requestId={request.requestId}
                   onChanged={() => void query.refetch()}
                   compact
@@ -228,9 +213,11 @@ function Search() {
     }, 400);
     return () => clearTimeout(timer);
   }, [input]);
-  const query = useSearchLearnersQuery({
-    variables: { q, page, size: 20 },
-    skip: q.length < 2,
+  // Asked once for each term and page, and kept, as a cache-first query was.
+  const query = useQuery({
+    ...friendshipQueries.searchLearners(api, { q, page, size: 20 }),
+    enabled: q.length >= 2,
+    staleTime: Infinity,
   });
   return (
     <>
@@ -243,9 +230,9 @@ function Search() {
       />
       {q.length < 2 ? null : (
         <QueryView
-          loading={query.loading}
+          loading={query.isFetching}
           error={query.error}
-          data={query.data?.searchLearners}
+          data={query.data}
           onRetry={() => void query.refetch()}
           isEmpty={(data) => data.items.length === 0}
           empty={<EmptyState icon="search-outline" title="Không tìm thấy ai" />}

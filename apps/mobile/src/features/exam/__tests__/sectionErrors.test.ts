@@ -1,11 +1,11 @@
-import { RestError } from "@/lib/rest";
+import { ApiError } from "@englow3/api";
 
 import { sectionErrorMessage } from "../sectionErrors";
 
 describe("sectionErrorMessage", () => {
   it("explains the daily AI marking allowance when opening Writing or Speaking is refused", () => {
     const message = sectionErrorMessage(
-      new RestError("GRADING_DAILY_LIMIT_REACHED", 409),
+      new ApiError({ status: 409, code: "GRADING_DAILY_LIMIT_REACHED" }),
       "open",
     );
     expect(message).toMatch(/hết lượt chấm AI/);
@@ -14,7 +14,10 @@ describe("sectionErrorMessage", () => {
 
   it("still explains a draft changed on another device", () => {
     expect(
-      sectionErrorMessage(new RestError("EXAM_DRAFT_CHANGED", 409), "save"),
+      sectionErrorMessage(
+        new ApiError({ status: 409, code: "EXAM_DRAFT_CHANGED" }),
+        "save",
+      ),
     ).toMatch(/Bản nháp đã đổi/);
   });
 

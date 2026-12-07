@@ -1,13 +1,12 @@
+import { examQueries } from "@englow3/api";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { api } from "@/lib/api/client";
 import { backendCodeOf } from "@/lib/errors";
-import {
-  OnboardingStep,
-  usePlacementExamLazyQuery,
-} from "@/lib/graphql/generated";
 import { AppText, Button, Card, Notice } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
@@ -20,15 +19,13 @@ import { useTour } from "./TourProvider";
 export function StartCard() {
   const { me } = useAuth();
   const { canReplay, replay } = useTour();
-  const [loadPlacement] = usePlacementExamLazyQuery({
-    fetchPolicy: "network-only",
-  });
+  const client = useQueryClient();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
 
   if (me?.role !== "LEARNER") return null;
-  const setupDone = me.onboardingStep === OnboardingStep.COMPLETED;
+  const setupDone = me.onboardingStep === "COMPLETED";
   // Setup is done and the level measured: nothing here is still to do.
   if (me.onboardingState?.placementAttemptId && setupDone) return null;
 
@@ -38,11 +35,13 @@ export function StartCard() {
     setPending(true);
     setError(null);
     try {
-      const { data, error: failure } = await loadPlacement();
-      if (failure) throw failure;
-      const id = data?.placementExam?.id;
-      if (!id) throw new Error("Missing placement paper");
-      router.push({ pathname: "/exams/[id]", params: { id } });
+      // Asked of the server every time, so a placement paper published since
+      // the last try is the one opened.
+      const placement = await client.fetchQuery({
+        ...examQueries.placement(api),
+        staleTime: 0,
+      });
+      router.push({ pathname: "/exams/[id]", params: { id: placement.id } });
     } catch (failure) {
       setError(
         backendCodeOf(failure) === "PLACEMENT_EXAM_NOT_FOUND"

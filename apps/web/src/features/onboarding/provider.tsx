@@ -8,7 +8,7 @@ import {
   hasOnboardingStepUi,
   ONBOARDING_STEP_ORDER,
 } from "@/features/onboarding/constants/onboardingSteps";
-import { OnboardingStep, Role } from "@/lib/graphql/generated";
+import type { OnboardingStep } from "@englow3/api";
 
 /**
  * Luồng xác thực (login, callback, đặt lại mật khẩu). Link đặt lại mật khẩu
@@ -49,9 +49,9 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     // Onboarding là khái niệm riêng của người học - STAFF/ADMIN không có mục
     // tiêu học tập nên `onboardingStep` của họ không phản ánh gì cả và không
     // bao giờ được đẩy sang COMPLETED.
-    profile.role === Role.LEARNER &&
+    profile.role === "LEARNER" &&
     step != null &&
-    step !== OnboardingStep.COMPLETED &&
+    step !== "COMPLETED" &&
     hasOnboardingStepUi(step) &&
     !pathname.startsWith(AUTH_PATH_PREFIX);
 
@@ -70,7 +70,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     }
     // A finished learner changing their goals walks the same steps again,
     // from the start, with what they chose last time filled in.
-    if (profile?.role === Role.LEARNER && step === OnboardingStep.COMPLETED) {
+    if (profile?.role === "LEARNER" && step === "COMPLETED") {
       setEditStep(ONBOARDING_STEP_ORDER[0]);
     }
   }
@@ -79,7 +79,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     setDismissed(true);
     setEditStep(null);
     // Đóng có thể xảy ra sau khi bước hiện tại vừa đổi ở nơi khác (nhiệm vụ kế
-    // tiếp: gửi lựa chọn lên BFF) - đọc lại để header và lần mở sau đúng bước
+    // tiếp: gửi lựa chọn lên backend) - đọc lại để header và lần mở sau đúng bước
     // mới nhất. Hôm nay chưa có mutation nào đổi bước nên đây là no-op.
     void refresh();
   }

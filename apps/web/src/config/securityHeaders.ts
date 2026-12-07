@@ -24,7 +24,7 @@
  * send out through other channels.
  *
  * `connect-src`, `img-src` and `media-src` allow any https origin. The browser
- * no longer calls Supabase or the BFF (it talks to this origin only), but the
+ * no longer calls Supabase or Spring (it talks to this origin only), but the
  * recording and audio uploads go straight to object storage on a presigned
  * address that differs per environment, and a list built from environment
  * variables would be a list that is wrong in whichever environment nobody

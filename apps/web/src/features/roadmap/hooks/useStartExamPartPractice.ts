@@ -1,11 +1,12 @@
 "use client";
 
+import { ExamAttemptMode, examMutations } from "@englow3/api";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useTransition } from "react";
 
-import { ExamAttemptMode } from "@/lib/graphql/generated";
-import { useStartExamAttemptMutation } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
@@ -29,24 +30,22 @@ const sectionSittingHref = (attemptId: string) =>
 export function useStartExamPartPractice() {
   const router = useRouter();
   const { isVi } = useLanguage();
-  const [startAttempt, startState] = useStartExamAttemptMutation();
+  const { mutateAsync: startAttempt, isPending: starting } = useMutation(
+    examMutations.startAttempt(api),
+  );
   const [navigating, startNavigation] = useTransition();
 
   const start = useCallback(
     async (examId: string, partId: string) => {
       try {
-        const { data } = await startAttempt({
-          variables: {
-            examId,
-            input: {
-              mode: ExamAttemptMode.PRACTICE,
-              partIds: [partId],
-              timeLimitMinutes: null,
-            },
+        const attempt = await startAttempt({
+          examId,
+          input: {
+            mode: ExamAttemptMode.PRACTICE,
+            partIds: [partId],
+            timeLimitMinutes: null,
           },
         });
-        const attempt = data?.startExamAttempt;
-        if (!attempt) return;
         startNavigation(() =>
           router.push(
             attempt.deadlineAt
@@ -71,5 +70,5 @@ export function useStartExamPartPractice() {
     [startAttempt, router, isVi],
   );
 
-  return { start, pending: startState.loading || navigating };
+  return { start, pending: starting || navigating };
 }

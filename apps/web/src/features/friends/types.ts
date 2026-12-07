@@ -1,16 +1,14 @@
 import type {
-  FriendsQuery,
-  IncomingFriendRequestsQuery,
-  SearchLearnersQuery,
-  UserWallQuery,
-} from "@/lib/graphql/generated";
+  Friend,
+  FriendRequest,
+  LearnerSearchResult,
+  WallProfile,
+} from "@englow3/api";
 
-export type FriendItem = FriendsQuery["friends"]["items"][number];
-export type FriendRequestItem =
-  IncomingFriendRequestsQuery["incomingFriendRequests"]["items"][number];
-export type LearnerSearchItem =
-  SearchLearnersQuery["searchLearners"]["items"][number];
-export type WallProfile = NonNullable<UserWallQuery["userWall"]["profile"]>;
+export type FriendItem = Friend;
+export type FriendRequestItem = FriendRequest;
+export type LearnerSearchItem = LearnerSearchResult;
+export type { WallProfile };
 
 /**
  * What a button on someone's row or wall can ask for. Five wishes, four

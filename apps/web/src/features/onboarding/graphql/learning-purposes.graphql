@@ -1,7 +1,0 @@
-query LearningPurposes {
-  learningPurposes {
-    id
-    purposeCode
-    displayName
-  }
-}

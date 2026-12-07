@@ -1,9 +1,12 @@
 "use client";
+import { authoringMutations } from "@englow3/api";
 import { Alert, FileButton, Button, Image, Stack, Text } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { authoringRequest } from "../../api/authoring";
-import { uploadExamMedia } from "../../api/examMedia";
+import { mediaFile } from "../../api/mediaFile";
+import { useExamMediaUpload } from "../../hooks/useExamMediaUpload";
 export function AuthoringMedia({
   kind,
   id,
@@ -26,6 +29,10 @@ export function AuthoringMedia({
   const { isVi } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const uploadExam = useExamMediaUpload();
+  const { mutateAsync: uploadMedia } = useMutation(
+    authoringMutations.uploadMedia(api),
+  );
   async function upload(file: File | null) {
     if (!file) return;
     if (file.size > (kind === "EXAM" ? (image ? 10 : 50) : 12) * 1024 * 1024) {
@@ -66,19 +73,11 @@ export function AuthoringMedia({
       }
       const result =
         kind === "EXAM" && id
-          ? await uploadExamMedia(id, file)
-          : await authoringRequest<{
-              objectKey: string;
-              url?: string;
-              mediaUrl?: string;
-            }>(
-              `${kind}/${id ?? "00000000-0000-0000-0000-000000000000"}/media`,
-              "POST",
-              file,
-            );
+          ? await uploadExam(id, file)
+          : await uploadMedia({ kind, id, file: await mediaFile(file) });
       onUploaded(
         result.objectKey,
-        ("url" in result ? result.url : undefined) ?? result.mediaUrl ?? "",
+        "mediaUrl" in result ? result.mediaUrl : result.url,
         seconds,
       );
     } catch {

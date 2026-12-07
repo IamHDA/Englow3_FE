@@ -33,7 +33,7 @@ vi.mock("@/features/auth", () => ({
     opened ? <div role="dialog">login form</div> : null,
 }));
 
-// The badge asks the BFF how many requests wait; here it only has to be drawn.
+// The badge asks the backend how many requests wait; here it only has to be drawn.
 vi.mock("@/features/friends/header", () => ({
   IncomingRequestsBadge: () => <span data-testid="friend-request-badge" />,
 }));

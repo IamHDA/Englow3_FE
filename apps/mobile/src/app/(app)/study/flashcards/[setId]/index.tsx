@@ -1,3 +1,5 @@
+import { flashcardQueries, type FlashcardReviewStatus } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import {
   Stack,
   router,
@@ -7,10 +9,7 @@ import {
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 
-import {
-  FlashcardReviewStatus,
-  useFlashcardSetDetailQuery,
-} from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { useAudio, PlayButton } from "@/ui/audio";
 import {
   AppText,
@@ -31,38 +30,38 @@ const STATUS_LABELS: Partial<
     { label: string; tone: "primary" | "accent" | "success" | "neutral" }
   >
 > = {
-  [FlashcardReviewStatus.NEW]: { label: "Mới", tone: "neutral" },
-  [FlashcardReviewStatus.LEARNING]: { label: "Đang học", tone: "accent" },
-  [FlashcardReviewStatus.REVIEW]: { label: "Ôn tập", tone: "primary" },
-  [FlashcardReviewStatus.MASTERED]: { label: "Đã thuộc", tone: "success" },
+  NEW: { label: "Mới", tone: "neutral" },
+  LEARNING: { label: "Đang học", tone: "accent" },
+  REVIEW: { label: "Ôn tập", tone: "primary" },
+  MASTERED: { label: "Đã thuộc", tone: "success" },
 };
 
 export default function FlashcardSetScreen() {
   const { setId } = useLocalSearchParams<{ setId: string }>();
   const [page, setPage] = useState(0);
-  const detail = useFlashcardSetDetailQuery({
-    variables: { id: setId, page, size: 20 },
-  });
+  const detail = useQuery(
+    flashcardQueries.setDetail(api, { id: setId, page, size: 20 }),
+  );
   const audio = useAudio();
   const { refetch: refetchDetail } = detail;
+  // Read again each time the screen comes back into view. The read the screen
+  // has just started for itself is that read, not one more.
   useFocusEffect(
     useCallback(() => {
-      void refetchDetail().catch(() => undefined);
+      void refetchDetail({ cancelRefetch: false });
     }, [refetchDetail]),
   );
 
   return (
     <Screen
-      refreshing={detail.loading && Boolean(detail.data)}
+      refreshing={detail.isFetching && Boolean(detail.data)}
       onRefresh={() => void detail.refetch()}
     >
-      <Stack.Screen
-        options={{ title: detail.data?.flashcardSet.set.name ?? "Bộ thẻ" }}
-      />
+      <Stack.Screen options={{ title: detail.data?.set.name ?? "Bộ thẻ" }} />
       <QueryView
-        loading={detail.loading}
+        loading={detail.isFetching}
         error={detail.error}
-        data={detail.data?.flashcardSet}
+        data={detail.data}
         onRetry={() => void detail.refetch()}
       >
         {(data) => (

@@ -72,7 +72,7 @@ type PostEditorFormProps = {
   validateImage: (file: File, imagesInPost: number) => ImageProblem | null;
   /** Puts a file in storage and resolves to the reference to write. Rejects when it did not finish. */
   uploadImage: (file: File, imagesInPost: number) => Promise<UploadedImage>;
-  /** Saves the post. Rejects with the BFF's error when the backend refused. */
+  /** Saves the post. Rejects with the call's `ApiError` when the backend refused. */
   onSave: (values: PostFormValues) => Promise<void>;
   onCancel: () => void;
   /** The post changed since it was opened (BLOG_POST_STALE): fetch it again. */

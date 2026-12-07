@@ -1,16 +1,13 @@
+import { userMutations, userQueries, type Gender } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Avatar } from "@/features/shared/Avatar";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  Gender,
-  useAvatarPresetsQuery,
-  useChooseAvatarMutation,
-  useUpdateProfileMutation,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Button,
@@ -23,10 +20,10 @@ import {
 } from "@/ui/components";
 import { colors, radius, spacing } from "@/ui/theme";
 
-const GENDERS = [
-  { value: Gender.MALE, label: "Nam" },
-  { value: Gender.FEMALE, label: "Nữ" },
-  { value: Gender.OTHER, label: "Khác" },
+const GENDERS: { value: Gender; label: string }[] = [
+  { value: "MALE", label: "Nam" },
+  { value: "FEMALE", label: "Nữ" },
+  { value: "OTHER", label: "Khác" },
 ];
 
 const PROFILE_ERRORS: Record<string, string> = {
@@ -35,9 +32,9 @@ const PROFILE_ERRORS: Record<string, string> = {
 
 export default function EditProfileScreen() {
   const { me, refetchMe } = useAuth();
-  const presets = useAvatarPresetsQuery();
-  const [update, updateState] = useUpdateProfileMutation();
-  const [choose, chooseState] = useChooseAvatarMutation();
+  const presets = useQuery(userQueries.avatarPresets(api));
+  const updateState = useMutation(userMutations.updateProfile(api));
+  const chooseState = useMutation(userMutations.chooseAvatar(api));
   const [fullName, setFullName] = useState(me?.fullName ?? "");
   const [displayName, setDisplayName] = useState(me?.displayName ?? "");
   const [birthDate, setBirthDate] = useState(me?.birthDate ?? "");
@@ -65,15 +62,11 @@ export default function EditProfileScreen() {
     setErrors(next);
     if (Object.keys(next).length) return;
     try {
-      await update({
-        variables: {
-          input: {
-            fullName: fullName.trim(),
-            displayName: displayName.trim(),
-            birthDate: birthDate || null,
-            gender,
-          },
-        },
+      await updateState.mutateAsync({
+        fullName: fullName.trim(),
+        displayName: displayName.trim(),
+        birthDate: birthDate || null,
+        gender,
       });
       await refetchMe();
       router.back();
@@ -92,14 +85,15 @@ export default function EditProfileScreen() {
       <Section title="Ảnh đại diện">
         <Row wrap gap={spacing.sm}>
           <Avatar url={me.avatarUrl} name={me.displayName} size={64} />
-          {(presets.data?.avatarPresets ?? []).map((preset) => (
+          {(presets.data ?? []).map((preset) => (
             <Pressable
               key={preset.id}
               accessibilityRole="button"
               accessibilityLabel="Chọn ảnh đại diện này"
-              disabled={chooseState.loading}
+              disabled={chooseState.isPending}
               onPress={() =>
-                void choose({ variables: { preset: preset.id } })
+                void chooseState
+                  .mutateAsync({ preset: preset.id })
                   .then(() => refetchMe())
                   .then(() =>
                     setNotice({
@@ -168,7 +162,7 @@ export default function EditProfileScreen() {
       </Row>
       <Button
         title="Lưu"
-        loading={updateState.loading}
+        loading={updateState.isPending}
         onPress={() => void save()}
       />
       <AppText variant="caption" tone="muted" style={{ marginTop: spacing.sm }}>

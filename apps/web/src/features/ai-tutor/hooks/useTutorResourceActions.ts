@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 
-import {
-  useCreateTutorResourceMutation,
-  useReviewTutorResourceMutation,
-  useUpdateTutorResourceMutation,
-} from "@/lib/graphql/generated/hooks";
+import { tutorMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 
 import {
   NEW_RESOURCE,
@@ -58,9 +57,15 @@ export function useTutorResourceActions({
     id: string;
     action: TutorDecisionAction;
   } | null>(null);
-  const [createResource] = useCreateTutorResourceMutation();
-  const [updateResource] = useUpdateTutorResourceMutation();
-  const [reviewResource] = useReviewTutorResourceMutation();
+  const { mutateAsync: createResource } = useMutation(
+    tutorMutations.createResource(api),
+  );
+  const { mutateAsync: updateResource } = useMutation(
+    tutorMutations.updateResource(api),
+  );
+  const { mutateAsync: reviewResource } = useMutation(
+    tutorMutations.reviewResource(api),
+  );
 
   function edit(resource: TutorResource | NewResource) {
     setEditor(resource);
@@ -73,16 +78,16 @@ export function useTutorResourceActions({
     run(async () => {
       if (editor === NEW_RESOURCE)
         await createResource({
-          variables: {
-            input: { title, body, rowVersion: NEW_RESOURCE_ROW_VERSION },
-          },
+          title,
+          body,
+          rowVersion: NEW_RESOURCE_ROW_VERSION,
         });
       else if (editor)
         await updateResource({
-          variables: {
-            id: editor.id,
-            input: { title, body, rowVersion: editor.rowVersion },
-          },
+          id: editor.id,
+          title,
+          body,
+          rowVersion: editor.rowVersion,
         });
       setEditor(null);
       await refetch();
@@ -90,7 +95,7 @@ export function useTutorResourceActions({
 
   const review = (id: string, action: TutorResourceAction) =>
     run(async () => {
-      await reviewResource({ variables: { id, input: { action } } });
+      await reviewResource({ id, action });
       await refetch();
     });
 
@@ -100,11 +105,12 @@ export function useTutorResourceActions({
 
   const revise = (id: string) =>
     run(async () => {
-      const result = await reviewResource({
-        variables: { id, input: { action: TutorResourceAction.REVISION } },
+      const revision = await reviewResource({
+        id,
+        action: TutorResourceAction.REVISION,
       });
       const moved = showStatus(TutorResourceStatus.DRAFT);
-      if (result.data) edit(result.data.reviewTutorResource);
+      if (revision) edit(revision);
       // Once the list has moved to the drafts it loads by itself, and this
       // `refetch` is the one from before the move: it would reload the list
       // that has just left the screen. Only a list already on the first page
@@ -120,12 +126,7 @@ export function useTutorResourceActions({
   const confirmDecision = async (note: string) => {
     if (!decision) return false;
     return run(async () => {
-      await reviewResource({
-        variables: {
-          id: decision.id,
-          input: { action: decision.action, note },
-        },
-      });
+      await reviewResource({ id: decision.id, action: decision.action, note });
       setDecision(null);
       await refetch();
     });

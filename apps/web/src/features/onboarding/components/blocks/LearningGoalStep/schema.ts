@@ -2,8 +2,6 @@ import { z } from "zod";
 
 import { CERTIFICATE_SCORE_RANGE } from "@/features/onboarding/constants/onboardingSteps";
 
-import { TargetCertificate } from "@/lib/graphql/generated";
-
 /**
  * Mirror the backend's conditional goal requirements; dates remain optional.
  * Scores use the selected certificate's range and increment.
@@ -42,7 +40,7 @@ export function learningGoalSchema(
             ),
           },
         ),
-      certificateType: z.nativeEnum(TargetCertificate, {
+      certificateType: z.enum(["IELTS", "TOEIC"], {
         message: tr("Vui lòng chọn chứng chỉ", "Pick a certificate"),
       }),
       targetScore: z

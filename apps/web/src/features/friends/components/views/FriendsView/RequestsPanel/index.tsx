@@ -1,9 +1,9 @@
 "use client";
 
-import {
-  useIncomingFriendRequestsQuery,
-  useOutgoingFriendRequestsQuery,
-} from "@/lib/graphql/generated/hooks";
+import { friendshipQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import {
@@ -41,23 +41,18 @@ export function RequestsPanel({
   const incoming = direction === "incoming";
 
   // Only the list on show is asked for.
-  const incomingQuery = useIncomingFriendRequestsQuery({
-    variables: { page: page - 1, size: FRIENDS_PAGE_SIZE },
-    skip: !incoming,
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
+  const paging = { page: page - 1, size: FRIENDS_PAGE_SIZE };
+  const incomingQuery = useQuery({
+    ...friendshipQueries.incomingRequests(api, paging),
+    enabled: incoming,
   });
-  const outgoingQuery = useOutgoingFriendRequestsQuery({
-    variables: { page: page - 1, size: FRIENDS_PAGE_SIZE },
-    skip: incoming,
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
+  const outgoingQuery = useQuery({
+    ...friendshipQueries.outgoingRequests(api, paging),
+    enabled: !incoming,
   });
 
   const query = incoming ? incomingQuery : outgoingQuery;
-  const requests = incoming
-    ? incomingQuery.data?.incomingFriendRequests
-    : outgoingQuery.data?.outgoingFriendRequests;
+  const requests = query.data;
   fitTo(requests?.totalPages);
 
   const title = incoming ? sections.requests : sections.sent;
@@ -65,10 +60,8 @@ export function RequestsPanel({
   if (!requests) {
     return (
       <PeoplePanel title={title}>
-        {query.error && !query.loading ? (
-          <ListLoadError
-            onRetry={() => void query.refetch().catch(() => undefined)}
-          />
+        {query.error && !query.isFetching ? (
+          <ListLoadError onRetry={() => void query.refetch()} />
         ) : (
           <FriendRequestListSkeleton />
         )}

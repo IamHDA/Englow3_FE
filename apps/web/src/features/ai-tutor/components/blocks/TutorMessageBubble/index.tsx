@@ -19,10 +19,7 @@ import {
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import {
-  TutorMessageRole,
-  TutorMessageStatus,
-} from "@/lib/graphql/generated/schemaTypes";
+import { TutorMessageRole, TutorMessageStatus } from "@englow3/api";
 import type { TutorMessage } from "../../../types";
 import classes from "./TutorMessageBubble.module.css";
 interface Props {

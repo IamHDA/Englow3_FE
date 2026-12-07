@@ -1,13 +1,26 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createQueryClient,
   TutorMessageRole,
   TutorMessageStatus,
-} from "@/lib/graphql/generated/schemaTypes";
+} from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TutorMessage } from "../types";
 import { useTutorChat } from "./useTutorChat";
-import { CombinedGraphQLErrors } from "@apollo/client";
 
+const http = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({ api: http }));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+const ok = (body: unknown) => answer(200, body);
+
+/** What the backend is asked for, one mock for each call; each settles to what `ok` or `answer` says. */
 const api = vi.hoisted(() => ({
   send: vi.fn(),
   summarize: vi.fn(),
@@ -19,17 +32,30 @@ const api = vi.hoisted(() => ({
   regenerate: vi.fn(),
   cancel: vi.fn(),
 }));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useSummarizeTutorConversationMutation: () => [api.summarize],
-  useSendTutorMessageMutation: () => [api.send],
-  useBranchTutorConversationMutation: () => [api.branch],
-  useTutorMessagesLazyQuery: () => [api.messages],
-  useTutorReplyLazyQuery: () => [api.reply],
-  useTutorReceiptLazyQuery: () => [api.receipt],
-  useRetryTutorReplyMutation: () => [api.retry],
-  useRegenerateTutorReplyMutation: () => [api.regenerate],
-  useCancelTutorReplyMutation: () => [api.cancel],
-}));
+const routes: Record<string, Record<string, (options: never) => unknown>> = {
+  GET: {
+    "/api/tutor/conversations/{id}/messages": api.messages,
+    "/api/tutor/conversations/{id}/messages/{messageId}": api.reply,
+    "/api/tutor/requests/{clientId}": api.receipt,
+  },
+  POST: {
+    "/api/tutor/messages": api.send,
+    "/api/tutor/conversations/{id}/memory/summarize": api.summarize,
+    "/api/tutor/conversations/{id}/messages/{messageId}/branch": api.branch,
+    "/api/tutor/conversations/{id}/messages/{messageId}/retry": api.retry,
+    "/api/tutor/conversations/{id}/messages/{messageId}/regenerate":
+      api.regenerate,
+    "/api/tutor/conversations/{id}/messages/{messageId}/cancel": api.cancel,
+  },
+};
+
+let client = createQueryClient();
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client }, children);
+/** The hook, under the app's query cache. */
+const renderChat = (...args: Parameters<typeof useTutorChat>) =>
+  renderHook(() => useTutorChat(...args), { wrapper });
+
 const question: TutorMessage = {
   id: "q",
   orderNo: 1,
@@ -72,26 +98,36 @@ const summary = {
   useLearningContext: true,
 };
 const thread = { conversation: summary, messages: [question, pending] };
+const firstPage = { ...thread, page: 0, totalPages: 1, totalElements: 2 };
 beforeEach(() => {
-  vi.clearAllMocks();
+  client = createQueryClient();
   sessionStorage.clear();
-  api.send.mockResolvedValue({ data: { sendTutorMessage: thread } });
-  api.reply.mockResolvedValue({ data: { tutorReply: ready } });
-  api.messages.mockResolvedValue({
-    data: {
-      tutorMessages: { ...thread, page: 0, totalPages: 1, totalElements: 2 },
-    },
-  });
+  for (const call of Object.values(api)) call.mockReset();
+  for (const [method, call] of [
+    ["GET", http.GET],
+    ["POST", http.POST],
+  ] as const) {
+    call.mockReset();
+    call.mockImplementation((path: string, options: never) => {
+      const route = routes[method]![path];
+      if (!route) throw new Error(`no route for ${method} ${path}`);
+      return route(options);
+    });
+  }
+  api.send.mockResolvedValue(ok(thread));
+  api.reply.mockResolvedValue(ok(ready));
+  api.messages.mockResolvedValue(ok(firstPage));
 });
+afterEach(() => client.clear());
 
 describe("Tutor delivery and recovery", () => {
   it("shows an eight-second reply promptly instead of waiting for a long polling backoff", async () => {
     vi.useFakeTimers();
     const started = Date.now();
-    api.reply.mockImplementation(async () => ({
-      data: { tutorReply: Date.now() - started >= 8000 ? ready : pending },
-    }));
-    const hook = renderHook(() => useTutorChat(undefined, "learner"));
+    api.reply.mockImplementation(async () =>
+      ok(Date.now() - started >= 8000 ? ready : pending),
+    );
+    const hook = renderChat(undefined, "learner");
     try {
       await act(async () => {
         await hook.result.current.send("Explain articles");
@@ -100,7 +136,7 @@ describe("Tutor delivery and recovery", () => {
         await vi.advanceTimersByTimeAsync(9500);
       });
       expect(hook.result.current.waiting).toBe(false);
-      expect(hook.result.current.messages[1].content).toContain("vowel");
+      expect(hook.result.current.messages[1]!.content).toContain("vowel");
       expect(api.send).toHaveBeenCalledTimes(1);
       const calls = api.reply.mock.calls.length;
       await act(async () => {
@@ -116,7 +152,7 @@ describe("Tutor delivery and recovery", () => {
   it("backs off interrupted connections and stops checking after unmount", async () => {
     vi.useFakeTimers();
     api.reply.mockRejectedValue(new Error("offline"));
-    const hook = renderHook(() => useTutorChat(undefined, "learner"));
+    const hook = renderChat(undefined, "learner");
     try {
       await act(async () => {
         await hook.result.current.send("Explain articles");
@@ -138,8 +174,8 @@ describe("Tutor delivery and recovery", () => {
 
   it("reduces polling frequency for long-running pending work", async () => {
     vi.useFakeTimers();
-    api.reply.mockResolvedValue({ data: { tutorReply: pending } });
-    const hook = renderHook(() => useTutorChat(undefined, "learner"));
+    api.reply.mockResolvedValue(ok(pending));
+    const hook = renderChat(undefined, "learner");
     try {
       await act(async () => {
         await hook.result.current.send("Explain articles");
@@ -157,22 +193,24 @@ describe("Tutor delivery and recovery", () => {
   });
 
   it("sends a client UUID and polls only the pending reply", async () => {
-    const { result } = renderHook(() => useTutorChat(undefined, "learner"));
+    const { result } = renderChat(undefined, "learner");
     await act(async () => {
       expect(await result.current.send("Explain articles")).toBe(true);
     });
-    expect(api.send.mock.calls[0][0].variables.clientMessageId).toMatch(
+    expect(api.send.mock.calls[0]![0].body.clientMessageId).toMatch(
       /^[0-9a-f-]{36}$/,
     );
-    expect(api.reply).toHaveBeenCalledWith({
-      variables: { conversationId: "c1", messageId: "a" },
-    });
+    expect(api.reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: { path: { id: "c1", messageId: "a" } },
+      }),
+    );
     await waitFor(() => expect(result.current.waiting).toBe(false));
     expect(result.current.messages.map((m) => m.id)).toEqual(["q", "a"]);
   });
   it("keeps an unconfirmed request and does not create another send", async () => {
     api.send.mockRejectedValueOnce(new Error("network lost"));
-    const { result } = renderHook(() => useTutorChat(undefined, "learner"));
+    const { result } = renderChat(undefined, "learner");
     await act(async () => {
       expect(await result.current.send("Explain articles")).toBe(false);
     });
@@ -181,48 +219,48 @@ describe("Tutor delivery and recovery", () => {
       expect(await result.current.send("Explain articles")).toBe(false);
     });
     expect(api.send).toHaveBeenCalledTimes(1);
-    const key = api.send.mock.calls[0][0].variables.clientMessageId;
-    api.receipt.mockResolvedValue({
-      data: { tutorReceipt: { ...thread, messages: [question, ready] } },
-    });
+    const key = api.send.mock.calls[0]![0].body.clientMessageId;
+    api.receipt.mockResolvedValue(
+      ok({ ...thread, messages: [question, ready] }),
+    );
     await act(async () => {
       await result.current.recover();
     });
-    expect(api.receipt).toHaveBeenCalledWith({
-      variables: { clientMessageId: key },
-    });
+    expect(api.receipt).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { path: { clientId: key } } }),
+    );
     expect(result.current.unconfirmed).toBe(false);
-    expect(result.current.messages[1].content).toContain("vowel");
+    expect(result.current.messages[1]!.content).toContain("vowel");
     expect(api.send).toHaveBeenCalledTimes(1);
   });
   it("recovers the same delivery ID after the screen is remounted", async () => {
     api.send.mockRejectedValueOnce(new Error("lost response"));
-    const first = renderHook(() => useTutorChat(undefined, "learner"));
+    const first = renderChat(undefined, "learner");
     await act(async () => {
       await first.result.current.send("Explain articles");
     });
-    const key = api.send.mock.calls[0][0].variables.clientMessageId;
+    const key = api.send.mock.calls[0]![0].body.clientMessageId;
     first.unmount();
-    const second = renderHook(() => useTutorChat(undefined, "learner"));
+    const second = renderChat(undefined, "learner");
     expect(second.result.current.unconfirmed).toBe(true);
-    api.receipt.mockResolvedValue({
-      data: { tutorReceipt: { ...thread, messages: [question, ready] } },
-    });
+    api.receipt.mockResolvedValue(
+      ok({ ...thread, messages: [question, ready] }),
+    );
     await act(async () => {
       await second.result.current.recover();
     });
-    expect(api.receipt).toHaveBeenCalledWith({
-      variables: { clientMessageId: key },
-    });
+    expect(api.receipt).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { path: { clientId: key } } }),
+    );
   });
   it("does not expose another account's outbox", async () => {
     api.send.mockRejectedValueOnce(new Error("lost response"));
-    const first = renderHook(() => useTutorChat(undefined, "learner-a"));
+    const first = renderChat(undefined, "learner-a");
     await act(async () => {
       await first.result.current.send("Explain articles");
     });
     first.unmount();
-    const second = renderHook(() => useTutorChat(undefined, "learner-b"));
+    const second = renderChat(undefined, "learner-b");
     expect(second.result.current.unconfirmed).toBe(false);
     expect(second.result.current.messages).toEqual([]);
   });
@@ -234,18 +272,16 @@ describe("Tutor delivery and recovery", () => {
           finish = resolve;
         }),
     );
-    api.messages.mockResolvedValueOnce({
-      data: {
-        tutorMessages: {
-          conversation: { ...summary, id: "new" },
-          messages: [ready],
-          page: 0,
-          totalPages: 1,
-          totalElements: 1,
-        },
-      },
-    });
-    const { result } = renderHook(() => useTutorChat());
+    api.messages.mockResolvedValueOnce(
+      ok({
+        conversation: { ...summary, id: "new" },
+        messages: [ready],
+        page: 0,
+        totalPages: 1,
+        totalElements: 1,
+      }),
+    );
+    const { result } = renderChat();
     let previous: Promise<void>;
     act(() => {
       previous = result.current.open("old");
@@ -254,16 +290,7 @@ describe("Tutor delivery and recovery", () => {
       await result.current.open("new");
     });
     await act(async () => {
-      finish({
-        data: {
-          tutorMessages: {
-            ...thread,
-            page: 0,
-            totalPages: 1,
-            totalElements: 2,
-          },
-        },
-      });
+      finish(ok(firstPage));
       await previous!;
     });
     expect(result.current.conversationId).toBe("new");
@@ -271,7 +298,7 @@ describe("Tutor delivery and recovery", () => {
   });
   it("blocks another question while a reply is pending", async () => {
     api.reply.mockImplementation(() => new Promise(() => undefined));
-    const { result } = renderHook(() => useTutorChat());
+    const { result } = renderChat();
     await act(async () => {
       await result.current.send("Explain articles");
     });
@@ -283,12 +310,10 @@ describe("Tutor delivery and recovery", () => {
   });
   it("cancels the reply and stops waiting", async () => {
     api.reply.mockImplementation(() => new Promise(() => undefined));
-    api.cancel.mockResolvedValue({
-      data: {
-        cancelTutorReply: { ...pending, status: TutorMessageStatus.CANCELLED },
-      },
-    });
-    const { result } = renderHook(() => useTutorChat());
+    api.cancel.mockResolvedValue(
+      ok({ ...pending, status: TutorMessageStatus.CANCELLED }),
+    );
+    const { result } = renderChat();
     await act(async () => {
       await result.current.send("Explain articles");
     });
@@ -296,37 +321,25 @@ describe("Tutor delivery and recovery", () => {
       await result.current.cancel("a");
     });
     expect(result.current.waiting).toBe(false);
-    expect(result.current.messages[1].status).toBe(
+    expect(result.current.messages[1]!.status).toBe(
       TutorMessageStatus.CANCELLED,
     );
   });
   it("retries a failed answer without duplicating the question", async () => {
-    api.messages.mockResolvedValue({
-      data: {
-        tutorMessages: {
-          ...thread,
-          messages: [
-            question,
-            { ...pending, status: TutorMessageStatus.FAILED },
-          ],
-          page: 0,
-          totalPages: 1,
-          totalElements: 2,
-        },
-      },
-    });
-    api.reply.mockResolvedValue({
-      data: { tutorReply: { ...ready, revision: 1 } },
-    });
-    api.retry.mockResolvedValue({
-      data: {
-        retryTutorReply: {
-          ...thread,
-          messages: [question, { ...pending, revision: 1 }],
-        },
-      },
-    });
-    const { result } = renderHook(() => useTutorChat());
+    api.messages.mockResolvedValue(
+      ok({
+        ...firstPage,
+        messages: [question, { ...pending, status: TutorMessageStatus.FAILED }],
+      }),
+    );
+    api.reply.mockResolvedValue(ok({ ...ready, revision: 1 }));
+    api.retry.mockResolvedValue(
+      ok({
+        ...thread,
+        messages: [question, { ...pending, revision: 1 }],
+      }),
+    );
+    const { result } = renderChat();
     await act(async () => {
       await result.current.open("c1");
     });
@@ -334,8 +347,14 @@ describe("Tutor delivery and recovery", () => {
       await result.current.restart("a");
     });
     expect(result.current.messages).toHaveLength(2);
-    expect(result.current.messages[1].revision).toBe(1);
+    expect(result.current.messages[1]!.revision).toBe(1);
     expect(api.send).not.toHaveBeenCalled();
+    expect(api.retry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: { path: { id: "c1", messageId: "a" } },
+        body: { clientMessageId: expect.stringMatching(/^[0-9a-f-]{36}$/) },
+      }),
+    );
   });
   it("does not erase a new account's outbox when an old account's send finishes late", async () => {
     let finish: (value: unknown) => void = () => undefined;
@@ -347,7 +366,7 @@ describe("Tutor delivery and recovery", () => {
     );
     const { result, rerender } = renderHook(
       ({ account }) => useTutorChat(undefined, account),
-      { initialProps: { account: "account-a" } },
+      { initialProps: { account: "account-a" }, wrapper },
     );
     let pendingSend: Promise<boolean>;
     act(() => {
@@ -367,8 +386,10 @@ describe("Tutor delivery and recovery", () => {
     );
     rerender({ account: "account-b" });
     expect(result.current.unconfirmed).toBe(true);
+    // A mutation reaches the network a moment after it is asked for.
+    await waitFor(() => expect(api.send).toHaveBeenCalledTimes(1));
     await act(async () => {
-      finish({ data: { sendTutorMessage: thread } });
+      finish(ok(thread));
       await pendingSend;
     });
     expect(result.current.messages).toEqual([]);
@@ -378,15 +399,10 @@ describe("Tutor delivery and recovery", () => {
     ).toBe(saved.key);
   });
   it("uses a durable client ID when editing a question into a new conversation", async () => {
-    api.branch.mockResolvedValue({
-      data: {
-        branchTutorConversation: {
-          ...thread,
-          conversation: { ...summary, id: "branch" },
-        },
-      },
-    });
-    const { result } = renderHook(() => useTutorChat(undefined, "learner"));
+    api.branch.mockResolvedValue(
+      ok({ ...thread, conversation: { ...summary, id: "branch" } }),
+    );
+    const { result } = renderChat(undefined, "learner");
     await act(async () => {
       await result.current.open("c1");
     });
@@ -396,13 +412,14 @@ describe("Tutor delivery and recovery", () => {
         await result.current.branch("q", "Explain definite articles", false),
       ).toBe(true);
     });
-    expect(api.branch.mock.calls[0][0].variables).toMatchObject({
-      conversationId: "c1",
-      messageId: "q",
+    expect(api.branch.mock.calls[0]![0].params).toEqual({
+      path: { id: "c1", messageId: "q" },
+    });
+    expect(api.branch.mock.calls[0]![0].body).toMatchObject({
       message: "Explain definite articles",
       personalized: false,
     });
-    expect(api.branch.mock.calls[0][0].variables.clientMessageId).toMatch(
+    expect(api.branch.mock.calls[0]![0].body.clientMessageId).toMatch(
       /^[0-9a-f-]{36}$/,
     );
     expect(result.current.conversationId).toBe("branch");
@@ -410,7 +427,7 @@ describe("Tutor delivery and recovery", () => {
 });
 
 it("recovers an uncertain summary through its receipt without another AI request", async () => {
-  const { result } = renderHook(() => useTutorChat(undefined, "learner"));
+  const { result } = renderChat(undefined, "learner");
   await act(async () => {
     await result.current.open("c1");
   });
@@ -419,7 +436,7 @@ it("recovers an uncertain summary through its receipt without another AI request
   await act(async () => {
     expect(await result.current.summarize()).toBe(false);
   });
-  const key = api.summarize.mock.calls[0][0].variables.clientMessageId;
+  const key = api.summarize.mock.calls[0]![0].body.clientMessageId;
   expect(result.current.unconfirmed).toBe(true);
   await act(async () => {
     expect(await result.current.summarize()).toBe(false);
@@ -439,18 +456,16 @@ it("recovers an uncertain summary through its receipt without another AI request
       },
     ],
   };
-  api.receipt.mockResolvedValue({ data: { tutorReceipt: completed } });
-  api.messages.mockResolvedValue({
-    data: {
-      tutorMessages: { ...completed, page: 0, totalPages: 1, totalElements: 4 },
-    },
-  });
+  api.receipt.mockResolvedValue(ok(completed));
+  api.messages.mockResolvedValue(
+    ok({ ...completed, page: 0, totalPages: 1, totalElements: 4 }),
+  );
   await act(async () => {
     await result.current.recover();
   });
-  expect(api.receipt).toHaveBeenCalledWith({
-    variables: { clientMessageId: key },
-  });
+  expect(api.receipt).toHaveBeenCalledWith(
+    expect.objectContaining({ params: { path: { clientId: key } } }),
+  );
   expect(api.summarize).toHaveBeenCalledTimes(1);
   expect(api.send).not.toHaveBeenCalled();
   expect(result.current.unconfirmed).toBe(false);
@@ -461,20 +476,10 @@ it("recovers an uncertain summary through its receipt without another AI request
 });
 
 it("treats an unassessed study context as a definite refusal and preserves the caller's draft", async () => {
-  api.send.mockRejectedValueOnce(
-    new CombinedGraphQLErrors({
-      errors: [
-        {
-          message: "Not assessed",
-          extensions: {
-            code: "CONFLICT",
-            backendCode: "TUTOR_CONTEXT_NOT_READY",
-          },
-        },
-      ],
-    }),
+  api.send.mockResolvedValueOnce(
+    answer(409, { code: "TUTOR_CONTEXT_NOT_READY" }),
   );
-  const { result } = renderHook(() => useTutorChat(undefined, "learner"));
+  const { result } = renderChat(undefined, "learner");
   const id = "c60bcb3a-a40a-48db-9681-6a176d65cf0f";
   const questionId = "5b0f7a7e-1d65-4a4f-8f0e-7a3b1f1b2c9d";
   await act(async () => {
@@ -485,7 +490,8 @@ it("treats an unassessed study context as a definite refusal and preserves the c
       }),
     ).toBe(false);
   });
-  expect(api.send.mock.calls[0][0].variables.examAttemptId).toBe(id);
+  expect(api.send.mock.calls[0]![0].body.examAttemptId).toBe(id);
+  expect(api.send.mock.calls[0]![0].body.examQuestionId).toBe(questionId);
   expect(result.current.unconfirmed).toBe(false);
   expect(result.current.error).toContain("chưa có kết quả chấm");
 });

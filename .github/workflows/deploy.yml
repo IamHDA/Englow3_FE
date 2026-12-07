@@ -43,10 +43,9 @@ env:
   # Vercel team slug, needed by `vercel alias set`.
   VERCEL_SCOPE: englow3
   # Pushes to `dev` are preview deploys, so they land on a random
-  # URL. These aliases give each staging environment a fixed hostname. `main`
+  # URL. This alias gives the staging environment a fixed hostname. `main`
   # needs none: --prod claims the production domain by itself.
   DEV_ALIAS_WEB: englow3-web-dev.vercel.app
-  DEV_ALIAS_BFF: englow3-bff-dev.vercel.app
 
 jobs:
   testing-vps:
@@ -75,7 +74,6 @@ jobs:
     outputs:
       target: ${{ steps.resolve.outputs.target }}
       has_web: ${{ steps.resolve.outputs.has_web }}
-      has_bff: ${{ steps.resolve.outputs.has_bff }}
     steps:
       - name: Resolve target and available projects
         id: resolve
@@ -84,7 +82,6 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           DISPATCH_TARGET: ${{ inputs.target }}
           WEB_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB || secrets.VERCEL_PROJECT_ID }}
-          BFF_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_BFF }}
         run: |
           set -euo pipefail
 
@@ -98,20 +95,14 @@ jobs:
 
           # Emit only whether an id exists, never the id itself.
           has_web=false; [ -n "$WEB_PROJECT_ID" ] && has_web=true
-          has_bff=false; [ -n "$BFF_PROJECT_ID" ] && has_bff=true
 
           {
             echo "target=$target"
             echo "has_web=$has_web"
-            echo "has_bff=$has_bff"
           } >> "$GITHUB_OUTPUT"
 
-          echo "### Target: \`$target\` (web: $has_web, bff: $has_bff)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Target: \`$target\` (web: $has_web)" >> "$GITHUB_STEP_SUMMARY"
 
-  # Web and BFF deploy in separate jobs on separate runners. They used to share
-  # one working directory, where the second `vercel pull` overwrote the first
-  # project's .vercel/project.json while .vercel/output still held the first
-  # build — one failed build away from deploying web's output as the BFF.
   deploy-web:
     needs: [setup]
     if: needs.setup.outputs.has_web == 'true'
@@ -156,40 +147,4 @@ jobs:
           echo "### Web ($TARGET): $URL" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$ALIAS_URL" ]; then
             echo "Aliased to: $ALIAS_URL" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-  deploy-bff:
-    needs: [setup]
-    if: needs.setup.outputs.has_bff == 'true'
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ needs.setup.outputs.target }}
-      url: ${{ steps.deploy.outputs.url }}
-    outputs:
-      url: ${{ steps.deploy.outputs.url }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      - id: deploy
-        uses: ./.github/actions/vercel-deploy
-        with:
-          project-id: ${{ secrets.VERCEL_PROJECT_ID_BFF }}
-          org-id: ${{ secrets.VERCEL_ORG_ID }}
-          token: ${{ secrets.VERCEL_TOKEN }}
-          target: ${{ needs.setup.outputs.target }}
-          scope: ${{ env.VERCEL_SCOPE }}
-          alias: >-
-            ${{ (github.event_name == 'push' && github.ref_name == 'dev' && env.DEV_ALIAS_BFF) ||
-                '' }}
-
-      - name: Summary
-        env:
-          URL: ${{ steps.deploy.outputs.url }}
-          ALIAS_URL: ${{ steps.deploy.outputs.alias-url }}
-          TARGET: ${{ needs.setup.outputs.target }}
-        run: |
-          echo "### BFF ($TARGET): $URL" >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$ALIAS_URL" ]; then
-            echo "Aliased to: $ALIAS_URL/graphql" >> "$GITHUB_STEP_SUMMARY"
           fi

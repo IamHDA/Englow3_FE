@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DailyTaskKind } from "@/lib/graphql/generated/schemaTypes";
+import { DailyTaskKind } from "@englow3/api";
 
 import {
   completedAsScore,

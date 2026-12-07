@@ -1,43 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import type { GradingReview, PageResult } from "@englow3/contracts";
-import { rest } from "@/shared/network/rest";
+import { gradingQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import {
   GRADING_QUEUE_PAGE_SIZE,
   type GradingStatus,
 } from "../constants/queue";
 
+/**
+ * One page of the marking queue. It is read from the server every time it is
+ * shown, and the page on screen is never one read earlier: while a page is
+ * being read - on opening it, on moving to another status or page, on refresh -
+ * there is no data, only `loading`. A read that fails is `error`, which is not
+ * the same as an empty queue.
+ */
 export function useGradingQueue(status: GradingStatus, page: number) {
-  const [revision, setRevision] = useState(0);
-  const key = JSON.stringify([status, page, revision]);
-  const [loaded, setLoaded] = useState<{
-    key: string;
-    data?: PageResult<GradingReview>;
-    failed?: boolean;
-  }>({ key: "" });
-
-  useEffect(() => {
-    const abort = new AbortController();
-    void rest<PageResult<GradingReview>>(
-      `/admin/gradings?${new URLSearchParams({ status, page: String(page), size: String(GRADING_QUEUE_PAGE_SIZE) })}`,
-      { signal: abort.signal },
-    )
-      .then((data) => {
-        if (!abort.signal.aborted) setLoaded({ key, data });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setLoaded({ key, failed: true });
-      });
-    return () => abort.abort();
-  }, [status, page, revision, key]);
-
-  const refresh = useCallback(() => setRevision((value) => value + 1), []);
-  const loading = loaded.key !== key;
+  const query = useQuery({
+    ...gradingQueries.queue(api, {
+      status,
+      page,
+      size: GRADING_QUEUE_PAGE_SIZE,
+    }),
+    gcTime: 0,
+  });
+  const loading = query.isFetching;
   return {
-    data: loading ? undefined : loaded.data,
+    data: loading ? undefined : query.data,
     loading,
-    error: !loading && Boolean(loaded.failed),
-    refresh,
+    error: !loading && query.isError,
+    refresh: () => void query.refetch(),
   };
 }

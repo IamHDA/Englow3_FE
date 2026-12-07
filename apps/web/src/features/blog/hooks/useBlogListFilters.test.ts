@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BlogPostSort } from "@/lib/graphql/generated";
+import { BlogPostSort } from "@englow3/api";
 
 import {
   DEFAULT_LIST_FILTERS,

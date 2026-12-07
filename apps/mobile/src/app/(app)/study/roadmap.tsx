@@ -1,6 +1,12 @@
+import {
+  ExamAttemptMode,
+  examMutations,
+  roadmapMutations,
+  roadmapQueries,
+} from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
-import { useEffect } from "react";
 import { Alert, View } from "react-native";
 
 import {
@@ -9,20 +15,10 @@ import {
   ROADMAP_ERRORS,
   contentHref,
 } from "@/features/roadmap/roadmap";
+import type { RoadmapContentKind } from "@/features/roadmap/types";
 import { formatDate } from "@/features/shared/labels";
+import { api } from "@/lib/api/client";
 import { backendCodeOf, errorMessage } from "@/lib/errors";
-import {
-  ExamAttemptMode,
-  MilestoneKind,
-  RoadmapContentKind,
-  MilestoneStatus,
-  RoadmapStageStatus,
-  RoadmapStatus,
-  useAbandonRoadmapMutation,
-  useCreateRoadmapMutation,
-  useLearnerRoadmapQuery,
-  useStartExamAttemptMutation,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Badge,
@@ -40,23 +36,25 @@ import {
 import { colors, spacing } from "@/ui/theme";
 
 export default function RoadmapScreen() {
-  const roadmap = useLearnerRoadmapQuery({ fetchPolicy: "cache-and-network" });
-  const [create, createState] = useCreateRoadmapMutation();
-  const [abandon, abandonState] = useAbandonRoadmapMutation();
-  const [startPractice, practiceState] = useStartExamAttemptMutation();
-  const plan = roadmap.data?.roadmap ?? null;
-  const generating =
-    plan?.status === RoadmapStatus.GENERATING || plan?.adjusting;
-  const { startPolling, stopPolling } = roadmap;
+  // Looks again every few seconds while the AI is planning.
+  const roadmap = useQuery({
+    ...roadmapQueries.current(api),
+    refetchInterval: (query) => {
+      const current = query.state.data;
+      return current != null &&
+        (current.status === "GENERATING" || current.adjusting)
+        ? 5000
+        : false;
+    },
+  });
+  const create = useMutation(roadmapMutations.create(api));
+  const abandon = useMutation(roadmapMutations.abandon(api));
+  const startPractice = useMutation(examMutations.startAttempt(api));
+  // `undefined` is "not answered yet"; `null` is "answered: no roadmap".
+  const plan = roadmap.data ?? null;
+  const generating = plan?.status === "GENERATING" || plan?.adjusting;
 
-  useEffect(() => {
-    if (!generating) return;
-    startPolling(5000);
-    return () => stopPolling();
-  }, [generating, startPolling, stopPolling]);
-
-  const actionError =
-    createState.error ?? abandonState.error ?? practiceState.error;
+  const actionError = create.error ?? abandon.error ?? startPractice.error;
 
   /**
    * A part of an IELTS paper starts its one-part practice and opens it on the
@@ -69,23 +67,19 @@ export default function RoadmapScreen() {
     examId?: string | null;
   }) {
     const href = contentHref(item.kind, item.contentId, item.examId);
-    if (item.kind !== RoadmapContentKind.EXAM_PART || !item.examId) {
+    if (item.kind !== "EXAM_PART" || !item.examId) {
       router.push(href);
       return;
     }
     try {
-      const { data } = await startPractice({
-        variables: {
-          examId: item.examId,
-          input: {
-            mode: ExamAttemptMode.PRACTICE,
-            partIds: [item.contentId],
-            timeLimitMinutes: null,
-          },
+      const attempt = await startPractice.mutateAsync({
+        examId: item.examId,
+        input: {
+          mode: ExamAttemptMode.PRACTICE,
+          partIds: [item.contentId],
+          timeLimitMinutes: null,
         },
       });
-      const attempt = data?.startExamAttempt;
-      if (!attempt) return;
       router.push(
         attempt.deadlineAt
           ? {
@@ -96,13 +90,13 @@ export default function RoadmapScreen() {
       );
     } catch (failure) {
       if (backendCodeOf(failure) === "ATTEMPT_IN_PROGRESS") router.push(href);
-      // any other failure renders above through practiceState.error
+      // any other failure renders above through startPractice.error
     }
   }
 
   return (
     <Screen
-      refreshing={roadmap.loading && Boolean(roadmap.data)}
+      refreshing={roadmap.isFetching && roadmap.data !== undefined}
       onRefresh={() => void roadmap.refetch()}
     >
       <Stack.Screen options={{ title: "Lộ trình học" }} />
@@ -110,9 +104,9 @@ export default function RoadmapScreen() {
         message={actionError ? errorMessage(actionError, ROADMAP_ERRORS) : null}
       />
 
-      {roadmap.loading && !roadmap.data ? (
+      {roadmap.isLoading ? (
         <LoadingState />
-      ) : roadmap.error && !roadmap.data ? (
+      ) : roadmap.error && roadmap.data === undefined ? (
         <EmptyState
           icon="cloud-offline-outline"
           title={errorMessage(roadmap.error)}
@@ -120,13 +114,11 @@ export default function RoadmapScreen() {
             <Button title="Thử lại" onPress={() => void roadmap.refetch()} />
           }
         />
-      ) : !plan ||
-        plan.status === RoadmapStatus.ABANDONED ||
-        plan.status === RoadmapStatus.FAILED ? (
+      ) : !plan || plan.status === "ABANDONED" || plan.status === "FAILED" ? (
         <EmptyState
           icon="map-outline"
           title={
-            plan?.status === RoadmapStatus.FAILED
+            plan?.status === "FAILED"
               ? "Chưa lập được lộ trình"
               : "Bạn chưa có lộ trình"
           }
@@ -140,10 +132,11 @@ export default function RoadmapScreen() {
               <Button
                 title="Tạo lộ trình"
                 icon="sparkles"
-                loading={createState.loading}
+                loading={create.isPending}
                 onPress={() =>
-                  void create()
-                    .then(() => roadmap.refetch())
+                  void create
+                    .mutateAsync()
+                    .then(() => roadmap.refetch({ throwOnError: true }))
                     .catch(() => undefined)
                 }
               />
@@ -180,7 +173,7 @@ export default function RoadmapScreen() {
                 .filter(Boolean)
                 .join(" · ")}
             </AppText>
-            {plan.status === RoadmapStatus.COMPLETED ? (
+            {plan.status === "COMPLETED" ? (
               <View style={{ marginTop: spacing.sm }}>
                 <Badge label="Đã hoàn thành lộ trình 🎉" tone="success" />
               </View>
@@ -190,8 +183,8 @@ export default function RoadmapScreen() {
           {[...plan.stages]
             .sort((a, b) => a.orderNo - b.orderNo)
             .map((stage) => {
-              const current = stage.status === RoadmapStageStatus.CURRENT;
-              const locked = stage.status === RoadmapStageStatus.LOCKED;
+              const current = stage.status === "CURRENT";
+              const locked = stage.status === "LOCKED";
               const milestone = stage.milestone;
               return (
                 <Section
@@ -256,11 +249,11 @@ export default function RoadmapScreen() {
                       <Row>
                         <Ionicons name="flag" size={20} color={colors.accent} />
                         <AppText variant="label" style={{ flex: 1 }}>
-                          {milestone.kind === MilestoneKind.LEVEL_CHECK
+                          {milestone.kind === "LEVEL_CHECK"
                             ? `Đạt trình độ ${milestone.requiredLevel ?? ""}`
                             : `Đạt ${milestone.requiredScore ?? ""} điểm thi thử`}
                         </AppText>
-                        {milestone.status === MilestoneStatus.PASSED ? (
+                        {milestone.status === "PASSED" ? (
                           <Badge label="Đạt" tone="success" />
                         ) : null}
                       </Row>
@@ -268,9 +261,7 @@ export default function RoadmapScreen() {
                         <AppText variant="caption" tone="muted">
                           Lần gần nhất:{" "}
                           {milestone.resultScore ?? milestone.resultLevel}
-                          {milestone.status === MilestoneStatus.FAILED
-                            ? " · chưa đạt"
-                            : ""}
+                          {milestone.status === "FAILED" ? " · chưa đạt" : ""}
                         </AppText>
                       ) : null}
                       {current && !milestone.ready ? (
@@ -278,9 +269,8 @@ export default function RoadmapScreen() {
                           Mở khi bạn làm xong các bài bắt buộc.
                         </AppText>
                       ) : null}
-                      {current &&
-                      milestone.status !== MilestoneStatus.PASSED ? (
-                        milestone.kind === MilestoneKind.CERTIFICATE_MOCK &&
+                      {current && milestone.status !== "PASSED" ? (
+                        milestone.kind === "CERTIFICATE_MOCK" &&
                         milestone.examId ? (
                           <Button
                             title="Làm đề thi thử"
@@ -294,7 +284,7 @@ export default function RoadmapScreen() {
                               })
                             }
                           />
-                        ) : milestone.kind === MilestoneKind.LEVEL_CHECK ? (
+                        ) : milestone.kind === "LEVEL_CHECK" ? (
                           <Button
                             title="Làm bài đo trình độ"
                             variant={milestone.ready ? "accent" : "secondary"}
@@ -333,7 +323,7 @@ export default function RoadmapScreen() {
           <Button
             title="Huỷ lộ trình"
             variant="ghost"
-            loading={abandonState.loading}
+            loading={abandon.isPending}
             onPress={() =>
               Alert.alert(
                 "Huỷ lộ trình?",
@@ -344,8 +334,9 @@ export default function RoadmapScreen() {
                     text: "Huỷ lộ trình",
                     style: "destructive",
                     onPress: () =>
-                      void abandon()
-                        .then(() => roadmap.refetch())
+                      void abandon
+                        .mutateAsync()
+                        .then(() => roadmap.refetch({ throwOnError: true }))
                         .catch(() => undefined),
                   },
                 ],

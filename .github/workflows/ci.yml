@@ -50,8 +50,7 @@ jobs:
           export ENGLOW_ENV_DIR="$RUNNER_TEMP/englow-env"
           mkdir -p "$ENGLOW_ENV_DIR"
           cp deploy/vps/web.env.example "$ENGLOW_ENV_DIR/web.env"
-          cp deploy/vps/bff.env.example "$ENGLOW_ENV_DIR/bff.env"
-          WEB_IMAGE=ghcr.io/example/web:test BFF_IMAGE=ghcr.io/example/bff:test \
+          WEB_IMAGE=ghcr.io/example/web:test \
             docker compose -f deploy/vps/compose.yaml config --quiet
 
   format:
@@ -64,35 +63,10 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm format:check
 
-  codegen:
-    # The bff's resolver types are generated from its SDL and the result is
-    # committed. Nothing else notices when the SDL changes and the file does
-    # not: typecheck runs against the stale types and passes. Only bff has a
-    # generator, so this is its own job rather than a step in the quality-gate
-    # matrix, where it would run for web and mobile too.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: pnpm --filter bff codegen
-      - name: Generated types are up to date
-        run: |
-          git diff --exit-code -- apps/bff/src/generated || {
-            echo "::error::apps/bff/src/generated is out of date. Run 'pnpm --filter bff codegen' and commit the result."
-            exit 1
-          }
-      # Mobile builds its hooks from the BFF's SDL and the web app's shared
-      # operation documents. A change to either that is not regenerated here
-      # would leave mobile typechecking against a contract that no longer exists.
-      - run: pnpm --filter mobile codegen
-      - name: Mobile generated types are up to date
-        run: |
-          git diff --exit-code -- apps/mobile/src/lib/graphql/generated || {
-            echo "::error::apps/mobile/src/lib/graphql/generated is out of date. Run 'pnpm --filter mobile codegen' and commit the result."
-            exit 1
-          }
-
   quality:
+    # Spelled out so the check names stay "quality (web)" and so on, which
+    # branch protection requires by name, whatever extra keys a matrix entry has.
+    name: quality (${{ matrix.app }})
     runs-on: ubuntu-latest
     # The web build refuses to start without these, and CI has no Vercel
     # project to pull them from. Placeholders are enough: nothing is contacted
@@ -102,15 +76,24 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-anon-key
     strategy:
-      # A broken mobile typecheck should not hide the state of web and bff.
+      # A broken mobile typecheck should not hide the state of web and api.
       # Each app is a separate check, so branch protection can require them
       # individually.
       fail-fast: false
       matrix:
-        app: [web, bff, mobile]
+        app: [web, mobile]
+        include:
+          # The REST client web and mobile share. A package, not an app, so
+          # it is found by its workspace name and directory, and has no lint
+          # or build script: the gate runs its typecheck and its tests.
+          - app: api
+            filter: "@englow3/api"
+            dir: packages/api
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/quality-gate
         with:
           app: ${{ matrix.app }}
+          filter: ${{ matrix.filter }}
+          dir: ${{ matrix.dir }}

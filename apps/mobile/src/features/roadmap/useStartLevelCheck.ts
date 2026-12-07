@@ -1,14 +1,12 @@
+import { ExamSectionType, examMutations, roadmapMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
 
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import { useStartLevelCheckMutation } from "@/lib/graphql/generated";
-import { rest, RestError } from "@/lib/rest";
 
 import { ROADMAP_ERRORS } from "./roadmap";
-
-const skipSpeakingPath = (attemptId: string) =>
-  `/exam-attempts/${attemptId}/sections/SPEAKING/skip`;
 
 /**
  * Starts the learner's level check and opens its first section on the section
@@ -17,7 +15,12 @@ const skipSpeakingPath = (attemptId: string) =>
  * as soon as those are scored.
  */
 export function useStartLevelCheck() {
-  const [startLevelCheck, startState] = useStartLevelCheckMutation();
+  const { mutateAsync: startLevelCheck, isPending: starting } = useMutation(
+    roadmapMutations.startLevelCheck(api),
+  );
+  const { mutateAsync: skipSection } = useMutation(
+    examMutations.skipSection(api),
+  );
   const [skipping, setSkipping] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,10 +30,9 @@ export function useStartLevelCheck() {
       let attemptId: string;
       let resumed: boolean;
       try {
-        const { data } = await startLevelCheck();
-        if (!data) return;
-        attemptId = data.startLevelCheck.examAttemptId;
-        resumed = data.startLevelCheck.resumed;
+        const started = await startLevelCheck();
+        attemptId = started.examAttemptId;
+        resumed = started.resumed;
       } catch (failure) {
         setError(errorMessage(failure, ROADMAP_ERRORS));
         return;
@@ -38,16 +40,12 @@ export function useStartLevelCheck() {
       if (!includeSpeaking) {
         setSkipping(true);
         try {
-          await rest(skipSpeakingPath(attemptId), { method: "POST" });
+          await skipSection({ attemptId, section: ExamSectionType.SPEAKING });
         } catch (failure) {
           // An attempt that was already open may be past the point where
           // Speaking can be skipped; carry on with it as it stands.
           if (!resumed) {
-            setError(
-              ROADMAP_ERRORS[
-                failure instanceof RestError ? failure.code : ""
-              ] ?? errorMessage(failure, ROADMAP_ERRORS),
-            );
+            setError(errorMessage(failure, ROADMAP_ERRORS));
             return;
           }
         } finally {
@@ -59,8 +57,8 @@ export function useStartLevelCheck() {
         params: { attemptId },
       });
     },
-    [startLevelCheck],
+    [startLevelCheck, skipSection],
   );
 
-  return { begin, pending: startState.loading || skipping, error };
+  return { begin, pending: starting || skipping, error };
 }

@@ -1,10 +1,10 @@
+import type { BlogPostSummary } from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { View } from "react-native";
 
 import { Avatar } from "@/features/shared/Avatar";
 import { formatDateTime } from "@/features/shared/labels";
-import type { BlogPostSummaryFieldsFragment } from "@/lib/graphql/generated";
 import { AppText, Badge, Card, Row } from "@/ui/components";
 import { colors, spacing } from "@/ui/theme";
 
@@ -18,7 +18,7 @@ export const POST_STATUS_LABELS: Record<
   DRAFT: { label: "Bản nháp", tone: "neutral" },
 };
 
-export function PostCard({ post }: { post: BlogPostSummaryFieldsFragment }) {
+export function PostCard({ post }: { post: BlogPostSummary }) {
   const status = POST_STATUS_LABELS[post.status];
   return (
     <Card

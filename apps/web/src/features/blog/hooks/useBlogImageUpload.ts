@@ -35,7 +35,7 @@ export type UploadedImage = {
 };
 
 type Options = {
-  /** Asks the backend for an address to PUT the file to - the `startBlogImageUpload` mutation. */
+  /** Asks the backend for an address to PUT the file to - `blogMutations.startImageUpload`. */
   startUpload: (variables: {
     contentType: string;
     contentLength: number;
@@ -54,9 +54,9 @@ const isAcceptedType = (type: string): boolean =>
  * A blog image's way to the backend: check the file and the post's count, ask
  * for an upload address, PUT the bytes straight to object storage, and hand
  * back the reference to write into the text. The PUT is the one request in the
- * blog that does not go through the BFF - it is to a presigned address that
- * carries its own permission, and an image through a serverless function would
- * be paid for twice.
+ * blog that does not go through the `/api/backend` proxy - it is to a presigned
+ * address that carries its own permission, and an image through a serverless
+ * function would be paid for twice.
  *
  * What it never does is put an address in the text: only the reference. The
  * post is saved with the reference, and the backend checks that the object is

@@ -3,7 +3,7 @@
 import { Alert, Stack, Text } from "@mantine/core";
 import { EyeOff } from "lucide-react";
 
-import { BlogPostStatus } from "@/lib/graphql/generated";
+import { BlogPostStatus } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 type PostStatusBannerProps = {

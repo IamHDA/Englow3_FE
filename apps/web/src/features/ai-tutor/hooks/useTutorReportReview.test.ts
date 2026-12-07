@@ -1,18 +1,31 @@
+import { createQueryClient } from "@englow3/api";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createElement, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TutorReport } from "../types";
 import { useTutorReportReview } from "./useTutorReportReview";
 
-const api = vi.hoisted(() => ({
-  getReport: vi.fn(),
-  review: vi.fn(),
-  detail: { data: undefined as unknown, loading: false },
-}));
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useTutorReportLazyQuery: () => [api.getReport, api.detail],
-  useReviewTutorReportMutation: () => [api.review],
-}));
+const http = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({ api: http }));
+
+/** The pair the client settles to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
+const ok = (body: unknown) => answer(200, body);
+
+/** What the backend is asked for: the report, and the answer to it. Each settles to what `ok` says. */
+const api = {
+  getReport: http.GET,
+  review: http.POST,
+};
+
+let client = createQueryClient();
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client }, children);
 
 const OPEN_FAILED =
   "Không mở được báo cáo. Báo cáo có thể đã được phân công lại.";
@@ -35,7 +48,7 @@ const report = (over: Partial<TutorReport> = {}): TutorReport => ({
 
 /** Makes `current` what the backend returns for every fetch from now on. */
 function serve(current: TutorReport) {
-  api.getReport.mockResolvedValue({ data: { tutorReport: current } });
+  api.getReport.mockResolvedValue(ok(current));
 }
 
 /** A fetch the test settles itself, to decide which one comes back first. */
@@ -43,7 +56,7 @@ function slowFetch() {
   let resolve!: (current: TutorReport) => void;
   let reject!: (reason: unknown) => void;
   const promise = new Promise((res, rej) => {
-    resolve = (current) => res({ data: { tutorReport: current } });
+    resolve = (current) => res(ok(current));
     reject = rej;
   });
   return { promise, resolve, reject };
@@ -63,18 +76,21 @@ function setup() {
   const refetchReports = vi.fn(async () => {
     calls.push("refetchReports");
   });
-  const hook = renderHook(() =>
-    useTutorReportReview({ run, onError, refetchReports }),
+  const hook = renderHook(
+    () => useTutorReportReview({ run, onError, refetchReports }),
+    { wrapper },
   );
   return { ...hook, run, onError, refetchReports, calls };
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
-  api.detail = { data: undefined, loading: false };
-  api.review.mockResolvedValue({ data: {} });
+  client = createQueryClient();
+  api.getReport.mockReset();
+  api.review.mockReset();
+  api.review.mockResolvedValue(ok({}));
   serve(report());
 });
+afterEach(() => client.clear());
 
 describe("opening a report", () => {
   it("selects it, clears the banner, fetches it, and fills the fields from what it says", async () => {
@@ -90,7 +106,10 @@ describe("opening a report", () => {
       await result.current.open("rep-1");
     });
 
-    expect(api.getReport).toHaveBeenCalledWith({ variables: { id: "rep-1" } });
+    expect(api.getReport).toHaveBeenCalledWith(
+      "/api/admin/tutor/reports/{id}",
+      expect.objectContaining({ params: { path: { id: "rep-1" } } }),
+    );
     expect(onError).toHaveBeenCalledExactlyOnceWith(null);
     expect(result.current.selected).toBe("rep-1");
     expect(result.current.report?.id).toBe("rep-1");
@@ -142,14 +161,13 @@ describe("opening a report", () => {
     expect(result.current.draft.reviewNote).toBe("");
   });
 
-  it("shows only the report that was asked for", async () => {
-    // The query still holds an earlier report while the new one is on its way.
-    api.detail = {
-      data: { tutorReport: report({ id: "rep-1" }) },
-      loading: true,
-    };
-    api.getReport.mockReturnValue(new Promise(() => {}));
+  it("shows only the report that was asked for, and says it is loading", async () => {
     const { result } = setup();
+    // The query cache still holds an earlier report while the new one is on its way.
+    await act(async () => {
+      await result.current.open("rep-1");
+    });
+    api.getReport.mockReturnValue(new Promise(() => {}));
     act(() => void result.current.open("rep-2"));
     expect(result.current.selected).toBe("rep-2");
     expect(result.current.report).toBeNull();
@@ -336,9 +354,13 @@ describe("answering a report", () => {
         await result.current[method]();
       });
 
-      expect(api.review).toHaveBeenCalledExactlyOnceWith({
-        variables: { id: "rep-1", input },
-      });
+      expect(api.review).toHaveBeenCalledExactlyOnceWith(
+        "/api/admin/tutor/reports/{id}/actions",
+        expect.objectContaining({
+          params: { path: { id: "rep-1" } },
+          body: input,
+        }),
+      );
     },
   );
 
@@ -346,10 +368,11 @@ describe("answering a report", () => {
     const { result, calls, run } = setup();
     api.review.mockImplementation(async () => {
       calls.push("review");
+      return ok({});
     });
     api.getReport.mockImplementation(async () => {
       calls.push("getReport");
-      return { data: { tutorReport: report() } };
+      return ok(report());
     });
     await act(async () => {
       await result.current.open("rep-1");
@@ -396,15 +419,15 @@ describe("answering a report", () => {
       await result.current.open("rep-1");
     });
     act(() => result.current.changeDraft({ reviewNote: "Typed, then saved" }));
-    api.getReport.mockResolvedValue({
-      data: {
-        tutorReport: report({
+    api.getReport.mockResolvedValue(
+      ok(
+        report({
           status: "PROPOSED",
           reviewerNote: "Saved note",
           correction: null,
         }),
-      },
-    });
+      ),
+    );
 
     await act(async () => {
       await result.current.propose();

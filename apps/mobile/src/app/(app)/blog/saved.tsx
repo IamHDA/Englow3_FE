@@ -1,27 +1,26 @@
+import { blogQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
 
 import { PostCard } from "@/features/blog/PostCard";
-import { useSavedBlogPostsQuery } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import { EmptyState, Pager, Screen } from "@/ui/components";
 import { QueryView } from "@/ui/QueryView";
 
 export default function SavedBlogPostsScreen() {
   const [page, setPage] = useState(0);
-  const saved = useSavedBlogPostsQuery({
-    variables: { page, size: 10 },
-    fetchPolicy: "cache-and-network",
-  });
+  const saved = useQuery(blogQueries.savedList(api, { page, size: 10 }));
   return (
     <Screen
-      refreshing={saved.loading && Boolean(saved.data)}
+      refreshing={saved.isFetching && Boolean(saved.data)}
       onRefresh={() => void saved.refetch()}
     >
       <Stack.Screen options={{ title: "Bài đã lưu" }} />
       <QueryView
-        loading={saved.loading}
+        loading={saved.isFetching}
         error={saved.error}
-        data={saved.data?.savedBlogPosts}
+        data={saved.data}
         onRetry={() => void saved.refetch()}
         isEmpty={(data) => data.items.length === 0}
         empty={

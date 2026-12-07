@@ -2,13 +2,10 @@
 
 import { useRef, useState } from "react";
 
-import {
-  useArchiveTutorConversationMutation,
-  useRenameTutorConversationMutation,
-  useReportTutorMessageMutation,
-  useRestoreTutorConversationMutation,
-  useSelectTutorReplyMutation,
-} from "@/lib/graphql/generated/hooks";
+import { tutorMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import type { TutorReportReason } from "../constants/tutorReportReasons";
@@ -44,11 +41,19 @@ export function useTutorActions({
   const guard = useRef(false);
   /** One request id per (message, version shown, version picked), so a retry of a pick is the same pick to the backend. */
   const selectionKeys = useRef(new Map<string, string>());
-  const [archiveConversation] = useArchiveTutorConversationMutation();
-  const [restoreConversation] = useRestoreTutorConversationMutation();
-  const [renameConversation] = useRenameTutorConversationMutation();
-  const [reportMessage] = useReportTutorMessageMutation();
-  const [selectAnswer] = useSelectTutorReplyMutation();
+  const { mutateAsync: archiveConversation } = useMutation(
+    tutorMutations.archive(api),
+  );
+  const { mutateAsync: restoreConversation } = useMutation(
+    tutorMutations.restore(api),
+  );
+  const { mutateAsync: renameConversation } = useMutation(
+    tutorMutations.rename(api),
+  );
+  const { mutateAsync: reportMessage } = useMutation(
+    tutorMutations.report(api),
+  );
+  const { mutateAsync: selectAnswer } = useMutation(tutorMutations.select(api));
 
   async function run(task: () => Promise<unknown>) {
     if (guard.current) return false;
@@ -75,19 +80,19 @@ export function useTutorActions({
 
   const archive = (id: string, onArchived: () => void) =>
     run(async () => {
-      await archiveConversation({ variables: { id } });
+      await archiveConversation(id);
       onArchived();
     });
 
   const restore = (id: string) =>
     run(async () => {
-      await restoreConversation({ variables: { id } });
+      await restoreConversation(id);
       await open(id);
     });
 
   const rename = (id: string, title: string, onRenamed: () => void) =>
     run(async () => {
-      await renameConversation({ variables: { id, title } });
+      await renameConversation({ id, title });
       onRenamed();
       if (conversationId === id) await open(id);
     });
@@ -101,7 +106,9 @@ export function useTutorActions({
     if (!conversationId) return false;
     return run(async () => {
       await reportMessage({
-        variables: { conversationId, messageId, note: `${reason}: ${note}` },
+        conversationId,
+        messageId,
+        note: `${reason}: ${note}`,
       });
       onReported();
       await open(conversationId);
@@ -120,12 +127,10 @@ export function useTutorActions({
       if (!selectionKeys.current.has(key))
         selectionKeys.current.set(key, crypto.randomUUID());
       await selectAnswer({
-        variables: {
-          conversationId,
-          messageId,
-          revision,
-          clientMessageId: selectionKeys.current.get(key)!,
-        },
+        conversationId,
+        messageId,
+        revision,
+        clientMessageId: selectionKeys.current.get(key)!,
       });
       await open(conversationId);
       onSelected();

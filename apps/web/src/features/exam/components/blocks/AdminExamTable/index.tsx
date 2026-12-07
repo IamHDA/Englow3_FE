@@ -35,11 +35,10 @@ import {
   EXAM_TYPE_LABELS,
 } from "../../../constants/adminExams";
 
-import { ExamStatus } from "@/lib/graphql/generated";
-import type { AdminExamFieldsFragment } from "@/lib/graphql/generated/documents";
+import { ExamStatus, type AdminExamListItem } from "@englow3/api";
 
 type AdminExamTableProps = {
-  exams: AdminExamFieldsFragment[];
+  exams: AdminExamListItem[];
   /** Id của đề đang có thao tác chạy dở - chỉ khoá nút của đúng dòng đó. */
   busyExamId: string | null;
   /**
@@ -49,7 +48,7 @@ type AdminExamTableProps = {
   canReview: boolean;
   onSubmitForReview: (id: string) => void;
   onApprove: (id: string) => void;
-  onReject: (exam: AdminExamFieldsFragment) => void;
+  onReject: (exam: AdminExamListItem) => void;
   onPublish: (id: string) => void;
   onArchive: (id: string) => void;
   /** Admin only; shown for archived rows. */
@@ -84,7 +83,7 @@ export function AdminExamTable({
   const mobile = useMediaQuery("(max-width: 47.99em)");
   const { confirm, confirmModal } = useConfirm();
 
-  const archive = async (exam: AdminExamFieldsFragment) => {
+  const archive = async (exam: AdminExamListItem) => {
     const confirmed = await confirm({
       title: tr("Lưu trữ đề thi?", "Archive this exam?"),
       body: tr(
@@ -103,7 +102,7 @@ export function AdminExamTable({
    * came back, restore what is archived), and everything else under "⋯".
    * Four equal buttons a row made the next step hard to see.
    */
-  const renderActions = (exam: AdminExamFieldsFragment) => {
+  const renderActions = (exam: AdminExamListItem) => {
     const busy = busyExamId === exam.id;
     const allowed = EXAM_ACTIONS_BY_STATUS[exam.status];
     const actions: Record<

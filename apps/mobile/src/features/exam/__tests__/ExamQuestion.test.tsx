@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import { ExamQuestionType } from "@/lib/graphql/generated";
+import { ExamQuestionType } from "@englow3/api";
 
 import type { PaperQuestion, PaperSet } from "../answers";
 import { ExamQuestion, GapText } from "../ExamQuestion";

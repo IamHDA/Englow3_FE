@@ -11,6 +11,12 @@ import {
   Text,
   VisuallyHidden,
 } from "@mantine/core";
+import {
+  onboardingQueries,
+  type OnboardingStep,
+  type TargetCertificate,
+} from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { useAccountProfile, type AccountProfile } from "@/features/account";
@@ -22,10 +28,7 @@ import { LearningPurposeStepSkeleton } from "@/features/onboarding/components/bl
 import { TargetSkillsStep } from "@/features/onboarding/components/blocks/TargetSkillsStep";
 import { useOnboarding } from "@/features/onboarding/hooks/useOnboarding";
 import { useOnboardingActions } from "@/features/onboarding/hooks/useOnboardingActions";
-import { OnboardingStep, TargetCertificate } from "@/lib/graphql/generated";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useLearningPurposesQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 
 import classes from "./OnboardingDialog.module.css";
 import type { PurposeSelection } from "@/features/onboarding/purposeSelection";
@@ -33,16 +36,14 @@ import type { PurposeSelection } from "@/features/onboarding/purposeSelection";
 type StepActions = ReturnType<typeof useOnboardingActions>;
 type OnboardingState = NonNullable<AccountProfile>["onboardingState"];
 
+const TARGET_CERTIFICATES: readonly TargetCertificate[] = ["IELTS", "TOEIC"];
+
 /**
- * `targetCertificateType` về từ BFF là String (backend trả enum của miền user,
- * trùng giá trị nhưng không cùng enum GraphQL với chứng chỉ của đề thi). So
- * khớp với enum sinh ra thay vì ép kiểu, để một giá trị lạ thành "chưa chọn"
- * chứ không thành lựa chọn sai.
+ * So khớp với danh sách chứng chỉ thay vì ép kiểu, để một giá trị lạ thành
+ * "chưa chọn" chứ không thành lựa chọn sai.
  */
 function toTargetCertificate(value: string | null): TargetCertificate | null {
-  return (
-    Object.values(TargetCertificate).find((item) => item === value) ?? null
-  );
+  return TARGET_CERTIFICATES.find((item) => item === value) ?? null;
 }
 
 /**
@@ -59,7 +60,7 @@ function renderOnboardingStep(
   const { pending, errorMessage } = actions;
 
   switch (step) {
-    case OnboardingStep.LEARNING_PURPOSES:
+    case "LEARNING_PURPOSES":
       return (
         <LearningPurposeStepContent
           pending={pending}
@@ -67,7 +68,7 @@ function renderOnboardingStep(
           onContinue={actions.submitLearningPurposes}
         />
       );
-    case OnboardingStep.CERTIFICATE_TARGET:
+    case "CERTIFICATE_TARGET":
       return (
         <CertificateTargetStep
           initialCertificate={toTargetCertificate(
@@ -78,7 +79,7 @@ function renderOnboardingStep(
           onContinue={actions.submitCertificateTarget}
         />
       );
-    case OnboardingStep.CURRENT_LEVEL:
+    case "CURRENT_LEVEL":
       return (
         <CurrentLevelStep
           initialLevel={state?.currentLevel ?? null}
@@ -91,12 +92,12 @@ function renderOnboardingStep(
           onTakeLevelCheck={actions.startLevelCheck}
           ieltsLearner={
             toTargetCertificate(state?.targetCertificateType ?? null) ===
-            TargetCertificate.IELTS
+            "IELTS"
           }
           onTakeIeltsMock={actions.startIeltsMock}
         />
       );
-    case OnboardingStep.LEARNING_GOAL:
+    case "LEARNING_GOAL":
       return (
         <LearningGoalStep
           certificateLearner={state?.certificateLearner ?? false}
@@ -113,7 +114,7 @@ function renderOnboardingStep(
           onContinue={actions.submitLearningGoal}
         />
       );
-    case OnboardingStep.TARGET_SKILLS:
+    case "TARGET_SKILLS":
       return (
         <TargetSkillsStep
           initialSkills={state?.targetSkills ?? []}
@@ -122,7 +123,7 @@ function renderOnboardingStep(
           onFinish={actions.submitTargetSkills}
         />
       );
-    case OnboardingStep.COMPLETED:
+    case "COMPLETED":
       return undefined;
   }
 }
@@ -140,7 +141,12 @@ function LearningPurposeStepContent({
 }: LearningPurposeStepContentProps) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const { data, loading, error, refetch } = useLearningPurposesQuery();
+  const {
+    data,
+    isLoading: loading,
+    error,
+    refetch,
+  } = useQuery(onboardingQueries.learningPurposes(api));
 
   if (loading) {
     return <LearningPurposeStepSkeleton />;
@@ -163,14 +169,14 @@ function LearningPurposeStepContent({
             )}
           </Text>
         </Alert>
-        <Button variant="default" onClick={() => refetch()}>
+        <Button variant="default" onClick={() => void refetch()}>
           {tr("Thử lại", "Try again")}
         </Button>
       </Stack>
     );
   }
 
-  const purposes = data?.learningPurposes ?? [];
+  const purposes = data ?? [];
 
   if (purposes.length === 0) {
     return (

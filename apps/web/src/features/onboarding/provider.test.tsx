@@ -2,8 +2,6 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { OnboardingStep, Role } from "@/lib/graphql/generated";
-
 import { useOnboarding } from "./hooks/useOnboarding";
 import { OnboardingProvider } from "./provider";
 
@@ -26,19 +24,19 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 beforeEach(() => {
-  state.step = OnboardingStep.COMPLETED;
-  state.role = Role.LEARNER;
+  state.step = "COMPLETED";
+  state.role = "LEARNER";
   state.refresh.mockReset().mockResolvedValue(undefined);
 });
 
 describe("OnboardingProvider", () => {
   it("opens by itself while onboarding is unfinished, at the saved step", () => {
-    state.step = OnboardingStep.CURRENT_LEVEL;
+    state.step = "CURRENT_LEVEL";
     const { result } = renderHook(useOnboarding, { wrapper });
 
     expect(result.current.opened).toBe(true);
     expect(result.current.editing).toBe(false);
-    expect(result.current.step).toBe(OnboardingStep.CURRENT_LEVEL);
+    expect(result.current.step).toBe("CURRENT_LEVEL");
   });
 
   /**
@@ -53,10 +51,10 @@ describe("OnboardingProvider", () => {
 
     expect(result.current.opened).toBe(true);
     expect(result.current.editing).toBe(true);
-    expect(result.current.step).toBe(OnboardingStep.LEARNING_PURPOSES);
+    expect(result.current.step).toBe("LEARNING_PURPOSES");
 
-    act(() => result.current.advanceEdit(OnboardingStep.LEARNING_GOAL));
-    expect(result.current.step).toBe(OnboardingStep.LEARNING_GOAL);
+    act(() => result.current.advanceEdit("LEARNING_GOAL"));
+    expect(result.current.step).toBe("LEARNING_GOAL");
 
     act(() => result.current.advanceEdit(null));
     expect(result.current.opened).toBe(false);
@@ -73,7 +71,7 @@ describe("OnboardingProvider", () => {
   });
 
   it("has nothing to edit for staff", () => {
-    state.role = Role.STAFF;
+    state.role = "STAFF";
     const { result } = renderHook(useOnboarding, { wrapper });
 
     act(() => result.current.open());

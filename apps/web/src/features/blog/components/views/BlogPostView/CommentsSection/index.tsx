@@ -1,17 +1,23 @@
 "use client";
 
+import {
+  blogKeys,
+  blogMutations,
+  blogQueries,
+  type BlogCommentPage,
+} from "@englow3/api";
 import { Box, Flex, Stack, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { MessageCircle } from "lucide-react";
 import { useState } from "react";
 
-import {
-  useBlogCommentsQuery,
-  useCreateBlogCommentMutation,
-  useDeleteBlogCommentMutation,
-  useReportBlogCommentMutation,
-  useUpdateBlogCommentMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { COMMENTS_PAGE_SIZE } from "../../../../constants/blog";
@@ -48,43 +54,58 @@ export function CommentsSection({
   const { t } = useLanguage();
   const copy = t.blog.comments;
   const messageFor = useBlogErrorMessage();
+  const client = useQueryClient();
   const [page, setPage] = useState(1);
-  const { data, previousData, loading, error, refetch } = useBlogCommentsQuery({
-    variables: { postId, page: page - 1, size: COMMENTS_PAGE_SIZE },
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
+  // Another page is a new query: until it answers, the page on screen is shown.
+  const {
+    data: comments,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery({
+    ...blogQueries.commentList(api, {
+      postId,
+      page: page - 1,
+      size: COMMENTS_PAGE_SIZE,
+    }),
+    placeholderData: keepPreviousData,
   });
-  const comments = (data ?? previousData)?.blogComments;
 
-  const [createComment] = useCreateBlogCommentMutation();
-  const [updateComment] = useUpdateBlogCommentMutation();
-  const [deleteComment, deletion] = useDeleteBlogCommentMutation();
-  const [reportComment] = useReportBlogCommentMutation();
+  const createComment = useMutation(blogMutations.createComment(api));
+  const updateComment = useMutation(blogMutations.updateComment(api));
+  const deleteComment = useMutation(blogMutations.deleteComment(api));
+  const reportComment = useMutation(blogMutations.reportComment(api));
   const [deleting, setDeleting] = useState<string | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
 
   async function write(body: string) {
-    await createComment({
-      variables: { postId, body },
-      // The new comment is last, and the post's count went up by one.
-      refetchQueries: ["BlogPost"],
-      awaitRefetchQueries: true,
+    await createComment.mutateAsync({ postId, body });
+    // The new comment is last, and the post's count went up by one.
+    await client.invalidateQueries({
+      queryKey: blogKeys.postDetails(),
+      refetchType: "active",
     });
     // Show it: the page it lands on is the last, which may be a new one.
     const total = (comments?.totalItems ?? 0) + 1;
     const last = Math.max(1, Math.ceil(total / COMMENTS_PAGE_SIZE));
     if (last !== page) setPage(last);
-    else await refetch().catch(() => undefined);
+    else await refetch();
   }
 
   async function confirmDelete() {
     if (!deleting) return;
     try {
-      await deleteComment({
-        variables: { id: deleting },
-        refetchQueries: ["BlogPost", "BlogComments"],
-        awaitRefetchQueries: true,
-      });
+      await deleteComment.mutateAsync({ id: deleting });
+      await Promise.all([
+        client.invalidateQueries({
+          queryKey: blogKeys.postDetails(),
+          refetchType: "active",
+        }),
+        client.invalidateQueries({
+          queryKey: blogKeys.commentLists(postId),
+          refetchType: "active",
+        }),
+      ]);
       notifications.show({ color: "teal", message: copy.deleted });
     } catch (failure) {
       notifications.show({
@@ -106,7 +127,18 @@ export function CommentsSection({
           viewer={viewer}
           canInteract={canInteract}
           onEdit={async (id, text) => {
-            await updateComment({ variables: { id, body: text } });
+            // The answer is the comment as it is now; it replaces the page's copy.
+            const updated = await updateComment.mutateAsync({ id, body: text });
+            client.setQueriesData<BlogCommentPage>(
+              { queryKey: blogKeys.commentLists(postId) },
+              (current) =>
+                current && {
+                  ...current,
+                  items: current.items.map((item) =>
+                    item.id === updated.id ? updated : item,
+                  ),
+                },
+            );
           }}
           onDelete={setDeleting}
           onReport={setReporting}
@@ -132,7 +164,7 @@ export function CommentsSection({
         title={copy.loadErrorTitle}
         description={copy.loadErrorDescription}
         retryLabel={copy.retry}
-        onRetry={() => void refetch().catch(() => undefined)}
+        onRetry={() => void refetch()}
       />
     );
   } else {
@@ -164,7 +196,7 @@ export function CommentsSection({
         confirmLabel={copy.confirmDelete.confirmLabel}
         cancelLabel={copy.confirmDelete.cancelLabel}
         danger
-        loading={deletion.loading}
+        loading={deleteComment.isPending}
         onConfirm={() => void confirmDelete()}
         onCancel={() => setDeleting(null)}
       />
@@ -173,7 +205,7 @@ export function CommentsSection({
         target="comment"
         onSubmit={async ({ reason, detail }) => {
           if (!reporting) return;
-          await reportComment({ variables: { id: reporting, reason, detail } });
+          await reportComment.mutateAsync({ id: reporting, reason, detail });
           notifications.show({
             color: "teal",
             title: t.blog.report.thanksTitle,

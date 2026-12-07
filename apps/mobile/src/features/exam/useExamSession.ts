@@ -1,11 +1,9 @@
+import { ExamAttemptMode, examMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { api } from "@/lib/api/client";
 import { backendCodeOf } from "@/lib/errors";
-import {
-  ExamAttemptMode,
-  useHeartbeatExamAttemptMutation,
-  useSaveExamDraftMutation,
-} from "@/lib/graphql/generated";
 
 import { toSubmitInput, type ExamAnswers, type Paper } from "./answers";
 
@@ -23,7 +21,7 @@ export function useExamAutosave(
   paper: Paper | undefined,
   initialVersion: number | null,
 ) {
-  const [save] = useSaveExamDraftMutation();
+  const { mutateAsync: save } = useMutation(examMutations.saveDraft(api));
   const active = useRef({
     id: attemptId,
     version: initialVersion,
@@ -70,17 +68,13 @@ export function useExamAutosave(
             const snapshot = context.latest;
             context.latest = null;
             try {
-              const { data } = await save({
-                variables: {
-                  attemptId: context.id,
-                  version: context.version ?? 0,
-                  answers: toSubmitInput(paper, snapshot),
-                },
+              const saved = await save({
+                attemptId: context.id,
+                version: context.version ?? 0,
+                answers: toSubmitInput(paper, snapshot),
               });
-              if (!data) throw new Error("Missing draft result");
-              context.version = data.saveExamDraft.version;
-              if (context === active.current)
-                setLastSavedAt(data.saveExamDraft.savedAt);
+              context.version = saved.version;
+              if (context === active.current) setLastSavedAt(saved.savedAt);
             } catch (failure) {
               context.latest ??= snapshot;
               context.blocked = backendCodeOf(failure) === "EXAM_DRAFT_CHANGED";
@@ -137,7 +131,7 @@ export function useExamPresence(
   mode: ExamAttemptMode | undefined,
   active: boolean,
 ) {
-  const [heartbeat] = useHeartbeatExamAttemptMutation();
+  const { mutateAsync: heartbeat } = useMutation(examMutations.heartbeat(api));
   const [closed, setClosed] = useState(false);
 
   useEffect(() => {
@@ -145,8 +139,8 @@ export function useExamPresence(
     let stopped = false;
     const beat = async () => {
       try {
-        const { data } = await heartbeat({ variables: { attemptId } });
-        if (!stopped && data?.heartbeatExamAttempt === false) setClosed(true);
+        const open = await heartbeat({ attemptId });
+        if (!stopped && open === false) setClosed(true);
       } catch {
         // A missed beat is retried on the next tick.
       }

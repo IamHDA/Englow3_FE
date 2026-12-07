@@ -1,9 +1,8 @@
 import { z } from "zod";
-import {
-  FlashcardSetVisibility,
-  type PersonalFlashcardInput,
-  type SavePersonalFlashcardSetInput,
-} from "@/lib/graphql/generated";
+import type {
+  PersonalFlashcardInput,
+  SavePersonalFlashcardSetInput,
+} from "@englow3/api";
 import {
   CEFR_LEVELS,
   PERSONAL_CARD_LIMITS as CARD,
@@ -73,13 +72,13 @@ export function personalSetSchema(isVi: boolean) {
         .min(1, isVi ? "Nhập chủ đề." : "Enter a topic.")
         .max(SET.topic, tooLong(isVi, SET.topic)),
       targetLevel: z.union([z.literal(""), z.enum(CEFR_LEVELS)]),
-      visibility: z.enum(FlashcardSetVisibility),
+      visibility: z.enum(["PRIVATE", "PUBLIC", "SELECTED_FRIENDS"]),
       friendIds: z.array(z.string()).max(SET.friends),
       cards: z.array(personalCardSchema(isVi)).max(SET.cards),
     })
     .superRefine((values, ctx) => {
       if (
-        values.visibility === FlashcardSetVisibility.SELECTED_FRIENDS &&
+        values.visibility === "SELECTED_FRIENDS" &&
         values.friendIds.length === 0
       ) {
         ctx.addIssue({
@@ -113,7 +112,7 @@ export function toPersonalCardInput(
 }
 
 /**
- * The form as the BFF takes it. The friend list is dropped unless the set is
+ * The form as the backend takes it. The friend list is dropped unless the set is
  * shared with selected friends - switching away from that choice keeps the
  * picks in the form, in case the learner switches back, but must not send them.
  */
@@ -127,10 +126,7 @@ export function toPersonalSetInput(
     topic: values.topic,
     targetLevel: orNull(values.targetLevel),
     visibility: values.visibility,
-    friendIds:
-      values.visibility === FlashcardSetVisibility.SELECTED_FRIENDS
-        ? values.friendIds
-        : [],
+    friendIds: values.visibility === "SELECTED_FRIENDS" ? values.friendIds : [],
     cards: version === null ? values.cards.map(toPersonalCardInput) : null,
     version,
   };

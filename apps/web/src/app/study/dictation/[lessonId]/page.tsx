@@ -8,7 +8,7 @@ interface DictationLessonPageProps {
 }
 
 /**
- * Tiêu đề chung thay vì tên bài: tên nằm sau một lượt gọi BFF có xác thực, mà
+ * Tiêu đề chung thay vì tên bài: tên nằm sau một lượt gọi backend có xác thực, mà
  * metadata chạy phía server trước khi biết người dùng là ai.
  */
 export const metadata: Metadata = {

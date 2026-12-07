@@ -1,22 +1,21 @@
 "use client";
 
+import { blogKeys, blogMutations, blogQueries } from "@englow3/api";
 import { Button, Divider, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useBlogErrorMessage } from "../../../hooks/useBlogErrorMessage";
-import {
-  useBlogPostQuery,
-  useDeleteBlogPostMutation,
-  useReportBlogPostMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { BLOG_ROUTES } from "../../../constants/blog";
+import { dropPostFromLists } from "../../../hooks/blogCache";
+import { useBlogErrorMessage } from "../../../hooks/useBlogErrorMessage";
 import { useBlogLike } from "../../../hooks/useBlogLike";
 import { ownershipOf, useBlogViewer } from "../../../hooks/useBlogViewer";
 import { PostArticle } from "../../blocks/PostArticle";
@@ -41,9 +40,13 @@ export function BlogPostView({ postId }: { postId: string }) {
   const messageFor = useBlogErrorMessage();
   const viewer = useBlogViewer();
 
-  const { data, error, refetch } = useBlogPostQuery({
-    variables: { id: postId },
-    fetchPolicy: "cache-and-network",
+  const client = useQueryClient();
+  // Set once the post is deleted: it is not to be read again, and what the page
+  // shows meanwhile is the skeleton, as it was once the record was evicted.
+  const [gone, setGone] = useState(false);
+  const { data, error, refetch } = useQuery({
+    ...blogQueries.postDetail(api, postId),
+    enabled: !gone,
   });
   const like = useBlogLike({
     onError: (failure) =>
@@ -53,12 +56,12 @@ export function BlogPostView({ postId }: { postId: string }) {
         message: messageFor(failure),
       }),
   });
-  const [deletePost, deletion] = useDeleteBlogPostMutation();
-  const [reportPost] = useReportBlogPostMutation();
+  const deletePost = useMutation(blogMutations.deletePost(api));
+  const reportPost = useMutation(blogMutations.reportPost(api));
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [reporting, setReporting] = useState(false);
 
-  const post = data?.blogPost;
+  const post = gone ? undefined : data;
   const back = { href: BLOG_ROUTES.list, label: copy.backToList };
 
   if (!post) {
@@ -68,7 +71,7 @@ export function BlogPostView({ postId }: { postId: string }) {
         thing={copy.thing}
         back={back}
         notFoundDescription={copy.notFoundDescription}
-        onRetry={() => void refetch().catch(() => undefined)}
+        onRetry={() => void refetch()}
       />
     ) : (
       <PostArticleSkeleton />
@@ -79,16 +82,16 @@ export function BlogPostView({ postId }: { postId: string }) {
 
   async function remove() {
     try {
-      await deletePost({
-        variables: { id: postId },
-        update: (cache) => {
-          for (const __typename of ["BlogPost", "BlogPostSummary"]) {
-            cache.evict({ id: cache.identify({ __typename, id: postId }) });
-          }
-          cache.gc();
-        },
-        refetchQueries: ["BlogPosts", "UserWall"],
-      });
+      await deletePost.mutateAsync({ id: postId });
+      // The post is gone from every answer that held it, and the lists on
+      // screen are asked again for the page it left.
+      setGone(true);
+      client.removeQueries({ queryKey: blogKeys.postDetail(postId) });
+      client.removeQueries({ queryKey: blogKeys.postForEdit(postId) });
+      dropPostFromLists(client, postId);
+      for (const queryKey of [blogKeys.postLists(), blogKeys.wallLists()]) {
+        void client.invalidateQueries({ queryKey, refetchType: "active" });
+      }
       notifications.show({ color: "teal", message: copy.post.deleted });
       router.push(BLOG_ROUTES.list);
     } catch (failure) {
@@ -149,7 +152,7 @@ export function BlogPostView({ postId }: { postId: string }) {
         confirmLabel={copy.post.confirmDelete.confirmLabel}
         cancelLabel={copy.post.confirmDelete.cancelLabel}
         danger
-        loading={deletion.loading}
+        loading={deletePost.isPending}
         onConfirm={() => void remove()}
         onCancel={() => setConfirmingDelete(false)}
       />
@@ -157,7 +160,7 @@ export function BlogPostView({ postId }: { postId: string }) {
         opened={reporting}
         target="post"
         onSubmit={async ({ reason, detail }) => {
-          await reportPost({ variables: { id: postId, reason, detail } });
+          await reportPost.mutateAsync({ id: postId, reason, detail });
           notifications.show({
             color: "teal",
             title: copy.report.thanksTitle,

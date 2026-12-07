@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BlogTagKind } from "@/lib/graphql/generated";
+import { BlogTagKind } from "@englow3/api";
 
 import {
   MAX_BODY_LENGTH,

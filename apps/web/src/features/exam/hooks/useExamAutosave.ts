@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSaveExamDraftMutation } from "@/lib/graphql/generated/hooks";
+import { examMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import { backendCodeOf } from "@/shared/network/loadError";
 import { toAnswerInputs, type ExamAnswers } from "../examAnswers";
 
@@ -16,7 +18,7 @@ type Active = {
   flight: Promise<boolean> | null;
 };
 export function useExamAutosave(id: string | null, answers: Answers) {
-  const [save] = useSaveExamDraftMutation();
+  const { mutateAsync: save } = useMutation(examMutations.saveDraft(api));
   const active = useRef<Active | null>(null);
   const [status, setStatus] = useState<ExamAutosaveStatus>("idle");
   useEffect(
@@ -65,15 +67,12 @@ export function useExamAutosave(id: string | null, answers: Answers) {
           ) {
             const snapshot = JSON.stringify(context.latest);
             setStatus("saving");
-            const response = await save({
-              variables: {
-                attemptId: context.id,
-                version: context.version,
-                answers: toAnswerInputs(context.latest),
-              },
+            const draft = await save({
+              attemptId: context.id,
+              version: context.version,
+              answers: toAnswerInputs(context.latest),
             });
-            if (!response.data) throw new Error("Missing draft result");
-            context.version = response.data.saveExamDraft.version;
+            context.version = draft.version;
             context.saved = snapshot;
           }
           if (context === active.current) setStatus("saved");

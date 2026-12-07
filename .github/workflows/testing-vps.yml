@@ -12,14 +12,9 @@ jobs:
     if: github.ref == 'refs/heads/testing'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        service: [web, bff]
     steps:
       - uses: actions/checkout@v7
       - name: Validate public web configuration
-        if: matrix.service == 'web'
         env:
           SUPABASE_URL: ${{ vars.TESTING_SUPABASE_URL || secrets.TESTING_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.TESTING_SUPABASE_PUBLISHABLE_KEY || secrets.TESTING_SUPABASE_PUBLISHABLE_KEY }}
@@ -42,9 +37,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          target: ${{ matrix.service }}
+          target: web
           push: true
-          tags: ghcr.io/${{ steps.image.outputs.repository }}-${{ matrix.service }}:sha-${{ github.sha }}
+          tags: ghcr.io/${{ steps.image.outputs.repository }}-web:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -54,8 +49,8 @@ jobs:
             NEXT_PUBLIC_SITE_URL=${{ vars.TESTING_SITE_URL || 'https://englow3.duckdns.org' }}
             NEXT_PUBLIC_OPERATOR_NAME=${{ vars.TESTING_OPERATOR_NAME || 'Englow3' }}
             NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.TESTING_CONTACT_EMAIL }}
-          cache-from: type=gha,scope=testing-${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=testing-${{ matrix.service }}
+          cache-from: type=gha,scope=testing-web
+          cache-to: type=gha,mode=max,scope=testing-web
 
   deploy:
     needs: build
@@ -63,7 +58,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - name: Deploy web and BFF
+      - name: Deploy web
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}

@@ -6,7 +6,7 @@ import { Button, Stack, Text } from "@mantine/core";
 import { ArrowRight } from "lucide-react";
 
 type OnboardingStepFooterProps = {
-  /** Đang gọi BFF - khoá nút và đổi nhãn, không phải trường hợp dùng skeleton. */
+  /** Đang gọi backend - khoá nút và đổi nhãn, không phải trường hợp dùng skeleton. */
   pending: boolean;
   errorMessage: string | null;
   /** Chưa chọn đủ để đi tiếp. Tách khỏi `pending` để hai lý do không lẫn nhau. */

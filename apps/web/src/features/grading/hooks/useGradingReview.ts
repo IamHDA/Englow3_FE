@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   gradingForm,
   reviewPayload,
@@ -8,7 +8,9 @@ import {
 } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
-import { rest, RestError } from "@/shared/network/rest";
+import { ApiError, gradingMutations, gradingQueries } from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 import {
   COMPLETED_STATUS,
   GRADING_REVIEW_COPY,
@@ -68,21 +70,32 @@ export function useGradingReview({
   );
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [reviewer, setReviewer] = useState(actor);
-  const [reviewerRevision, setReviewerRevision] = useState(0);
-  const [reviewerResult, setReviewerResult] = useState<{
-    revision: number;
-    items?: { id: string; displayName: string }[];
-    error?: boolean;
-  }>({ revision: -1 });
+  // The reviewers are asked for each time the assignment is opened, and never
+  // taken from an earlier time: who may be assigned changes.
+  const reviewersQuery = useQuery({
+    ...gradingQueries.reviewers(api),
+    enabled: assignmentOpen && admin,
+    gcTime: 0,
+  });
   const reviewers =
-    reviewerResult.revision === reviewerRevision
-      ? (reviewerResult.items ?? [])
+    admin && assignmentOpen && !reviewersQuery.isFetching
+      ? (reviewersQuery.data ?? [])
       : [];
   const reviewersError =
-    reviewerResult.revision === reviewerRevision &&
-    Boolean(reviewerResult.error);
-  const reviewersLoading =
-    admin && assignmentOpen && reviewerResult.revision !== reviewerRevision;
+    admin &&
+    assignmentOpen &&
+    !reviewersQuery.isFetching &&
+    reviewersQuery.isError;
+  const reviewersLoading = admin && assignmentOpen && reviewersQuery.isFetching;
+  const { mutateAsync: assignGrading } = useMutation(
+    gradingMutations.assign(api),
+  );
+  const { mutateAsync: reviewGrading } = useMutation(
+    gradingMutations.review(api),
+  );
+  const { mutateAsync: correctGrading } = useMutation(
+    gradingMutations.correct(api),
+  );
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
   const pending = useRef(false);
   const canReview =
@@ -90,24 +103,6 @@ export function useGradingReview({
     (admin || grading.assignedTo === actor);
   const correcting = grading.status === COMPLETED_STATUS && admin;
   const canEdit = canReview || correcting;
-
-  useEffect(() => {
-    if (!assignmentOpen || !admin) return;
-    const abort = new AbortController();
-    void rest<{ id: string; displayName: string }[]>(
-      "/admin/gradings/reviewers",
-      { signal: abort.signal },
-    )
-      .then((value) => {
-        if (!abort.signal.aborted)
-          setReviewerResult({ revision: reviewerRevision, items: value });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted)
-          setReviewerResult({ revision: reviewerRevision, error: true });
-      });
-    return () => abort.abort();
-  }, [assignmentOpen, admin, reviewerRevision]);
 
   function close() {
     if (!pending.current) draft.confirmClose(onClose);
@@ -147,20 +142,18 @@ export function useGradingReview({
     setAssignmentError(null);
     try {
       onChanged(
-        await rest<GradingReview>(`/admin/gradings/${grading.id}/assign`, {
-          method: "POST",
-          body: {
-            revision: grading.revision,
-            expectedAssignee: grading.assignedTo,
-            reviewer: admin ? reviewer : actor,
-            note: draft.value.note.trim() || copy.assignmentNote,
-          },
+        await assignGrading({
+          id: grading.id,
+          revision: grading.revision,
+          expectedAssignee: grading.assignedTo,
+          reviewer: admin ? reviewer : actor,
+          note: draft.value.note.trim() || copy.assignmentNote,
         }),
       );
       setAssignmentOpen(false);
     } catch (failure) {
       setAssignmentError(
-        failure instanceof RestError &&
+        failure instanceof ApiError &&
           [
             "GRADING_ASSIGNMENT_CHANGED",
             "CONCURRENT_UPDATE",
@@ -201,15 +194,15 @@ export function useGradingReview({
     setBusy(true);
     setError(null);
     try {
-      const result = await rest<GradingReview>(
-        `/admin/gradings/${grading.id}/${correcting ? "correct" : "review"}`,
-        { method: "POST", body: payload },
-      );
+      const result = await (correcting ? correctGrading : reviewGrading)({
+        id: grading.id,
+        ...payload,
+      });
       draft.markSaved();
       onChanged(result);
     } catch (failure) {
       setError(
-        failure instanceof RestError &&
+        failure instanceof ApiError &&
           [
             "GRADE_CHANGED",
             "GRADING_ASSIGNMENT_CHANGED",
@@ -254,7 +247,6 @@ export function useGradingReview({
     assignmentOpen,
     openAssignment: () => {
       setAssignmentError(null);
-      setReviewerRevision((value) => value + 1);
       setAssignmentOpen(true);
     },
     closeAssignment: () => {
@@ -266,7 +258,7 @@ export function useGradingReview({
     reviewers,
     reviewersError,
     reviewersLoading,
-    retryReviewers: () => setReviewerRevision((value) => value + 1),
+    retryReviewers: () => void reviewersQuery.refetch(),
     assign,
     scoredCount: scored.length,
     scoredKeys: scored.map((item) => item.key),

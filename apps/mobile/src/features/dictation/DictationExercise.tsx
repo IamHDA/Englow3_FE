@@ -1,11 +1,10 @@
+import { dictationMutations, type components } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
 
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import {
-  useSubmitDictationMutation,
-  type SubmitDictationMutation,
-} from "@/lib/graphql/generated";
 import { SegmentPlayer } from "@/ui/audio";
 import {
   AppText,
@@ -18,7 +17,8 @@ import {
 } from "@/ui/components";
 import { colors, spacing } from "@/ui/theme";
 
-type Result = SubmitDictationMutation["submitDictation"];
+type Result =
+  components["schemas"]["com.englow3.dictation.dto.response.DictationSubmissionResponse"];
 
 export type DictationSentence = {
   id: string;
@@ -48,20 +48,19 @@ export function DictationExercise({
 }) {
   const [response, setResponse] = useState(initialResponse);
   const [result, setResult] = useState<Result | null>(null);
-  const [submit, state] = useSubmitDictationMutation();
+  const submit = useMutation(dictationMutations.submit(api));
 
   async function check() {
     if (!response.trim()) return;
     try {
-      const { data } = await submit({
-        variables: { sentenceId: sentence.id, response },
+      const submission = await submit.mutateAsync({
+        sentenceId: sentence.id,
+        response,
       });
-      if (data) {
-        setResult(data.submitDictation);
-        onChecked?.(data.submitDictation);
-      }
+      setResult(submission);
+      onChecked?.(submission);
     } catch {
-      // state.error renders below
+      // submit.error renders below
     }
   }
 
@@ -85,7 +84,7 @@ export function DictationExercise({
         autoCorrect={false}
         placeholder="Gõ lại câu vừa nghe…"
       />
-      <Notice message={state.error ? errorMessage(state.error) : null} />
+      <Notice message={submit.error ? errorMessage(submit.error) : null} />
 
       {result ? (
         <View style={{ gap: spacing.xs, marginBottom: spacing.md }}>
@@ -115,7 +114,7 @@ export function DictationExercise({
         <Button
           title={result ? "Kiểm tra lại" : "Kiểm tra"}
           onPress={() => void check()}
-          loading={state.loading}
+          loading={submit.isPending}
           disabled={!response.trim()}
           style={{ flex: 1 }}
         />

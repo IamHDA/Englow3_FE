@@ -1,5 +1,7 @@
 "use client";
 
+import { ApiError, userMutations, type Gender } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import {
@@ -25,8 +27,7 @@ import {
 import Link from "next/link";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { type Gender } from "@/lib/graphql/generated";
-import { useUpdateProfileMutation } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useAccountProfile } from "../../../hooks/useAccountProfile";
 import { PROFILE_UI_COPY } from "../../../constants/profileUi";
 import { ProfileForm } from "../../blocks/ProfileForm";
@@ -60,7 +61,9 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
     window.history.replaceState(null, "", url);
   };
   const { profile, loading, hasError, refresh } = useAccountProfile();
-  const [updateProfile, { loading: isSubmitting }] = useUpdateProfileMutation();
+  const { mutateAsync: updateProfile, isPending: isSubmitting } = useMutation(
+    userMutations.updateProfile(api),
+  );
   const { t, language } = useLanguage();
 
   if (loading && !profile) {
@@ -108,29 +111,28 @@ export function ProfileView({ initialTab = "info" }: { initialTab?: string }) {
 
   async function handleUpdate(values: ProfileFormValues) {
     try {
-      const result = await updateProfile({
-        variables: {
-          input: {
-            fullName: values.fullName,
-            displayName: values.displayName,
-            gender: values.gender ? (values.gender as Gender) : null,
-            birthDate: values.birthDate ? values.birthDate : null,
-          },
-        },
+      await updateProfile({
+        fullName: values.fullName,
+        displayName: values.displayName,
+        gender: values.gender ? (values.gender as Gender) : null,
+        birthDate: values.birthDate ? values.birthDate : null,
       });
 
-      if (result.data?.updateProfile) {
-        notifications.show({
-          color: "teal",
-          icon: <CheckCircle2 size={18} />,
-          title: t.account.updateSuccessTitle,
-          message: t.account.updateSuccessMessage,
-        });
-        await refresh();
-      }
+      notifications.show({
+        color: "teal",
+        icon: <CheckCircle2 size={18} />,
+        title: t.account.updateSuccessTitle,
+        message: t.account.updateSuccessMessage,
+      });
+      await refresh();
     } catch (err: unknown) {
+      // The fixed sentence for an `ApiError`'s kind, not the backend's own text.
       const message =
-        err instanceof Error ? err.message : t.account.saveErrorFallback;
+        err instanceof ApiError
+          ? err.safeMessage
+          : err instanceof Error
+            ? err.message
+            : t.account.saveErrorFallback;
       notifications.show({
         color: "warn",
         icon: <AlertCircle size={18} />,

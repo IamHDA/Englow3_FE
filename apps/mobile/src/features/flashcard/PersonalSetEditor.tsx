@@ -1,21 +1,18 @@
+import {
+  flashcardMutations,
+  friendshipQueries,
+  type FlashcardSetVisibility,
+  type PersonalFlashcard,
+  type PersonalFlashcardSet,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { router, usePreventRemove } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { api } from "@/lib/api/client";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { errorMessage } from "@/lib/errors";
-import {
-  FlashcardSetVisibility,
-  type PersonalFlashcardSetFieldsFragment,
-  type PersonalFlashcardFieldsFragment,
-  useCreateMyFlashcardSetMutation,
-  useUpdateMyFlashcardSetMutation,
-  useDeleteMyFlashcardSetMutation,
-  useAddMyFlashcardMutation,
-  useUpdateMyFlashcardMutation,
-  useDeleteMyFlashcardMutation,
-  useFriendsQuery,
-} from "@/lib/graphql/generated";
 import {
   AppText,
   Button,
@@ -43,7 +40,7 @@ export function PersonalSetEditor({
   set,
   refresh,
 }: {
-  set?: PersonalFlashcardSetFieldsFragment;
+  set?: PersonalFlashcardSet;
   refresh?: () => Promise<unknown>;
 }) {
   const { me } = useAuth();
@@ -52,7 +49,7 @@ export function PersonalSetEditor({
     description: set?.description ?? "",
     topic: set?.topic ?? "",
     targetLevel: (set?.targetLevel ?? "") as SetMetadata["targetLevel"],
-    visibility: set?.visibility ?? FlashcardSetVisibility.PRIVATE,
+    visibility: set?.visibility ?? "PRIVATE",
     friendIds: set?.sharedWith.map((p) => p.id) ?? [],
   };
   // Keep the version we actually loaded; a later network response must not silently authorize overwriting it.
@@ -63,20 +60,29 @@ export function PersonalSetEditor({
     initial,
     isMetadataDraft,
   );
-  const [create] = useCreateMyFlashcardSetMutation();
-  const [update] = useUpdateMyFlashcardSetMutation();
-  const [remove] = useDeleteMyFlashcardSetMutation();
+  const { mutateAsync: create } = useMutation(
+    flashcardMutations.createMySet(api),
+  );
+  const { mutateAsync: update } = useMutation(
+    flashcardMutations.updateMySet(api),
+  );
+  const { mutateAsync: remove } = useMutation(
+    flashcardMutations.deleteMySet(api),
+  );
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [friendPage, setFriendPage] = useState(0);
-  const friends = useFriendsQuery({
-    variables: { page: friendPage, size: 50 },
-    skip: draft.value.visibility !== FlashcardSetVisibility.SELECTED_FRIENDS,
+  // Read once and kept, as a cache-first query was: a friendship change marks
+  // it stale and it is read again the next time it is asked for.
+  const friends = useQuery({
+    ...friendshipQueries.friends(api, { page: friendPage, size: 50 }),
+    enabled: draft.value.visibility === "SELECTED_FRIENDS",
+    staleTime: Infinity,
   });
-  const [editing, setEditing] = useState<
-    PersonalFlashcardFieldsFragment | "new" | null
-  >(null);
+  const [editing, setEditing] = useState<PersonalFlashcard | "new" | null>(
+    null,
+  );
   const [cardBusy, setCardBusy] = useState(false);
   const allowLeave = usePreventRemove(busy || cardBusy, () => {
     Alert.alert(
@@ -102,28 +108,24 @@ export function PersonalSetEditor({
       const input = {
         ...parsed.data,
         friendIds:
-          value.visibility === FlashcardSetVisibility.SELECTED_FRIENDS
-            ? parsed.data.friendIds
-            : [],
+          value.visibility === "SELECTED_FRIENDS" ? parsed.data.friendIds : [],
         targetLevel: parsed.data.targetLevel || null,
         version,
       };
       if (set) {
-        const result = await update({ variables: { id: set.id, input } });
-        if (!result.data) throw new Error("Missing result");
+        await update({ id: set.id, input });
         draft.markSaved();
         setBusy(false);
         allowLeave();
         router.back();
       } else {
-        const result = await create({ variables: { input } });
-        if (!result.data) throw new Error("Missing result");
+        const created = await create({ input });
         draft.markSaved();
         setBusy(false);
         allowLeave();
         router.replace({
           pathname: "/study/flashcards/[setId]/edit",
-          params: { setId: result.data.createMyFlashcardSet.id },
+          params: { setId: created.id },
         });
       }
     } catch (failure) {
@@ -139,9 +141,7 @@ export function PersonalSetEditor({
     setBusy(true);
     setError(null);
     try {
-      const result = await remove({ variables: { id: set.id } });
-      if (!result.data?.deleteMyFlashcardSet)
-        throw new Error("Delete not acknowledged");
+      await remove({ id: set.id });
       draft.markSaved();
       setBusy(false);
       allowLeave();
@@ -221,16 +221,13 @@ export function PersonalSetEditor({
           value={value.visibility}
           disabled={!draft.ready || busy}
           options={[
-            { value: FlashcardSetVisibility.PRIVATE, label: "Chỉ mình tôi" },
-            { value: FlashcardSetVisibility.PUBLIC, label: "Cộng đồng" },
-            {
-              value: FlashcardSetVisibility.SELECTED_FRIENDS,
-              label: "Bạn bè được chọn",
-            },
+            { value: "PRIVATE", label: "Chỉ mình tôi" },
+            { value: "PUBLIC", label: "Cộng đồng" },
+            { value: "SELECTED_FRIENDS", label: "Bạn bè được chọn" },
           ]}
           onChange={(v) => change("visibility", v as FlashcardSetVisibility)}
         />
-        {value.visibility === FlashcardSetVisibility.SELECTED_FRIENDS ? (
+        {value.visibility === "SELECTED_FRIENDS" ? (
           <>
             <AppText variant="label">
               Đã chọn {value.friendIds.length}/200 bạn
@@ -238,7 +235,7 @@ export function PersonalSetEditor({
             {value.friendIds.map((id) => (
               <Button
                 key={id}
-                title={`Bỏ chia sẻ: ${friends.data?.friends.items.find((f) => f.userId === id)?.displayName ?? set?.sharedWith.find((f) => f.id === id)?.displayName ?? id}`}
+                title={`Bỏ chia sẻ: ${friends.data?.items.find((f) => f.userId === id)?.displayName ?? set?.sharedWith.find((f) => f.id === id)?.displayName ?? id}`}
                 size="sm"
                 variant="ghost"
                 disabled={busy}
@@ -258,10 +255,10 @@ export function PersonalSetEditor({
             <Button
               title="Tải lại danh sách bạn bè"
               variant="ghost"
-              loading={friends.loading}
+              loading={friends.isLoading}
               onPress={() => void friends.refetch()}
             />
-            {friends.data?.friends.items.map((f) => (
+            {friends.data?.items.map((f) => (
               <Choice
                 key={f.userId}
                 label={f.displayName}
@@ -284,7 +281,7 @@ export function PersonalSetEditor({
             {friends.data ? (
               <Pager
                 page={friendPage}
-                totalPages={friends.data.friends.totalPages}
+                totalPages={friends.data.totalPages}
                 onChange={setFriendPage}
               />
             ) : null}
@@ -392,7 +389,7 @@ function PersonalCardEditor({
   onBusy,
 }: {
   setId: string;
-  card?: PersonalFlashcardFieldsFragment;
+  card?: PersonalFlashcard;
   onSaved: () => Promise<void>;
   onCancel: () => void;
   onBusy: (v: boolean) => void;
@@ -407,8 +404,10 @@ function PersonalCardEditor({
     initial,
     isCardDraft,
   );
-  const [add] = useAddMyFlashcardMutation();
-  const [update] = useUpdateMyFlashcardMutation();
+  const { mutateAsync: add } = useMutation(flashcardMutations.addMyCard(api));
+  const { mutateAsync: update } = useMutation(
+    flashcardMutations.updateMyCard(api),
+  );
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const committed = useRef(false);
@@ -428,12 +427,8 @@ function PersonalCardEditor({
     try {
       // If the refresh failed after a successful write, retry only the refresh, never create the card twice.
       if (!committed.current) {
-        const response = card
-          ? await update({
-              variables: { setId, cardId: card.id, input: parsed.data },
-            })
-          : await add({ variables: { setId, input: parsed.data } });
-        if (!response.data) throw new Error("Missing card result");
+        if (card) await update({ setId, cardId: card.id, input: parsed.data });
+        else await add({ setId, input: parsed.data });
         committed.current = true;
         setHasCommitted(true);
         draft.markSaved();
@@ -493,12 +488,14 @@ function DeleteCard({
   refresh,
 }: {
   setId: string;
-  card: PersonalFlashcardFieldsFragment;
+  card: PersonalFlashcard;
   disabled: boolean;
   onBusy: (v: boolean) => void;
   refresh?: () => Promise<unknown>;
 }) {
-  const [remove] = useDeleteMyFlashcardMutation();
+  const { mutateAsync: remove } = useMutation(
+    flashcardMutations.deleteMyCard(api),
+  );
   const pending = useRef(false);
   const [error, setError] = useState<string | null>(null);
   async function run() {
@@ -507,9 +504,7 @@ function DeleteCard({
     onBusy(true);
     setError(null);
     try {
-      const result = await remove({ variables: { setId, cardId: card.id } });
-      if (!result.data?.deleteMyFlashcard)
-        throw new Error("Delete not acknowledged");
+      await remove({ setId, cardId: card.id });
       await refresh?.();
     } catch (failure) {
       setError(errorMessage(failure, personalErrors));

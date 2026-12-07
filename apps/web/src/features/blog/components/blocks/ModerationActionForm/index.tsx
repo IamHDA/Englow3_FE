@@ -5,7 +5,7 @@ import { Alert, Button, Radio, Stack, Text, Textarea } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { BlogModerationAction } from "@/lib/graphql/generated";
+import { BlogModerationAction } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
@@ -24,7 +24,7 @@ import { ConfirmModal } from "@/shared/components/ConfirmModal";
 type ModerationActionFormProps = {
   /** What the screen offers for the content as it stands (`offeredActions`). The backend still decides. */
   actions: BlogModerationAction[];
-  /** Applies the decision. Rejects with the BFF's error when the backend refused. */
+  /** Applies the decision. Rejects with the call's `ApiError` when the backend refused. */
   onSubmit: (values: ModerationFormValues) => Promise<void>;
 };
 

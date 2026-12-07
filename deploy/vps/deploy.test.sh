@@ -34,7 +34,7 @@ expect_failure() {
 for component in frontend backend; do
   export ENGLOW_DEPLOY_ROOT="$sandbox/$component"
   mkdir -p "$ENGLOW_DEPLOY_ROOT" "$sandbox/$component-a" "$sandbox/$component-b"
-  for file in web.env bff.env backend.env ai.env; do
+  for file in web.env backend.env ai.env; do
     echo 'PLACEHOLDER=true' > "$ENGLOW_DEPLOY_ROOT/$file"
   done
   for bundle in "$sandbox/$component-a" "$sandbox/$component-b"; do
@@ -64,6 +64,8 @@ for component in frontend backend; do
   bash "$script_a" "$component" "$sha_a" owner/repo > "$sandbox/result.log"
   [[ "$(cat "$ENGLOW_DEPLOY_ROOT/$component/current")" == "$sandbox/$component-a" ]]
   grep -q "sha-$sha_a" "$sandbox/$component-a/images.env"
+  # Services dropped from the Compose file (the retired BFF) are removed on update.
+  grep -q "$component-a/compose.yaml up -d --remove-orphans --wait" "$DOCKER_TEST_LOG"
 
   # Failed readiness restores the old manifest and leaves current unchanged.
   : > "$DOCKER_TEST_LOG"

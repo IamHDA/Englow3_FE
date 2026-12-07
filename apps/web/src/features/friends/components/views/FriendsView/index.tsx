@@ -1,10 +1,12 @@
 "use client";
 
+import { friendshipQueries } from "@englow3/api";
 import { Stack } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 
 import { isBackOfficeRole, useAuth } from "@/features/auth";
-import { useIncomingFriendRequestCountQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -49,13 +51,12 @@ export function FriendsView({ initialTab, initialQuery }: FriendsViewProps) {
   const searchInput = useRef<HTMLInputElement>(null);
 
   const actions = useRelationshipActions();
-  const { data: countData } = useIncomingFriendRequestCountQuery({
-    skip: !isLearner,
-    fetchPolicy: "cache-and-network",
-    // A failed count only leaves the menu entry without its number.
-    errorPolicy: "ignore",
+  // A failed count only leaves the menu entry without its number.
+  const { data: waitingCount } = useQuery({
+    ...friendshipQueries.incomingRequestCount(api),
+    enabled: isLearner,
   });
-  const waiting = countData?.incomingFriendRequestCount ?? 0;
+  const waiting = waitingCount ?? 0;
 
   if (!isLearner) {
     return (

@@ -2,15 +2,12 @@ import { MantineProvider } from "@mantine/core";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import {
-  SupportTicketStatus,
-  type SupportTicketFieldsFragment,
-} from "@/lib/graphql/generated";
+import { SupportTicketStatus, type SupportTicket } from "@englow3/api";
 import { HandleTicketForm } from "./index";
 vi.mock("@/shared/hooks/useLanguage", () => ({
   useLanguage: () => ({ isVi: true }),
 }));
-const ticket: SupportTicketFieldsFragment = {
+const ticket: SupportTicket = {
   id: "t1",
   reporterId: "u1",
   title: "Bug",

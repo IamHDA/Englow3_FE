@@ -1,5 +1,6 @@
 "use client";
 
+import { flashcardQueries, type FlashcardSetScope } from "@englow3/api";
 import {
   Alert,
   Button,
@@ -11,17 +12,13 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
   flashcardFiltersFromUrl,
   type FlashcardCatalogueFilters,
 } from "../../../catalogueFilters";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useFlashcardSetsQuery,
-  useFlashcardStatsQuery,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { STATS_PERIOD_DAYS, toStatsData } from "./statsMapping";
 import { FlashcardCharts } from "../../blocks/FlashcardCharts";
@@ -35,7 +32,6 @@ import { FlashcardSetList } from "../../blocks/FlashcardSetList";
 import { FlashcardStatsSkeleton } from "../../blocks/FlashcardStatsSkeleton";
 import { FlashcardStatsOverview } from "../../blocks/FlashcardStatsOverview";
 import { Page } from "@/shared/components/Page";
-import { FlashcardSetScope } from "@/lib/graphql/generated";
 import type { AppTranslations } from "@/shared/constants/translations";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -49,13 +45,13 @@ function emptyShelfMessage(
   t: AppTranslations,
 ): string {
   switch (scope) {
-    case FlashcardSetScope.CATALOGUE:
+    case "CATALOGUE":
       return t.flashcard.noSetsPublished;
-    case FlashcardSetScope.MINE:
+    case "MINE":
       return isVi
         ? "Bạn chưa tạo bộ thẻ nào. Bấm “Tạo bộ thẻ” để bắt đầu."
         : "You have not made a set yet. Use “Create a set” to start.";
-    case FlashcardSetScope.COMMUNITY:
+    case "COMMUNITY":
       return isVi
         ? "Chưa có bộ thẻ công khai hay bộ thẻ nào bạn bè chia sẻ với bạn."
         : "No public sets yet, and none shared with you by friends.";
@@ -93,7 +89,7 @@ export function FlashcardDashboardView({
     for (const [key, value] of Object.entries(next)) {
       if (
         (key === "topic" && value === "ALL") ||
-        (key === "scope" && value === FlashcardSetScope.CATALOGUE) ||
+        (key === "scope" && value === "CATALOGUE") ||
         value === ""
       )
         url.searchParams.delete(key);
@@ -116,39 +112,43 @@ export function FlashcardDashboardView({
 
   // Chỉ gọi khi người dùng mở tab thống kê - mở trang để xem bộ thẻ thì không
   // phải trả giá cho một lượt tổng hợp mình chưa nhìn tới.
-  const {
-    data: statsData,
-    loading: statsLoading,
-    error: statsError,
-    refetch: refetchStats,
-  } = useFlashcardStatsQuery({
-    variables: { periodDays: STATS_PERIOD_DAYS[period] },
-    skip: activeTab !== "stats",
-    fetchPolicy: "cache-and-network",
+  const statsQuery = useQuery({
+    ...flashcardQueries.stats(api, { periodDays: STATS_PERIOD_DAYS[period] }),
+    enabled: activeTab === "stats",
   });
+  const statsLoading = statsQuery.isFetching;
+  const statsError = statsQuery.isError;
 
-  const stats = statsData
-    ? toStatsData(statsData.flashcardStats, period, isVi)
-    : null;
+  // Only the stats tab shows what it read: a query that is switched off still
+  // holds its last answer, which the deck tab's hero must not pick up.
+  const stats =
+    activeTab === "stats" && statsQuery.data
+      ? toStatsData(statsQuery.data, period, isVi)
+      : null;
 
-  const { data, previousData, loading, error, refetch } = useFlashcardSetsQuery(
-    {
-      variables: {
-        scope: filters.scope,
-        size: PAGE_SIZE,
-        page: filters.page - 1,
-        topic: selectedTopic === "ALL" ? null : selectedTopic,
-        title: searchQuery || null,
-        sortBy: selectedSort,
-      },
-      skip: activeTab !== "decks",
-      fetchPolicy: "network-only",
-    },
-  );
+  // Read afresh on every visit, as `network-only` was: nothing is kept once the
+  // shelf is left. While the next page or filter loads, the shelf's own sets
+  // are not shown (the skeleton is), but what the library offers stays.
+  const shelf = useQuery({
+    ...flashcardQueries.shelf(api, {
+      scope: filters.scope,
+      size: PAGE_SIZE,
+      page: filters.page - 1,
+      topic: selectedTopic === "ALL" ? null : selectedTopic,
+      title: searchQuery || null,
+      sortBy: selectedSort,
+    }),
+    enabled: activeTab === "decks",
+    gcTime: 0,
+    placeholderData: keepPreviousData,
+  });
+  const loading = shelf.isFetching;
+  const error = shelf.isError;
+  const current = shelf.isPlaceholderData ? undefined : shelf.data;
 
-  const sets = data?.flashcardSets.items ?? [];
-  const catalogueInfo =
-    data?.flashcardCatalogueInfo ?? previousData?.flashcardCatalogueInfo;
+  const sets = current?.sets.items ?? [];
+  const catalogueInfo = shelf.data?.catalogueInfo;
+  const totalPages = current?.sets.totalPages ?? 0;
   const totalDueCount = catalogueInfo?.totalDueCount ?? 0;
   const filteredSets = sets;
 
@@ -162,10 +162,7 @@ export function FlashcardDashboardView({
             {error && (
               <Alert color="warn" title={t.flashcard.couldNotLoadSets}>
                 {t.dictation.checkConnectionReload}
-                <Button
-                  variant="subtle"
-                  onClick={() => void refetch().catch(() => undefined)}
-                >
+                <Button variant="subtle" onClick={() => void shelf.refetch()}>
                   {isVi ? "Thử lại" : "Retry"}
                 </Button>
               </Alert>
@@ -184,15 +181,15 @@ export function FlashcardDashboardView({
                 aria-label={isVi ? "Kệ bộ thẻ" : "Set shelf"}
                 data={[
                   {
-                    value: FlashcardSetScope.CATALOGUE,
+                    value: "CATALOGUE",
                     label: isVi ? "Thư viện" : "Library",
                   },
                   {
-                    value: FlashcardSetScope.MINE,
+                    value: "MINE",
                     label: isVi ? "Của tôi" : "Mine",
                   },
                   {
-                    value: FlashcardSetScope.COMMUNITY,
+                    value: "COMMUNITY",
                     label: isVi ? "Được chia sẻ" : "Shared",
                   },
                 ]}
@@ -219,7 +216,7 @@ export function FlashcardDashboardView({
               // Topics are the library's vocabulary; a learner's own set names
               // its topic freely, so the chips only make sense on the library.
               topics={
-                filters.scope === FlashcardSetScope.CATALOGUE
+                filters.scope === "CATALOGUE"
                   ? (catalogueInfo?.topics ?? [])
                   : []
               }
@@ -253,9 +250,9 @@ export function FlashcardDashboardView({
             ) : (
               <FlashcardSetList sets={filteredSets} />
             )}
-            {(data?.flashcardSets.totalPages ?? 0) > 1 && (
+            {totalPages > 1 && (
               <Pagination
-                total={data!.flashcardSets.totalPages}
+                total={totalPages}
                 value={filters.page}
                 onChange={(page) => changeFilters({ page })}
                 disabled={loading}
@@ -264,7 +261,7 @@ export function FlashcardDashboardView({
           </>
         ) : statsError ? (
           <Alert color="warn" title={t.flashcard.couldNotLoadSets}>
-            <Button onClick={() => void refetchStats().catch(() => undefined)}>
+            <Button onClick={() => void statsQuery.refetch()}>
               {isVi ? "Thử lại" : "Retry"}
             </Button>
           </Alert>

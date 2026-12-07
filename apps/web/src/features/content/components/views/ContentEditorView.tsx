@@ -1,5 +1,11 @@
 "use client";
 import {
+  ApiError,
+  authoringMutations,
+  authoringQueries,
+  type SaveAuthoring,
+} from "@englow3/api";
+import {
   Accordion,
   Alert,
   Button,
@@ -15,13 +21,14 @@ import {
   TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { api } from "@/lib/api/client";
 import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";
-import { authoringRequest, AuthoringError } from "../../api/authoring";
 import { isAuthoringDraft } from "../../types/authoringDraft";
 import { validateAuthoring } from "../../api/authoringValidation";
 import type {
@@ -130,13 +137,21 @@ export function ContentEditorView({
   );
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
+  const queryClient = useQueryClient();
   useEffect(() => {
     if (!id) return;
     let active = true;
-    authoringRequest<AuthoringDocument>(`${kind}/${id}`)
+    // Read once and kept here: a document being edited is not refreshed under
+    // the author, so it is not left in the query cache either.
+    queryClient
+      .fetchQuery({
+        ...authoringQueries.document(api, kind, id),
+        staleTime: 0,
+        gcTime: 0,
+      })
       .then((d) => {
         if (active) {
-          setData(editableDocument(kind, d));
+          setData(editableDocument(kind, d as AuthoringDocument));
           setError(false);
         }
       })
@@ -146,7 +161,7 @@ export function ContentEditorView({
     return () => {
       active = false;
     };
-  }, [kind, id, reload]);
+  }, [queryClient, kind, id, reload]);
   if (error)
     return (
       <Alert
@@ -195,6 +210,10 @@ function Editor({
   const t = (vi: string, en: string) => (isVi ? vi : en);
   const router = useRouter();
   const formInitial = { ...initial, media: undefined };
+  const queryClient = useQueryClient();
+  const { mutateAsync: saveDocument } = useMutation(
+    authoringMutations.save(api),
+  );
   const draft = useRecoverableForm(
     `content:${kind}:${initial.id ?? "new"}:${initial.version}`,
     formInitial,
@@ -320,11 +339,11 @@ function Editor({
           ),
         );
       }
-      const result = await authoringRequest<AuthoringDocument>(
-        `${kind}${initial.id ? `/${initial.id}` : ""}`,
-        initial.id ? "PUT" : "POST",
-        body,
-      );
+      const result = (await saveDocument({
+        kind,
+        id: initial.id,
+        body: body as unknown as SaveAuthoring,
+      })) as AuthoringDocument;
       draft.markSaved();
       notifications.show({
         color: "teal",
@@ -334,28 +353,27 @@ function Editor({
         router.replace(`/admin/content/editor/${kind}/${result.id}`);
       else saved(result);
     } catch (e) {
-      if (e instanceof AuthoringError) {
-        setErrors(e.fields);
-        setFailure(
-          ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(e.code)
-            ? t(
-                "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ; tải bản mới trước khi lưu lại.",
-                "This item changed in another session. Your draft is retained; reload before saving again.",
-              )
-            : kind === "EXAM" && ADMIN_EXAM_ERROR_MESSAGES[e.code]
-              ? ADMIN_EXAM_ERROR_MESSAGES[e.code][isVi ? "vi" : "en"]
-              : e.code === "UNAUTHENTICATED"
-                ? t(
-                    "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
-                    "Your session expired. Sign in and reopen the draft.",
-                  )
-                : t(
-                    "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
-                    "Save failed. Check the fields and connection, then retry.",
-                  ),
-        );
-      } else
-        setFailure(t("Chưa lưu được nội dung.", "Could not save content."));
+      // A failure that is not an answer from the backend is the connection.
+      const code = e instanceof ApiError ? e.code : "BACKEND_UNREACHABLE";
+      setErrors(e instanceof ApiError ? e.fieldErrors : {});
+      setFailure(
+        ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(code)
+          ? t(
+              "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ; tải bản mới trước khi lưu lại.",
+              "This item changed in another session. Your draft is retained; reload before saving again.",
+            )
+          : kind === "EXAM" && ADMIN_EXAM_ERROR_MESSAGES[code]
+            ? ADMIN_EXAM_ERROR_MESSAGES[code][isVi ? "vi" : "en"]
+            : e instanceof ApiError && e.kind === "UNAUTHENTICATED"
+              ? t(
+                  "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
+                  "Your session expired. Sign in and reopen the draft.",
+                )
+              : t(
+                  "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+                  "Save failed. Check the fields and connection, then retry.",
+                ),
+      );
     } finally {
       lock.current = false;
       setBusy(false);
@@ -909,10 +927,12 @@ function Editor({
                   status={initial.status}
                   dirty={draft.dirty}
                   refresh={async () => {
-                    const updated = await authoringRequest<AuthoringDocument>(
-                      `${kind}/${initial.id}`,
-                    );
-                    saved(updated);
+                    const updated = await queryClient.fetchQuery({
+                      ...authoringQueries.document(api, kind, initial.id!),
+                      staleTime: 0,
+                      gcTime: 0,
+                    });
+                    saved(updated as AuthoringDocument);
                   }}
                 />
               )}

@@ -29,8 +29,8 @@ import {
 
 /**
  * Ghi một lần trả lời lên server. Trả về `true` khi server đã nhận. Hook không
- * tự gọi Apollo: nó không biết gì về BFF, và giữ nguyên như vậy thì còn test
- * được mà không cần mock schema.
+ * tự gọi mạng: nó không biết gì về backend, và giữ nguyên như vậy thì còn test
+ * được mà không cần mock API.
  */
 type RecordAttempt = (
   sentenceId: string,

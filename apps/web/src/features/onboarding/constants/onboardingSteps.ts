@@ -1,21 +1,21 @@
-import {
+import type {
   CefrLevel,
   LearningSkill,
   OnboardingStep,
   TargetCertificate,
-} from "@/lib/graphql/generated";
+} from "@englow3/api";
 
 /**
- * Thứ tự hiển thị thật của các bước onboarding. Codegen xếp enum theo chữ cái
- * (`CERTIFICATE_TARGET` trước `LEARNING_PURPOSES`) nên thứ tự khai báo trong
- * enum không mang nghĩa gì - thứ tự đúng chỉ có ở đây, lấy từ thiết kế.
+ * Thứ tự hiển thị thật của các bước onboarding. Thứ tự khai báo của enum phía
+ * backend không phải thứ tự hiển thị nên không được dựa vào - thứ tự đúng chỉ
+ * có ở đây, lấy từ thiết kế.
  */
 export const ONBOARDING_STEP_ORDER: readonly OnboardingStep[] = [
-  OnboardingStep.LEARNING_PURPOSES,
-  OnboardingStep.CERTIFICATE_TARGET,
-  OnboardingStep.CURRENT_LEVEL,
-  OnboardingStep.LEARNING_GOAL,
-  OnboardingStep.TARGET_SKILLS,
+  "LEARNING_PURPOSES",
+  "CERTIFICATE_TARGET",
+  "CURRENT_LEVEL",
+  "LEARNING_GOAL",
+  "TARGET_SKILLS",
 ];
 
 export const ONBOARDING_TOTAL_STEPS = ONBOARDING_STEP_ORDER.length;
@@ -111,7 +111,7 @@ export const CEFR_LEVEL_CHOICES: readonly {
   description: Words;
 }[] = [
   {
-    level: CefrLevel.A1,
+    level: "A1",
     label: { vi: "A1 - Mới bắt đầu", en: "A1 - Beginner" },
     description: {
       vi: "Chào hỏi, câu đơn giản",
@@ -119,12 +119,12 @@ export const CEFR_LEVEL_CHOICES: readonly {
     },
   },
   {
-    level: CefrLevel.A2,
+    level: "A2",
     label: { vi: "A2 - Sơ cấp", en: "A2 - Elementary" },
     description: { vi: "Giao tiếp nhu cầu hằng ngày", en: "Everyday needs" },
   },
   {
-    level: CefrLevel.B1,
+    level: "B1",
     label: { vi: "B1 - Trung cấp", en: "B1 - Intermediate" },
     description: {
       vi: "Xử lý tình huống quen thuộc",
@@ -132,12 +132,12 @@ export const CEFR_LEVEL_CHOICES: readonly {
     },
   },
   {
-    level: CefrLevel.B2,
+    level: "B2",
     label: { vi: "B2 - Trung cao cấp", en: "B2 - Upper intermediate" },
     description: { vi: "Thảo luận chủ đề trừu tượng", en: "Abstract topics" },
   },
   {
-    level: CefrLevel.C1,
+    level: "C1",
     label: { vi: "C1 - Cao cấp", en: "C1 - Advanced" },
     description: {
       vi: "Dùng tiếng Anh linh hoạt, học thuật",
@@ -145,7 +145,7 @@ export const CEFR_LEVEL_CHOICES: readonly {
     },
   },
   {
-    level: CefrLevel.C2,
+    level: "C2",
     label: { vi: "C2 - Thành thạo", en: "C2 - Proficient" },
     description: {
       vi: "Gần như người bản xứ",
@@ -160,25 +160,25 @@ export const TARGET_CERTIFICATE_CHOICES: readonly {
   description: Words;
 }[] = [
   {
-    certificate: TargetCertificate.IELTS,
+    certificate: "IELTS",
     label: "IELTS",
     description: { vi: "Thang điểm 0 - 9.0", en: "Scored 0 - 9.0" },
   },
   {
-    certificate: TargetCertificate.TOEIC,
+    certificate: "TOEIC",
     label: "TOEIC",
     description: { vi: "Thang điểm 10 - 990", en: "Scored 10 - 990" },
   },
 ];
 
 export const LEARNING_SKILL_LABELS: Record<LearningSkill, Words> = {
-  [LearningSkill.LISTENING]: { vi: "Nghe", en: "Listening" },
-  [LearningSkill.READING]: { vi: "Đọc", en: "Reading" },
-  [LearningSkill.WRITING]: { vi: "Viết", en: "Writing" },
-  [LearningSkill.SPEAKING]: { vi: "Nói", en: "Speaking" },
-  [LearningSkill.GRAMMAR]: { vi: "Ngữ pháp", en: "Grammar" },
-  [LearningSkill.VOCABULARY]: { vi: "Từ vựng", en: "Vocabulary" },
-  [LearningSkill.PRONUNCIATION]: { vi: "Phát âm", en: "Pronunciation" },
+  LISTENING: { vi: "Nghe", en: "Listening" },
+  READING: { vi: "Đọc", en: "Reading" },
+  WRITING: { vi: "Viết", en: "Writing" },
+  SPEAKING: { vi: "Nói", en: "Speaking" },
+  GRAMMAR: { vi: "Ngữ pháp", en: "Grammar" },
+  VOCABULARY: { vi: "Từ vựng", en: "Vocabulary" },
+  PRONUNCIATION: { vi: "Phát âm", en: "Pronunciation" },
 };
 
 /** Thang điểm hợp lệ của từng chứng chỉ, để form mục tiêu tự kiểm trước khi gửi. */
@@ -186,12 +186,12 @@ export const CERTIFICATE_SCORE_RANGE: Record<
   TargetCertificate,
   { min: number; max: number; step: number }
 > = {
-  [TargetCertificate.IELTS]: { min: 1, max: 9, step: 0.5 },
-  [TargetCertificate.TOEIC]: { min: 10, max: 990, step: 5 },
+  IELTS: { min: 1, max: 9, step: 0.5 },
+  TOEIC: { min: 10, max: 990, step: 5 },
 };
 
 /**
- * `extensions.backendCode` của BFF là mã miền ổn định, không phải chữ tự do -
+ * `ApiError.code` của backend là mã miền ổn định, không phải chữ tự do -
  * dịch sang lời người đọc được ở đây thay vì hiện thẳng thông báo của server.
  */
 export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {

@@ -1,6 +1,6 @@
 import { supportCopy } from "../constants/copy";
 import { z } from "zod";
-import { SupportTicketStatus } from "@/lib/graphql/generated";
+import { SupportTicketStatus } from "@englow3/api";
 import {
   IMAGE_TYPES,
   MAX_IMAGE_BYTES,

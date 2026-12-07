@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BlogReportReason } from "@/lib/graphql/generated";
+import { BlogReportReason } from "@englow3/api";
 
 import { MAX_REPORT_DETAIL_LENGTH } from "../constants/blog";
 

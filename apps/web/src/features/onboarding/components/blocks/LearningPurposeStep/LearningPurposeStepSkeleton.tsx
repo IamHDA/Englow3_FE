@@ -8,8 +8,6 @@ import { LEARNING_PURPOSE_COPY } from "@/features/onboarding/constants/onboardin
 
 import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 
-import { OnboardingStep } from "@/lib/graphql/generated";
-
 /** Số ô giả trong lúc chờ - khớp số mục đích backend đang trả về. */
 const PLACEHOLDER_COUNT = 6;
 
@@ -25,7 +23,7 @@ export function LearningPurposeStepSkeleton() {
   const copy = isVi ? LEARNING_PURPOSE_COPY.vi : LEARNING_PURPOSE_COPY.en;
   return (
     <OnboardingStepShell
-      step={OnboardingStep.LEARNING_PURPOSES}
+      step={"LEARNING_PURPOSES"}
       title={copy.title}
       subtitle={copy.subtitle}
     >

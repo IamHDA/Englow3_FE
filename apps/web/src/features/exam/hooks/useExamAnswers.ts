@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { ExamQuestionType } from "@/lib/graphql/generated/schemaTypes";
+import { ExamQuestionType } from "@englow3/api";
 import { chosenOptionIds, type ExamAnswers } from "../examAnswers";
 import type { ExamPaperQuestion } from "../types";
 

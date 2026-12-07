@@ -2,7 +2,6 @@ import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { FlashcardReviewStatus } from "@/lib/graphql/generated";
 import { theme } from "@/lib/mantine/theme";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 import type { FlashcardItem } from "../../../types";
@@ -25,7 +24,7 @@ const card: FlashcardItem = {
   exampleTranslationVi: null,
   mnemonicTipVi: null,
   cefrLevel: "A1",
-  status: FlashcardReviewStatus.NEW,
+  status: "NEW",
   dueAt: null,
   lapseCount: 0,
 };
@@ -38,7 +37,7 @@ function Harness({ onSpeak = vi.fn(), onFlip = vi.fn() }) {
     setName: "Travel",
     onRate: async (cardId) => ({
       flashcardId: cardId,
-      status: FlashcardReviewStatus.NEW,
+      status: "NEW",
       repetitions: 0,
       intervalDays: 0,
       dueAt: "2026-09-26T10:00:00.000Z",

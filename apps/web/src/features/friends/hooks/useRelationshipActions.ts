@@ -1,25 +1,20 @@
 "use client";
 
-import { useApolloClient } from "@apollo/client/react";
+import {
+  friendshipKeys,
+  friendshipMutations,
+  friendshipQueries,
+} from "@englow3/api";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
-import {
-  FriendRequestStatus,
-  OutgoingFriendRequestsDocument,
-} from "@/lib/graphql/generated";
-import {
-  useAcceptFriendRequestMutation,
-  useSendFriendRequestMutation,
-  useUnfriendMutation,
-  useWithdrawFriendRequestMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import type { FriendsTranslations } from "@/shared/constants/translations";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
 import {
-  AFFECTED_QUERY_NAMES,
   BACKEND_CODES,
   FRIENDS_MAX_PAGE_SIZE,
   MIN_SEARCH_TERM_LENGTH,
@@ -84,11 +79,19 @@ function messageFor(error: unknown, copy: FriendsTranslations): string {
 export function useRelationshipActions() {
   const { t } = useLanguage();
   const copy = t.friends;
-  const client = useApolloClient();
-  const [sendRequest] = useSendFriendRequestMutation();
-  const [acceptRequest] = useAcceptFriendRequestMutation();
-  const [withdrawRequest] = useWithdrawFriendRequestMutation();
-  const [unfriend] = useUnfriendMutation();
+  const client = useQueryClient();
+  const { mutateAsync: sendRequest } = useMutation(
+    friendshipMutations.sendRequest(api),
+  );
+  const { mutateAsync: acceptRequest } = useMutation(
+    friendshipMutations.acceptRequest(api),
+  );
+  const { mutateAsync: withdrawRequest } = useMutation(
+    friendshipMutations.withdrawRequest(api),
+  );
+  const { mutateAsync: unfriend } = useMutation(
+    friendshipMutations.unfriend(api),
+  );
 
   const [pending, setPending] = useState<PendingRelationshipAction | null>(
     null,
@@ -98,13 +101,16 @@ export function useRelationshipActions() {
   );
   const inFlight = useRef(false);
 
-  /** Refresh only what is on screen and shows a friendship; everything else keeps its data. */
+  /**
+   * Refresh only what is on screen and shows a friendship (every query under
+   * `friendshipKeys.all`); everything else keeps its data, and a list that is
+   * not on screen is refreshed when it is next opened.
+   */
   const refreshAffected = useCallback(async () => {
     try {
-      await client.refetchQueries({
-        include: "active",
-        onQueryUpdated: (query) =>
-          AFFECTED_QUERY_NAMES.has(query.queryName ?? ""),
+      await client.invalidateQueries({
+        queryKey: friendshipKeys.all,
+        refetchType: "active",
       });
     } catch {
       // The action itself went through; a list that fails to refresh shows its
@@ -120,15 +126,17 @@ export function useRelationshipActions() {
   const findSentRequestId = useCallback(
     async (userId: string): Promise<string | null> => {
       for (let page = 0; ; page += 1) {
-        const { data } = await client.query({
-          query: OutgoingFriendRequestsDocument,
-          variables: { page, size: FRIENDS_MAX_PAGE_SIZE },
-          fetchPolicy: "network-only",
+        // Always asked of the backend, never answered from what a list kept.
+        const sent = await client.fetchQuery({
+          ...friendshipQueries.outgoingRequests(api, {
+            page,
+            size: FRIENDS_MAX_PAGE_SIZE,
+          }),
+          staleTime: 0,
         });
-        const sent = data?.outgoingFriendRequests;
-        const found = sent?.items.find((item) => item.userId === userId);
+        const found = sent.items.find((item) => item.userId === userId);
         if (found) return found.requestId;
-        if (!sent || page + 1 >= sent.totalPages) return null;
+        if (page + 1 >= sent.totalPages) return null;
       }
     },
     [client],
@@ -148,28 +156,24 @@ export function useRelationshipActions() {
       };
       switch (kind) {
         case "send": {
-          const { data } = await sendRequest({
-            variables: { addresseeId: target.userId },
-          });
-          return data?.sendFriendRequest.status === FriendRequestStatus.ACCEPTED
-            ? "nowFriends"
-            : "send";
+          const outcome = await sendRequest({ addresseeId: target.userId });
+          return outcome.status === "ACCEPTED" ? "nowFriends" : "send";
         }
         case "accept":
-          await acceptRequest({ variables: { requestId: requestId() } });
+          await acceptRequest({ requestId: requestId() });
           break;
         case "decline":
-          await withdrawRequest({ variables: { requestId: requestId() } });
+          await withdrawRequest({ requestId: requestId() });
           break;
         case "cancel": {
           const id =
             target.requestId ?? (await findSentRequestId(target.userId));
           if (!id) throw new ActionRefused(BACKEND_CODES.friendRequestNotFound);
-          await withdrawRequest({ variables: { requestId: id } });
+          await withdrawRequest({ requestId: id });
           break;
         }
         case "unfriend":
-          await unfriend({ variables: { userId: target.userId } });
+          await unfriend({ userId: target.userId });
           break;
         default: {
           const unreachable: never = kind;

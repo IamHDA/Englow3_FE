@@ -1,5 +1,8 @@
 import { CSRF_HEADER, CSRF_VALUE } from "@/lib/security/csrf";
 
+/** This app's own route that passes a request on to Spring; see app/api/backend. */
+const API_PROXY_URL = "/api/backend";
+
 import type { TutorMessage } from "../types";
 
 export type TutorEvent = {
@@ -18,7 +21,7 @@ export async function readTutorStream(
   receive: (event: TutorEvent) => void,
 ) {
   const response = await fetch(
-    `/api/bff/rest/tutor/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/events?${new URLSearchParams({ cursor })}`,
+    `${API_PROXY_URL}/api/tutor/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/events?${new URLSearchParams({ cursor })}`,
     {
       signal,
       credentials: "same-origin",

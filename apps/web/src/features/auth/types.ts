@@ -34,7 +34,7 @@ export function homeForRole(role: string | null | undefined): string | null {
  *
  * Cố ý KHÔNG phải `Session` đầy đủ của Supabase: access token là việc riêng của
  * SDK, không có gì bên ngoài feature này được cầm tới nó. Tên hiển thị và avatar
- * thuộc về feature `account` (lấy từ BFF), không phải ở đây.
+ * thuộc về feature `account` (lấy từ backend), không phải ở đây.
  */
 export type AuthSession = {
   userId: string;

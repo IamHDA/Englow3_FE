@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
 
-import { DailyQuestKind, DailyTaskKind } from "@/lib/graphql/generated";
+import { DailyQuestKind, DailyTaskKind } from "@englow3/api";
 import type { IconName } from "@/ui/components";
 
 /** Mirrors apps/web/src/features/daily-path/constants/dailyPath.ts; the routes are the web's paths. */

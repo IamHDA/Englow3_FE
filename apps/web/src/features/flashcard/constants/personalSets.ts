@@ -26,14 +26,13 @@ export const PERSONAL_CARD_LIMITS = {
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
 /**
- * How many friends the picker loads. The BFF caps a page at 100, which is
- * also the most a picker list stays usable at.
+ * How many friends the picker asks for: the most a picker list stays usable at.
  */
 export const FRIEND_PICKER_PAGE_SIZE = 100;
 
 /**
  * What to tell a learner when the backend refuses a save, by its code
- * (`extensions.backendCode`). A code not listed gets the generic message.
+ * (`ApiError.code`). A code not listed gets the generic message.
  */
 export const PERSONAL_SET_REFUSALS: Record<string, { vi: string; en: string }> =
   {

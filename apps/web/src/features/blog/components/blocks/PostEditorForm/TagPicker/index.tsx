@@ -2,7 +2,7 @@
 
 import { MultiSelect, SimpleGrid } from "@mantine/core";
 
-import { BlogTagKind } from "@/lib/graphql/generated";
+import { BlogTagKind } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { TAG_KINDS, TAG_KIND_KEY } from "../../../../constants/blogLabels";

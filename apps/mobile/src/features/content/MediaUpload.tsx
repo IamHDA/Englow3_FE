@@ -1,20 +1,20 @@
+import { authoringMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { useState } from "react";
 import { Image, View } from "react-native";
 
+import { api } from "@/lib/api/client";
 import { audioDurationSeconds } from "@/lib/audioDuration";
-import { authoringRequest } from "@/lib/authoring";
 import { pickImage } from "@/lib/pickImage";
 import { ClipPlayer } from "@/ui/audio";
 import { AppText, Button, Notice } from "@/ui/components";
 import { radius, spacing } from "@/ui/theme";
 
-/** The BFF's upload limit for authoring media. */
+/** Spring's limit on one media file. */
 const MAX_BYTES = 12 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg"]);
-/** A content id for media uploaded before the item is first saved. */
-const UNSAVED_ID = "00000000-0000-0000-0000-000000000000";
 
 export type MediaKind = "EXAM" | "DICTATION_LESSON" | "FLASHCARD_SET";
 
@@ -56,6 +56,9 @@ export function MediaUpload({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const needsId = kind === "EXAM" && !id;
+  const { mutateAsync: uploadMedia } = useMutation(
+    authoringMutations.uploadMedia(api),
+  );
 
   async function choose(): Promise<{
     contentType: string;
@@ -102,19 +105,12 @@ export function MediaUpload({
       const seconds = image
         ? undefined
         : await audioDurationSeconds(file.uri, file.bytes);
-      const result = await authoringRequest<{
-        objectKey: string;
-        url?: string;
-        mediaUrl?: string;
-      }>(`${kind}/${id ?? UNSAVED_ID}/media`, "POST", {
-        contentType: file.contentType,
-        bytes: file.bytes,
+      const result = await uploadMedia({
+        kind,
+        id,
+        file: { contentType: file.contentType, bytes: file.bytes },
       });
-      onUploaded(
-        result.objectKey,
-        result.url ?? result.mediaUrl ?? "",
-        seconds,
-      );
+      onUploaded(result.objectKey, result.url, seconds);
     } catch {
       setError(
         "Không tải được file. Chọn đúng định dạng, tối đa 12 MB, rồi thử lại.",

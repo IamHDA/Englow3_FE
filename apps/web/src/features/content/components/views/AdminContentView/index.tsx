@@ -22,19 +22,15 @@ import { notifications } from "@mantine/notifications";
 import { Search, ShieldAlert } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ContentKind, ContentStatus, Role } from "@/lib/graphql/generated";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
+import { useAccountProfile } from "@/features/account";
 import {
-  useAdminContentQuery,
-  useApproveContentMutation,
-  useArchiveContentMutation,
-  useRestoreContentMutation,
-  useCurrentUserQuery,
-  usePublishContentMutation,
-  useRejectContentMutation,
-  useSubmitContentForReviewMutation,
-} from "@/lib/graphql/generated/hooks";
+  ContentKind,
+  ContentStatus,
+  contentMutations,
+  contentQueries,
+} from "@englow3/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
 
 import {
   ADMIN_CONTENT_PAGE_SIZE,
@@ -51,7 +47,7 @@ import { RejectContentModal } from "../../blocks/RejectContentModal";
 import { backendCodeOf, errorCodeOf } from "@/shared/network/loadError";
 import { Page, PageHeader } from "@/shared/components/Page";
 
-/** BFF trả mã này khi backend đáp 403. */
+/** Loại lỗi của một lời đáp 403 từ backend. */
 const FORBIDDEN_CODE = "FORBIDDEN";
 
 function isForbidden(error: unknown): boolean {
@@ -97,27 +93,33 @@ export function AdminContentView({
   const [rejecting, setRejecting] = useState<ContentReviewItem | null>(null);
   const [importingInto, setImportingInto] = useState<string | null>(null);
 
-  const { data, loading, error, refetch } = useAdminContentQuery({
-    variables: {
+  // Hiện từ dữ liệu đã đọc trong lúc đọc lại: danh sách người khác đang sửa
+  // không bao giờ được coi là mới.
+  const {
+    data,
+    isFetching: loading,
+    error,
+    refetch,
+  } = useQuery(
+    contentQueries.list(api, {
       kind,
       status,
       title: title === "" ? null : title,
       page,
       size: ADMIN_CONTENT_PAGE_SIZE,
-    },
-    fetchPolicy: "cache-and-network",
-  });
+    }),
+  );
 
   // Vai trò chỉ để vẽ giao diện. Backend vẫn tự kiểm tra từ token.
-  const { data: meData } = useCurrentUserQuery();
-  const canReview = meData?.me.role === Role.ADMIN;
+  const { profile } = useAccountProfile();
+  const canReview = profile?.role === "ADMIN";
 
-  const [submitForReview] = useSubmitContentForReviewMutation();
-  const [approveContent] = useApproveContentMutation();
-  const [rejectContent] = useRejectContentMutation();
-  const [publishContent] = usePublishContentMutation();
-  const [archiveContent] = useArchiveContentMutation();
-  const [restoreContent] = useRestoreContentMutation();
+  const submitForReview = useMutation(contentMutations.submitForReview(api));
+  const approveContent = useMutation(contentMutations.approve(api));
+  const rejectContent = useMutation(contentMutations.reject(api));
+  const publishContent = useMutation(contentMutations.publish(api));
+  const archiveContent = useMutation(contentMutations.archive(api));
+  const restoreContent = useMutation(contentMutations.restore(api));
 
   const actionPending = useRef(false);
 
@@ -132,7 +134,7 @@ export function AdminContentView({
     try {
       await action();
       notifications.show({ color: "green", message: successMessage });
-      await refetch().catch(() =>
+      await refetch({ throwOnError: true }).catch(() =>
         notifications.show({
           color: "orange",
           message: tr(
@@ -159,9 +161,9 @@ export function AdminContentView({
     }
   }
 
-  const items = data?.adminContent.items ?? [];
+  const items = data?.items ?? [];
   const draftSets = items.filter((item) => item.status === ContentStatus.DRAFT);
-  const totalPages = data?.adminContent.totalPages ?? 0;
+  const totalPages = data?.totalPages ?? 0;
 
   return (
     <Page>
@@ -298,10 +300,7 @@ export function AdminContentView({
                   "Kiểm tra kết nối rồi thử lại.",
                   "Check the connection and try again.",
                 )}{" "}
-                <Button
-                  variant="light"
-                  onClick={() => void refetch().catch(() => undefined)}
-                >
+                <Button variant="light" onClick={() => void refetch()}>
                   Thử lại
                 </Button>
               </Text>
@@ -334,14 +333,14 @@ export function AdminContentView({
               onSubmitForReview={(id) =>
                 runAction(
                   id,
-                  () => submitForReview({ variables: { kind, id } }),
+                  () => submitForReview.mutateAsync({ kind, id }),
                   tr("Đã gửi đi duyệt.", "Submitted for review."),
                 )
               }
               onApprove={(id) =>
                 runAction(
                   id,
-                  () => approveContent({ variables: { kind, id } }),
+                  () => approveContent.mutateAsync({ kind, id }),
                   tr("Đã duyệt và phát hành.", "Approved and published."),
                 )
               }
@@ -349,21 +348,21 @@ export function AdminContentView({
               onPublish={(id) =>
                 runAction(
                   id,
-                  () => publishContent({ variables: { kind, id } }),
+                  () => publishContent.mutateAsync({ kind, id }),
                   tr("Đã phát hành.", "Published."),
                 )
               }
               onArchive={(id) =>
                 runAction(
                   id,
-                  () => archiveContent({ variables: { kind, id } }),
+                  () => archiveContent.mutateAsync({ kind, id }),
                   tr("Đã lưu trữ.", "Archived."),
                 )
               }
               onRestore={(id) =>
                 runAction(
                   id,
-                  () => restoreContent({ variables: { kind, id } }),
+                  () => restoreContent.mutateAsync({ kind, id }),
                   tr("Đã khôi phục.", "Restored."),
                 )
               }
@@ -396,7 +395,7 @@ export function AdminContentView({
           if (target === null) return false;
           const succeeded = await runAction(
             target.id,
-            () => rejectContent({ variables: { kind, id: target.id, note } }),
+            () => rejectContent.mutateAsync({ kind, id: target.id, note }),
             tr("Đã trả lại kèm lý do.", "Returned with a reason."),
           );
           if (succeeded) setRejecting(null);

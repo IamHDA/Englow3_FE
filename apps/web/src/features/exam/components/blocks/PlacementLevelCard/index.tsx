@@ -14,7 +14,7 @@ import { Compass, Home, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { useAccountProfile } from "@/features/account";
-import { CefrLevel } from "@/lib/graphql/generated";
+import type { CefrLevel } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 type Words = { vi: string; en: string };
@@ -25,54 +25,54 @@ type Words = { vi: string; en: string };
  * this attempt's level (an older attempt, or a profile not reloaded yet).
  */
 const BANDS: [number, CefrLevel][] = [
-  [90, CefrLevel.C2],
-  [75, CefrLevel.C1],
-  [60, CefrLevel.B2],
-  [45, CefrLevel.B1],
-  [25, CefrLevel.A2],
+  [90, "C2"],
+  [75, "C1"],
+  [60, "B2"],
+  [45, "B1"],
+  [25, "A2"],
 ];
 
 export function levelForScore(percentage: number): CefrLevel {
-  return BANDS.find(([floor]) => percentage >= floor)?.[1] ?? CefrLevel.A1;
+  return BANDS.find(([floor]) => percentage >= floor)?.[1] ?? "A1";
 }
 
 const LEVELS: Record<CefrLevel, { name: Words; summary: Words }> = {
-  [CefrLevel.A1]: {
+  A1: {
     name: { vi: "Sơ cấp", en: "Beginner" },
     summary: {
       vi: "Bạn hiểu và dùng được những câu rất đơn giản: chào hỏi, giới thiệu bản thân, hỏi đáp thông tin cơ bản.",
       en: "You can understand and use very simple sentences: greetings, introducing yourself, basic questions.",
     },
   },
-  [CefrLevel.A2]: {
+  A2: {
     name: { vi: "Sơ trung cấp", en: "Elementary" },
     summary: {
       vi: "Bạn giao tiếp được trong các tình huống quen thuộc hằng ngày như mua sắm, công việc, gia đình.",
       en: "You can handle familiar everyday situations such as shopping, work and family.",
     },
   },
-  [CefrLevel.B1]: {
+  B1: {
     name: { vi: "Trung cấp", en: "Intermediate" },
     summary: {
       vi: "Bạn nắm ý chính của văn bản rõ ràng, xoay xở được khi đi lại và kể về trải nghiệm, kế hoạch của mình.",
       en: "You get the main points of clear texts, cope when travelling and describe experiences and plans.",
     },
   },
-  [CefrLevel.B2]: {
+  B2: {
     name: { vi: "Trung cao cấp", en: "Upper intermediate" },
     summary: {
       vi: "Bạn hiểu ý chính của văn bản phức tạp và trao đổi khá trôi chảy về nhiều chủ đề.",
       en: "You understand the main ideas of complex texts and discuss many topics fairly fluently.",
     },
   },
-  [CefrLevel.C1]: {
+  C1: {
     name: { vi: "Cao cấp", en: "Advanced" },
     summary: {
       vi: "Bạn dùng tiếng Anh linh hoạt và hiệu quả cho học tập, công việc, hiểu được cả ý ngầm trong văn bản.",
       en: "You use English flexibly for study and work, and catch implied meaning in texts.",
     },
   },
-  [CefrLevel.C2]: {
+  C2: {
     name: { vi: "Thành thạo", en: "Proficient" },
     summary: {
       vi: "Bạn hiểu gần như mọi thứ đọc được và diễn đạt chính xác, tinh tế.",

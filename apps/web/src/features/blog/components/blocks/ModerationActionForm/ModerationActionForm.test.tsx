@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BlogModerationAction } from "@/lib/graphql/generated";
+import { BlogModerationAction } from "@englow3/api";
 
 import { MAX_MODERATION_REASON_LENGTH } from "../../../constants/blog";
 import {

@@ -1,12 +1,15 @@
+import { accountMutations } from "@englow3/api";
+import { useMutation } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
 import { Stack } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useRef, useState } from "react";
 
-import { fetchAccountExport } from "@/features/account/accountApi";
+import { api } from "@/lib/api/client";
 import { AppText, Button, Card, Notice, Screen } from "@/ui/components";
 
 export default function AccountDataScreen() {
+  const exportData = useMutation(accountMutations.exportData(api));
   const busy = useRef(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +29,7 @@ export default function AccountDataScreen() {
         );
         return;
       }
-      const data = await fetchAccountExport();
+      const data = await exportData.mutateAsync();
       file = new File(Paths.cache, `englow3-data-${Date.now()}.json`);
       file.create({ overwrite: true });
       file.write(JSON.stringify(data, null, 2));
@@ -46,6 +49,8 @@ export default function AccountDataScreen() {
       } catch {
         /* The OS also expires cache files. */
       }
+      // The export is the learner's whole history: not kept in memory once written.
+      exportData.reset();
       busy.current = false;
       setLoading(false);
     }

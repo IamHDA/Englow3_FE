@@ -1,39 +1,62 @@
-import { CombinedGraphQLErrors } from "@apollo/client";
+import {
+  createQueryClient,
+  friendshipKeys,
+  friendshipQueries,
+  userQueries,
+} from "@englow3/api";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { api } from "@/lib/api/client";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 
 import { useRelationshipActions } from "./useRelationshipActions";
 
-const mutations = vi.hoisted(() => ({
-  send: vi.fn(),
-  accept: vi.fn(),
-  withdraw: vi.fn(),
-  unfriend: vi.fn(),
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  del: vi.fn(),
 }));
-const client = vi.hoisted(() => ({ refetchQueries: vi.fn(), query: vi.fn() }));
 const toast = vi.hoisted(() => ({ show: vi.fn() }));
 
-vi.mock("@/lib/graphql/generated/hooks", () => ({
-  useSendFriendRequestMutation: () => [mutations.send],
-  useAcceptFriendRequestMutation: () => [mutations.accept],
-  useWithdrawFriendRequestMutation: () => [mutations.withdraw],
-  useUnfriendMutation: () => [mutations.unfriend],
+vi.mock("@/lib/api/client", () => ({
+  api: { GET: mocks.get, POST: mocks.post, DELETE: mocks.del },
 }));
-vi.mock("@apollo/client/react", () => ({ useApolloClient: () => client }));
 vi.mock("@mantine/notifications", () => ({
   notifications: { show: toast.show },
 }));
 
-const PERSON = { userId: "u2", displayName: "An" };
+/** The pair `api.GET`, `api.POST` and `api.DELETE` settle to, as the package's `unwrap` reads it. */
+const answer = (status: number, body?: unknown) => ({
+  [status < 400 ? "data" : "error"]: body,
+  response: new Response(null, { status }),
+});
 
-function refusal(backendCode: string) {
-  return new CombinedGraphQLErrors({
-    errors: [
-      { message: "refused", extensions: { code: "FORBIDDEN", backendCode } },
-    ],
-  });
+const PERSON = { userId: "u2", displayName: "An" };
+const OUTCOME = { requestId: "r1", userId: "u2", status: "PENDING" };
+
+/** What Spring says when it refuses, with the code a screen branches on. */
+const refusal = (backendCode: string, status = 403) =>
+  answer(status, { code: backendCode });
+
+let client = createQueryClient();
+
+function wrapper({ children }: { children: ReactNode }) {
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
+function englishWrapper({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={client}>
+      <LanguageProvider>{children}</LanguageProvider>
+    </QueryClientProvider>
+  );
+}
+
+function renderActions() {
+  return renderHook(() => useRelationshipActions(), { wrapper });
 }
 
 async function perform(
@@ -45,44 +68,44 @@ async function perform(
   });
 }
 
+/** The paths `api.GET` was asked for, in order. */
+const read = () => mocks.get.mock.calls.map(([path]) => path as string);
+
 beforeEach(() => {
   vi.clearAllMocks();
-  mutations.send.mockResolvedValue({
-    data: { sendFriendRequest: { status: "PENDING" } },
-  });
-  for (const mutate of [
-    mutations.accept,
-    mutations.withdraw,
-    mutations.unfriend,
-  ]) {
-    mutate.mockResolvedValue({ data: {} });
-  }
-  client.refetchQueries.mockResolvedValue([]);
+  client = createQueryClient();
+  mocks.post.mockResolvedValue(answer(200, OUTCOME));
+  mocks.del.mockResolvedValue(answer(204));
+  mocks.get.mockResolvedValue(answer(200, {}));
 });
 
-describe("the mutation each action calls", () => {
+// A finished mutation lingers in the cache on a timer, which would keep the
+// test process from exiting.
+afterEach(() => client.clear());
+
+describe("the request each action makes", () => {
   it("sends a friend request to the person, tells them, and refreshes", async () => {
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderActions();
 
     await perform(result, "send", PERSON);
 
     await waitFor(() => expect(toast.show).toHaveBeenCalledTimes(1));
-    expect(mutations.send).toHaveBeenCalledExactlyOnceWith({
-      variables: { addresseeId: "u2" },
-    });
+    expect(mocks.post).toHaveBeenCalledExactlyOnceWith(
+      "/api/friends/requests",
+      { body: { addresseeId: "u2" } },
+    );
     expect(toast.show).toHaveBeenCalledWith({
       color: "teal",
       message: "Đã gửi lời mời kết bạn.",
     });
-    expect(client.refetchQueries).toHaveBeenCalledOnce();
   });
 
   /** The other learner had asked first: the backend answers their request instead of making one. */
   it("says the two are friends when sending answered a request already waiting", async () => {
-    mutations.send.mockResolvedValue({
-      data: { sendFriendRequest: { status: "ACCEPTED" } },
-    });
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.post.mockResolvedValue(
+      answer(200, { ...OUTCOME, status: "ACCEPTED" }),
+    );
+    const { result } = renderActions();
 
     await perform(result, "send", PERSON);
 
@@ -95,26 +118,31 @@ describe("the mutation each action calls", () => {
   });
 
   it("accepts, declines and cancels by the request id", async () => {
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderActions();
     const target = { ...PERSON, requestId: "r1" };
 
     await perform(result, "accept", target);
-    await waitFor(() => expect(mutations.accept).toHaveBeenCalledOnce());
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledOnce());
     await perform(result, "decline", target);
-    await waitFor(() => expect(mutations.withdraw).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mocks.del).toHaveBeenCalledTimes(1));
     await perform(result, "cancel", target);
-    await waitFor(() => expect(mutations.withdraw).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(mocks.del).toHaveBeenCalledTimes(2));
 
-    expect(mutations.accept).toHaveBeenCalledWith({
-      variables: { requestId: "r1" },
-    });
-    expect(mutations.withdraw).toHaveBeenNthCalledWith(1, {
-      variables: { requestId: "r1" },
-    });
-    expect(mutations.withdraw).toHaveBeenNthCalledWith(2, {
-      variables: { requestId: "r1" },
-    });
-    expect(client.query).not.toHaveBeenCalled();
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/api/friends/requests/{requestId}/accept",
+      { params: { path: { requestId: "r1" } } },
+    );
+    expect(mocks.del).toHaveBeenNthCalledWith(
+      1,
+      "/api/friends/requests/{requestId}",
+      { params: { path: { requestId: "r1" } } },
+    );
+    expect(mocks.del).toHaveBeenNthCalledWith(
+      2,
+      "/api/friends/requests/{requestId}",
+      { params: { path: { requestId: "r1" } } },
+    );
+    expect(read()).not.toContain("/api/friends/requests/outgoing");
   });
 });
 
@@ -126,33 +154,63 @@ describe("cancelling a request the screen has no id for", () => {
   const sentPage = (
     items: { requestId: string; userId: string }[],
     totalPages: number,
-  ) => ({ data: { outgoingFriendRequests: { items, totalPages } } });
+  ) => answer(200, { items, totalPages });
 
   it("looks through every page of sent requests for the person, then withdraws that one", async () => {
-    client.query
+    mocks.get
       .mockResolvedValueOnce(
         sentPage([{ requestId: "r-other", userId: "u9" }], 2),
       )
       .mockResolvedValueOnce(
         sentPage([{ requestId: "r-found", userId: "u2" }], 2),
       );
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderActions();
 
     await perform(result, "cancel", PERSON);
 
-    await waitFor(() => expect(mutations.withdraw).toHaveBeenCalledOnce());
-    expect(client.query).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(mocks.del).toHaveBeenCalledOnce());
+    expect(mocks.get).toHaveBeenCalledTimes(2);
     expect(
-      client.query.mock.calls.map(([options]) => options.variables.page),
-    ).toEqual([0, 1]);
-    expect(mutations.withdraw).toHaveBeenCalledWith({
-      variables: { requestId: "r-found" },
-    });
+      mocks.get.mock.calls.map(([, options]) => options.params.query),
+    ).toEqual([
+      { page: 0, size: 50 },
+      { page: 1, size: 50 },
+    ]);
+    expect(mocks.del).toHaveBeenCalledWith(
+      "/api/friends/requests/{requestId}",
+      {
+        params: { path: { requestId: "r-found" } },
+      },
+    );
+  });
+
+  it("asks the backend even when a list of sent requests is already kept", async () => {
+    client.setQueryData(
+      friendshipKeys.outgoingRequests({ page: 0, size: 50 }),
+      {
+        items: [{ requestId: "r-stale", userId: "u2" }],
+        totalPages: 1,
+      },
+    );
+    mocks.get.mockResolvedValueOnce(
+      sentPage([{ requestId: "r-fresh", userId: "u2" }], 1),
+    );
+    const { result } = renderActions();
+
+    await perform(result, "cancel", PERSON);
+
+    await waitFor(() => expect(mocks.del).toHaveBeenCalledOnce());
+    expect(mocks.del).toHaveBeenCalledWith(
+      "/api/friends/requests/{requestId}",
+      {
+        params: { path: { requestId: "r-fresh" } },
+      },
+    );
   });
 
   it("withdraws nothing and says the request is gone when the person is not among them", async () => {
-    client.query.mockResolvedValue(sentPage([], 1));
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.get.mockResolvedValue(sentPage([], 1));
+    const { result } = renderActions();
 
     await perform(result, "cancel", PERSON);
 
@@ -163,15 +221,13 @@ describe("cancelling a request the screen has no id for", () => {
         message: "Lời mời này không còn nữa.",
       }),
     );
-    expect(mutations.withdraw).not.toHaveBeenCalled();
-    // The screen was out of date, so it is refreshed.
-    expect(client.refetchQueries).toHaveBeenCalledOnce();
+    expect(mocks.del).not.toHaveBeenCalled();
   });
 });
 
 describe("confirming what takes something away", () => {
   it("asks before unfriending and calls nothing until confirmed", async () => {
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderActions();
 
     await perform(result, "unfriend", PERSON);
 
@@ -179,34 +235,36 @@ describe("confirming what takes something away", () => {
       kind: "unfriend",
       target: PERSON,
     });
-    expect(mutations.unfriend).not.toHaveBeenCalled();
+    expect(mocks.del).not.toHaveBeenCalled();
 
     await act(async () => {
       await result.current.confirmation.onConfirm();
     });
 
-    expect(mutations.unfriend).toHaveBeenCalledExactlyOnceWith({
-      variables: { userId: "u2" },
+    expect(mocks.del).toHaveBeenCalledExactlyOnceWith("/api/friends/{userId}", {
+      params: { path: { userId: "u2" } },
     });
     expect(result.current.confirmation.confirming).toBeNull();
   });
 
   it("calls nothing when the person backs out", async () => {
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderActions();
     await perform(result, "unfriend", PERSON);
+    const invalidate = vi.spyOn(client, "invalidateQueries");
 
     act(() => result.current.confirmation.onCancel());
 
     expect(result.current.confirmation.confirming).toBeNull();
-    expect(mutations.unfriend).not.toHaveBeenCalled();
-    expect(client.refetchQueries).not.toHaveBeenCalled();
+    expect(mocks.del).not.toHaveBeenCalled();
+    expect(invalidate).not.toHaveBeenCalled();
   });
 });
 
 describe("a refusal", () => {
   it("shows the sentence for the backend's code and refreshes a screen that was out of date", async () => {
-    mutations.send.mockRejectedValue(refusal("FRIEND_REQUEST_NOT_ALLOWED"));
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.post.mockResolvedValue(refusal("FRIEND_REQUEST_NOT_ALLOWED"));
+    const { result } = renderActions();
+    const invalidate = vi.spyOn(client, "invalidateQueries");
 
     await perform(result, "send", PERSON);
 
@@ -217,12 +275,12 @@ describe("a refusal", () => {
         message: "Không thể gửi lời mời cho người này.",
       }),
     );
-    expect(client.refetchQueries).toHaveBeenCalledOnce();
+    expect(invalidate).toHaveBeenCalledOnce();
   });
 
   it("says ALREADY_FRIENDS in words", async () => {
-    mutations.send.mockRejectedValue(refusal("ALREADY_FRIENDS"));
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.post.mockResolvedValue(refusal("ALREADY_FRIENDS", 409));
+    const { result } = renderActions();
 
     await perform(result, "send", PERSON);
 
@@ -234,8 +292,8 @@ describe("a refusal", () => {
   });
 
   it("falls back to a general sentence for a code nobody wrote one for", async () => {
-    mutations.send.mockRejectedValue(refusal("SOMETHING_NEW"));
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.post.mockResolvedValue(refusal("SOMETHING_NEW"));
+    const { result } = renderActions();
 
     await perform(result, "send", PERSON);
 
@@ -250,8 +308,9 @@ describe("a refusal", () => {
 
   /** Nothing reached the backend, so nothing changed and there is nothing to refresh. */
   it("uses the general sentence, and does not refresh, when the server was unreachable", async () => {
-    mutations.send.mockRejectedValue(new TypeError("Failed to fetch"));
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.post.mockRejectedValue(new TypeError("Failed to fetch"));
+    const { result } = renderActions();
+    const invalidate = vi.spyOn(client, "invalidateQueries");
 
     await perform(result, "send", PERSON);
 
@@ -262,12 +321,12 @@ describe("a refusal", () => {
         }),
       ),
     );
-    expect(client.refetchQueries).not.toHaveBeenCalled();
+    expect(invalidate).not.toHaveBeenCalled();
   });
 
   it("closes the confirmation after a refusal, with its sentence shown", async () => {
-    mutations.unfriend.mockRejectedValue(refusal("FRIENDSHIP_NOT_FOUND"));
-    const { result } = renderHook(() => useRelationshipActions());
+    mocks.del.mockResolvedValue(refusal("FRIENDSHIP_NOT_FOUND", 404));
+    const { result } = renderActions();
     await perform(result, "unfriend", PERSON);
 
     await act(async () => {
@@ -284,12 +343,12 @@ describe("a refusal", () => {
 describe("while an action runs", () => {
   it("marks it as pending for that person and ignores another until it is done", async () => {
     let finish: (value: unknown) => void = () => {};
-    mutations.send.mockReturnValue(
+    mocks.post.mockReturnValueOnce(
       new Promise((resolve) => {
         finish = resolve;
       }),
     );
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderActions();
 
     await perform(result, "send", PERSON);
     expect(result.current.pending).toEqual({ kind: "send", userId: "u2" });
@@ -300,52 +359,62 @@ describe("while an action runs", () => {
       displayName: "Bình",
       requestId: "r3",
     });
-    expect(mutations.accept).not.toHaveBeenCalled();
+    expect(mocks.post).toHaveBeenCalledOnce();
 
     await act(async () => {
-      finish({ data: { sendFriendRequest: { status: "PENDING" } } });
+      finish(answer(200, OUTCOME));
     });
     await waitFor(() => expect(result.current.pending).toBeNull());
-    expect(mutations.send).toHaveBeenCalledOnce();
+    expect(mocks.post).toHaveBeenCalledOnce();
   });
 });
 
 describe("what is refreshed afterwards", () => {
-  it("refreshes only the queries on screen that show a friendship", async () => {
-    const { result } = renderHook(() => useRelationshipActions());
+  /**
+   * Three queries are watched through the whole action: a list of friends (shows
+   * a friendship), the tour (does not), and one more list that no screen is
+   * showing any more.
+   */
+  function renderWithScreens() {
+    return renderHook(
+      () => ({
+        actions: useRelationshipActions(),
+        friends: useQuery(friendshipQueries.friends(api)),
+        tour: useQuery(userQueries.tourStatus(api)),
+      }),
+      { wrapper },
+    );
+  }
 
-    await perform(result, "send", PERSON);
-    await waitFor(() => expect(client.refetchQueries).toHaveBeenCalledOnce());
+  it("refreshes the friendship queries on screen, and only those", async () => {
+    const { result } = renderWithScreens();
+    await waitFor(() => expect(result.current.friends.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.tour.isSuccess).toBe(true));
+    // Kept, but no screen shows it: it waits until it is next opened.
+    client.setQueryData(friendshipKeys.incomingRequests(), { items: [] });
+    mocks.get.mockClear();
 
-    const [options] = client.refetchQueries.mock.calls[0] as [
-      {
-        include: unknown;
-        onQueryUpdated: (query: { queryName?: string }) => boolean;
-      },
-    ];
-    expect(options.include).toBe("active");
-    for (const name of [
-      "Relationship",
-      "UserWall",
-      "Friends",
-      "IncomingFriendRequests",
-      "OutgoingFriendRequests",
-      "IncomingFriendRequestCount",
-      "SearchLearners",
-    ]) {
-      expect(options.onQueryUpdated({ queryName: name })).toBe(true);
-    }
-    expect(options.onQueryUpdated({ queryName: "CurrentUser" })).toBe(false);
-    expect(options.onQueryUpdated({})).toBe(false);
+    await act(async () => {
+      result.current.actions.perform("send", PERSON);
+    });
+    await waitFor(() => expect(result.current.actions.pending).toBeNull());
+
+    expect(read()).toEqual(["/api/friends"]);
+    expect(
+      client.getQueryState(friendshipKeys.incomingRequests())?.isInvalidated,
+    ).toBe(true);
   });
 
   it("does not turn a successful action into an error when the refresh fails", async () => {
-    client.refetchQueries.mockRejectedValue(new Error("refresh failed"));
-    const { result } = renderHook(() => useRelationshipActions());
+    const { result } = renderWithScreens();
+    await waitFor(() => expect(result.current.friends.isSuccess).toBe(true));
+    mocks.get.mockRejectedValue(new Error("refresh failed"));
 
-    await perform(result, "send", PERSON);
+    await act(async () => {
+      result.current.actions.perform("send", PERSON);
+    });
 
-    await waitFor(() => expect(result.current.pending).toBeNull());
+    await waitFor(() => expect(result.current.actions.pending).toBeNull());
     expect(toast.show).toHaveBeenCalledOnce();
     expect(toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ color: "teal" }),
@@ -361,7 +430,7 @@ describe("in English", () => {
   afterEach(() => localStorage.setItem("englow3_lang", "vi"));
 
   const renderEnglish = () =>
-    renderHook(() => useRelationshipActions(), { wrapper: LanguageProvider });
+    renderHook(() => useRelationshipActions(), { wrapper: englishWrapper });
 
   it("tells a sent request, and a request that was already waiting, in English", async () => {
     const { result } = renderEnglish();
@@ -374,9 +443,9 @@ describe("in English", () => {
       }),
     );
 
-    mutations.send.mockResolvedValue({
-      data: { sendFriendRequest: { status: "ACCEPTED" } },
-    });
+    mocks.post.mockResolvedValue(
+      answer(200, { ...OUTCOME, status: "ACCEPTED" }),
+    );
     await perform(result, "send", PERSON);
     await waitFor(() =>
       expect(toast.show).toHaveBeenLastCalledWith({
@@ -387,7 +456,7 @@ describe("in English", () => {
   });
 
   it("says a refusal in English, and a code nobody wrote a sentence for generally", async () => {
-    mutations.send.mockRejectedValueOnce(refusal("ALREADY_FRIENDS"));
+    mocks.post.mockResolvedValueOnce(refusal("ALREADY_FRIENDS", 409));
     const { result } = renderEnglish();
 
     await perform(result, "send", PERSON);
@@ -399,7 +468,7 @@ describe("in English", () => {
       }),
     );
 
-    mutations.send.mockRejectedValueOnce(refusal("SOMETHING_NEW"));
+    mocks.post.mockResolvedValueOnce(refusal("SOMETHING_NEW"));
     await perform(result, "send", PERSON);
     await waitFor(() =>
       expect(toast.show).toHaveBeenLastCalledWith(
@@ -411,7 +480,7 @@ describe("in English", () => {
   });
 
   it("fills the shortest search length into the sentence", async () => {
-    mutations.send.mockRejectedValue(refusal("SEARCH_TERM_TOO_SHORT"));
+    mocks.post.mockResolvedValue(refusal("SEARCH_TERM_TOO_SHORT", 400));
     const { result } = renderEnglish();
 
     await perform(result, "send", PERSON);

@@ -1,7 +1,7 @@
 import { fetch } from "expo/fetch";
 
-import { accessToken } from "@/lib/apollo";
 import { env } from "@/lib/env";
+import { accessToken } from "@/lib/session";
 import type { Recording } from "@/ui/audio";
 
 type Receipt = {
@@ -19,7 +19,7 @@ async function request(
   init: { method: string; body?: ArrayBuffer },
 ): Promise<Receipt | null> {
   const token = await accessToken();
-  const response = await fetch(`${env.bffUrl}/rest/tutor/recordings${path}`, {
+  const response = await fetch(`${env.apiUrl}/api/tutor/recordings${path}`, {
     method: init.method,
     headers: {
       ...(token ? { authorization: `Bearer ${token}` } : {}),
@@ -33,10 +33,13 @@ async function request(
 }
 
 /**
- * Speech to text for the tutor's composer, through the BFF's REST route (the
- * same one the web uses): upload the WAV under a client key, then poll that
- * key until the transcript is ready. The learner edits the text before it is
- * sent, so a misheard word is never sent on its own.
+ * Speech to text for the tutor's composer, straight to Spring (the web goes
+ * through its own proxy to the same endpoint): upload the WAV under a client
+ * key, then poll that key until the transcript is ready. The learner edits the
+ * text before it is sent, so a misheard word is never sent on its own.
+ *
+ * It uses `expo/fetch` rather than the typed client: the upload is a raw
+ * `audio/wav` body, which Spring's spec cannot describe.
  */
 export async function transcribe(
   recording: Recording,

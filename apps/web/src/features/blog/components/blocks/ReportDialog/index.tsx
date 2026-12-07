@@ -14,7 +14,7 @@ type ReportDialogProps = {
   opened: boolean;
   /** What is being reported: only the title says so. */
   target: ReportTarget;
-  /** Files the report. Rejects with the BFF's error when the backend refused. */
+  /** Files the report. Rejects with the call's `ApiError` when the backend refused. */
   onSubmit: (values: {
     reason: ReportFormValues["reason"];
     detail: string | null;

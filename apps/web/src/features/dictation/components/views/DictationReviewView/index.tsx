@@ -9,18 +9,17 @@ import {
   Stack,
   Title,
 } from "@mantine/core";
+import {
+  dictationKeys,
+  dictationMutations,
+  dictationQueries,
+} from "@englow3/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useApolloClient } from "@apollo/client/react";
-
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
 import { useCallback, useRef } from "react";
 
-import {
-  useDictationMistakesQuery,
-  useSubmitDictationMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 
 import { DictationMistakeQueue } from "../../blocks/DictationMistakeQueue";
 import { Page } from "@/shared/components/Page";
@@ -38,18 +37,22 @@ import { useAuth } from "@/features/auth";
 export function DictationReviewView() {
   const { isVi } = useLanguage();
   const { session } = useAuth();
-  const client = useApolloClient();
+  const queryClient = useQueryClient();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const { data, loading, error } = useDictationMistakesQuery({
-    fetchPolicy: "cache-and-network",
-  });
+  const {
+    data,
+    isFetching: loading,
+    error,
+  } = useQuery(dictationQueries.mistakes(api));
 
-  const [submitDictation] = useSubmitDictationMutation();
+  const { mutateAsync: submitDictation } = useMutation(
+    dictationMutations.submit(api),
+  );
   const submissionIds = useRef(
     new Map<string, { answer: string; id: string }>(),
   );
 
-  const mistakes = data?.dictationMistakes ?? [];
+  const mistakes = data ?? [];
 
   /**
    * Chấm trên server, như màn luyện tập. Trước đây màn này chấm ngay trong
@@ -64,25 +67,26 @@ export function DictationReviewView() {
       const submissionId =
         prior?.answer === typed ? prior.id : crypto.randomUUID();
       submissionIds.current.set(key, { answer: typed, id: submissionId });
-      const response = await submitDictation({
-        variables: { sentenceId, response: typed, submissionId },
+      const submission = await submitDictation({
+        sentenceId,
+        response: typed,
+        submissionId,
       }).catch(() => null);
-      const submission = response?.data?.submitDictation ?? null;
       if (submission) {
         submissionIds.current.delete(key);
-        void client
-          .refetchQueries({
-            include: [
-              "DictationMistakes",
-              "DictationStats",
-              "DictationLessonDetail",
-            ],
-          })
-          .catch(() => undefined);
+        // Một câu vừa được ghi: danh sách câu sai, thống kê và các bài đang mở
+        // đều đã cũ.
+        for (const queryKey of [
+          dictationKeys.mistakes(),
+          dictationKeys.anyStats,
+          dictationKeys.anyLesson,
+        ]) {
+          void queryClient.invalidateQueries({ queryKey });
+        }
       }
       return submission;
     },
-    [client, session?.userId, submitDictation],
+    [queryClient, session?.userId, submitDictation],
   );
 
   return (

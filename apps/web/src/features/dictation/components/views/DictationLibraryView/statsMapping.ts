@@ -1,8 +1,8 @@
-import type { DictationStatsQuery } from "@/lib/graphql/generated/documents";
-
-import type { DictationStatsData, DictationTopic } from "../../../types";
-
-type ApiStats = DictationStatsQuery["dictationStats"];
+import type {
+  DictationStats,
+  DictationStatsData,
+  DictationTopic,
+} from "../../../types";
 
 /** Số ngày cho mỗi mốc thời gian trên tab thống kê. */
 export const STATS_PERIOD_DAYS: Record<DictationStatsData["period"], number> = {
@@ -32,7 +32,7 @@ function formatDuration(seconds: number, isVi: boolean): string {
  * bên flashcard: block muốn chuỗi đã định dạng, API trả giây và ngày ISO.
  */
 export function toStatsData(
-  stats: ApiStats,
+  stats: DictationStats,
   period: DictationStatsData["period"],
   isVi: boolean,
 ): DictationStatsData {

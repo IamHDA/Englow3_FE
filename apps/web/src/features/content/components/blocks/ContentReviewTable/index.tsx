@@ -14,7 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 
-import { ContentKind, ContentStatus } from "@/lib/graphql/generated";
+import { ContentStatus, type ContentKind } from "@englow3/api";
 import {
   CONTENT_ACTIONS_BY_STATUS,
   CONTENT_ITEM_LABELS,

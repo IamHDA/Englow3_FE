@@ -1,5 +1,6 @@
 "use client";
 
+import { flashcardMutations, flashcardQueries } from "@englow3/api";
 import {
   Alert,
   Box,
@@ -10,16 +11,11 @@ import {
   Text,
 } from "@mantine/core";
 import { IconArrowLeft, IconClock } from "@tabler/icons-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import React, { useRef, useState } from "react";
 import { useFlashcardStudy } from "../../../hooks/useFlashcardStudy";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import {
-  useFlashcardSetSummaryQuery,
-  useFlashcardStudyQueueQuery,
-  useRateFlashcardMutation,
-} from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 import { FlashcardStudySkeleton } from "../../blocks/FlashcardStudySkeleton";
 import { Flashcard3DCard } from "../../blocks/Flashcard3DCard";
 import { FlashcardSessionSummary } from "../../blocks/FlashcardSessionSummary";
@@ -37,25 +33,31 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
 
   // Hàng chờ do backend xếp: thẻ tới hạn trước, thẻ chưa gặp sau. Chỉ lấy một
   // lần cho cả phiên - lấy lại giữa chừng sẽ xáo thứ tự dưới chân người học.
+  // Read afresh on each visit (nothing is kept once the session is left, as
+  // `network-only` did) and then never on its own: only `startNextSession` asks again.
   const {
     data: queueData,
-    loading: queueLoading,
+    isFetching: queueLoading,
     error: queueError,
     refetch: refetchQueue,
-  } = useFlashcardStudyQueueQuery({
-    variables: { setId },
-    fetchPolicy: "network-only",
+  } = useQuery({
+    ...flashcardQueries.studyQueue(api, { setId }),
+    gcTime: 0,
+    staleTime: Infinity,
   });
-  const { data: setData } = useFlashcardSetSummaryQuery({
-    variables: { id: setId },
+  // Read once and kept, as a cache-first query was.
+  const { data: set } = useQuery({
+    ...flashcardQueries.setSummary(api, setId),
+    staleTime: Infinity,
   });
-  const [rateFlashcard] = useRateFlashcardMutation();
+  const { mutateAsync: rateFlashcard } = useMutation(
+    flashcardMutations.rate(api),
+  );
   const [isStartingNextSession, setIsStartingNextSession] = useState(false);
   const [startNextSessionError, setStartNextSessionError] = useState(false);
   const startingNextSessionRef = useRef(false);
 
-  const cards = queueData?.flashcardStudyQueue ?? [];
-  const set = setData?.flashcardSetSummary;
+  const cards = queueData ?? [];
 
   const {
     currentIndex,
@@ -77,16 +79,8 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
   } = useFlashcardStudy({
     cards,
     setName: set?.name ?? "",
-    onRate: async (cardId, rating, timeSpentSeconds) => {
-      const response = await rateFlashcard({
-        variables: { flashcardId: cardId, rating, timeSpentSeconds },
-      });
-      const savedReview = response.data?.rateFlashcard;
-      if (!savedReview || response.error) {
-        throw new Error("Rating was not saved");
-      }
-      return savedReview;
-    },
+    onRate: (flashcardId, rating, timeSpentSeconds) =>
+      rateFlashcard({ flashcardId, rating, timeSpentSeconds }),
   });
 
   const pronunciationMessage =
@@ -119,7 +113,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     setStartNextSessionError(false);
     try {
       const result = await refetchQueue();
-      if (result.error || !result.data?.flashcardStudyQueue) {
+      if (result.error || !result.data) {
         throw result.error ?? new Error("Review queue was not returned");
       }
       restartStudy();
@@ -145,7 +139,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
             href: "/study/flashcards",
             label: t.flashcard.backToDecksButton,
           }}
-          onRetry={() => void refetchQueue().catch(() => undefined)}
+          onRetry={() => void refetchQueue()}
         />
       </Page>
     );

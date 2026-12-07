@@ -1,7 +1,7 @@
-import { FlashcardSetScope } from "@/lib/graphql/generated";
+import { FLASHCARD_SET_SCOPES, type FlashcardSetScope } from "@englow3/api";
 
 const SORTS = ["due", "progress", "cards", "recent"];
-const SCOPES = Object.values(FlashcardSetScope) as string[];
+const SCOPES: readonly string[] = FLASHCARD_SET_SCOPES;
 
 export function flashcardFiltersFromUrl(
   values: Record<string, string | string[] | undefined>,
@@ -14,7 +14,7 @@ export function flashcardFiltersFromUrl(
   return {
     scope: SCOPES.includes(scope ?? "")
       ? (scope as FlashcardSetScope)
-      : FlashcardSetScope.CATALOGUE,
+      : "CATALOGUE",
     topic: topic && topic !== "ALL" ? topic : "ALL",
     q: first(values.q)?.trim() ?? "",
     sort: SORTS.includes(sort ?? "") ? sort! : "due",

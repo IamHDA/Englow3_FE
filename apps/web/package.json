@@ -8,14 +8,11 @@
     "start": "next start",
     "preview:local": "next build && next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint",
-    "test": "vitest run",
-    "codegen": "graphql-codegen --config codegen.ts && node scripts/fixSuspenseOverload.mjs && prettier --write src/lib/graphql/generated/documents.ts src/lib/graphql/generated/hooks.ts src/lib/graphql/generated/schemaTypes.ts"
+    "test": "vitest run"
   },
   "dependencies": {
-    "@apollo/client": "^4.2.12",
-    "@apollo/client-integration-nextjs": "^0.14.5",
+    "@englow3/api": "workspace:*",
     "@englow3/contracts": "workspace:*",
-    "@graphql-typed-document-node/core": "^3.2.0",
     "@hookform/resolvers": "^5.7.1",
     "@mantine/core": "^9.5.1",
     "@mantine/hooks": "^9.5.1",
@@ -23,7 +20,7 @@
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.3",
     "@tabler/icons-react": "^3.46.0",
-    "graphql": "^16.14.2",
+    "@tanstack/react-query": "^5.108.5",
     "lucide-react": "^1.30.0",
     "next": "16.4.6",
     "react": "19.2.4",
@@ -38,11 +35,6 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^7.4.6",
-    "@graphql-codegen/typed-document-node": "^7.2.0",
-    "@graphql-codegen/typescript": "^6.1.2",
-    "@graphql-codegen/typescript-operations": "^6.2.0",
-    "@graphql-codegen/typescript-react-apollo": "^4.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.4",

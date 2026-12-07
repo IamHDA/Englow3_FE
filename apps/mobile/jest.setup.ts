@@ -1,7 +1,7 @@
 // Values src/lib/env.ts insists on; nothing is contacted in tests.
 process.env.EXPO_PUBLIC_SUPABASE_URL = "https://placeholder.supabase.co";
 process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "placeholder-key";
-process.env.EXPO_PUBLIC_BFF_URL = "http://bff.test";
+process.env.EXPO_PUBLIC_API_URL = "http://api.test";
 process.env.EXPO_PUBLIC_WEB_URL = "http://web.test";
 
 jest.mock("@react-native-async-storage/async-storage", () =>

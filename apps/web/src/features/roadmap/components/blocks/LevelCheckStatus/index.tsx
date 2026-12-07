@@ -12,12 +12,12 @@ import {
 } from "@mantine/core";
 import Link from "next/link";
 
-import type { LevelCheckFieldsFragment } from "@/lib/graphql/generated";
-import { LevelCheckStatus as Status } from "@/lib/graphql/generated/schemaTypes";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
+import type { LevelCheck, LevelCheckState } from "../../../types";
+
 type LevelCheckStatusProps = {
-  check: LevelCheckFieldsFragment;
+  check: LevelCheck;
   /** The learner is still setting up their goals: the result leads back there. */
   settingUp: boolean;
   onContinueSetup: () => void;
@@ -42,7 +42,7 @@ export function LevelCheckStatus({
     check.speakingLevel ??
     (check.speakingSkipped
       ? tr("Đã bỏ qua", "Skipped")
-      : check.status === Status.AWAITING_GRADES
+      : check.status === "AWAITING_GRADES"
         ? tr("Đang chờ chấm", "Awaiting grade")
         : "—");
 
@@ -55,7 +55,7 @@ export function LevelCheckStatus({
           </Title>
           <Badge
             variant="light"
-            color={check.status === Status.SCORED ? "teal" : "gray"}
+            color={check.status === "SCORED" ? "teal" : "gray"}
           >
             {statusLabel(check.status, tr)}
           </Badge>
@@ -84,17 +84,17 @@ export function LevelCheckStatus({
 }
 
 function statusLabel(
-  status: Status,
+  status: LevelCheckState,
   tr: (vi: string, en: string) => string,
 ): string {
   switch (status) {
-    case Status.IN_PROGRESS:
+    case "IN_PROGRESS":
       return tr("Đang làm", "In progress");
-    case Status.AWAITING_GRADES:
+    case "AWAITING_GRADES":
       return tr("Đang chờ chấm", "Awaiting grades");
-    case Status.SCORED:
+    case "SCORED":
       return tr("Đã có kết quả", "Scored");
-    case Status.EXPIRED:
+    case "EXPIRED":
       return tr("Đã hết hạn", "Expired");
   }
 }
@@ -110,7 +110,7 @@ function Body({
   const sitting = sectionSittingHref(check.examAttemptId);
 
   switch (check.status) {
-    case Status.IN_PROGRESS:
+    case "IN_PROGRESS":
       return (
         <>
           <Text size="sm" c="dimmed">
@@ -126,7 +126,7 @@ function Body({
           </Group>
         </>
       );
-    case Status.AWAITING_GRADES:
+    case "AWAITING_GRADES":
       return (
         <>
           {check.provisionalLevel && (
@@ -159,7 +159,7 @@ function Body({
           </Group>
         </>
       );
-    case Status.SCORED:
+    case "SCORED":
       return (
         <>
           <Group gap="sm">
@@ -184,7 +184,7 @@ function Body({
           </Group>
         </>
       );
-    case Status.EXPIRED:
+    case "EXPIRED":
       return (
         <>
           <Text size="sm" c="dimmed">

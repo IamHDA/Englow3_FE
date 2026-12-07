@@ -3,10 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { theme } from "@/lib/mantine/theme";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
-import {
-  TutorMessageRole,
-  TutorMessageStatus,
-} from "@/lib/graphql/generated/schemaTypes";
+import { TutorMessageRole, TutorMessageStatus } from "@englow3/api";
 import { TutorMessageBubble } from "./index";
 it("renders useful Markdown while refusing executable links, HTML and tracking images", () => {
   const { container } = render(

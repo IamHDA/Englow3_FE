@@ -1,9 +1,11 @@
+import { dictationQueries } from "@englow3/api";
+import { useQuery } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { DictationExercise } from "@/features/dictation/DictationExercise";
-import { useDictationLessonDetailQuery } from "@/lib/graphql/generated";
+import { api } from "@/lib/api/client";
 import {
   AppText,
   Button,
@@ -17,10 +19,7 @@ import { colors, radius, spacing } from "@/ui/theme";
 
 export default function DictationPracticeScreen() {
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
-  const detail = useDictationLessonDetailQuery({
-    variables: { id: lessonId },
-    fetchPolicy: "cache-and-network",
-  });
+  const detail = useQuery(dictationQueries.lesson(api, lessonId));
   const [index, setIndex] = useState<number | null>(null);
   const [cleared, setCleared] = useState<Set<string>>(new Set());
 
@@ -28,13 +27,13 @@ export default function DictationPracticeScreen() {
     <Screen>
       <Stack.Screen
         options={{
-          title: detail.data?.dictationLesson.lesson.title ?? "Nghe chép",
+          title: detail.data?.lesson.title ?? "Nghe chép",
         }}
       />
       <QueryView
-        loading={detail.loading}
+        loading={detail.isFetching}
         error={detail.error}
-        data={detail.data?.dictationLesson}
+        data={detail.data}
         onRetry={() => void detail.refetch()}
         isEmpty={(data) => data.sentences.length === 0}
         empty={<EmptyState title="Bài này chưa có câu nào" />}

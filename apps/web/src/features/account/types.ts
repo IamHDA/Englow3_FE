@@ -1,15 +1,15 @@
-import type { CurrentUserQuery } from "@/lib/graphql/generated";
+import type { Me } from "@englow3/api";
 
 /**
- * Hồ sơ người dùng lấy từ BFF. Lấy thẳng hình dạng codegen sinh ra thay vì khai
- * báo lại - thêm field vào query là type này tự có, không phải sửa hai nơi.
+ * Hồ sơ người dùng lấy từ backend (`GET /api/user/me/bootstrap`). Lấy thẳng
+ * hình dạng của `@englow3/api` thay vì khai báo lại.
  */
-export type AccountProfile = CurrentUserQuery["me"];
+export type AccountProfile = Me;
 
 export type AccountProfileResult = {
   profile: AccountProfile | null;
   /**
-   * BFF gọi hỏng (backend sập, token hết hạn giữa chừng). Khác hẳn
+   * Gọi backend hỏng (backend sập, token hết hạn giữa chừng). Khác hẳn
    * `profile: null` khi chưa đăng nhập - cái này là đang đăng nhập nhưng không
    * lấy được tên, nên UI báo lỗi chứ không đá người dùng về trạng thái khách.
    */
