@@ -1,7 +1,7 @@
-import type { GradingReview } from "@englow3/contracts";
+import type { Grading } from "@englow3/api";
 
-export const REVIEWABLE_STATUS: GradingReview["status"] = "NEEDS_REVIEW";
-export const COMPLETED_STATUS: GradingReview["status"] = "COMPLETED";
+export const REVIEWABLE_STATUS: Grading["status"] = "NEEDS_REVIEW";
+export const COMPLETED_STATUS: Grading["status"] = "COMPLETED";
 export const GRADING_REVIEW_COPY = {
   vi: {
     back: "Hàng chờ chấm",

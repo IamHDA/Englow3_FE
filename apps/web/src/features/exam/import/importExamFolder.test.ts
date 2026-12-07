@@ -1,4 +1,4 @@
-import { ApiError } from "@englow3/api";
+import { ApiError, type ExamAuthoringDocument } from "@englow3/api";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   importExamFolder as run,
@@ -22,7 +22,7 @@ const importExamFolder = (
   session: FolderImportSession,
   progress: (value: ImportProgress) => void,
 ) => run(folder, session, progress, steps);
-const document = {
+const document: ExamAuthoringDocument = {
   version: 0,
   metadata: {
     title: "Paper",
@@ -65,9 +65,9 @@ it("validates before creating, uploads once, then saves one draft without publis
   const result = await importExamFolder(folder, session, vi.fn());
   expect(result.status).toBe("DRAFT");
   expect(mocks.validate).toHaveBeenCalledOnce();
-  expect(mocks.save.mock.calls.map(([v]) => [v.kind, v.id])).toEqual([
-    ["EXAM", undefined],
-    ["EXAM", "draft"],
+  expect(mocks.save.mock.calls.map(([v]) => v.id)).toEqual([
+    undefined,
+    "draft",
   ]);
   expect(mocks.upload).toHaveBeenCalledOnce();
   expect(mocks.upload).toHaveBeenCalledWith("draft", folder.assets[0].file);
@@ -152,7 +152,7 @@ it("refuses simultaneous imports in one session", async () => {
   expect(creates()).toHaveLength(1);
 });
 it("sends the submission window and task types in the validate, create and save requests", async () => {
-  const paper = {
+  const paper: ExamAuthoringDocument = {
     ...document,
     metadata: { ...document.metadata, submissionWindowSeconds: 604800 },
     content: {

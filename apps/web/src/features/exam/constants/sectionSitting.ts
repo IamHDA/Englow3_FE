@@ -1,8 +1,8 @@
-import type { SectionSitting, SectionType } from "@englow3/contracts";
+import type { ExamSectionType, SectionSitting } from "@englow3/api";
 
 type Labelled = { vi: string; en: string };
 
-export const SECTION_TYPE_LABELS: Record<SectionType, Labelled> = {
+export const SECTION_TYPE_LABELS: Record<ExamSectionType, Labelled> = {
   LISTENING: { vi: "Nghe", en: "Listening" },
   READING: { vi: "Đọc", en: "Reading" },
   WRITING: { vi: "Viết", en: "Writing" },

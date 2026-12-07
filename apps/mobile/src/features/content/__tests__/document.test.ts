@@ -1,12 +1,18 @@
 import {
-  editableDocument,
-  entriesOf,
-  initialDocument,
+  newAuthoringDocument,
+  toAuthoringDocument,
+  type ExamAuthoringDocument,
+  type ExamMetadataDraft,
+  type ExamSectionDraft,
+  type FlashcardAuthoring,
+} from "@englow3/api";
+
+import {
+  dictationMetadataFields,
+  examMetadataFields,
+  flashcardMetadataFields,
   isAuthoringKind,
-  makeEntry,
-  metadataFields,
   saveBody,
-  withEntries,
 } from "../document";
 import {
   blankPart,
@@ -17,55 +23,71 @@ import {
   normalizeExam,
   withSubmissionWindowDefault,
 } from "../exam";
-import type { ExamSection } from "../types";
 
 describe("authoring documents", () => {
-  it("starts each kind with what its editor expects", () => {
-    expect(initialDocument("FLASHCARD_SET").content?.cards).toHaveLength(1);
-    expect(initialDocument("DICTATION_LESSON").sentences).toHaveLength(1);
-    expect(initialDocument("EXAM").content?.sections).toEqual([]);
-    expect(initialDocument("DICTATION_LESSON").content).toBeUndefined();
-  });
-
-  it("moves top-level cards from the server under content", () => {
-    const card = makeEntry("FLASHCARD_SET");
-    const loaded = editableDocument("FLASHCARD_SET", {
-      version: 3,
-      metadata: {},
-      cards: [card],
-    });
-    expect(loaded.content?.cards).toEqual([card]);
-    expect(entriesOf("FLASHCARD_SET", loaded)).toEqual([card]);
-  });
-
-  it("puts entries back where each kind keeps them", () => {
-    const doc = initialDocument("DICTATION_LESSON");
-    const sentence = { ...makeEntry("DICTATION_LESSON"), text: "Hello" };
-    expect(withEntries("DICTATION_LESSON", doc, [sentence]).sentences).toEqual([
-      sentence,
-    ]);
-    expect(
-      withEntries("FLASHCARD_SET", initialDocument("FLASHCARD_SET"), []).content
-        ?.cards,
-    ).toEqual([]);
-  });
-
   it("asks for a topic on dictation and a required description on an exam", () => {
-    expect(metadataFields("DICTATION_LESSON").map((f) => f.key)).toEqual([
+    expect(dictationMetadataFields.map((f) => f.key)).toEqual([
       "title",
       "topic",
     ]);
+    expect(flashcardMetadataFields.map((f) => f.key)).toEqual([
+      "name",
+      "topic",
+      "description",
+    ]);
     expect(
-      metadataFields("EXAM").find((f) => f.key === "description")?.required,
+      examMetadataFields.find((f) => f.key === "description")?.required,
     ).toBe(true);
-    expect(
-      metadataFields("EXAM").find((f) => f.key === "title")?.maxLength,
-    ).toBe(100);
+    expect(examMetadataFields.find((f) => f.key === "title")?.maxLength).toBe(
+      100,
+    );
   });
 
-  it("fills a missing slug, totals an exam and leaves media out of the body", () => {
-    const doc = {
-      ...initialDocument("EXAM"),
+  it("fills a missing slug and leaves the document and its media out of the body", () => {
+    const doc = toAuthoringDocument({
+      id: "11111111-1111-4111-8111-111111111111",
+      version: 3,
+      status: "DRAFT",
+      reviewNote: "",
+      metadata: {
+        slug: "",
+        name: "Set",
+        description: "About food",
+        topic: "Food",
+        targetLevel: "B1",
+      },
+      cards: [],
+      media: { key: "https://cdn/x.mp3" },
+    } satisfies FlashcardAuthoring);
+
+    const body = saveBody(doc, () => "abc");
+
+    expect(body).toEqual({
+      version: 3,
+      metadata: {
+        slug: "lesson-abc",
+        name: "Set",
+        description: "About food",
+        topic: "Food",
+        targetLevel: "B1",
+      },
+      content: { cards: [] },
+    });
+    expect(doc.metadata.slug).toBe("");
+  });
+
+  it("keeps a slug the author wrote, and does not ask for a new id", () => {
+    const doc = newAuthoringDocument("DICTATION_LESSON");
+    doc.metadata.slug = "my-lesson";
+    const newId = jest.fn(() => "abc");
+
+    expect(saveBody(doc, newId).metadata).toMatchObject({ slug: "my-lesson" });
+    expect(newId).not.toHaveBeenCalled();
+  });
+
+  it("totals an exam from its questions, which has no slug", () => {
+    const doc: ExamAuthoringDocument = {
+      ...newAuthoringDocument("EXAM"),
       media: { key: "https://cdn/x.mp3" },
       content: {
         sections: normalizeExam([
@@ -89,11 +111,13 @@ describe("authoring documents", () => {
         ]),
       },
     };
-    const body = saveBody("EXAM", doc, () => "abc");
-    expect(body.metadata.slug).toBe("lesson-abc");
-    expect(body.metadata.maxRawScore).toBe(3.5);
-    expect(body.media).toBeUndefined();
-    expect(doc.metadata.slug).toBe("");
+
+    const body = saveBody(doc, () => "abc");
+
+    expect(body.metadata).toMatchObject({ maxRawScore: 3.5 });
+    expect(body.metadata).not.toHaveProperty("slug");
+    expect(body).not.toHaveProperty("media");
+    expect(doc.metadata.maxRawScore).toBe(1);
   });
 
   it("knows the authoring kinds", () => {
@@ -104,7 +128,7 @@ describe("authoring documents", () => {
 
 describe("exam tree", () => {
   it("numbers questions across the whole exam and totals each section", () => {
-    const section = (score: number): ExamSection => ({
+    const section = (score: number): ExamSectionDraft => ({
       ...newSection([]),
       parts: [
         {
@@ -159,7 +183,7 @@ describe("exam tree", () => {
   });
 
   it("moves a section's questions with its skill", () => {
-    const writing: ExamSection = {
+    const writing: ExamSectionDraft = {
       ...newSection([newSection([]), newSection([newSection([])])]),
       parts: [
         {
@@ -191,19 +215,22 @@ describe("exam tree", () => {
   it("starts a mock with a 7-day submission window once it has Writing or Speaking", () => {
     const reading = newSection([]);
     const writing = newSection([reading, newSection([reading])]);
+    const paper = (extra: Partial<ExamMetadataDraft>): ExamMetadataDraft => ({
+      ...newAuthoringDocument("EXAM").metadata,
+      ...extra,
+    });
+    const mock = paper({ examType: "MOCK" });
+    expect(withSubmissionWindowDefault(mock, [reading])).toEqual(mock);
     expect(
-      withSubmissionWindowDefault({ examType: "MOCK" }, [reading]),
-    ).toEqual({ examType: "MOCK" });
-    expect(
-      withSubmissionWindowDefault({ examType: "MOCK" }, [reading, writing])
+      withSubmissionWindowDefault(mock, [reading, writing])
         .submissionWindowSeconds,
     ).toBe(7 * 24 * 3600);
-    const chosen = { examType: "MOCK", submissionWindowSeconds: 86400 };
+    const chosen = paper({ examType: "MOCK", submissionWindowSeconds: 86400 });
     expect(withSubmissionWindowDefault(chosen, [writing])).toBe(chosen);
     expect(
-      withSubmissionWindowDefault({ examType: "PLACEMENT" }, [writing])
+      withSubmissionWindowDefault(paper({ examType: "PLACEMENT" }), [writing])
         .submissionWindowSeconds,
-    ).toBeUndefined();
+    ).toBeNull();
   });
 
   it("drops what a new answer type cannot hold", () => {

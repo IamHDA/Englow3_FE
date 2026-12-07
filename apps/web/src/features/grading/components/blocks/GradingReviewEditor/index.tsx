@@ -27,7 +27,8 @@ import {
   Mic,
   UserRound,
 } from "lucide-react";
-import { criterionLabels, type GradingReview } from "@englow3/contracts";
+import type { Grading } from "@englow3/api";
+import { criterionLabels } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { GRADING_STATUS_LABELS } from "../../../constants/queue";
 import {
@@ -45,7 +46,7 @@ export function GradingReviewEditor({
   admin,
   model,
 }: {
-  grading: GradingReview;
+  grading: Grading;
   actor: string;
   admin: boolean;
   model: GradingReviewEditorModel;

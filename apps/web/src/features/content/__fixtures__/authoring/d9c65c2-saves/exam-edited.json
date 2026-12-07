@@ -1,0 +1,315 @@
+{
+  "id": "33333333-3333-4333-8333-333333333333",
+  "version": 2,
+  "status": "DRAFT",
+  "reviewNote": null,
+  "metadata": {
+    "title": "IELTS Mock 1 edited",
+    "description": "A full mock paper",
+    "examType": "MOCK",
+    "certificateType": "IELTS",
+    "certificateVariant": "ACADEMIC",
+    "targetLevel": "B2",
+    "durationSeconds": 9900,
+    "maxRawScore": 23.5,
+    "passScore": 6.5,
+    "submissionWindowSeconds": 604800,
+    "learningPurpose": null,
+    "slug": "lesson-00000000-0000-4000-8000-000000000000"
+  },
+  "content": {
+    "examId": "33333333-3333-4333-8333-333333333333",
+    "sections": [
+      {
+        "sectionType": "LISTENING",
+        "orderNo": 1,
+        "maxRawScore": 1,
+        "scoredByCriteria": false,
+        "timeLimitSeconds": null,
+        "parts": [
+          {
+            "orderNo": 1,
+            "title": "Section 1",
+            "instruction": null,
+            "content": null,
+            "audioObjectKey": "exams/listening-1.mp3",
+            "imageObjectKey": null,
+            "questionSets": [
+              {
+                "title": null,
+                "instruction": null,
+                "orderNo": 1,
+                "content": null,
+                "audioObjectKey": null,
+                "imageObjectKey": null,
+                "sourceQuestionSetId": "55555555-5555-4555-8555-555555555555",
+                "setOptions": [],
+                "questions": [
+                  {
+                    "questionType": "SINGLE_CHOICE",
+                    "content": "What time is the tour?",
+                    "difficultyLevel": "EASY",
+                    "skillType": "LISTENING",
+                    "questionCategory": null,
+                    "orderNo": 1,
+                    "maxRawScore": 1,
+                    "explanation": null,
+                    "sourceQuestionId": null,
+                    "options": [
+                      {
+                        "content": "9 am",
+                        "orderNo": 1,
+                        "correct": true,
+                        "explanation": null
+                      },
+                      {
+                        "content": "10 am",
+                        "orderNo": 2,
+                        "correct": false,
+                        "explanation": null
+                      }
+                    ],
+                    "acceptedAnswers": [],
+                    "matchingLabels": [],
+                    "rubricNotes": null,
+                    "sampleAnswer": null,
+                    "minimumWords": null,
+                    "taskType": null
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "sectionType": "READING",
+        "orderNo": 2,
+        "maxRawScore": 4.5,
+        "scoredByCriteria": false,
+        "timeLimitSeconds": null,
+        "parts": [
+          {
+            "orderNo": 1,
+            "title": "Passage 1",
+            "instruction": "Read the passage.",
+            "content": "The history of tea ...",
+            "audioObjectKey": null,
+            "imageObjectKey": null,
+            "questionSets": [
+              {
+                "title": "Questions 1-4",
+                "instruction": null,
+                "orderNo": 1,
+                "content": null,
+                "audioObjectKey": null,
+                "imageObjectKey": null,
+                "sourceQuestionSetId": null,
+                "setOptions": [
+                  {
+                    "label": "i",
+                    "content": "Origins",
+                    "orderNo": 3
+                  },
+                  {
+                    "label": "ii",
+                    "content": null,
+                    "orderNo": 4
+                  }
+                ],
+                "questions": [
+                  {
+                    "questionType": "SINGLE_CHOICE",
+                    "content": "Where did tea come from?",
+                    "difficultyLevel": "EASY",
+                    "skillType": "READING",
+                    "questionCategory": null,
+                    "orderNo": 1,
+                    "maxRawScore": 1,
+                    "explanation": "Stated in paragraph 1.",
+                    "sourceQuestionId": null,
+                    "options": [
+                      {
+                        "content": "China",
+                        "orderNo": 1,
+                        "correct": true,
+                        "explanation": null
+                      },
+                      {
+                        "content": "Brazil",
+                        "orderNo": 2,
+                        "correct": false,
+                        "explanation": "Not mentioned."
+                      }
+                    ],
+                    "acceptedAnswers": [],
+                    "matchingLabels": [],
+                    "rubricNotes": null,
+                    "sampleAnswer": null,
+                    "minimumWords": null,
+                    "taskType": null
+                  },
+                  {
+                    "questionType": "MULTIPLE_CHOICE",
+                    "content": "Pick two drinks.",
+                    "difficultyLevel": "MEDIUM",
+                    "skillType": "READING",
+                    "questionCategory": null,
+                    "orderNo": 2,
+                    "maxRawScore": 1.5,
+                    "explanation": null,
+                    "sourceQuestionId": null,
+                    "options": [
+                      {
+                        "content": "Tea",
+                        "orderNo": 1,
+                        "correct": true,
+                        "explanation": null
+                      },
+                      {
+                        "content": "Coffee",
+                        "orderNo": 2,
+                        "correct": true,
+                        "explanation": null
+                      },
+                      {
+                        "content": "Rock",
+                        "orderNo": 3,
+                        "correct": false,
+                        "explanation": null
+                      }
+                    ],
+                    "acceptedAnswers": [],
+                    "matchingLabels": [],
+                    "rubricNotes": null,
+                    "sampleAnswer": null,
+                    "minimumWords": null,
+                    "taskType": null
+                  },
+                  {
+                    "questionType": "TEXT_ENTRY",
+                    "content": "Tea is the second most drunk ___ after water.",
+                    "difficultyLevel": "MEDIUM",
+                    "skillType": "READING",
+                    "questionCategory": null,
+                    "orderNo": 3,
+                    "maxRawScore": 1,
+                    "explanation": null,
+                    "sourceQuestionId": null,
+                    "options": [],
+                    "acceptedAnswers": [
+                      {
+                        "text": "beverage",
+                        "caseSensitive": false,
+                        "orderNo": 2
+                      },
+                      {
+                        "text": "drink",
+                        "caseSensitive": true,
+                        "orderNo": 1
+                      }
+                    ],
+                    "matchingLabels": [],
+                    "rubricNotes": null,
+                    "sampleAnswer": null,
+                    "minimumWords": null,
+                    "taskType": null
+                  },
+                  {
+                    "questionType": "MATCHING",
+                    "content": "Paragraph B",
+                    "difficultyLevel": "MEDIUM",
+                    "skillType": "READING",
+                    "questionCategory": null,
+                    "orderNo": 4,
+                    "maxRawScore": 1,
+                    "explanation": null,
+                    "sourceQuestionId": "44444444-4444-4444-8444-444444444444",
+                    "options": [],
+                    "acceptedAnswers": [],
+                    "matchingLabels": ["ii"],
+                    "rubricNotes": null,
+                    "sampleAnswer": null,
+                    "minimumWords": null,
+                    "taskType": null
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "sectionType": "WRITING",
+        "orderNo": 3,
+        "maxRawScore": 18,
+        "scoredByCriteria": true,
+        "timeLimitSeconds": 3600,
+        "parts": [
+          {
+            "orderNo": 1,
+            "title": "Writing tasks",
+            "instruction": null,
+            "content": null,
+            "audioObjectKey": null,
+            "imageObjectKey": null,
+            "questionSets": [
+              {
+                "title": null,
+                "instruction": "Write at least 150 words.",
+                "orderNo": 1,
+                "content": null,
+                "audioObjectKey": null,
+                "imageObjectKey": "exams/chart.png",
+                "sourceQuestionSetId": null,
+                "setOptions": [],
+                "questions": [
+                  {
+                    "questionType": "WRITTEN_RESPONSE",
+                    "content": "Describe the chart.",
+                    "difficultyLevel": "MEDIUM",
+                    "skillType": "WRITING",
+                    "questionCategory": null,
+                    "orderNo": 1,
+                    "maxRawScore": 9,
+                    "explanation": null,
+                    "sourceQuestionId": null,
+                    "options": [],
+                    "acceptedAnswers": [],
+                    "matchingLabels": [],
+                    "rubricNotes": "Look for trends.",
+                    "sampleAnswer": null,
+                    "minimumWords": 150,
+                    "taskType": "TASK_1"
+                  },
+                  {
+                    "questionType": "WRITTEN_RESPONSE",
+                    "content": "Discuss both views.",
+                    "difficultyLevel": "HARD",
+                    "skillType": "WRITING",
+                    "questionCategory": "essay",
+                    "orderNo": 2,
+                    "maxRawScore": 9,
+                    "explanation": null,
+                    "sourceQuestionId": null,
+                    "options": [],
+                    "acceptedAnswers": [],
+                    "matchingLabels": [],
+                    "rubricNotes": null,
+                    "sampleAnswer": "Some people think ...",
+                    "minimumWords": 250,
+                    "taskType": "TASK_2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "media": {
+    "exams/listening-1.mp3": "https://cdn.example/listening-1.mp3",
+    "exams/chart.png": "https://cdn.example/chart.png"
+  }
+}

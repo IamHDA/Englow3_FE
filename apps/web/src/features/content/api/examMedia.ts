@@ -1,7 +1,8 @@
-import type {
-  ExamMediaTicket,
-  StartExamMediaUploadVariables,
-  UploadedExamMedia,
+import {
+  uploadToSignedUrl,
+  type ExamMediaTicket,
+  type StartExamMediaUploadVariables,
+  type UploadedExamMedia,
 } from "@englow3/api";
 
 /** Why an upload stopped before or while the bytes went to storage, as a code. */
@@ -60,14 +61,9 @@ export async function uploadExamMedia(
   )
     throw new ExamMediaError("MEDIA_UPLOAD_URL_INVALID");
   try {
-    const response = await fetch(target.href, {
-      method: "PUT",
-      headers: { "content-type": contentType },
-      body: file,
-      credentials: "omit",
+    await uploadToSignedUrl(target.href, file, contentType, {
       signal: AbortSignal.timeout(300000),
     });
-    if (!response.ok) throw new Error("Storage upload failed");
   } catch {
     throw new ExamMediaError("MEDIA_STORAGE_UNREACHABLE");
   }

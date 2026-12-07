@@ -9,7 +9,7 @@ import {
 } from "@mantine/core";
 import { Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import type { ExamSetOption } from "../../types/authoring";
+import type { ExamSetOptionDraft } from "@englow3/api";
 import { MAX_SET_OPTION_LABEL_LENGTH } from "../../constants/examQuestionTypes";
 
 /**
@@ -22,13 +22,13 @@ export function SetOptionsEditor({
   error,
   disabled,
 }: {
-  entries: ExamSetOption[];
-  change: (v: ExamSetOption[]) => void;
+  entries: ExamSetOptionDraft[];
+  change: (v: ExamSetOptionDraft[]) => void;
   error?: string;
   disabled?: boolean;
 }) {
   const { isVi } = useLanguage();
-  const renumber = (list: ExamSetOption[]) =>
+  const renumber = (list: ExamSetOptionDraft[]) =>
     list.map((entry, i) => ({ ...entry, orderNo: i + 1 }));
   return (
     <Input.Wrapper

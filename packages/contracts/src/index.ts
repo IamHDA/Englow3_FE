@@ -1,86 +1,13 @@
-/** REST contracts shared by web and native clients. No browser or framework imports. */
+/**
+ * Logic shared by web and native clients. No browser or framework imports, and
+ * no API shape of its own: every type of something the backend sends or accepts
+ * is a type of `@englow3/api`, which derives it from the generated spec.
+ */
+import type { Grading, GradingSkill } from "@englow3/api";
+
 export { createSectionDraftWriter, isSubmittedAnswers } from "./draftWriter";
 export * from "./gradingReport";
 export * from "./stableAudio";
-export type SubmittedAnswer = {
-  questionId: string;
-  selectedOptionIds: string[];
-  textAnswer?: string | null;
-  audioUploadId?: string | null;
-};
-export type SectionType = "LISTENING" | "READING" | "WRITING" | "SPEAKING";
-export type SectionState = {
-  id: string;
-  type: SectionType;
-  status: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | "SKIPPED";
-  startedAt: string | null;
-  expiresAt: string | null;
-  submittedAt: string | null;
-  rawScore: number | null;
-  maxRawScore: number;
-  band: number | null;
-  questionCount: number;
-};
-export type SectionSitting = {
-  attemptId: string;
-  examId: string;
-  title: string;
-  status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED";
-  sectioned: boolean;
-  /** FULL for the test as sat, PRACTICE for a practice of chosen parts. */
-  mode: "FULL" | "PRACTICE";
-  /** The clock the attempt was started with; null for an untimed practice, which shows no countdown. */
-  timeLimitSeconds: number | null;
-  deadlineAt: string | null;
-  gradingDeadlineAt: string | null;
-  draftVersion: number;
-  draftAnswers: SubmittedAnswer[];
-  sections: SectionState[];
-  answers: {
-    questionId: string;
-    gradingStatus: string;
-    textAnswer: string | null;
-    audioUrl: string | null;
-    report: string | null;
-    rawScore: number;
-  }[];
-  overallBand: number | null;
-  estimated: boolean;
-};
-export type RecordingTicket = {
-  uploadId: string;
-  uploadUrl: string;
-  contentType: string;
-  contentLength: number;
-  maximumSeconds: number;
-  expiresAt: string;
-};
-export type GradingReview = {
-  id: string;
-  answerId: string;
-  submittedBy: string;
-  skill: "WRITING" | "SPEAKING";
-  revision: number;
-  status: "QUEUED" | "NEEDS_REVIEW" | "COMPLETED" | "FAILED";
-  promptSnapshot: string;
-  answerText: string | null;
-  audioUrl: string | null;
-  report: string | null;
-  transcript: string | null;
-  overall: number | null;
-  assignedTo: string | null;
-  reviewerId: string | null;
-  note: string | null;
-  createdAt: string;
-  gradedAt: string | null;
-};
-export type PageResult<T> = {
-  items: T[];
-  page: number;
-  size: number;
-  totalItems: number;
-  totalPages: number;
-};
 export const gradingCriteria = {
   WRITING: [
     "TASK_RESPONSE",
@@ -94,7 +21,7 @@ export const gradingCriteria = {
     "GRAMMATICAL_RANGE",
     "PRONUNCIATION",
   ],
-} as const;
+} as const satisfies Record<GradingSkill, readonly string[]>;
 export const criterionLabels: Record<string, string> = {
   TASK_RESPONSE: "Đáp ứng đề bài",
   COHERENCE_COHESION: "Mạch lạc và liên kết",
@@ -109,7 +36,7 @@ export type ReviewForm = {
   note: string;
   transcript: string;
 };
-export function gradingForm(grading: GradingReview): ReviewForm {
+export function gradingForm(grading: Grading): ReviewForm {
   let report: {
     criteria?: { key: string; score: number; feedback: string }[];
     summary?: string;

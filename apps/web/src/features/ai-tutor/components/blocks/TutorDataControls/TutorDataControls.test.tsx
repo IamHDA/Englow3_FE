@@ -138,6 +138,23 @@ it("reads every kind page by page until none has more, and downloads them togeth
   click.mockRestore();
 });
 
+it("does not leave what it read in the query cache", async () => {
+  http.GET.mockImplementation(
+    (_path: string, options: { params: { query: { kind: string } } }) =>
+      options.params.query.kind === "MESSAGES" ? page([{ id: "m1" }]) : page(),
+  );
+  const { click } = captureDownload();
+  render(tree());
+
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "Xuất dữ liệu Tutor" }));
+  await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+
+  await waitFor(() => expect(client.getQueryCache().getAll()).toEqual([]));
+  click.mockRestore();
+});
+
 it("says the export did not finish, and downloads nothing, when a page fails", async () => {
   http.GET.mockResolvedValue(answer(500, { code: "INTERNAL" }));
   const { click } = captureDownload();

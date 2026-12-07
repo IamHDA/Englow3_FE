@@ -23,6 +23,7 @@ import {
   SupportTicketStatus,
   supportMutations,
   supportQueries,
+  uploadToSignedUrl,
   type SupportTicket,
 } from "@englow3/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -79,13 +80,14 @@ export function SupportTicketsView({ admin = false }: { admin?: boolean }) {
         contentType: values.image.type,
         contentLength: values.image.size,
       });
-      const result = await fetch(target.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": target.contentType },
-        body: values.image,
-        signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
-      });
-      if (!result.ok) throw new Error("Screenshot upload failed");
+      await uploadToSignedUrl(
+        target.uploadUrl,
+        values.image,
+        target.contentType,
+        {
+          signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+        },
+      );
       imageId = target.imageId;
     }
     await create.mutateAsync({

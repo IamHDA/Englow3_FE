@@ -31,8 +31,9 @@ it("sends bytes only to storage without cookies and finalizes only after PUT suc
     expect.objectContaining({
       method: "PUT",
       credentials: "omit",
+      signal: expect.any(AbortSignal),
       body: file,
-      headers: { "content-type": "audio/mpeg" },
+      headers: { "Content-Type": "audio/mpeg" },
     }),
   );
   expect(mocks.complete).toHaveBeenCalledExactlyOnceWith({

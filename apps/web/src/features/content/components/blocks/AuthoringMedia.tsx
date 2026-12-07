@@ -1,5 +1,5 @@
 "use client";
-import { authoringMutations } from "@englow3/api";
+import { authoringMutations, type AuthoringKind } from "@englow3/api";
 import { Alert, FileButton, Button, Image, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -17,7 +17,7 @@ export function AuthoringMedia({
   disabled = false,
   onBusyChange,
 }: {
-  kind: "EXAM" | "DICTATION_LESSON" | "FLASHCARD_SET";
+  kind: AuthoringKind;
   id?: string;
   label?: string;
   onUploaded: (key: string, url: string, seconds?: number) => void;

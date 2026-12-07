@@ -1,16 +1,21 @@
 "use client";
 import { Checkbox, Group, Stack, Textarea, TextInput } from "@mantine/core";
+import type {
+  DictationSentenceDraft,
+  ExamOptionDraft,
+  FlashcardCardDraft,
+} from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import type { Entry, Option } from "../../types/authoring";
-export type Field = {
-  key: keyof Entry;
+/** One input of a card or a sentence: the field it writes and how it is asked for. */
+export type Field<Entry> = {
+  key: keyof Entry & string;
   vi: string;
   en: string;
   required?: boolean;
   multiline?: boolean;
   list?: boolean;
 };
-export const cardFields: Field[] = [
+export const cardFields: Field<FlashcardCardDraft>[] = [
   { key: "lemma", vi: "Từ vựng", en: "Word", required: true },
   { key: "partOfSpeech", vi: "Từ loại", en: "Part of speech", required: true },
   { key: "senseLabel", vi: "Nghĩa đang học", en: "Sense", required: true },
@@ -50,7 +55,7 @@ export const cardFields: Field[] = [
     multiline: true,
   },
 ];
-export const sentenceFields: Field[] = [
+export const sentenceFields: Field<DictationSentenceDraft>[] = [
   {
     key: "text",
     vi: "Câu đúng để đối chiếu",
@@ -68,7 +73,7 @@ export const sentenceFields: Field[] = [
     multiline: true,
   },
 ];
-export function Fields({
+export function Fields<Entry extends object>({
   fields,
   value,
   change,
@@ -76,7 +81,7 @@ export function Fields({
   prefix,
   disabled,
 }: {
-  fields: Field[];
+  fields: Field<Entry>[];
   value: Entry;
   change: (value: Entry) => void;
   errors: Record<string, string>;
@@ -136,8 +141,8 @@ export function OptionsEditor({
   disabled,
   single,
 }: {
-  options: Option[];
-  change: (v: Option[]) => void;
+  options: ExamOptionDraft[];
+  change: (v: ExamOptionDraft[]) => void;
   error?: string;
   disabled?: boolean;
   single?: boolean;
@@ -165,7 +170,7 @@ export function OptionsEditor({
           <Checkbox
             mt={38}
             label={isVi ? "Đúng" : "Correct"}
-            checked={o.correct}
+            checked={o.correct ?? false}
             disabled={disabled}
             onChange={(e) => {
               const checked = e.currentTarget.checked;

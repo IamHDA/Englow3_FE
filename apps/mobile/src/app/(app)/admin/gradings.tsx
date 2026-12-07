@@ -5,11 +5,15 @@ import {
   criterionLabels,
   gradingForm,
   reviewPayload,
-  type GradingReview,
-  type PageResult,
   type ReviewForm,
 } from "@englow3/contracts";
-import { GradingStatus, gradingMutations, gradingQueries } from "@englow3/api";
+import {
+  GradingStatus,
+  gradingMutations,
+  gradingQueries,
+  type Grading,
+  type GradingPage,
+} from "@englow3/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { api } from "@/lib/api/client";
@@ -37,8 +41,8 @@ export default function GradingScreen() {
       GradingStatus.NEEDS_REVIEW,
     ),
     [page, setPage] = useState(0),
-    [data, setData] = useState<PageResult<GradingReview> | null>(null),
-    [selected, setSelected] = useState<GradingReview | null>(null),
+    [data, setData] = useState<GradingPage | null>(null),
+    [selected, setSelected] = useState<Grading | null>(null),
     [error, setError] = useState<string | null>(null),
     [busy, setBusy] = useState(false);
   usePreventRemove(busy, () => undefined);
@@ -51,7 +55,7 @@ export default function GradingScreen() {
           ...gradingQueries.queue(api, { status, page, size: 20 }),
           staleTime: 0,
         })
-        .then((queue: PageResult<GradingReview>) => setData(queue))
+        .then((queue) => setData(queue))
         .catch(() =>
           setError("Không tải được hàng chấm. Kiểm tra mạng rồi thử lại."),
         ),
@@ -158,11 +162,11 @@ function ReviewEditor({
   onBusy,
   onChanged,
 }: {
-  grading: GradingReview;
+  grading: Grading;
   actor: string;
   admin: boolean;
   onBusy: (v: boolean) => void;
-  onChanged: (v: GradingReview) => void;
+  onChanged: (v: Grading) => void;
 }) {
   const draft = useDeviceDraft(
     actor,

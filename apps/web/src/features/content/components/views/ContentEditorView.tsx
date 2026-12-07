@@ -1,9 +1,30 @@
 "use client";
 import {
   ApiError,
+  CertificateType,
+  CertificateVariant,
+  ExamLearningPurpose,
+  ExamType,
+  TargetLevel,
   authoringMutations,
   authoringQueries,
-  type SaveAuthoring,
+  blankCard,
+  blankSentence,
+  enumValue,
+  isDictationDocument,
+  isExamDocument,
+  isFlashcardDocument,
+  newAuthoringDocument,
+  toAuthoringDocument,
+  toSaveAuthoring,
+  type Authoring,
+  type AuthoringDocument,
+  type AuthoringKind,
+  type DictationMetadataDraft,
+  type DictationSentenceDraft,
+  type ExamMetadataDraft,
+  type FlashcardCardDraft,
+  type FlashcardMetadataDraft,
 } from "@englow3/api";
 import {
   Accordion,
@@ -22,7 +43,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
@@ -31,11 +52,6 @@ import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";
 import { isAuthoringDraft } from "../../types/authoringDraft";
 import { validateAuthoring } from "../../api/authoringValidation";
-import type {
-  AuthoringDocument,
-  AuthoringKind,
-  Entry,
-} from "../../types/authoring";
 import { Fields, cardFields, sentenceFields } from "../blocks/AuthoringFields";
 import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
@@ -67,62 +83,6 @@ const names: Record<AuthoringKind, [string, string]> = {
   DICTATION_LESSON: ["Bài nghe chép chính tả", "Dictation lesson"],
   EXAM: ["Đề thi", "Exam"],
 };
-const makeEntry = (kind: AuthoringKind): Entry =>
-  kind === "DICTATION_LESSON"
-    ? {
-        text: "",
-        translationVi: "",
-        audioObjectKey: "",
-        audioDurationSeconds: 1,
-      }
-    : {
-        lemma: "",
-        partOfSpeech: "",
-        senseLabel: "",
-        ipaUs: "",
-        definitionEn: "",
-        definitionVi: "",
-        exampleSentence: "",
-      };
-function initialDocument(kind: AuthoringKind): AuthoringDocument {
-  const metadata = {
-    slug: "",
-    title: "",
-    name: "",
-    description: "",
-    topic: "",
-    targetLevel: null,
-    examType: "MOCK",
-    certificateType: null,
-    certificateVariant: null,
-    durationSeconds: 1800,
-    maxRawScore: 1,
-    passScore: null,
-    submissionWindowSeconds: null,
-    learningPurpose: null,
-  };
-  return {
-    version: 0,
-    metadata,
-    content:
-      kind === "FLASHCARD_SET"
-        ? { cards: [makeEntry(kind)] }
-        : kind === "EXAM"
-          ? { sections: [] }
-          : undefined,
-    sentences: kind === "DICTATION_LESSON" ? [makeEntry(kind)] : undefined,
-  };
-}
-function editableDocument(
-  kind: AuthoringKind,
-  data: AuthoringDocument,
-): AuthoringDocument {
-  return {
-    ...data,
-    content:
-      kind === "FLASHCARD_SET" ? { cards: data.cards ?? [] } : data.content,
-  };
-}
 
 export function ContentEditorView({
   kind,
@@ -133,7 +93,7 @@ export function ContentEditorView({
 }) {
   const { isVi } = useLanguage();
   const [data, setData] = useState<AuthoringDocument | null>(() =>
-    id ? null : initialDocument(kind),
+    id ? null : newAuthoringDocument(kind),
   );
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
@@ -151,7 +111,7 @@ export function ContentEditorView({
       })
       .then((d) => {
         if (active) {
-          setData(editableDocument(kind, d as AuthoringDocument));
+          setData(toAuthoringDocument(d));
           setError(false);
         }
       })
@@ -192,7 +152,7 @@ export function ContentEditorView({
       key={`${id ?? "new"}:${data.version}`}
       kind={kind}
       initial={data}
-      saved={(d) => setData(editableDocument(kind, d))}
+      saved={(d) => setData(toAuthoringDocument(d))}
     />
   );
 }
@@ -203,13 +163,13 @@ function Editor({
 }: {
   kind: AuthoringKind;
   initial: AuthoringDocument;
-  saved: (d: AuthoringDocument) => void;
+  saved: (d: Authoring) => void;
 }) {
   const { isVi } = useLanguage();
   const { confirm, confirmModal } = useConfirm();
   const t = (vi: string, en: string) => (isVi ? vi : en);
   const router = useRouter();
-  const formInitial = { ...initial, media: undefined };
+  const formInitial: AuthoringDocument = { ...initial, media: undefined };
   const queryClient = useQueryClient();
   const { mutateAsync: saveDocument } = useMutation(
     authoringMutations.save(api),
@@ -219,7 +179,7 @@ function Editor({
     formInitial,
     isAuthoringDraft,
   );
-  const doc = { ...draft.value, media: initial.media };
+  const doc: AuthoringDocument = { ...draft.value, media: initial.media };
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -265,47 +225,49 @@ function Editor({
   }, [mediaPending, isVi]);
   const readonly =
     !!initial.status && !["DRAFT", "REJECTED"].includes(initial.status);
-  const entries =
-    kind === "FLASHCARD_SET"
-      ? (doc.content?.cards ?? [])
-      : (doc.sentences ?? []);
-  function setEntries(values: Entry[]) {
-    draft.setValue((v) =>
-      kind === "DICTATION_LESSON"
-        ? { ...v, sentences: values }
-        : { ...v, content: { cards: values } },
-    );
-  }
-  function entry(index: number, value: Entry) {
-    setEntries(entries.map((e, i) => (i === index ? value : e)));
-  }
-  function meta<K extends keyof AuthoringDocument["metadata"]>(
-    key: K,
-    value: AuthoringDocument["metadata"][K],
+  /** Changes the document if it is of the kind `is` tells; a document of another kind is left as it is. */
+  function update<Kind extends AuthoringDocument>(
+    is: (document: AuthoringDocument) => document is Kind,
+    change: (document: Kind) => Kind,
   ) {
-    draft.setValue((v) => ({
-      ...v,
-      metadata: { ...v.metadata, [key]: value },
-      ...(kind === "EXAM" && key === "certificateType"
-        ? {
-            content: {
-              ...v.content,
-              sections: normalizeExam(
-                v.content?.sections ?? [],
-                typeof value === "string" ? value : null,
-              ),
-            },
-          }
-        : {}),
-    }));
+    draft.setValue((v) => (is(v) ? change(v) : v));
   }
+  const patchFlashcard = (patch: Partial<FlashcardMetadataDraft>) =>
+    update(isFlashcardDocument, (d) => ({
+      ...d,
+      metadata: { ...d.metadata, ...patch },
+    }));
+  const patchDictation = (patch: Partial<DictationMetadataDraft>) =>
+    update(isDictationDocument, (d) => ({
+      ...d,
+      metadata: { ...d.metadata, ...patch },
+    }));
+  const patchExam = (patch: Partial<ExamMetadataDraft>) =>
+    update(isExamDocument, (d) => ({
+      ...d,
+      metadata: { ...d.metadata, ...patch },
+    }));
+  const setCards = (cards: FlashcardCardDraft[]) =>
+    update(isFlashcardDocument, (d) => ({ ...d, content: { cards } }));
+  const setSentences = (sentences: DictationSentenceDraft[]) =>
+    update(isDictationDocument, (d) => ({ ...d, sentences }));
+  const confirmEntryRemoval = () =>
+    confirm({
+      title: t("Xóa mục này?", "Remove this item?"),
+      body: t(
+        "Mục này và nội dung của nó sẽ bị xóa khỏi bản nháp.",
+        "The item and its content are removed from the draft.",
+      ),
+      confirmLabel: t("Xóa mục", "Remove item"),
+      danger: true,
+    });
   const back = () =>
     router.push(
       kind === "EXAM" ? "/admin/exams" : `/admin/content?kind=${kind}`,
     );
   async function save() {
     if (lock.current || readonly || mediaPending > 0) return;
-    const invalid = validateAuthoring(kind, doc, isVi);
+    const invalid = validateAuthoring(doc, isVi);
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       setTab("edit");
@@ -322,28 +284,24 @@ function Editor({
     setFailure(null);
     try {
       const body = structuredClone(doc);
-      body.metadata.slug ||= `lesson-${crypto.randomUUID()}`;
       // A zero-question exam can be saved as a draft; publication validates completeness.
-      if (kind === "EXAM") {
+      if (isExamDocument(body)) {
         body.content = {
-          ...body.content,
           sections: normalizeExam(
-            body.content?.sections ?? [],
+            body.content.sections,
             body.metadata.certificateType,
           ),
         };
         body.metadata.maxRawScore = Math.max(
           1,
-          sumExamScores(
-            body.content?.sections?.map((s) => s.maxRawScore) ?? [],
-          ),
+          sumExamScores(body.content.sections.map((s) => s.maxRawScore)),
         );
-      }
-      const result = (await saveDocument({
+      } else body.metadata.slug ||= `lesson-${crypto.randomUUID()}`;
+      const result = await saveDocument({
         kind,
         id: initial.id,
-        body: body as unknown as SaveAuthoring,
-      })) as AuthoringDocument;
+        body: toSaveAuthoring(body),
+      });
       draft.markSaved();
       notifications.show({
         color: "teal",
@@ -393,48 +351,93 @@ function Editor({
   }
   const name = names[kind][isVi ? 0 : 1];
   const disabled = busy || readonly || mediaPending > 0;
-  const metadataFields =
-    kind === "FLASHCARD_SET"
+  /** The text inputs at the top of the form, each one reading and writing its own field of the metadata. */
+  const metadataFields: {
+    key: string;
+    vi: string;
+    en: string;
+    required?: boolean;
+    value: string;
+    change: (value: string) => void;
+  }[] = isFlashcardDocument(doc)
+    ? [
+        {
+          key: "name",
+          vi: "Tên bộ thẻ",
+          en: "Set name",
+          required: true,
+          value: doc.metadata.name,
+          change: (name) => patchFlashcard({ name }),
+        },
+        {
+          key: "topic",
+          vi: "Chủ đề",
+          en: "Topic",
+          required: true,
+          value: doc.metadata.topic,
+          change: (topic) => patchFlashcard({ topic }),
+        },
+        {
+          key: "description",
+          vi: "Mô tả",
+          en: "Description",
+          value: doc.metadata.description ?? "",
+          change: (description) => patchFlashcard({ description }),
+        },
+      ]
+    : isDictationDocument(doc)
       ? [
           {
-            key: "name" as const,
-            vi: "Tên bộ thẻ",
-            en: "Set name",
+            key: "title",
+            vi: "Tiêu đề",
+            en: "Title",
             required: true,
+            value: doc.metadata.title,
+            change: (title) => patchDictation({ title }),
           },
-          { key: "topic" as const, vi: "Chủ đề", en: "Topic", required: true },
-          { key: "description" as const, vi: "Mô tả", en: "Description" },
+          {
+            key: "topic",
+            vi: "Chủ đề",
+            en: "Topic",
+            required: true,
+            value: doc.metadata.topic,
+            change: (topic) => patchDictation({ topic }),
+          },
         ]
       : [
-          { key: "title" as const, vi: "Tiêu đề", en: "Title", required: true },
-          ...(kind === "EXAM"
-            ? []
-            : [
-                {
-                  key: "topic" as const,
-                  vi: "Chủ đề",
-                  en: "Topic",
-                  required: true,
-                },
-              ]),
-          ...(kind === "EXAM"
-            ? [
-                {
-                  key: "description" as const,
-                  vi: "Mô tả",
-                  en: "Description",
-                  required: kind === "EXAM",
-                },
-              ]
-            : []),
+          {
+            key: "title",
+            vi: "Tiêu đề",
+            en: "Title",
+            required: true,
+            value: doc.metadata.title,
+            change: (title) => patchExam({ title }),
+          },
+          {
+            key: "description",
+            vi: "Mô tả",
+            en: "Description",
+            required: true,
+            value: doc.metadata.description,
+            change: (description) => patchExam({ description }),
+          },
         ];
+  /** CEFR level of the set, lesson or paper; the three share the control but each writes its own metadata. */
+  const setTargetLevel = (value: string | null) => {
+    const targetLevel = enumValue(TargetLevel, value) ?? null;
+    if (isFlashcardDocument(doc)) patchFlashcard({ targetLevel });
+    else if (isDictationDocument(doc)) patchDictation({ targetLevel });
+    else patchExam({ targetLevel });
+  };
   return (
     <EditorFrame
       standalone
       title={`${readonly ? t("Xem trước", "Preview") : initial.id ? t("Sửa", "Edit") : t("Tạo", "Create")} · ${name}`}
       subtitle={
         initial.id
-          ? doc.metadata.title || doc.metadata.name || undefined
+          ? (isFlashcardDocument(doc)
+              ? doc.metadata.name
+              : doc.metadata.title) || undefined
           : undefined
       }
       busy={busy || mediaPending > 0}
@@ -544,10 +547,10 @@ function Editor({
                             ? 2000
                             : 200
                       }
-                      value={String(doc.metadata[f.key] ?? "")}
+                      value={f.value}
                       disabled={disabled}
                       error={errors[`metadata.${f.key}`]}
-                      onChange={(e) => meta(f.key, e.currentTarget.value)}
+                      onChange={(e) => f.change(e.currentTarget.value)}
                     />
                   ))}
                   <Select
@@ -559,9 +562,9 @@ function Editor({
                     clearable
                     value={doc.metadata.targetLevel ?? null}
                     disabled={disabled}
-                    onChange={(v) => meta("targetLevel", v)}
+                    onChange={setTargetLevel}
                   />
-                  {kind === "DICTATION_LESSON" && (
+                  {isDictationDocument(doc) && (
                     <Select
                       label={t(
                         "Chứng chỉ (tùy chọn)",
@@ -575,10 +578,15 @@ function Editor({
                       clearable
                       value={doc.metadata.certificateType ?? null}
                       disabled={disabled}
-                      onChange={(v) => meta("certificateType", v)}
+                      onChange={(v) =>
+                        patchDictation({
+                          certificateType:
+                            enumValue(CertificateType, v) ?? null,
+                        })
+                      }
                     />
                   )}
-                  {kind === "EXAM" && (
+                  {isExamDocument(doc) && (
                     <>
                       <Group grow>
                         <Select
@@ -601,11 +609,11 @@ function Editor({
                           disabled={disabled}
                           allowDeselect={false}
                           onChange={(v) =>
-                            draft.setValue((d) => ({
+                            update(isExamDocument, (d) => ({
                               ...d,
                               metadata: {
                                 ...d.metadata,
-                                examType: v ?? "MOCK",
+                                examType: enumValue(ExamType, v) ?? "MOCK",
                                 // Only a level check is chosen by purpose.
                                 learningPurpose:
                                   v === "LEVEL_CHECK"
@@ -633,10 +641,10 @@ function Editor({
                           }
                           disabled={disabled}
                           onChange={(v) =>
-                            meta(
-                              "durationSeconds",
-                              v === "" ? 0 : Math.round(Number(v) * 60),
-                            )
+                            patchExam({
+                              durationSeconds:
+                                v === "" ? 0 : Math.round(Number(v) * 60),
+                            })
                           }
                         />
                       </Group>
@@ -655,7 +663,12 @@ function Editor({
                           clearable
                           value={doc.metadata.learningPurpose ?? null}
                           disabled={disabled}
-                          onChange={(v) => meta("learningPurpose", v)}
+                          onChange={(v) =>
+                            patchExam({
+                              learningPurpose:
+                                enumValue(ExamLearningPurpose, v) ?? null,
+                            })
+                          }
                         />
                       )}
                       <Group grow>
@@ -669,14 +682,11 @@ function Editor({
                           value={doc.metadata.certificateType ?? null}
                           disabled={disabled}
                           onChange={(v) =>
-                            draft.setValue((d) => ({
-                              ...d,
-                              metadata: {
-                                ...d.metadata,
-                                certificateType: v,
-                                certificateVariant: null,
-                              },
-                            }))
+                            patchExam({
+                              certificateType:
+                                enumValue(CertificateType, v) ?? null,
+                              certificateVariant: null,
+                            })
                           }
                         />
                         <Select
@@ -694,7 +704,12 @@ function Editor({
                           value={doc.metadata.certificateVariant ?? null}
                           disabled={disabled || !doc.metadata.certificateType}
                           error={errors["metadata.certificateVariant"]}
-                          onChange={(v) => meta("certificateVariant", v)}
+                          onChange={(v) =>
+                            patchExam({
+                              certificateVariant:
+                                enumValue(CertificateVariant, v) ?? null,
+                            })
+                          }
                         />
                         <NumberInput
                           label={t(
@@ -708,49 +723,49 @@ function Editor({
                           disabled={disabled}
                           error={errors["metadata.passScore"]}
                           onChange={(v) =>
-                            meta("passScore", v === "" ? null : Number(v))
+                            patchExam({
+                              passScore: v === "" ? null : Number(v),
+                            })
                           }
                         />
                       </Group>
-                      {(hasProductiveSection(doc.content?.sections ?? []) ||
+                      {(hasProductiveSection(doc.content.sections) ||
                         doc.metadata.submissionWindowSeconds != null) && (
                         <SubmissionWindowInput
                           seconds={doc.metadata.submissionWindowSeconds}
-                          required={hasProductiveSection(
-                            doc.content?.sections ?? [],
-                          )}
+                          required={hasProductiveSection(doc.content.sections)}
                           disabled={disabled}
                           error={errors["metadata.submissionWindowSeconds"]}
                           onChange={(seconds) =>
-                            meta("submissionWindowSeconds", seconds)
+                            patchExam({ submissionWindowSeconds: seconds })
                           }
                         />
                       )}
                       <Text>
                         {t("Tổng điểm từ câu hỏi:", "Total question points:")}{" "}
-                        {doc.content?.sections?.reduce(
+                        {doc.content.sections.reduce(
                           (n, s) => n + s.maxRawScore,
                           0,
-                        ) ?? 0}
+                        )}
                       </Text>
                     </>
                   )}
                 </Stack>
               </Card>
-              {kind === "EXAM" ? (
+              {isExamDocument(doc) ? (
                 <ExamTreeEditor
                   onMediaBusy={mediaBusy}
                   media={initial.media}
                   id={initial.id}
                   disabled={disabled}
-                  sections={doc.content?.sections ?? []}
+                  sections={doc.content.sections}
                   certificateType={doc.metadata.certificateType}
                   errors={errors}
                   change={(sections) =>
-                    draft.setValue((v) => ({
-                      ...v,
+                    update(isExamDocument, (d) => ({
+                      ...d,
                       metadata: withSubmissionWindowDefault(
-                        v.metadata,
+                        d.metadata,
                         sections,
                       ),
                       content: { sections },
@@ -760,155 +775,166 @@ function Editor({
               ) : (
                 <>
                   <Accordion multiple defaultValue={["0"]}>
-                    {entries.map((e, i) => {
-                      const prefix =
-                        kind === "DICTATION_LESSON"
-                          ? `sentences[${i}]`
-                          : `content.cards[${i}]`;
-                      return (
-                        <Accordion.Item key={i} value={String(i)}>
-                          <Accordion.Control>
-                            {i + 1}.{" "}
-                            {e.lemma || e.text || t("Nội dung mới", "New item")}
-                          </Accordion.Control>
-                          <Accordion.Panel>
-                            <Stack>
+                    {isFlashcardDocument(doc)
+                      ? doc.content.cards.map((card, i) => {
+                          const cards = doc.content.cards;
+                          const setCard = (value: FlashcardCardDraft) =>
+                            setCards(
+                              cards.map((c, j) => (j === i ? value : c)),
+                            );
+                          return (
+                            <EntryItem
+                              key={i}
+                              index={i}
+                              summary={
+                                card.lemma || t("Nội dung mới", "New item")
+                              }
+                              removable={!disabled && cards.length !== 1}
+                              remove={async () => {
+                                if (await confirmEntryRemoval())
+                                  setCards(cards.filter((_, j) => i !== j));
+                              }}
+                            >
                               <Fields
-                                fields={
-                                  kind === "FLASHCARD_SET"
-                                    ? cardFields
-                                    : sentenceFields
-                                }
-                                value={e}
-                                change={(v) => entry(i, v)}
+                                fields={cardFields}
+                                value={card}
+                                change={setCard}
                                 errors={errors}
-                                prefix={prefix}
+                                prefix={`content.cards[${i}]`}
                                 disabled={disabled}
                               />
-                              {kind === "FLASHCARD_SET" && (
-                                <Select
-                                  label={t(
-                                    "Trình độ từ (tùy chọn)",
-                                    "Word level (optional)",
-                                  )}
-                                  clearable
-                                  data={["A1", "A2", "B1", "B2", "C1", "C2"]}
-                                  value={e.cefrLevel ?? null}
-                                  disabled={disabled}
-                                  onChange={(v) =>
-                                    entry(i, { ...e, cefrLevel: v })
-                                  }
-                                />
-                              )}
-                              {kind === "FLASHCARD_SET" && (
-                                <Group grow align="flex-start">
-                                  {(["Us", "Uk"] as const).map((accent) => (
-                                    <AuthoringMedia
-                                      onBusyChange={mediaBusy}
-                                      key={accent}
-                                      kind="FLASHCARD_SET"
-                                      label={t(
-                                        `Tải audio ${accent.toUpperCase()}`,
-                                        `Upload ${accent.toUpperCase()} audio`,
-                                      )}
-                                      disabled={disabled}
-                                      url={
-                                        e[`audio${accent}Url`] ??
-                                        doc.media?.[
-                                          e[`audio${accent}ObjectKey`] ?? ""
-                                        ]
-                                      }
-                                      onUploaded={(key, url) =>
-                                        entry(i, {
-                                          ...e,
-                                          [`audio${accent}ObjectKey`]: key,
-                                          [`audio${accent}Url`]: url,
-                                        })
-                                      }
-                                    />
-                                  ))}
-                                </Group>
-                              )}
-                              {kind === "DICTATION_LESSON" && (
-                                <>
+                              <Select
+                                label={t(
+                                  "Trình độ từ (tùy chọn)",
+                                  "Word level (optional)",
+                                )}
+                                clearable
+                                data={["A1", "A2", "B1", "B2", "C1", "C2"]}
+                                value={card.cefrLevel ?? null}
+                                disabled={disabled}
+                                onChange={(v) =>
+                                  setCard({ ...card, cefrLevel: v })
+                                }
+                              />
+                              <Group grow align="flex-start">
+                                {(["Us", "Uk"] as const).map((accent) => (
                                   <AuthoringMedia
                                     onBusyChange={mediaBusy}
-                                    kind="DICTATION_LESSON"
+                                    key={accent}
+                                    kind="FLASHCARD_SET"
+                                    label={t(
+                                      `Tải audio ${accent.toUpperCase()}`,
+                                      `Upload ${accent.toUpperCase()} audio`,
+                                    )}
                                     disabled={disabled}
                                     url={
-                                      e.audioUrl ??
-                                      (e.audioObjectKey
-                                        ? doc.media?.[e.audioObjectKey]
-                                        : undefined)
+                                      card[`audio${accent}Url`] ??
+                                      doc.media?.[
+                                        card[`audio${accent}ObjectKey`] ?? ""
+                                      ]
                                     }
-                                    onUploaded={(key, url, seconds) =>
-                                      entry(i, {
-                                        ...e,
-                                        audioObjectKey: key,
-                                        audioUrl: url,
-                                        audioDurationSeconds: seconds ?? 1,
-                                        audioStartMs: null,
-                                        audioEndMs: null,
+                                    onUploaded={(key, url) =>
+                                      setCard({
+                                        ...card,
+                                        [`audio${accent}ObjectKey`]: key,
+                                        [`audio${accent}Url`]: url,
                                       })
                                     }
                                   />
-                                  {errors[`${prefix}.audioObjectKey`] && (
-                                    <Text c="red" role="alert">
-                                      {errors[`${prefix}.audioObjectKey`]}
-                                    </Text>
-                                  )}
-                                  {e.audioStartMs != null && (
-                                    <Text c="dimmed">
-                                      {t(
-                                        "Đoạn audio được giữ:",
-                                        "Preserved audio segment:",
-                                      )}{" "}
-                                      {e.audioStartMs / 1000}–
-                                      {(e.audioEndMs ?? 0) / 1000}s
-                                    </Text>
-                                  )}
-                                </>
-                              )}
-                              <Button
-                                variant="subtle"
-                                color="red"
-                                disabled={disabled || entries.length === 1}
-                                onClick={async () => {
-                                  if (
-                                    await confirm({
-                                      title: t(
-                                        "Xóa mục này?",
-                                        "Remove this item?",
-                                      ),
-                                      body: t(
-                                        "Mục này và nội dung của nó sẽ bị xóa khỏi bản nháp.",
-                                        "The item and its content are removed from the draft.",
-                                      ),
-                                      confirmLabel: t("Xóa mục", "Remove item"),
-                                      danger: true,
-                                    })
-                                  )
-                                    setEntries(
-                                      entries.filter((_, j) => i !== j),
+                                ))}
+                              </Group>
+                            </EntryItem>
+                          );
+                        })
+                      : isDictationDocument(doc)
+                        ? doc.sentences.map((sentence, i) => {
+                            const sentences = doc.sentences;
+                            const prefix = `sentences[${i}]`;
+                            const setSentence = (
+                              value: DictationSentenceDraft,
+                            ) =>
+                              setSentences(
+                                sentences.map((s, j) => (j === i ? value : s)),
+                              );
+                            return (
+                              <EntryItem
+                                key={i}
+                                index={i}
+                                summary={
+                                  sentence.text || t("Nội dung mới", "New item")
+                                }
+                                removable={!disabled && sentences.length !== 1}
+                                remove={async () => {
+                                  if (await confirmEntryRemoval())
+                                    setSentences(
+                                      sentences.filter((_, j) => i !== j),
                                     );
                                 }}
                               >
-                                {t("Xóa mục", "Remove item")}
-                              </Button>
-                            </Stack>
-                          </Accordion.Panel>
-                        </Accordion.Item>
-                      );
-                    })}
+                                <Fields
+                                  fields={sentenceFields}
+                                  value={sentence}
+                                  change={setSentence}
+                                  errors={errors}
+                                  prefix={prefix}
+                                  disabled={disabled}
+                                />
+                                <AuthoringMedia
+                                  onBusyChange={mediaBusy}
+                                  kind="DICTATION_LESSON"
+                                  disabled={disabled}
+                                  url={
+                                    sentence.audioUrl ??
+                                    (sentence.audioObjectKey
+                                      ? doc.media?.[sentence.audioObjectKey]
+                                      : undefined)
+                                  }
+                                  onUploaded={(key, url, seconds) =>
+                                    setSentence({
+                                      ...sentence,
+                                      audioObjectKey: key,
+                                      audioUrl: url,
+                                      audioDurationSeconds: seconds ?? 1,
+                                      audioStartMs: null,
+                                      audioEndMs: null,
+                                    })
+                                  }
+                                />
+                                {errors[`${prefix}.audioObjectKey`] && (
+                                  <Text c="red" role="alert">
+                                    {errors[`${prefix}.audioObjectKey`]}
+                                  </Text>
+                                )}
+                                {sentence.audioStartMs != null && (
+                                  <Text c="dimmed">
+                                    {t(
+                                      "Đoạn audio được giữ:",
+                                      "Preserved audio segment:",
+                                    )}{" "}
+                                    {sentence.audioStartMs / 1000}–
+                                    {(sentence.audioEndMs ?? 0) / 1000}s
+                                  </Text>
+                                )}
+                              </EntryItem>
+                            );
+                          })
+                        : null}
                   </Accordion>
                   <Button
                     variant="light"
                     disabled={
                       disabled ||
-                      entries.length >=
-                        (kind === "DICTATION_LESSON" ? 200 : 500)
+                      (isFlashcardDocument(doc)
+                        ? doc.content.cards.length >= 500
+                        : isDictationDocument(doc) &&
+                          doc.sentences.length >= 200)
                     }
-                    onClick={() => setEntries([...entries, makeEntry(kind)])}
+                    onClick={() =>
+                      isFlashcardDocument(doc)
+                        ? setCards([...doc.content.cards, blankCard()])
+                        : isDictationDocument(doc) &&
+                          setSentences([...doc.sentences, blankSentence()])
+                    }
                   >
                     {t("Thêm nội dung", "Add item")}
                   </Button>
@@ -918,7 +944,7 @@ function Editor({
           </Tabs.Panel>
           <Tabs.Panel value="preview" pt="lg">
             <Stack>
-              <ContentPreview kind={kind} doc={doc} />
+              <ContentPreview doc={doc} />
               {initial.id && (
                 <AuthoringReviewActions
                   key={initial.status}
@@ -932,7 +958,7 @@ function Editor({
                       staleTime: 0,
                       gcTime: 0,
                     });
-                    saved(updated as AuthoringDocument);
+                    saved(updated);
                   }}
                 />
               )}
@@ -967,19 +993,45 @@ function Editor({
     </EditorFrame>
   );
 }
-function ContentPreview({
-  kind,
-  doc,
+/** One folded item of a list of cards or sentences, with the button that takes it out. */
+function EntryItem({
+  index,
+  summary,
+  removable,
+  remove,
+  children,
 }: {
-  kind: AuthoringKind;
-  doc: AuthoringDocument;
+  index: number;
+  summary: string;
+  removable: boolean;
+  remove: () => void;
+  children: ReactNode;
 }) {
   const { isVi } = useLanguage();
+  return (
+    <Accordion.Item value={String(index)}>
+      <Accordion.Control>
+        {index + 1}. {summary}
+      </Accordion.Control>
+      <Accordion.Panel>
+        <Stack>
+          {children}
+          <Button
+            variant="subtle"
+            color="red"
+            disabled={!removable}
+            onClick={remove}
+          >
+            {isVi ? "Xóa mục" : "Remove item"}
+          </Button>
+        </Stack>
+      </Accordion.Panel>
+    </Accordion.Item>
+  );
+}
+function ContentPreview({ doc }: { doc: AuthoringDocument }) {
+  const { isVi } = useLanguage();
   const t = (vi: string, en: string) => (isVi ? vi : en);
-  const entries =
-    kind === "FLASHCARD_SET"
-      ? (doc.content?.cards ?? [])
-      : (doc.sentences ?? []);
   const block = (text?: string | null) =>
     text ? (
       <Text style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
@@ -1016,59 +1068,63 @@ function ContentPreview({
     <Stack>
       <Card withBorder>
         <Text fw={700} size="xl">
-          {doc.metadata.name || doc.metadata.title}
+          {isFlashcardDocument(doc) ? doc.metadata.name : doc.metadata.title}
         </Text>
-        {block(doc.metadata.description)}
+        {!isDictationDocument(doc) && block(doc.metadata.description)}
       </Card>
-      {entries.map((e, i) => (
-        <Card key={i} withBorder>
-          <Stack gap="sm">
-            <Text fw={600}>
-              {i + 1}. {e.lemma || e.text}
-            </Text>
-            {kind === "FLASHCARD_SET" ? (
-              <>
-                {block(e.ipaUs)}
-                {block(e.ipaUk)}
-                {(e.audioUsUrl ||
-                  (e.audioUsObjectKey && doc.media?.[e.audioUsObjectKey])) && (
-                  <Stack gap="xs">
-                    <Text size="sm">US</Text>
-                    <audio
-                      controls
-                      src={e.audioUsUrl ?? doc.media?.[e.audioUsObjectKey!]}
-                      style={{ width: "100%" }}
-                    />
-                  </Stack>
-                )}
-                {(e.audioUkUrl ||
-                  (e.audioUkObjectKey && doc.media?.[e.audioUkObjectKey])) && (
-                  <Stack gap="xs">
-                    <Text size="sm">UK</Text>
-                    <audio
-                      controls
-                      src={e.audioUkUrl ?? doc.media?.[e.audioUkObjectKey!]}
-                      style={{ width: "100%" }}
-                    />
-                  </Stack>
-                )}
-                {block(e.definitionEn)}
-                {block(e.definitionVi)}
-                {block(e.exampleSentence)}
-                {block(e.exampleTranslationVi)}
-                {block(e.mnemonicTipVi)}
-              </>
-            ) : (
-              <>
-                {media(e)}
-                {block(e.translationVi)}
-              </>
-            )}
-          </Stack>
-        </Card>
-      ))}
-      {kind === "EXAM" &&
-        doc.content?.sections?.map((s, si) => (
+      {isFlashcardDocument(doc) &&
+        doc.content.cards.map((e, i) => (
+          <Card key={i} withBorder>
+            <Stack gap="sm">
+              <Text fw={600}>
+                {i + 1}. {e.lemma}
+              </Text>
+              {block(e.ipaUs)}
+              {block(e.ipaUk)}
+              {(e.audioUsUrl ||
+                (e.audioUsObjectKey && doc.media?.[e.audioUsObjectKey])) && (
+                <Stack gap="xs">
+                  <Text size="sm">US</Text>
+                  <audio
+                    controls
+                    src={e.audioUsUrl ?? doc.media?.[e.audioUsObjectKey!]}
+                    style={{ width: "100%" }}
+                  />
+                </Stack>
+              )}
+              {(e.audioUkUrl ||
+                (e.audioUkObjectKey && doc.media?.[e.audioUkObjectKey])) && (
+                <Stack gap="xs">
+                  <Text size="sm">UK</Text>
+                  <audio
+                    controls
+                    src={e.audioUkUrl ?? doc.media?.[e.audioUkObjectKey!]}
+                    style={{ width: "100%" }}
+                  />
+                </Stack>
+              )}
+              {block(e.definitionEn)}
+              {block(e.definitionVi)}
+              {block(e.exampleSentence)}
+              {block(e.exampleTranslationVi)}
+              {block(e.mnemonicTipVi)}
+            </Stack>
+          </Card>
+        ))}
+      {isDictationDocument(doc) &&
+        doc.sentences.map((e, i) => (
+          <Card key={i} withBorder>
+            <Stack gap="sm">
+              <Text fw={600}>
+                {i + 1}. {e.text}
+              </Text>
+              {media(e)}
+              {block(e.translationVi)}
+            </Stack>
+          </Card>
+        ))}
+      {isExamDocument(doc) &&
+        doc.content.sections.map((s, si) => (
           <Card key={si} withBorder>
             <Stack>
               <Text fw={700}>

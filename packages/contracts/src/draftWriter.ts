@@ -1,19 +1,23 @@
-import type { SectionSitting, SectionType, SubmittedAnswer } from "./index";
+import type {
+  ExamAnswerInput,
+  ExamSectionType,
+  SectionSitting,
+} from "@englow3/api";
 /** One writer per attempt: all sections share a server draft revision. */
 export function createSectionDraftWriter(
   initialRevision: number,
   persist: (
-    type: SectionType,
+    type: ExamSectionType,
     revision: number,
-    answers: SubmittedAnswer[],
+    answers: ExamAnswerInput[],
   ) => Promise<SectionSitting>,
 ) {
   let revision = initialRevision;
-  const pending = new Map<SectionType, SubmittedAnswer[]>();
+  const pending = new Map<ExamSectionType, ExamAnswerInput[]>();
   let flight: Promise<SectionSitting | undefined> | null = null;
   let last: SectionSitting | undefined;
   return {
-    enqueue(type: SectionType, answers: SubmittedAnswer[]) {
+    enqueue(type: ExamSectionType, answers: ExamAnswerInput[]) {
       pending.set(type, answers);
     },
     get revision() {
@@ -47,7 +51,7 @@ export function createSectionDraftWriter(
     },
   };
 }
-export function isSubmittedAnswers(value: unknown): value is SubmittedAnswer[] {
+export function isSubmittedAnswers(value: unknown): value is ExamAnswerInput[] {
   return (
     Array.isArray(value) &&
     value.length <= 500 &&

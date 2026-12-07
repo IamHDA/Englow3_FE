@@ -6,11 +6,11 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createQueryClient } from "@englow3/api";
+import { createQueryClient, type Grading } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { gradingCriteria, type GradingReview } from "@englow3/contracts";
+import { gradingCriteria } from "@englow3/contracts";
 import { AuthContext } from "@/features/auth/context";
 import { theme } from "@/lib/mantine/theme";
 import {
@@ -31,7 +31,7 @@ const answer = (status: number, body?: unknown) => ({
 });
 const client = createQueryClient();
 const actor = "actor-1";
-function grading(skill: "WRITING" | "SPEAKING" = "WRITING"): GradingReview {
+function grading(skill: "WRITING" | "SPEAKING" = "WRITING"): Grading {
   return {
     id: "grade-1",
     answerId: "answer-1",

@@ -1,20 +1,10 @@
-/**
- * How an exam question is answered, as the backend's QuestionType names it. The
- * authoring document travels as plain JSON through the REST proxy, so these are
- * not generated - keep them in step with `com.englow3.exam.entity.QuestionType`.
- */
-export const ExamQuestionKind = {
-  SINGLE_CHOICE: "SINGLE_CHOICE",
-  MULTIPLE_CHOICE: "MULTIPLE_CHOICE",
-  TEXT_ENTRY: "TEXT_ENTRY",
-  MATCHING: "MATCHING",
-  WRITTEN_RESPONSE: "WRITTEN_RESPONSE",
-  SPOKEN_RESPONSE: "SPOKEN_RESPONSE",
-} as const;
+import { ExamQuestionType, ExamTaskType } from "@englow3/api";
+
+/** How an exam question is answered, as the spec names it. */
+export const ExamQuestionKind = ExamQuestionType;
 // A const and its value type share the name on purpose, as an enum would.
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export type ExamQuestionKind =
-  (typeof ExamQuestionKind)[keyof typeof ExamQuestionKind];
+export type ExamQuestionKind = ExamQuestionType;
 
 /** Longest list-entry label the backend stores ("viii", "B"). */
 export const MAX_SET_OPTION_LABEL_LENGTH = 10;
@@ -30,21 +20,13 @@ export function hasOwnOptions(questionType: string) {
 }
 
 /**
- * Which task a written or spoken response question is, as the backend's
- * ResponseTaskType names it: the grader marks a chart description differently
- * from an argument. Keep in step with `com.englow3.exam.entity.ResponseTaskType`.
+ * Which task a written or spoken response question is: the grader marks a
+ * chart description differently from an argument.
  */
-export const ResponseTaskType = {
-  TASK_1: "TASK_1",
-  TASK_2: "TASK_2",
-  PART_1: "PART_1",
-  PART_2: "PART_2",
-  PART_3: "PART_3",
-} as const;
+export const ResponseTaskType = ExamTaskType;
 // A const and its value type share the name on purpose, as an enum would.
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export type ResponseTaskType =
-  (typeof ResponseTaskType)[keyof typeof ResponseTaskType];
+export type ResponseTaskType = ExamTaskType;
 
 /** The task types each productive question type may carry, in display order. */
 export const TASK_TYPES_BY_QUESTION_TYPE: Record<string, ResponseTaskType[]> = {

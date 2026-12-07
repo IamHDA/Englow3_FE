@@ -1,5 +1,4 @@
-import { createQueryClient } from "@englow3/api";
-import type { GradingReview, PageResult } from "@englow3/contracts";
+import { createQueryClient, type GradingPage } from "@englow3/api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
@@ -16,7 +15,7 @@ const answer = (status: number, body?: unknown) => ({
   response: new Response(null, { status }),
 });
 
-const emptyQueue: PageResult<GradingReview> = {
+const emptyQueue: GradingPage = {
   items: [],
   page: 0,
   size: 20,

@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadToSignedUrl } from "@englow3/api";
 import { useCallback } from "react";
 
 import {
@@ -89,16 +90,10 @@ export function useBlogImageUpload({ startUpload }: Options) {
         contentType: file.type,
         contentLength: file.size,
       });
-      const response = await fetch(target.uploadUrl, {
-        method: "PUT",
-        // The type the signature was made for, as the backend returned it.
-        headers: { "Content-Type": target.contentType },
-        body: file,
+      // The type the signature was made for, as the backend returned it.
+      await uploadToSignedUrl(target.uploadUrl, file, target.contentType, {
         signal: AbortSignal.timeout(IMAGE_UPLOAD_TIMEOUT_MS),
       });
-      if (!response.ok) {
-        throw new Error(`Image upload failed with ${response.status}`);
-      }
       return { imageId: target.imageId, reference: target.reference };
     },
     [startUpload, validate],

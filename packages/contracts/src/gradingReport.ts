@@ -6,6 +6,8 @@
  * overall the server computed. Nothing here trusts that shape: a missing, partial
  * or malformed report reads as "nothing to show" so a screen falls back to the mark.
  */
+import type { ExamPaper, SectionAnswerResult } from "@englow3/api";
+
 export type ReportLanguage = "vi" | "en";
 export type WritingTask = "TASK_1" | "TASK_2";
 export type ReportCriterion = {
@@ -180,39 +182,48 @@ export function criterionLabel(
   return CRITERION_LABELS[key]?.[language] ?? key;
 }
 
-/** `answers[].gradingStatus` of an answer still waiting for the AI or a teacher. */
-export const AWAITING_MARKS_STATUS = "AWAITING_MARKS";
+/**
+ * `answers[].gradingStatus` of an answer still waiting for the AI or a teacher.
+ * Checked against the spec's own two values, so a backend rename stops the build here.
+ */
+export const AWAITING_MARKS_STATUS =
+  "AWAITING_MARKS" as const satisfies SectionAnswerResult["gradingStatus"];
 /** `answers[].gradingStatus` of an answer whose mark is final. */
-export const GRADED_STATUS = "GRADED";
+export const GRADED_STATUS =
+  "GRADED" as const satisfies SectionAnswerResult["gradingStatus"];
 
-/** The part of the attempt paper that says where a question sits. */
-type PaperQuestions = {
-  sections: {
-    sectionType: string;
+type PaperSection = ExamPaper["sections"][number];
+type PaperQuestion =
+  PaperSection["parts"][number]["questionSets"][number]["questions"][number];
+
+/**
+ * The part of the attempt paper that says where a question sits. `taskType`
+ * may be missing altogether, as on a paper served by an older backend, which
+ * the spec calls required.
+ */
+export type PaperQuestions = {
+  sections: (Pick<PaperSection, "sectionType"> & {
     parts: {
       questionSets: {
-        questions: {
-          id: string;
-          numberFrom: number;
-          taskType?: string | null;
-        }[];
+        questions: (Pick<PaperQuestion, "id" | "numberFrom"> &
+          Partial<Pick<PaperQuestion, "taskType">>)[];
       }[];
     }[];
-  }[];
+  })[];
 };
 export type AwaitingAnswer = {
   questionId: string;
   /** Where the answer sits; null while the paper (which loads on its own) is not there yet. */
   place: {
-    sectionType: string;
+    sectionType: PaperSection["sectionType"];
     numberFrom: number;
-    taskType: string | null;
+    taskType: PaperQuestion["taskType"];
   } | null;
 };
 
 /** The answers still waiting for marks, each with the section and number of its question. */
 export function awaitingAnswers(
-  answers: { questionId: string; gradingStatus: string }[],
+  answers: Pick<SectionAnswerResult, "questionId" | "gradingStatus">[],
   paper: PaperQuestions | undefined,
 ): AwaitingAnswer[] {
   const places = new Map<string, NonNullable<AwaitingAnswer["place"]>>();

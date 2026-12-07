@@ -4,12 +4,17 @@ import type { TutorStudyContext } from "./tutorStudyContext";
 import type { TutorMode } from "../constants/tutorModes";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TutorMessageStatus, tutorMutations, tutorQueries } from "@englow3/api";
+import {
+  TutorMessageStatus,
+  TutorStreamEventType,
+  tutorMutations,
+  tutorQueries,
+  tutorStreams,
+} from "@englow3/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
-import { readTutorStream } from "./tutorStream";
 import type { TutorConversationSummary, TutorMessage } from "../types";
 import {
   FAST_POLL_WINDOW_MS,
@@ -308,53 +313,61 @@ export function useTutorChat(
               const controller = new AbortController();
               streamAbort.current = controller;
               try {
-                const terminal = await readTutorStream(
-                  id,
-                  messageId,
-                  cursor,
-                  AbortSignal.any([
-                    controller.signal,
-                    AbortSignal.timeout(
-                      Math.max(
-                        1,
-                        Math.min(
-                          50000,
-                          POLL_TIMEOUT_MS - (Date.now() - started),
+                let terminal = false;
+                for await (const event of tutorStreams.replyEvents(
+                  api,
+                  { conversationId: id, messageId, cursor },
+                  {
+                    // Gives up under the 60 seconds the client allows a request
+                    // and the 58 of the proxy, which cover the stream as well.
+                    signal: AbortSignal.any([
+                      controller.signal,
+                      AbortSignal.timeout(
+                        Math.max(
+                          1,
+                          Math.min(
+                            50000,
+                            POLL_TIMEOUT_MS - (Date.now() - started),
+                          ),
                         ),
                       ),
-                    ),
-                  ]),
-                  (event) => {
-                    if (version !== generation.current) return;
-                    if (event.id) cursor = event.id;
-                    if (event.type === "gone") {
-                      tryStream = false;
-                      return;
-                    }
-                    if (event.type === "done" && event.message) {
-                      setMessages((current) =>
-                        merge(current, [event.message!]),
-                      );
-                      setUpdated((value) => value + 1);
-                      setError(null);
-                    }
-                    if (event.type === "reset" || event.type === "delta")
-                      setMessages((current) =>
-                        current.map((message) =>
-                          message.id === messageId
-                            ? {
-                                ...message,
-                                content:
-                                  event.type === "reset"
-                                    ? ""
-                                    : (message.content ?? "") +
-                                      (event.delta ?? ""),
-                              }
-                            : message,
-                        ),
-                      );
+                    ]),
                   },
-                );
+                )) {
+                  if (event.type === TutorStreamEventType.DONE) terminal = true;
+                  if (version !== generation.current) continue;
+                  if (event.id) cursor = event.id;
+                  if (event.type === TutorStreamEventType.GONE) {
+                    tryStream = false;
+                    continue;
+                  }
+                  if (
+                    event.type === TutorStreamEventType.DONE &&
+                    event.message
+                  ) {
+                    setMessages((current) => merge(current, [event.message!]));
+                    setUpdated((value) => value + 1);
+                    setError(null);
+                  }
+                  if (
+                    event.type === TutorStreamEventType.RESET ||
+                    event.type === TutorStreamEventType.DELTA
+                  )
+                    setMessages((current) =>
+                      current.map((message) =>
+                        message.id === messageId
+                          ? {
+                              ...message,
+                              content:
+                                event.type === TutorStreamEventType.RESET
+                                  ? ""
+                                  : (message.content ?? "") +
+                                    (event.delta ?? ""),
+                            }
+                          : message,
+                      ),
+                    );
+                }
                 if (version !== generation.current || terminal) return;
               } catch {
                 if (version !== generation.current) return;

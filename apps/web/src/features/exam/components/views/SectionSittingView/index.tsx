@@ -2,14 +2,15 @@
 import { useVisiblePolling } from "@/shared/hooks/useVisiblePolling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Button, Group } from "@mantine/core";
+import { awaitingAnswers, createSectionDraftWriter } from "@englow3/contracts";
 import {
-  awaitingAnswers,
-  createSectionDraftWriter,
+  examMutations,
+  examQueries,
+  uploadToSignedUrl,
+  type ExamAnswerInput,
+  type ExamSectionType,
   type SectionSitting,
-  type SectionType,
-  type SubmittedAnswer,
-} from "@englow3/contracts";
-import { examMutations, examQueries } from "@englow3/api";
+} from "@englow3/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/features/auth";
@@ -79,7 +80,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const [data, setData] = useState(initial),
-    [selected, setSelected] = useState<SectionType | null>(null),
+    [selected, setSelected] = useState<ExamSectionType | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<{ message: string; save: boolean } | null>(
       null,
@@ -163,7 +164,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     const result = await writer.flush();
     if (result) setData(result);
   }
-  async function open(type: SectionType) {
+  async function open(type: ExamSectionType) {
     if (data.sections.find((s) => s.type === type)?.status !== "NOT_STARTED") {
       setError(null);
       setSelected(type);
@@ -174,7 +175,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setSelected(type);
     }, "open");
   }
-  async function submit(type: SectionType, answers: SubmittedAnswer[]) {
+  async function submit(type: ExamSectionType, answers: ExamAnswerInput[]) {
     await run(async () => {
       // At expiry the server finalizes its last accepted draft; a failed late save must not block reading that result.
       if (untimed || clock.remainingSeconds > 0) await flush();
@@ -198,7 +199,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     }
   }
   const changed = useCallback(
-    (type: SectionType, answers: SubmittedAnswer[]) => {
+    (type: ExamSectionType, answers: ExamAnswerInput[]) => {
       writer.enqueue(type, answers);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
@@ -225,12 +226,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       questionId,
       contentLength: recording.size,
     });
-    const response = await fetch(ticket.uploadUrl, {
-      method: "PUT",
-      headers: { "content-type": ticket.contentType },
-      body: recording,
-    });
-    if (!response.ok) throw new Error("upload");
+    await uploadToSignedUrl(ticket.uploadUrl, recording, ticket.contentType);
     await sealRecording({ attemptId, uploadId: ticket.uploadId });
     return ticket.uploadId;
   }

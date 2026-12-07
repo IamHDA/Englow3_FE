@@ -1,11 +1,14 @@
+import {
+  isDictationDocument,
+  isExamDocument,
+  isFlashcardDocument,
+  type AuthoringDocument,
+} from "@englow3/api";
 import { Image, View } from "react-native";
 
 import { ClipPlayer } from "@/ui/audio";
 import { AppText, Card } from "@/ui/components";
 import { radius, spacing } from "@/ui/theme";
-
-import { entriesOf } from "./document";
-import type { AuthoringDocument, AuthoringKind } from "./types";
 
 type MediaNode = {
   audioObjectKey?: string | null;
@@ -15,14 +18,7 @@ type MediaNode = {
 };
 
 /** What the learner will see, with the answer key marked. As the web's ContentPreview. */
-export function ContentPreview({
-  kind,
-  doc,
-}: {
-  kind: AuthoringKind;
-  doc: AuthoringDocument;
-}) {
-  const entries = entriesOf(kind, doc);
+export function ContentPreview({ doc }: { doc: AuthoringDocument }) {
   const block = (text?: string | null) =>
     text ? <AppText selectable>{text}</AppText> : null;
   const mediaOf = (node: MediaNode) => {
@@ -56,18 +52,17 @@ export function ContentPreview({
     <View>
       <Card style={gap}>
         <AppText variant="heading">
-          {doc.metadata.name || doc.metadata.title}
+          {isFlashcardDocument(doc) ? doc.metadata.name : doc.metadata.title}
         </AppText>
-        {block(doc.metadata.description)}
+        {isDictationDocument(doc) ? null : block(doc.metadata.description)}
       </Card>
 
-      {entries.map((entry, i) => (
-        <Card key={i} style={gap}>
-          <AppText variant="label">
-            {i + 1}. {entry.lemma || entry.text}
-          </AppText>
-          {kind === "FLASHCARD_SET" ? (
-            <>
+      {isFlashcardDocument(doc)
+        ? doc.content.cards.map((entry, i) => (
+            <Card key={i} style={gap}>
+              <AppText variant="label">
+                {i + 1}. {entry.lemma}
+              </AppText>
               {block(entry.ipaUs)}
               {block(entry.ipaUk)}
               {entry.audioUsUrl ||
@@ -103,18 +98,24 @@ export function ContentPreview({
               {block(entry.exampleSentence)}
               {block(entry.exampleTranslationVi)}
               {block(entry.mnemonicTipVi)}
-            </>
-          ) : (
-            <>
+            </Card>
+          ))
+        : null}
+
+      {isDictationDocument(doc)
+        ? doc.sentences.map((entry, i) => (
+            <Card key={i} style={gap}>
+              <AppText variant="label">
+                {i + 1}. {entry.text}
+              </AppText>
               {mediaOf(entry)}
               {block(entry.translationVi)}
-            </>
-          )}
-        </Card>
-      ))}
+            </Card>
+          ))
+        : null}
 
-      {kind === "EXAM"
-        ? doc.content?.sections?.map((section, si) => (
+      {isExamDocument(doc)
+        ? doc.content.sections.map((section, si) => (
             <Card key={si} style={gap}>
               <AppText variant="heading">
                 {section.sectionType} · {section.maxRawScore} điểm

@@ -1,6 +1,6 @@
-import type { GradingReview } from "@englow3/contracts";
+import type { Grading } from "@englow3/api";
 
-export type GradingStatus = GradingReview["status"];
+export type GradingStatus = Grading["status"];
 export const DEFAULT_GRADING_STATUS: GradingStatus = "NEEDS_REVIEW";
 export const GRADING_QUEUE_PAGE_SIZE = 20;
 export const GRADING_STATUS_LABELS: Record<

@@ -22,11 +22,8 @@ import {
   PenLine,
   type LucideIcon,
 } from "lucide-react";
-import type {
-  AwaitingAnswer,
-  SectionSitting,
-  SectionType,
-} from "@englow3/contracts";
+import type { AwaitingAnswer } from "@englow3/contracts";
+import type { ExamSectionType, SectionSitting } from "@englow3/api";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import {
@@ -37,7 +34,7 @@ import {
 import { SittingResultSummary } from "../SittingResultSummary";
 import classes from "./SectionHub.module.css";
 
-const SECTION_ICONS: Record<SectionType, LucideIcon> = {
+const SECTION_ICONS: Record<ExamSectionType, LucideIcon> = {
   LISTENING: Headphones,
   READING: BookOpen,
   WRITING: PenLine,
@@ -49,12 +46,12 @@ const SECONDS_PER_MINUTE = 60;
 export interface SectionHubProps {
   sitting: SectionSitting;
   /** Each section's own clock on the paper, in seconds; empty until the paper loads. */
-  sectionLimits: Partial<Record<SectionType, number | null>>;
+  sectionLimits: Partial<Record<ExamSectionType, number | null>>;
   awaiting: AwaitingAnswer[];
   busy: boolean;
   /** A failed save or open, shown above the sections. */
   alert?: ReactNode;
-  onOpen: (type: SectionType) => void;
+  onOpen: (type: ExamSectionType) => void;
 }
 
 /**

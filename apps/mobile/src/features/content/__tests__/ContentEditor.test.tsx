@@ -9,6 +9,9 @@ import {
 
 import { ContentEditor } from "@/features/content/ContentEditor";
 
+import dictation from "../__fixtures__/authoring/dictation.json";
+import flashcard from "../__fixtures__/authoring/flashcard.json";
+
 const mockGet = jest.fn();
 const mockPost = jest.fn();
 const mockPut = jest.fn();
@@ -77,10 +80,15 @@ afterEach(() => client.clear());
 
 describe("ContentEditor: loading", () => {
   it.each([
-    ["FLASHCARD_SET", "/api/admin/flashcards/sets/{id}/authoring"],
-    ["DICTATION_LESSON", "/api/admin/dictation/lessons/{id}/authoring"],
-    ["EXAM", "/api/admin/exams/{id}/authoring"],
-  ] as const)("reads a %s from %s, once", async (kind, path) => {
+    ["FLASHCARD_SET", "/api/admin/flashcards/sets/{id}/authoring", flashcard],
+    [
+      "DICTATION_LESSON",
+      "/api/admin/dictation/lessons/{id}/authoring",
+      dictation,
+    ],
+    ["EXAM", "/api/admin/exams/{id}/authoring", exam(1)],
+  ] as const)("reads a %s from %s, once", async (kind, path, document) => {
+    mockGet.mockImplementation(async () => answer(200, document));
     await renderEditor({ kind, id: ID });
 
     expect(await screen.findByText("Lưu nháp")).toBeTruthy();

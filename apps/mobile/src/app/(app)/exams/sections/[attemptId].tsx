@@ -1,24 +1,28 @@
-import { ExamQuestionType, examMutations, examQueries } from "@englow3/api";
+import {
+  ExamQuestionType,
+  examMutations,
+  examQueries,
+  type ExamAnswerInput,
+  type ExamSectionType,
+  type SectionSitting,
+  type SectionState,
+} from "@englow3/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, View } from "react-native";
-import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
 import {
   awaitingAnswers,
   createSectionDraftWriter,
   isSubmittedAnswers,
   writingTaskOf,
-  type SectionSitting,
-  type SectionState,
-  type SectionType,
-  type SubmittedAnswer,
 } from "@englow3/contracts";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useCountdown } from "@/features/shared/useCountdown";
 import { formatDuration } from "@/features/shared/labels";
 import { api } from "@/lib/api/client";
+import { uploadToSignedUrl } from "@/lib/upload";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { ExamQuestion, Stimulus } from "@/features/exam/ExamQuestion";
 import { isTyped, type Paper, type ExamAnswer } from "@/features/exam/answers";
@@ -110,7 +114,7 @@ export default function SectionSittingScreen() {
 function Loaded({ initial }: { initial: SectionSitting }) {
   const { me } = useAuth();
   const [data, setData] = useState(initial),
-    [selected, setSelected] = useState<SectionType | null>(null),
+    [selected, setSelected] = useState<ExamSectionType | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<{ message: string; save: boolean } | null>(
       null,
@@ -181,9 +185,9 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     if (result) setData(result);
   }
   async function act(
-    type: SectionType,
+    type: ExamSectionType,
     action: "open" | "submit",
-    answers?: SubmittedAnswer[],
+    answers?: ExamAnswerInput[],
   ) {
     if (pending.current) return;
     pending.current = true;
@@ -215,7 +219,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setBusy(false);
     }
   }
-  function changed(type: SectionType, answers: SubmittedAnswer[]) {
+  function changed(type: ExamSectionType, answers: ExamAnswerInput[]) {
     writer.enqueue(type, answers);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -311,12 +315,12 @@ function Editor({
   attemptId: string;
   section: Paper["sections"][number];
   state: SectionState;
-  initialAnswers: SubmittedAnswer[];
+  initialAnswers: ExamAnswerInput[];
   results: SectionSitting["answers"];
   busy: boolean;
   seconds: number | null;
-  onChange: (v: SubmittedAnswer[]) => void;
-  onSubmit: (v: SubmittedAnswer[]) => void;
+  onChange: (v: ExamAnswerInput[]) => void;
+  onSubmit: (v: ExamAnswerInput[]) => void;
   onBusy: (v: boolean) => void;
 }) {
   const ids = new Set(
@@ -338,7 +342,7 @@ function Editor({
   const answers = draft.value;
   const handedIn = state.status !== "IN_PROGRESS";
   const locked = busy || !draft.ready || handedIn || seconds === 0;
-  function change(id: string, value: Partial<SubmittedAnswer>) {
+  function change(id: string, value: Partial<ExamAnswerInput>) {
     if (locked) return;
     const old = answers.find((v) => v.questionId === id) ?? {
       questionId: id,
@@ -556,12 +560,11 @@ function RecordingInput({
         questionId,
         contentLength: recording.bytes.length,
       });
-      const response = await fetch(ticket.uploadUrl, {
-        method: "PUT",
-        headers: { "content-type": "audio/wav" },
-        body: new Uint8Array(recording.bytes),
-      });
-      if (!response.ok) throw new Error("upload");
+      await uploadToSignedUrl(
+        ticket.uploadUrl,
+        recording.bytes,
+        recording.contentType,
+      );
       await sealRecording({ attemptId, uploadId: ticket.uploadId });
       onUploaded(ticket.uploadId);
       try {

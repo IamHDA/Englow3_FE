@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import {
-  gradingForm,
-  reviewPayload,
-  type GradingReview,
-} from "@englow3/contracts";
+import { gradingForm, reviewPayload } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
-import { ApiError, gradingMutations, gradingQueries } from "@englow3/api";
+import {
+  ApiError,
+  gradingMutations,
+  gradingQueries,
+  type Grading,
+} from "@englow3/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import {
@@ -28,10 +29,10 @@ export function useGradingReview({
   onChanged,
   onClose,
 }: {
-  grading: GradingReview;
+  grading: Grading;
   actor: string;
   admin: boolean;
-  onChanged: (value: GradingReview) => void;
+  onChanged: (value: Grading) => void;
   onClose: () => void;
 }) {
   const { isVi } = useLanguage();

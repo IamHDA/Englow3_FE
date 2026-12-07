@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ExamPart } from "../../types/authoring";
+import type { ExamPartDraft, ExamQuestionDraft } from "@englow3/api";
 import {
   partKey,
   partsWithErrors,
@@ -22,9 +22,18 @@ describe("folded parts in the exam editor", () => {
   });
 
   it("counts the questions of a part across its sets for the folded header", () => {
-    const part = {
-      questionSets: [{ questions: [{}, {}, {}] }, { questions: [{}] }],
-    } as unknown as ExamPart;
+    const q: ExamQuestionDraft = {
+      questionType: "SINGLE_CHOICE",
+      content: "Q",
+      difficultyLevel: "MEDIUM",
+      skillType: "READING",
+      maxRawScore: 1,
+      options: [],
+    };
+    const part: ExamPartDraft = {
+      title: "Passage",
+      questionSets: [{ questions: [q, q, q] }, { questions: [q] }],
+    };
     expect(questionCount(part)).toBe(4);
   });
 });

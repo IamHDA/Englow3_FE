@@ -1,11 +1,14 @@
-import type {
-  AuthoringDocument,
-  AuthoringKind,
-  Entry,
-} from "../types/authoring";
+import {
+  isDictationDocument,
+  isExamDocument,
+  isFlashcardDocument,
+  type AuthoringDocument,
+  type ExamAuthoringDocument,
+} from "@englow3/api";
 import {
   cardFields,
   sentenceFields,
+  type Field,
 } from "../components/blocks/AuthoringFields";
 import {
   ExamQuestionKind,
@@ -21,19 +24,32 @@ import {
 } from "../constants/examSubmissionWindow";
 import { sumExamScores } from "../examDocument";
 
-export function validateAuthoring(
-  kind: AuthoringKind,
-  document: AuthoringDocument,
-  isVi: boolean,
-) {
+/** What stops a document of any kind from being saved, by the field it is on. */
+export function validateAuthoring(document: AuthoringDocument, isVi: boolean) {
   const errors: Record<string, string> = {};
   const required = isVi
     ? "Vui lòng nhập trường này."
     : "This field is required.";
-  const metadata = document.metadata;
   const invalid = (key: string, vi: string, en: string) =>
     (errors[`metadata.${key}`] = isVi ? vi : en);
-  if (kind === "EXAM") {
+  /** A text the author has to write. */
+  const requireText = (key: string, value: unknown) => {
+    if (!String(value ?? "").trim()) errors[`metadata.${key}`] = required;
+  };
+  const requireFields = <Entry extends object>(
+    entry: Entry,
+    fields: Field<Entry>[],
+    prefix: string,
+  ) => {
+    for (const f of fields)
+      if (
+        (!("required" in f) || f.required) &&
+        !String(entry[f.key] ?? "").trim()
+      )
+        errors[`${prefix}.${f.key}`] = required;
+  };
+  if (isExamDocument(document)) {
+    const metadata = document.metadata;
     if (
       !Number.isInteger(metadata.durationSeconds) ||
       (metadata.durationSeconds ?? 0) < 1
@@ -65,7 +81,7 @@ export function validateAuthoring(
         "Choose a matching certificate variant.",
       );
     const total = sumExamScores(
-      document.content?.sections?.map((s) => s.maxRawScore) ?? [],
+      document.content.sections.map((s) => s.maxRawScore),
     );
     if (total > 999999.99)
       invalid(
@@ -89,157 +105,149 @@ export function validateAuthoring(
         "Passing score must be within the exam score range, up to 9999.9 with one decimal place.",
       );
     validateProductiveSections(document, errors, isVi);
+    requireText("title", metadata.title);
+    requireText("description", metadata.description);
+    validateExamTree(document, errors, isVi, required);
+  } else if (isFlashcardDocument(document)) {
+    requireText("name", document.metadata.name);
+    requireText("topic", document.metadata.topic);
+    document.content.cards.forEach((card, i) =>
+      requireFields(card, cardFields, `content.cards[${i}]`),
+    );
+  } else if (isDictationDocument(document)) {
+    requireText("title", document.metadata.title);
+    requireText("topic", document.metadata.topic);
+    document.sentences.forEach((sentence, i) => {
+      const prefix = `sentences[${i}]`;
+      requireFields(sentence, sentenceFields, prefix);
+      if (!sentence.audioObjectKey || !sentence.audioDurationSeconds)
+        errors[`${prefix}.audioObjectKey`] = isVi
+          ? "Thêm audio hợp lệ cho câu này."
+          : "Add valid audio for this sentence.";
+    });
   }
-  for (const key of kind === "FLASHCARD_SET"
-    ? ["name", "topic"]
-    : kind === "EXAM"
-      ? ["title", "description"]
-      : ["title", "topic"]) {
-    if (!String(metadata[key as keyof typeof metadata] ?? "").trim())
-      errors[`metadata.${key}`] = required;
-  }
-  const entries =
-    kind === "FLASHCARD_SET"
-      ? document.content?.cards
-      : kind === "DICTATION_LESSON"
-        ? document.sentences
-        : undefined;
-  entries?.forEach((entry, i) => {
-    const prefix =
-      kind === "DICTATION_LESSON" ? `sentences[${i}]` : `content.cards[${i}]`;
-    const fields = kind === "FLASHCARD_SET" ? cardFields : sentenceFields;
-    for (const f of fields)
-      if (
-        (!("required" in f) || f.required) &&
-        !String(entry[f.key as keyof Entry] ?? "").trim()
-      )
-        errors[`${prefix}.${f.key}`] = required;
-    if (
-      kind === "DICTATION_LESSON" &&
-      (!entry.audioObjectKey || !entry.audioDurationSeconds)
-    )
-      errors[`${prefix}.audioObjectKey`] = isVi
-        ? "Thêm audio hợp lệ cho câu này."
-        : "Add valid audio for this sentence.";
-  });
-  if (kind === "EXAM")
-    document.content?.sections?.forEach((section, si) =>
-      section.parts.forEach((part, pi) => {
-        const prefix = `content.sections[${si}].parts[${pi}]`;
-        if (!part.title.trim()) errors[`${prefix}.title`] = required;
-        part.questionSets.forEach((set, qi) => {
-          const setPath = `${prefix}.questionSets[${qi}]`;
-          const labels = (set.setOptions ?? []).map((entry) =>
-            entry.label.trim(),
-          );
+  return errors;
+}
+
+function validateExamTree(
+  document: ExamAuthoringDocument,
+  errors: Record<string, string>,
+  isVi: boolean,
+  required: string,
+) {
+  document.content.sections.forEach((section, si) =>
+    section.parts.forEach((part, pi) => {
+      const prefix = `content.sections[${si}].parts[${pi}]`;
+      if (!part.title.trim()) errors[`${prefix}.title`] = required;
+      part.questionSets.forEach((set, qi) => {
+        const setPath = `${prefix}.questionSets[${qi}]`;
+        const labels = (set.setOptions ?? []).map((entry) =>
+          entry.label.trim(),
+        );
+        if (
+          labels.some((label) => !label) ||
+          new Set(labels).size !== labels.length
+        )
+          errors[`${setPath}.setOptions`] = isVi
+            ? "Mỗi mục trong danh sách cần một nhãn riêng, không trùng."
+            : "Every list entry needs its own label.";
+        set.questions.forEach((q, ji) => {
+          const p = `${setPath}.questions[${ji}]`;
+          if (!q.content.trim()) errors[`${p}.content`] = required;
           if (
-            labels.some((label) => !label) ||
-            new Set(labels).size !== labels.length
+            !Number.isFinite(q.maxRawScore) ||
+            q.maxRawScore < 0.01 ||
+            q.maxRawScore > 999999.99 ||
+            Math.abs(q.maxRawScore * 100 - Math.round(q.maxRawScore * 100)) >
+              0.000001
           )
-            errors[`${setPath}.setOptions`] = isVi
-              ? "Mỗi mục trong danh sách cần một nhãn riêng, không trùng."
-              : "Every list entry needs its own label.";
-          set.questions.forEach((q, ji) => {
-            const p = `${setPath}.questions[${ji}]`;
-            if (!q.content.trim()) errors[`${p}.content`] = required;
-            if (
-              !Number.isFinite(q.maxRawScore) ||
-              q.maxRawScore < 0.01 ||
-              q.maxRawScore > 999999.99 ||
-              Math.abs(q.maxRawScore * 100 - Math.round(q.maxRawScore * 100)) >
-                0.000001
-            )
-              errors[`${p}.maxRawScore`] = isVi
-                ? "Điểm từ 0,01 đến 999.999,99, tối đa hai chữ số thập phân."
-                : "Points must be 0.01–999999.99 with at most two decimal places.";
-            const productive = [
-              ExamQuestionKind.WRITTEN_RESPONSE,
-              ExamQuestionKind.SPOKEN_RESPONSE,
-            ].includes(
-              q.questionType as "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE",
-            );
-            if (productive) {
-              if (!taskTypeFits(q.questionType, q.taskType))
-                errors[`${p}.taskType`] = isVi
-                  ? q.questionType === ExamQuestionKind.WRITTEN_RESPONSE
-                    ? "Chọn Task 1 hoặc Task 2 cho bài viết."
-                    : "Chọn Part 1, 2 hoặc 3 cho câu nói."
-                  : q.questionType === ExamQuestionKind.WRITTEN_RESPONSE
-                    ? "Choose Task 1 or Task 2 for the written response."
-                    : "Choose Part 1, 2 or 3 for the spoken response.";
-              if (
-                q.questionType !==
-                (section.sectionType === "WRITING"
-                  ? ExamQuestionKind.WRITTEN_RESPONSE
-                  : section.sectionType === "SPEAKING"
-                    ? ExamQuestionKind.SPOKEN_RESPONSE
-                    : "")
-              )
-                errors[`${p}.questionType`] = isVi
-                  ? "Dạng câu không phù hợp kỹ năng."
-                  : "The answer type must match the section.";
-              if (
-                q.options.length ||
-                q.acceptedAnswers?.length ||
-                q.matchingLabels?.length
-              )
-                errors[`${p}.options`] = isVi
-                  ? "Câu tự luận/ghi âm không dùng đáp án chọn hoặc điền từ."
-                  : "Written and spoken responses cannot have answer keys.";
-              if (
-                q.minimumWords != null &&
-                (q.questionType !== ExamQuestionKind.WRITTEN_RESPONSE ||
-                  !Number.isInteger(q.minimumWords) ||
-                  q.minimumWords < 1 ||
-                  q.minimumWords > 1000)
-              )
-                errors[`${p}.minimumWords`] = isVi
-                  ? "Số từ tối thiểu của bài viết từ 1–1000."
-                  : "Written minimum words must be 1–1000.";
-              return;
-            }
-            if (q.taskType)
+            errors[`${p}.maxRawScore`] = isVi
+              ? "Điểm từ 0,01 đến 999.999,99, tối đa hai chữ số thập phân."
+              : "Points must be 0.01–999999.99 with at most two decimal places.";
+          const productive =
+            q.questionType === ExamQuestionKind.WRITTEN_RESPONSE ||
+            q.questionType === ExamQuestionKind.SPOKEN_RESPONSE;
+          if (productive) {
+            if (!taskTypeFits(q.questionType, q.taskType))
               errors[`${p}.taskType`] = isVi
-                ? "Chỉ câu viết hoặc ghi âm mới có loại bài (Task/Part)."
-                : "Only a written or spoken response has a task type.";
-            if (["WRITING", "SPEAKING"].includes(section.sectionType))
-              errors[`${p}.questionType`] = isVi
-                ? "Chọn dạng bài viết hoặc ghi âm cho kỹ năng này."
-                : "Choose a written or spoken response for this section.";
-            if (q.questionType === ExamQuestionKind.TEXT_ENTRY) {
-              if (!(q.acceptedAnswers ?? []).some((a) => a.text.trim()))
-                errors[`${p}.acceptedAnswers`] = isVi
-                  ? "Nhập ít nhất một đáp án được chấp nhận."
-                  : "Enter at least one accepted answer.";
-              else if ((q.acceptedAnswers ?? []).some((a) => !a.text.trim()))
-                errors[`${p}.acceptedAnswers`] = isVi
-                  ? "Xóa các dòng đáp án để trống."
-                  : "Remove the empty answer rows.";
-              return;
-            }
-            if (q.questionType === ExamQuestionKind.MATCHING) {
-              const chosen = q.matchingLabels ?? [];
-              if (!chosen.length || chosen.some((l) => !labels.includes(l)))
-                errors[`${p}.matchingLabels`] = isVi
-                  ? "Chọn đáp án từ danh sách của nhóm câu."
-                  : "Pick the answer from the group's list.";
-              return;
-            }
-            const count = q.options.filter((o) => o.correct).length;
+                ? q.questionType === ExamQuestionKind.WRITTEN_RESPONSE
+                  ? "Chọn Task 1 hoặc Task 2 cho bài viết."
+                  : "Chọn Part 1, 2 hoặc 3 cho câu nói."
+                : q.questionType === ExamQuestionKind.WRITTEN_RESPONSE
+                  ? "Choose Task 1 or Task 2 for the written response."
+                  : "Choose Part 1, 2 or 3 for the spoken response.";
             if (
-              q.options.length < 2 ||
-              q.options.some((o) => !o.content.trim()) ||
-              count === 0 ||
-              (q.questionType === ExamQuestionKind.SINGLE_CHOICE && count !== 1)
+              q.questionType !==
+              (section.sectionType === "WRITING"
+                ? ExamQuestionKind.WRITTEN_RESPONSE
+                : section.sectionType === "SPEAKING"
+                  ? ExamQuestionKind.SPOKEN_RESPONSE
+                  : "")
+            )
+              errors[`${p}.questionType`] = isVi
+                ? "Dạng câu không phù hợp kỹ năng."
+                : "The answer type must match the section.";
+            if (
+              q.options.length ||
+              q.acceptedAnswers?.length ||
+              q.matchingLabels?.length
             )
               errors[`${p}.options`] = isVi
-                ? "Nhập đáp án và chọn đúng số đáp án đúng."
-                : "Enter options and mark the correct answer(s).";
-          });
+                ? "Câu tự luận/ghi âm không dùng đáp án chọn hoặc điền từ."
+                : "Written and spoken responses cannot have answer keys.";
+            if (
+              q.minimumWords != null &&
+              (q.questionType !== ExamQuestionKind.WRITTEN_RESPONSE ||
+                !Number.isInteger(q.minimumWords) ||
+                q.minimumWords < 1 ||
+                q.minimumWords > 1000)
+            )
+              errors[`${p}.minimumWords`] = isVi
+                ? "Số từ tối thiểu của bài viết từ 1–1000."
+                : "Written minimum words must be 1–1000.";
+            return;
+          }
+          if (q.taskType)
+            errors[`${p}.taskType`] = isVi
+              ? "Chỉ câu viết hoặc ghi âm mới có loại bài (Task/Part)."
+              : "Only a written or spoken response has a task type.";
+          if (["WRITING", "SPEAKING"].includes(section.sectionType))
+            errors[`${p}.questionType`] = isVi
+              ? "Chọn dạng bài viết hoặc ghi âm cho kỹ năng này."
+              : "Choose a written or spoken response for this section.";
+          if (q.questionType === ExamQuestionKind.TEXT_ENTRY) {
+            if (!(q.acceptedAnswers ?? []).some((a) => a.text.trim()))
+              errors[`${p}.acceptedAnswers`] = isVi
+                ? "Nhập ít nhất một đáp án được chấp nhận."
+                : "Enter at least one accepted answer.";
+            else if ((q.acceptedAnswers ?? []).some((a) => !a.text.trim()))
+              errors[`${p}.acceptedAnswers`] = isVi
+                ? "Xóa các dòng đáp án để trống."
+                : "Remove the empty answer rows.";
+            return;
+          }
+          if (q.questionType === ExamQuestionKind.MATCHING) {
+            const chosen = q.matchingLabels ?? [];
+            if (!chosen.length || chosen.some((l) => !labels.includes(l)))
+              errors[`${p}.matchingLabels`] = isVi
+                ? "Chọn đáp án từ danh sách của nhóm câu."
+                : "Pick the answer from the group's list.";
+            return;
+          }
+          const count = q.options.filter((o) => o.correct).length;
+          if (
+            q.options.length < 2 ||
+            q.options.some((o) => !o.content.trim()) ||
+            count === 0 ||
+            (q.questionType === ExamQuestionKind.SINGLE_CHOICE && count !== 1)
+          )
+            errors[`${p}.options`] = isVi
+              ? "Nhập đáp án và chọn đúng số đáp án đúng."
+              : "Enter options and mark the correct answer(s).";
         });
-      }),
-    );
-  return errors;
+      });
+    }),
+  );
 }
 
 /**
@@ -253,12 +261,12 @@ export function validateAuthoring(
  * checks stay with the backend.
  */
 function validateProductiveSections(
-  document: AuthoringDocument,
+  document: ExamAuthoringDocument,
   errors: Record<string, string>,
   isVi: boolean,
 ) {
   const metadata = document.metadata;
-  const sections = document.content?.sections ?? [];
+  const sections = document.content.sections;
   const productive = sections.filter((s) =>
     ["WRITING", "SPEAKING"].includes(s.sectionType),
   );

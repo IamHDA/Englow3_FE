@@ -1,0 +1,37 @@
+{
+  "id": "22222222-2222-4222-8222-222222222222",
+  "version": 7,
+  "status": "REJECTED",
+  "reviewNote": null,
+  "metadata": {
+    "slug": "at-the-airport",
+    "title": "At the airport",
+    "topic": "Travel",
+    "targetLevel": null,
+    "certificateType": "IELTS"
+  },
+  "sentences": [
+    {
+      "text": "Please show your boarding pass.",
+      "translationVi": "Vui lòng xuất trình thẻ lên máy bay.",
+      "audioObjectKey": "dictation/s1.mp3",
+      "audioDurationSeconds": 4,
+      "hintFirstLetters": "P s y b p",
+      "hintRevealWord": "boarding",
+      "hintPartialTranscript": "Please show your ___ pass.",
+      "audioStartMs": 120,
+      "audioEndMs": 3900
+    },
+    {
+      "text": "The gate closes in ten minutes.",
+      "translationVi": "Cổng đóng sau mười phút.",
+      "audioObjectKey": "dictation/s2.mp3",
+      "audioDurationSeconds": 3,
+      "hintFirstLetters": "T g c i t m",
+      "hintRevealWord": "gate",
+      "hintPartialTranscript": "The ___ closes in ___ minutes.",
+      "audioStartMs": null,
+      "audioEndMs": null
+    }
+  ]
+}

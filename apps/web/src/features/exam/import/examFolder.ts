@@ -1,9 +1,10 @@
 import { z } from "zod";
 import type {
-  AuthoringDocument,
-  ExamPart,
-  ExamSection,
-} from "@/features/content/types/authoring";
+  ExamAuthoringDocument,
+  ExamPartDraft,
+  ExamSectionDraft,
+  ExamTaskType,
+} from "@englow3/api";
 import { examMediaType } from "@/features/content/api/examMedia";
 import { normalizeExam, sumExamScores } from "@/features/content/examDocument";
 import { validateAuthoring } from "@/features/content/api/authoringValidation";
@@ -63,9 +64,12 @@ const question = z.object({
   // Which task a written/spoken question is; the paper-level rules (required on
   // productive questions, the IELTS blueprint) are checked by validateAuthoring.
   taskType: z
-    .enum(Object.values(ResponseTaskType) as [string, ...string[]], {
-      error: "TASK_1 / TASK_2 / PART_1 / PART_2 / PART_3",
-    })
+    .enum(
+      Object.values(ResponseTaskType) as [ExamTaskType, ...ExamTaskType[]],
+      {
+        error: "TASK_1 / TASK_2 / PART_1 / PART_2 / PART_3",
+      },
+    )
     .nullable()
     .optional(),
 });
@@ -164,7 +168,7 @@ export type FolderAsset = {
   slots: MediaSlot[];
 };
 export type PreparedExamFolder = {
-  document: AuthoringDocument;
+  document: ExamAuthoringDocument;
   assets: FolderAsset[];
   warnings: string[];
   questionCount: number;
@@ -278,14 +282,14 @@ export async function prepareExamFolder(
       assets.set(path, asset);
     }
   }
-  const sections: ExamSection[] = [];
+  const sections: ExamSectionDraft[] = [];
   let count = 0;
   for (const [si, s] of source.content.sections.entries()) {
     if (sections.some((previous) => previous.sectionType === s.sectionType))
       throw new ExamFolderError([
         `Kỹ năng trùng / Duplicate section: ${s.sectionType}`,
       ]);
-    const parts: ExamPart[] = [];
+    const parts: ExamPartDraft[] = [];
     for (const [pi, p] of s.parts.entries()) {
       media(p, { section: si, part: pi });
       const questionSets = p.questionSets.map((group, gi) => {
@@ -306,8 +310,9 @@ export async function prepareExamFolder(
               skillType: s.sectionType,
               orderNo: qi + 1,
               options: q.options.map((o, oi) => ({
-                ...o,
-                label: o.label ?? String.fromCharCode(65 + oi),
+                content: o.content,
+                correct: o.correct,
+                explanation: o.explanation,
                 orderNo: oi + 1,
               })),
               acceptedAnswers: q.acceptedAnswers.map((a, ai) => ({
@@ -340,7 +345,7 @@ export async function prepareExamFolder(
       "Tối đa 500 câu mỗi đề / At most 500 questions per exam",
     ]);
   const normalized = normalizeExam(sections, source.metadata.certificateType);
-  const document: AuthoringDocument = {
+  const document: ExamAuthoringDocument = {
     version: 0,
     metadata: {
       ...source.metadata,
@@ -348,7 +353,7 @@ export async function prepareExamFolder(
     },
     content: { sections: normalized },
   };
-  const errors = validateAuthoring("EXAM", document, true);
+  const errors = validateAuthoring(document, true);
   if (Object.keys(errors).length)
     throw new ExamFolderError(
       Object.entries(errors).map(([field, error]) => {
@@ -377,12 +382,12 @@ export async function prepareExamFolder(
 }
 
 export function attachFolderAsset(
-  document: AuthoringDocument,
+  document: ExamAuthoringDocument,
   asset: FolderAsset,
   key: string,
 ) {
   for (const slot of asset.slots) {
-    const part = document.content!.sections![slot.section].parts[slot.part];
+    const part = document.content.sections[slot.section].parts[slot.part];
     const node = slot.set === undefined ? part : part.questionSets[slot.set];
     node[slot.field] = key;
   }

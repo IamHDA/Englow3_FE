@@ -1,13 +1,33 @@
 import {
   ApiError,
+  CertificateType,
+  CertificateVariant,
+  ExamLearningPurpose,
+  ExamType,
+  TargetLevel,
   authoringKeys,
   authoringMutations,
   authoringQueries,
-  type SaveAuthoring,
+  blankCard,
+  blankSentence,
+  isDictationDocument,
+  isExamDocument,
+  isFlashcardDocument,
+  newAuthoringDocument,
+  toAuthoringDocument,
+  type Authoring,
+  type AuthoringDocument,
+  type AuthoringKind,
+  type DictationMetadataDraft,
+  type DictationSentenceDraft,
+  type ExamAuthoringDocument,
+  type ExamMetadataDraft,
+  type FlashcardCardDraft,
+  type FlashcardMetadataDraft,
 } from "@englow3/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, usePreventRemove } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -33,16 +53,13 @@ import { spacing } from "@/ui/theme";
 
 import { isAuthoringDraft } from "./authoringDraft";
 import {
-  editableDocument,
+  dictationMetadataFields,
   ENTRY_LIMITS,
-  entriesOf,
-  entryPrefix,
-  initialDocument,
+  examMetadataFields,
+  flashcardMetadataFields,
   KIND_NAMES,
-  makeEntry,
-  metadataFields,
   saveBody,
-  withEntries,
+  type MetadataField,
 } from "./document";
 import { Fields } from "./EntryFields";
 import { hasProductiveSection, withSubmissionWindowDefault } from "./exam";
@@ -52,24 +69,31 @@ import { cardFields, sentenceFields } from "./fields";
 import { MediaUpload } from "./MediaUpload";
 import { ContentPreview } from "./Preview";
 import { ReviewActions } from "./ReviewActions";
-import type {
-  AuthoringDocument,
-  AuthoringKind,
-  Entry,
-  Metadata,
-} from "./types";
 import { validateAuthoring } from "./validation";
 
-const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const LEVELS = Object.values(TargetLevel);
 
-/** The purposes a level-check paper can be written for (the backend's ExamPurpose); null is the general paper. */
-const LEVEL_CHECK_PURPOSES: [string | null, string][] = [
+/** The purposes a level-check paper can be written for; null is the general paper. */
+const LEVEL_CHECK_PURPOSES: [ExamLearningPurpose | null, string][] = [
   [null, "Đề chung"],
-  ["WORK", "Công việc"],
-  ["COMMUNICATION", "Giao tiếp hằng ngày"],
-  ["TRAVEL", "Du lịch"],
-  ["STUDY_ABROAD", "Du học"],
-  ["SCHOOL", "Học tốt trên trường"],
+  [ExamLearningPurpose.WORK, "Công việc"],
+  [ExamLearningPurpose.COMMUNICATION, "Giao tiếp hằng ngày"],
+  [ExamLearningPurpose.TRAVEL, "Du lịch"],
+  [ExamLearningPurpose.STUDY_ABROAD, "Du học"],
+  [ExamLearningPurpose.SCHOOL, "Học tốt trên trường"],
+];
+
+const EXAM_TYPES: [ExamType, string][] = [
+  [ExamType.MOCK, "Thi thử"],
+  [ExamType.PLACEMENT, "Kiểm tra đầu vào"],
+  [ExamType.LEVEL_CHECK, "Đo trình độ (từ vựng, ngữ pháp, nghe)"],
+];
+
+/** The certificates a paper or a lesson can be for; null is none. */
+const CERTIFICATES: (CertificateType | null)[] = [
+  null,
+  CertificateType.IELTS,
+  CertificateType.TOEIC,
 ];
 
 /**
@@ -97,9 +121,9 @@ export function ContentEditor({
   const document = useMemo(
     () =>
       creating
-        ? initialDocument(kind)
+        ? newAuthoringDocument(kind)
         : loaded.data
-          ? editableDocument(kind, loaded.data as AuthoringDocument)
+          ? toAuthoringDocument(loaded.data)
           : undefined,
     [creating, kind, loaded.data],
   );
@@ -146,7 +170,7 @@ function Editor({
 }: {
   kind: AuthoringKind;
   initial: AuthoringDocument;
-  saved: (doc: AuthoringDocument) => void;
+  saved: (doc: Authoring) => void;
   reload: () => void;
   refresh: () => Promise<void>;
 }) {
@@ -175,7 +199,6 @@ function Editor({
   const readonly =
     !!initial.status && !["DRAFT", "REJECTED"].includes(initial.status);
   const disabled = busy || readonly || mediaPending > 0;
-  const entries = entriesOf(kind, doc);
 
   // Leaving with edits: they stay on the phone, but say so; never mid-upload.
   const uploading = mediaPending > 0;
@@ -211,26 +234,37 @@ function Editor({
     allowLeaveRef.current = allowLeave;
   });
 
-  function update(next: (doc: AuthoringDocument) => AuthoringDocument) {
+  /** Changes the document if it is of the kind `is` tells; a document of another kind is left as it is. */
+  function update<Kind extends AuthoringDocument>(
+    is: (document: AuthoringDocument) => document is Kind,
+    change: (document: Kind) => Kind,
+  ) {
     setSavedNotice(false);
-    draft.setValue(next);
+    draft.setValue((current) => (is(current) ? change(current) : current));
   }
-  function meta<K extends keyof Metadata>(key: K, value: Metadata[K]) {
-    update((current) => ({
-      ...current,
-      metadata: { ...current.metadata, [key]: value },
+  const patchFlashcard = (patch: Partial<FlashcardMetadataDraft>) =>
+    update(isFlashcardDocument, (d) => ({
+      ...d,
+      metadata: { ...d.metadata, ...patch },
     }));
-  }
-  function setEntries(next: Entry[]) {
-    update((current) => withEntries(kind, current, next));
-  }
-  function entry(index: number, value: Entry) {
-    setEntries(entries.map((item, i) => (i === index ? value : item)));
-  }
+  const patchDictation = (patch: Partial<DictationMetadataDraft>) =>
+    update(isDictationDocument, (d) => ({
+      ...d,
+      metadata: { ...d.metadata, ...patch },
+    }));
+  const patchExam = (patch: Partial<ExamMetadataDraft>) =>
+    update(isExamDocument, (d) => ({
+      ...d,
+      metadata: { ...d.metadata, ...patch },
+    }));
+  const setCards = (cards: FlashcardCardDraft[]) =>
+    update(isFlashcardDocument, (d) => ({ ...d, content: { cards } }));
+  const setSentences = (sentences: DictationSentenceDraft[]) =>
+    update(isDictationDocument, (d) => ({ ...d, sentences }));
 
   async function save() {
     if (lock.current || readonly || mediaPending > 0) return;
-    const invalid = validateAuthoring(kind, doc, true);
+    const invalid = validateAuthoring(doc, true);
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       setTab("edit");
@@ -241,11 +275,11 @@ function Editor({
     setBusy(true);
     setFailure(null);
     try {
-      const result = (await saveDocument({
+      const result = await saveDocument({
         kind,
         id: initial.id,
-        body: saveBody(kind, doc, randomUUID) as unknown as SaveAuthoring,
-      })) as AuthoringDocument;
+        body: saveBody(doc, randomUUID),
+      });
       draft.markSaved();
       if (!initial.id && result.id) {
         allowLeave();
@@ -279,6 +313,18 @@ function Editor({
 
   const title = `${readonly ? "Xem" : initial.id ? "Sửa" : "Tạo"} · ${KIND_NAMES[kind]}`;
   const limit = ENTRY_LIMITS[kind] ?? 0;
+  const entryCount = isFlashcardDocument(doc)
+    ? doc.content.cards.length
+    : isDictationDocument(doc)
+      ? doc.sentences.length
+      : 0;
+  const toggle = (index: number) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
 
   return (
     <Screen>
@@ -367,25 +413,25 @@ function Editor({
         <>
           <Card style={{ marginBottom: spacing.md }}>
             <MetadataForm
-              kind={kind}
               doc={doc}
               errors={errors}
               disabled={disabled}
-              meta={meta}
-              update={update}
+              patchFlashcard={patchFlashcard}
+              patchDictation={patchDictation}
+              patchExam={patchExam}
             />
           </Card>
 
-          {kind === "EXAM" ? (
+          {isExamDocument(doc) ? (
             <ExamTree
               id={initial.id}
               media={initial.media}
               onMediaBusy={mediaBusy}
               disabled={disabled}
-              sections={doc.content?.sections ?? []}
+              sections={doc.content.sections}
               errors={errors}
               change={(sections) =>
-                update((current) => ({
+                update(isExamDocument, (current) => ({
                   ...current,
                   metadata: withSubmissionWindowDefault(
                     current.metadata,
@@ -395,185 +441,168 @@ function Editor({
                 }))
               }
             />
-          ) : (
-            <>
-              {entries.map((item, index) => {
-                const prefix = entryPrefix(kind, index);
-                const expanded = open.has(index);
-                const failed = Object.keys(errors).some((key) =>
-                  key.startsWith(`${prefix}.`),
-                );
+          ) : null}
+          {isFlashcardDocument(doc)
+            ? doc.content.cards.map((card, index) => {
+                const prefix = `content.cards[${index}]`;
+                const change = (value: FlashcardCardDraft) =>
+                  setCards(
+                    doc.content.cards.map((item, i) =>
+                      i === index ? value : item,
+                    ),
+                  );
                 return (
-                  <Card key={index} style={{ marginBottom: spacing.sm }}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ expanded }}
-                      onPress={() =>
-                        setOpen((current) => {
-                          const next = new Set(current);
-                          if (expanded) next.delete(index);
-                          else next.add(index);
-                          return next;
+                  <EntryItem
+                    key={index}
+                    index={index}
+                    summary={card.lemma}
+                    expanded={open.has(index)}
+                    failed={failedAt(errors, prefix)}
+                    toggle={() => toggle(index)}
+                    removable={!disabled && doc.content.cards.length > 1}
+                    remove={() => {
+                      setCards(doc.content.cards.filter((_, j) => j !== index));
+                      setOpen(new Set());
+                    }}
+                  >
+                    <Fields
+                      fields={cardFields}
+                      value={card}
+                      change={change}
+                      errors={errors}
+                      prefix={prefix}
+                      disabled={disabled}
+                    />
+                    <AppText variant="label">Trình độ từ (tùy chọn)</AppText>
+                    <ChipRow>
+                      <Chip
+                        label="Không đặt"
+                        selected={!card.cefrLevel}
+                        onPress={() =>
+                          !disabled && change({ ...card, cefrLevel: null })
+                        }
+                      />
+                      {LEVELS.map((level) => (
+                        <Chip
+                          key={level}
+                          label={level}
+                          selected={card.cefrLevel === level}
+                          onPress={() =>
+                            !disabled && change({ ...card, cefrLevel: level })
+                          }
+                        />
+                      ))}
+                    </ChipRow>
+                    {(["Us", "Uk"] as const).map((accent) => (
+                      <MediaUpload
+                        key={accent}
+                        kind="FLASHCARD_SET"
+                        label={`Tải audio ${accent.toUpperCase()}`}
+                        disabled={disabled}
+                        onBusyChange={mediaBusy}
+                        url={
+                          card[`audio${accent}Url`] ??
+                          doc.media?.[card[`audio${accent}ObjectKey`] ?? ""]
+                        }
+                        onUploaded={(key, url) =>
+                          change({
+                            ...card,
+                            [`audio${accent}ObjectKey`]: key,
+                            [`audio${accent}Url`]: url,
+                          })
+                        }
+                      />
+                    ))}
+                  </EntryItem>
+                );
+              })
+            : null}
+          {isDictationDocument(doc)
+            ? doc.sentences.map((sentence, index) => {
+                const prefix = `sentences[${index}]`;
+                const change = (value: DictationSentenceDraft) =>
+                  setSentences(
+                    doc.sentences.map((item, i) =>
+                      i === index ? value : item,
+                    ),
+                  );
+                return (
+                  <EntryItem
+                    key={index}
+                    index={index}
+                    summary={sentence.text}
+                    expanded={open.has(index)}
+                    failed={failedAt(errors, prefix)}
+                    toggle={() => toggle(index)}
+                    removable={!disabled && doc.sentences.length > 1}
+                    remove={() => {
+                      setSentences(doc.sentences.filter((_, j) => j !== index));
+                      setOpen(new Set());
+                    }}
+                  >
+                    <Fields
+                      fields={sentenceFields}
+                      value={sentence}
+                      change={change}
+                      errors={errors}
+                      prefix={prefix}
+                      disabled={disabled}
+                    />
+                    <MediaUpload
+                      kind="DICTATION_LESSON"
+                      disabled={disabled}
+                      onBusyChange={mediaBusy}
+                      url={
+                        sentence.audioUrl ??
+                        (sentence.audioObjectKey
+                          ? doc.media?.[sentence.audioObjectKey]
+                          : undefined)
+                      }
+                      onUploaded={(key, url, seconds) =>
+                        change({
+                          ...sentence,
+                          audioObjectKey: key,
+                          audioUrl: url,
+                          audioDurationSeconds: seconds ?? 1,
+                          audioStartMs: null,
+                          audioEndMs: null,
                         })
                       }
-                    >
-                      <Row style={{ justifyContent: "space-between" }}>
-                        <AppText
-                          variant="label"
-                          tone={failed ? "danger" : "default"}
-                          style={{ flex: 1 }}
-                          numberOfLines={1}
-                        >
-                          {index + 1}.{" "}
-                          {item.lemma || item.text || "Nội dung mới"}
-                        </AppText>
-                        <AppText tone="primary">
-                          {expanded ? "Thu gọn" : "Mở"}
-                        </AppText>
-                      </Row>
-                    </Pressable>
-                    {expanded ? (
-                      <View style={{ marginTop: spacing.sm }}>
-                        <Fields
-                          fields={
-                            kind === "FLASHCARD_SET"
-                              ? cardFields
-                              : sentenceFields
-                          }
-                          value={item}
-                          change={(value) => entry(index, value)}
-                          errors={errors}
-                          prefix={prefix}
-                          disabled={disabled}
-                        />
-                        {kind === "FLASHCARD_SET" ? (
-                          <>
-                            <AppText variant="label">
-                              Trình độ từ (tùy chọn)
-                            </AppText>
-                            <ChipRow>
-                              <Chip
-                                label="Không đặt"
-                                selected={!item.cefrLevel}
-                                onPress={() =>
-                                  !disabled &&
-                                  entry(index, { ...item, cefrLevel: null })
-                                }
-                              />
-                              {LEVELS.map((level) => (
-                                <Chip
-                                  key={level}
-                                  label={level}
-                                  selected={item.cefrLevel === level}
-                                  onPress={() =>
-                                    !disabled &&
-                                    entry(index, { ...item, cefrLevel: level })
-                                  }
-                                />
-                              ))}
-                            </ChipRow>
-                            {(["Us", "Uk"] as const).map((accent) => (
-                              <MediaUpload
-                                key={accent}
-                                kind="FLASHCARD_SET"
-                                label={`Tải audio ${accent.toUpperCase()}`}
-                                disabled={disabled}
-                                onBusyChange={mediaBusy}
-                                url={
-                                  item[`audio${accent}Url`] ??
-                                  doc.media?.[
-                                    item[`audio${accent}ObjectKey`] ?? ""
-                                  ]
-                                }
-                                onUploaded={(key, url) =>
-                                  entry(index, {
-                                    ...item,
-                                    [`audio${accent}ObjectKey`]: key,
-                                    [`audio${accent}Url`]: url,
-                                  })
-                                }
-                              />
-                            ))}
-                          </>
-                        ) : null}
-                        {kind === "DICTATION_LESSON" ? (
-                          <>
-                            <MediaUpload
-                              kind="DICTATION_LESSON"
-                              disabled={disabled}
-                              onBusyChange={mediaBusy}
-                              url={
-                                item.audioUrl ??
-                                (item.audioObjectKey
-                                  ? doc.media?.[item.audioObjectKey]
-                                  : undefined)
-                              }
-                              onUploaded={(key, url, seconds) =>
-                                entry(index, {
-                                  ...item,
-                                  audioObjectKey: key,
-                                  audioUrl: url,
-                                  audioDurationSeconds: seconds ?? 1,
-                                  audioStartMs: null,
-                                  audioEndMs: null,
-                                })
-                              }
-                            />
-                            {errors[`${prefix}.audioObjectKey`] ? (
-                              <AppText variant="caption" tone="danger">
-                                {errors[`${prefix}.audioObjectKey`]}
-                              </AppText>
-                            ) : null}
-                            {item.audioStartMs != null ? (
-                              <AppText variant="caption" tone="muted">
-                                Đoạn audio được giữ: {item.audioStartMs / 1000}–
-                                {(item.audioEndMs ?? 0) / 1000}s
-                              </AppText>
-                            ) : null}
-                          </>
-                        ) : null}
-                        <Button
-                          title="Xoá mục"
-                          size="sm"
-                          variant="ghost"
-                          disabled={disabled || entries.length === 1}
-                          onPress={() =>
-                            Alert.alert("Xoá mục này?", undefined, [
-                              { text: "Huỷ", style: "cancel" },
-                              {
-                                text: "Xoá",
-                                style: "destructive",
-                                onPress: () => {
-                                  setEntries(
-                                    entries.filter((_, j) => j !== index),
-                                  );
-                                  setOpen(new Set());
-                                },
-                              },
-                            ])
-                          }
-                        />
-                      </View>
+                    />
+                    {errors[`${prefix}.audioObjectKey`] ? (
+                      <AppText variant="caption" tone="danger">
+                        {errors[`${prefix}.audioObjectKey`]}
+                      </AppText>
                     ) : null}
-                  </Card>
+                    {sentence.audioStartMs != null ? (
+                      <AppText variant="caption" tone="muted">
+                        Đoạn audio được giữ: {sentence.audioStartMs / 1000}–
+                        {(sentence.audioEndMs ?? 0) / 1000}s
+                      </AppText>
+                    ) : null}
+                  </EntryItem>
                 );
-              })}
-              <Button
-                title="Thêm nội dung"
-                icon="add"
-                variant="secondary"
-                disabled={disabled || entries.length >= limit}
-                onPress={() => {
-                  setEntries([...entries, makeEntry(kind)]);
-                  setOpen(new Set([entries.length]));
-                }}
-              />
-            </>
-          )}
+              })
+            : null}
+          {!isExamDocument(doc) ? (
+            <Button
+              title="Thêm nội dung"
+              icon="add"
+              variant="secondary"
+              disabled={disabled || entryCount >= limit}
+              onPress={() => {
+                if (isFlashcardDocument(doc))
+                  setCards([...doc.content.cards, blankCard()]);
+                else if (isDictationDocument(doc))
+                  setSentences([...doc.sentences, blankSentence()]);
+                setOpen(new Set([entryCount]));
+              }}
+            />
+          ) : null}
         </>
       ) : (
         <>
-          <ContentPreview kind={kind} doc={doc} />
+          <ContentPreview doc={doc} />
           {initial.id ? (
             <ReviewActions
               key={initial.status}
@@ -614,67 +643,172 @@ function Editor({
   );
 }
 
-function MetadataForm({
-  kind,
-  doc,
+/** Whether any error is on a field of the entry at `prefix`. */
+const failedAt = (errors: Record<string, string>, prefix: string) =>
+  Object.keys(errors).some((key) => key.startsWith(`${prefix}.`));
+
+/** One card or sentence of a set or lesson, folded to its heading until it is opened. */
+function EntryItem({
+  index,
+  summary,
+  expanded,
+  failed,
+  toggle,
+  removable,
+  remove,
+  children,
+}: {
+  index: number;
+  summary?: string | null;
+  expanded: boolean;
+  failed: boolean;
+  toggle: () => void;
+  removable: boolean;
+  remove: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Card style={{ marginBottom: spacing.sm }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={toggle}
+      >
+        <Row style={{ justifyContent: "space-between" }}>
+          <AppText
+            variant="label"
+            tone={failed ? "danger" : "default"}
+            style={{ flex: 1 }}
+            numberOfLines={1}
+          >
+            {index + 1}. {summary || "Nội dung mới"}
+          </AppText>
+          <AppText tone="primary">{expanded ? "Thu gọn" : "Mở"}</AppText>
+        </Row>
+      </Pressable>
+      {expanded ? (
+        <View style={{ marginTop: spacing.sm }}>
+          {children}
+          <Button
+            title="Xoá mục"
+            size="sm"
+            variant="ghost"
+            disabled={!removable}
+            onPress={() =>
+              Alert.alert("Xoá mục này?", undefined, [
+                { text: "Huỷ", style: "cancel" },
+                { text: "Xoá", style: "destructive", onPress: remove },
+              ])
+            }
+          />
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+/** The text fields a kind asks for at the top of its form. */
+function MetadataTextFields<Metadata extends object>({
+  fields,
+  metadata,
   errors,
   disabled,
-  meta,
-  update,
+  change,
 }: {
-  kind: AuthoringKind;
-  doc: AuthoringDocument;
+  fields: MetadataField<Metadata>[];
+  metadata: Metadata;
   errors: Record<string, string>;
   disabled: boolean;
-  meta: <K extends keyof Metadata>(key: K, value: Metadata[K]) => void;
-  update: (next: (doc: AuthoringDocument) => AuthoringDocument) => void;
+  change: (patch: Partial<Metadata>) => void;
 }) {
-  const m = doc.metadata;
-  const numberField = (key: "durationSeconds", label: string) => (
-    <TextField
-      label={label}
-      value={m[key] == null || Number.isNaN(m[key]) ? "" : String(m[key])}
-      keyboardType="number-pad"
-      editable={!disabled}
-      error={errors[`metadata.${key}`]}
-      onChangeText={(text) => meta(key, Number(text.replace(/\D/g, "")))}
-    />
-  );
-
   return (
     <>
-      {metadataFields(kind).map((field) => (
+      {fields.map((field) => (
         <TextField
           key={field.key}
           label={`${field.label}${field.required ? " *" : ""}`}
-          value={String(m[field.key] ?? "")}
+          value={String(metadata[field.key as keyof Metadata] ?? "")}
           maxLength={field.maxLength}
           multiline={field.key === "description"}
           editable={!disabled}
           error={errors[`metadata.${field.key}`]}
-          onChangeText={(text) => meta(field.key, text)}
+          onChangeText={(text) =>
+            change({ [field.key]: text } as Partial<Metadata>)
+          }
         />
       ))}
+    </>
+  );
+}
+
+function MetadataForm({
+  doc,
+  errors,
+  disabled,
+  patchFlashcard,
+  patchDictation,
+  patchExam,
+}: {
+  doc: AuthoringDocument;
+  errors: Record<string, string>;
+  disabled: boolean;
+  patchFlashcard: (patch: Partial<FlashcardMetadataDraft>) => void;
+  patchDictation: (patch: Partial<DictationMetadataDraft>) => void;
+  patchExam: (patch: Partial<ExamMetadataDraft>) => void;
+}) {
+  const setTargetLevel = (targetLevel: TargetLevel | null) => {
+    if (isFlashcardDocument(doc)) patchFlashcard({ targetLevel });
+    else if (isDictationDocument(doc)) patchDictation({ targetLevel });
+    else patchExam({ targetLevel });
+  };
+
+  return (
+    <>
+      {isFlashcardDocument(doc) ? (
+        <MetadataTextFields
+          fields={flashcardMetadataFields}
+          metadata={doc.metadata}
+          errors={errors}
+          disabled={disabled}
+          change={patchFlashcard}
+        />
+      ) : isDictationDocument(doc) ? (
+        <MetadataTextFields
+          fields={dictationMetadataFields}
+          metadata={doc.metadata}
+          errors={errors}
+          disabled={disabled}
+          change={patchDictation}
+        />
+      ) : (
+        <MetadataTextFields
+          fields={examMetadataFields}
+          metadata={doc.metadata}
+          errors={errors}
+          disabled={disabled}
+          change={patchExam}
+        />
+      )}
       <AppText variant="label" style={{ marginTop: spacing.sm }}>
         Trình độ CEFR (tùy chọn)
       </AppText>
       <ChipRow>
         <Chip
           label="Không đặt"
-          selected={!m.targetLevel}
-          onPress={() => !disabled && meta("targetLevel", null)}
+          selected={!doc.metadata.targetLevel}
+          onPress={() => !disabled && setTargetLevel(null)}
         />
         {LEVELS.map((level) => (
           <Chip
             key={level}
             label={level}
-            selected={m.targetLevel === level}
-            onPress={() => !disabled && meta("targetLevel", level)}
+            selected={doc.metadata.targetLevel === level}
+            onPress={() => !disabled && setTargetLevel(level)}
           />
         ))}
       </ChipRow>
 
-      {kind === "DICTATION_LESSON" ? (
+      {isDictationDocument(doc) ? (
         <>
           <AppText variant="label" style={{ marginTop: spacing.sm }}>
             Chứng chỉ (tùy chọn)
@@ -684,138 +818,160 @@ function MetadataForm({
             người luyện IELTS, bài TOEIC cho người luyện TOEIC.
           </AppText>
           <ChipRow>
-            {[null, "IELTS", "TOEIC"].map((type) => (
+            {CERTIFICATES.map((type) => (
               <Chip
                 key={type ?? "none"}
                 label={type ?? "Không"}
-                selected={(m.certificateType ?? null) === type}
-                onPress={() => !disabled && meta("certificateType", type)}
+                selected={(doc.metadata.certificateType ?? null) === type}
+                onPress={() =>
+                  !disabled && patchDictation({ certificateType: type })
+                }
               />
             ))}
           </ChipRow>
         </>
       ) : null}
 
-      {kind === "EXAM" ? (
-        <View style={{ marginTop: spacing.sm }}>
-          <AppText variant="label">Loại đề</AppText>
-          <ChipRow>
-            {[
-              ["MOCK", "Thi thử"],
-              ["PLACEMENT", "Kiểm tra đầu vào"],
-              ["LEVEL_CHECK", "Đo trình độ (từ vựng, ngữ pháp, nghe)"],
-            ].map(([value, label]) => (
-              <Chip
-                key={value}
-                label={label ?? ""}
-                selected={m.examType === value}
-                onPress={() =>
-                  !disabled &&
-                  update((current) => ({
-                    ...current,
-                    metadata: {
-                      ...current.metadata,
-                      examType: value,
-                      // Only a level check is chosen by purpose.
-                      learningPurpose:
-                        value === "LEVEL_CHECK"
-                          ? (current.metadata.learningPurpose ?? null)
-                          : null,
-                    },
-                  }))
-                }
-              />
-            ))}
-          </ChipRow>
-          {m.examType === "LEVEL_CHECK" ? (
-            <>
-              <AppText variant="label">Dành cho mục đích học</AppText>
-              <ChipRow>
-                {LEVEL_CHECK_PURPOSES.map(([value, label]) => (
-                  <Chip
-                    key={value ?? "general"}
-                    label={label}
-                    selected={(m.learningPurpose ?? null) === value}
-                    onPress={() => !disabled && meta("learningPurpose", value)}
-                  />
-                ))}
-              </ChipRow>
-            </>
-          ) : null}
-          {numberField("durationSeconds", "Thời gian làm bài (giây)")}
-          <AppText variant="label">Chứng chỉ (tùy chọn)</AppText>
-          <ChipRow>
-            {[null, "IELTS", "TOEIC"].map((type) => (
-              <Chip
-                key={type ?? "none"}
-                label={type ?? "Không"}
-                selected={(m.certificateType ?? null) === type}
-                onPress={() =>
-                  !disabled &&
-                  update((current) => ({
-                    ...current,
-                    metadata: {
-                      ...current.metadata,
-                      certificateType: type,
-                      certificateVariant: null,
-                    },
-                  }))
-                }
-              />
-            ))}
-          </ChipRow>
-          {m.certificateType ? (
-            <>
-              <AppText variant="label">Phiên bản chứng chỉ</AppText>
-              <ChipRow>
-                {(m.certificateType === "IELTS"
-                  ? ["ACADEMIC", "GENERAL"]
-                  : ["LR"]
-                ).map((variant) => (
-                  <Chip
-                    key={variant}
-                    label={variant}
-                    selected={m.certificateVariant === variant}
-                    onPress={() =>
-                      !disabled && meta("certificateVariant", variant)
-                    }
-                  />
-                ))}
-              </ChipRow>
-              {errors["metadata.certificateVariant"] ? (
-                <AppText variant="caption" tone="danger">
-                  {errors["metadata.certificateVariant"]}
-                </AppText>
-              ) : null}
-            </>
-          ) : null}
-          <TextField
-            label="Điểm đạt (tùy chọn)"
-            value={m.passScore == null ? "" : String(m.passScore)}
-            keyboardType="decimal-pad"
-            editable={!disabled}
-            error={errors["metadata.passScore"]}
-            onChangeText={(text) => {
-              const clean = text.replace(",", ".").replace(/[^\d.]/g, "");
-              meta("passScore", clean === "" ? null : Number(clean));
-            }}
-          />
-          {hasProductiveSection(doc.content?.sections ?? []) ||
-          m.submissionWindowSeconds != null ? (
-            <SubmissionWindowField
-              seconds={m.submissionWindowSeconds}
-              required={hasProductiveSection(doc.content?.sections ?? [])}
-              disabled={disabled}
-              error={errors["metadata.submissionWindowSeconds"]}
-              onChange={(seconds) => meta("submissionWindowSeconds", seconds)}
-            />
-          ) : null}
-          <AppText>
-            Tổng điểm từ câu hỏi:{" "}
-            {doc.content?.sections?.reduce((n, s) => n + s.maxRawScore, 0) ?? 0}
-          </AppText>
-        </View>
+      {isExamDocument(doc) ? (
+        <ExamMetadataFields
+          doc={doc}
+          errors={errors}
+          disabled={disabled}
+          patch={patchExam}
+        />
       ) : null}
     </>
+  );
+}
+
+/** What an exam asks for beside its title and description. */
+function ExamMetadataFields({
+  doc,
+  errors,
+  disabled,
+  patch,
+}: {
+  doc: ExamAuthoringDocument;
+  errors: Record<string, string>;
+  disabled: boolean;
+  patch: (patch: Partial<ExamMetadataDraft>) => void;
+}) {
+  const m = doc.metadata;
+  const sections = doc.content.sections;
+  return (
+    <View style={{ marginTop: spacing.sm }}>
+      <AppText variant="label">Loại đề</AppText>
+      <ChipRow>
+        {EXAM_TYPES.map(([value, label]) => (
+          <Chip
+            key={value}
+            label={label}
+            selected={m.examType === value}
+            onPress={() =>
+              !disabled &&
+              patch({
+                examType: value,
+                // Only a level check is chosen by purpose.
+                learningPurpose:
+                  value === ExamType.LEVEL_CHECK
+                    ? (m.learningPurpose ?? null)
+                    : null,
+              })
+            }
+          />
+        ))}
+      </ChipRow>
+      {m.examType === ExamType.LEVEL_CHECK ? (
+        <>
+          <AppText variant="label">Dành cho mục đích học</AppText>
+          <ChipRow>
+            {LEVEL_CHECK_PURPOSES.map(([value, label]) => (
+              <Chip
+                key={value ?? "general"}
+                label={label}
+                selected={(m.learningPurpose ?? null) === value}
+                onPress={() => !disabled && patch({ learningPurpose: value })}
+              />
+            ))}
+          </ChipRow>
+        </>
+      ) : null}
+      <TextField
+        label="Thời gian làm bài (giây)"
+        value={
+          m.durationSeconds == null || Number.isNaN(m.durationSeconds)
+            ? ""
+            : String(m.durationSeconds)
+        }
+        keyboardType="number-pad"
+        editable={!disabled}
+        error={errors["metadata.durationSeconds"]}
+        onChangeText={(text) =>
+          patch({ durationSeconds: Number(text.replace(/\D/g, "")) })
+        }
+      />
+      <AppText variant="label">Chứng chỉ (tùy chọn)</AppText>
+      <ChipRow>
+        {CERTIFICATES.map((type) => (
+          <Chip
+            key={type ?? "none"}
+            label={type ?? "Không"}
+            selected={(m.certificateType ?? null) === type}
+            onPress={() =>
+              !disabled &&
+              patch({ certificateType: type, certificateVariant: null })
+            }
+          />
+        ))}
+      </ChipRow>
+      {m.certificateType ? (
+        <>
+          <AppText variant="label">Phiên bản chứng chỉ</AppText>
+          <ChipRow>
+            {(m.certificateType === CertificateType.IELTS
+              ? [CertificateVariant.ACADEMIC, CertificateVariant.GENERAL]
+              : [CertificateVariant.LR]
+            ).map((variant) => (
+              <Chip
+                key={variant}
+                label={variant}
+                selected={m.certificateVariant === variant}
+                onPress={() =>
+                  !disabled && patch({ certificateVariant: variant })
+                }
+              />
+            ))}
+          </ChipRow>
+          {errors["metadata.certificateVariant"] ? (
+            <AppText variant="caption" tone="danger">
+              {errors["metadata.certificateVariant"]}
+            </AppText>
+          ) : null}
+        </>
+      ) : null}
+      <TextField
+        label="Điểm đạt (tùy chọn)"
+        value={m.passScore == null ? "" : String(m.passScore)}
+        keyboardType="decimal-pad"
+        editable={!disabled}
+        error={errors["metadata.passScore"]}
+        onChangeText={(text) => {
+          const clean = text.replace(",", ".").replace(/[^\d.]/g, "");
+          patch({ passScore: clean === "" ? null : Number(clean) });
+        }}
+      />
+      {hasProductiveSection(sections) || m.submissionWindowSeconds != null ? (
+        <SubmissionWindowField
+          seconds={m.submissionWindowSeconds}
+          required={hasProductiveSection(sections)}
+          disabled={disabled}
+          error={errors["metadata.submissionWindowSeconds"]}
+          onChange={(seconds) => patch({ submissionWindowSeconds: seconds })}
+        />
+      ) : null}
+      <AppText>
+        Tổng điểm từ câu hỏi: {sections.reduce((n, s) => n + s.maxRawScore, 0)}
+      </AppText>
+    </View>
   );
 }

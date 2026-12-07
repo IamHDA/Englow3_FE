@@ -81,17 +81,15 @@ State briefly:
 
 ## API layer rules
 
-Three rules keep the backend contract in one place. They are non-negotiable for new code. Each lists the exceptions that exist in the codebase today and the places that still break it; the deviations are follow-ups to fix, not patterns to copy.
+Three rules keep the backend contract in one place. They are non-negotiable for new code. Each lists the narrow exceptions the codebase allows; anything else that breaks a rule is a bug to fix, not a pattern to copy.
 
 ### 1. No hand-written wrapper function per endpoint
 
-**Rule.** An endpoint is called through the typed client (`api.GET` / `POST` / `PUT` / `DELETE`) inside the `<module>Queries` and `<module>Mutations` factories in `packages/api/src/<module>.ts`. Apps consume the factories with `useQuery` / `useMutation` (or `queryClient.fetchQuery` outside React). Nothing under `apps/` calls `api.GET(...)` itself, and nothing exports a `getExam(id)`-style function per endpoint.
+**Rule.** An endpoint is called through the typed client (`api.GET` / `POST` / `PUT` / `DELETE`) inside the `<module>Queries` and `<module>Mutations` factories in `packages/api/src/<module>.ts`. Apps consume the factories with `useQuery` / `useMutation` (or `queryClient.fetchQuery` outside React). Nothing under `apps/` calls `api.GET(...)` itself, and nothing exports a `getExam(id)`-style function per endpoint. What is followed as it happens, which is neither a query nor a mutation (the tutor's server-sent events), is a factory of the same kind, `tutorStreams.replyEvents(api, ...)`, that hands the frames over as an async iterator.
 
 **Why.** The factory is the one place where an endpoint's path, params, body, error mapping, query key and cache behaviour are written, typed against the spec and tested - once, for web and mobile. A wrapper per endpoint forks that: a second copy with its own key, no cancellation signal, no `ApiError`, no test, free to drift between the two apps.
 
 **Exceptions.** None for app code. A private helper that a factory's own `queryFn` calls (`readWall` in `friendship.ts`) is part of the factory as long as it is not exported.
-
-**Known deviation to fix.** `readTutorDataPage` in `packages/api/src/tutor.ts` is an exported per-endpoint function (called by `TutorDataControls`), because the data export reads page after page until `hasMore` is false. Make it a `tutorQueries` factory read with `queryClient.fetchQuery` and `gcTime: 0`.
 
 ### 2. Data types come only from `packages/api/src/generated/backend.ts`
 
@@ -99,14 +97,9 @@ Three rules keep the backend contract in one place. They are non-negotiable for 
 
 **Why.** A hand-declared shape is a second source of truth: when Spring changes, the compiler cannot tell you. A type derived from the spec turns a backend change into a compile error in the module that reads it, and the file regenerates (`pnpm --filter @englow3/api generate`).
 
-**Exceptions.** Types that are not API shapes: view models and component props, Zod-inferred form values, the payloads of this app's own routes (`/api/auth/*`), Supabase and other SDK types.
+**Exceptions.** Types that are not API shapes: view models and component props, Zod-inferred form values, the payloads of this app's own routes (`/api/auth/*`), Supabase and other SDK types. And the frames of an event stream: the spec types such a response as `SseEmitter` and cannot say what a frame carries, so the frame is declared once, in `packages/api`, out of generated types wherever it can be (`TutorStreamEvent`: the finished turn is a `TutorMessage`).
 
-**Known deviations to fix.**
-
-- `packages/contracts/src/index.ts` (`@englow3/contracts`) hand-declares `SectionSitting`, `SectionState`, `SubmittedAnswer`, `RecordingTicket`, `GradingReview` and `PageResult`, and the exam-sitting and grading screens of both apps import them from there, although `@englow3/api` already derives `SectionSitting`, `SectionState`, `RecordingTicket` (`exam.ts`) and `Grading` (`grading.ts`) from the spec. Type the package's logic (draft writer, grading report, stable audio) on the `@englow3/api` types and delete the copies.
-- `TutorEvent` in `apps/web/src/features/ai-tutor/hooks/tutorStream.ts` - the tutor's stream frames, hand-declared and cast from `JSON.parse`, because the spec does not describe the stream. Give the frame a type in `packages/api`.
-- `TutorDataPage` in `packages/api/src/tutor.ts` - a hand-declared copy of the generated `TutorDataPageResult` (it goes with `readTutorDataPage`). Derive it with `With<>`.
-- The authoring editor model - `AuthoringDocument`, `Metadata`, `Entry`, `ExamSection` and the rest in `apps/web/src/features/content/types/authoring.ts` and `apps/mobile/src/features/content/types.ts`: a loosened, hand-declared merge of the three kinds' `SaveAuthoringRequest` shapes. Derive it from `SaveAuthoring` / `Authoring`, loosening only what a draft may lack.
+`@englow3/contracts` holds logic the two apps share (the draft writer, the grading report, stable audio) and declares no API shape of its own: it imports its types from `@englow3/api` (`SectionSitting`, `ExamAnswerInput`, `Grading`, ...), and `@englow3/api` never imports it.
 
 ### 3. Components do not call `fetch` directly
 
@@ -116,16 +109,10 @@ Three rules keep the backend contract in one place. They are non-negotiable for 
 
 **Exceptions** - two, both narrow:
 
-- **A presigned storage upload.** The `PUT` of bytes to an `uploadUrl` that a typed endpoint has just handed out is addressed to object storage, not to our API: no cookie, token or CSRF header may be sent there, and the bytes must not pass through a Vercel function. It is a plain `fetch`, in a helper outside any component - the web's `uploadExamMedia` in `features/content/api/examMedia.ts`, the phone's `uploadToSignedUrl` in `lib/upload.ts`. The "start" and "complete" calls around it stay factory mutations.
+- **A presigned storage upload.** The `PUT` of bytes to an `uploadUrl` that a typed endpoint has just handed out is addressed to object storage, not to our API: no cookie, token or CSRF header may be sent there, and the bytes must not pass through a Vercel function. It is a plain `fetch`, written once in a shared helper outside any component: `uploadToSignedUrl` in `packages/api/src/storage.ts`, exported by `@englow3/api`. It sends the content type the URL was signed for with `credentials: "omit"` and nothing else, and throws a `StorageUploadError` when storage refuses. Web screens call it (the web's `uploadExamMedia` in `features/content/api/examMedia.ts` adds the media checks around it); the phone calls it through `lib/upload.ts`, which hands it `expo/fetch`. The "start" and "complete" calls around it stay factory mutations.
 - **This app's own routes**, which are not backend data: `/api/auth/*` (through `features/auth/api/authClient.ts`), `/api/performance` (`PerformanceReporter`) and `/api/system/status` (`shared/network/serviceAvailability.ts`). They send `CSRF_HEADER`.
 
 The transport itself is outside the rule, because it is not a caller of any endpoint: the `fetch` handed to `createApiClient` (`lib/api/client.ts`, `lib/api/server.ts`), the proxy (`server/forward.ts`), the health probes (`server/serviceStatus.ts`) and the Supabase SDK's own (`lib/supabase/availability.ts`).
-
-**Known deviations to fix** - not allowed patterns; do not copy them.
-
-- `apps/web/src/features/ai-tutor/hooks/tutorStream.ts` reads the tutor's event stream with `fetch` through `/api/backend`, by hand.
-- Presigned `PUT`s written inline instead of in a helper: web `features/exam/components/views/SectionSittingView/index.tsx`, `features/support/components/views/SupportTicketsView/index.tsx` and `features/blog/hooks/useBlogImageUpload.ts`; mobile `src/app/(app)/exams/sections/[attemptId].tsx` (the mobile blog `PostEditor` already uses `uploadToSignedUrl`). The web has no shared helper for this yet (`examMedia.ts` is specific to exam media); add one and move these callers to it.
-- `readTutorDataPage` (rule 1).
 
 ## Preserve boundaries
 

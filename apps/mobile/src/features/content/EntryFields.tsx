@@ -1,13 +1,13 @@
+import type { ExamOptionDraft } from "@englow3/api";
 import { Switch, View } from "react-native";
 
 import { AppText, Row, TextField } from "@/ui/components";
 import { colors, spacing } from "@/ui/theme";
 
 import type { Field } from "./fields";
-import type { Entry, Option } from "./types";
 
 /** Text inputs for a list of fields; list fields take one item per line. As the web's Fields. */
-export function Fields({
+export function Fields<Entry extends object>({
   fields,
   value,
   change,
@@ -15,7 +15,7 @@ export function Fields({
   prefix,
   disabled,
 }: {
-  fields: Field[];
+  fields: Field<Entry>[];
   value: Entry;
   change: (value: Entry) => void;
   errors: Record<string, string>;
@@ -62,8 +62,8 @@ export function OptionsEditor({
   disabled,
   single,
 }: {
-  options: Option[];
-  change: (value: Option[]) => void;
+  options: ExamOptionDraft[];
+  change: (value: ExamOptionDraft[]) => void;
   error?: string;
   disabled?: boolean;
   single?: boolean;
@@ -90,7 +90,7 @@ export function OptionsEditor({
           <View style={{ alignItems: "center" }}>
             <AppText variant="caption">Đúng</AppText>
             <Switch
-              value={option.correct}
+              value={option.correct ?? false}
               disabled={disabled}
               trackColor={{ true: colors.success }}
               accessibilityLabel={`Đáp án ${String.fromCharCode(65 + index)} đúng`}

@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import {
   contentMutations,
   examMutations,
+  type AuthoringKind,
   type ContentKind,
 } from "@englow3/api";
 import { useMutation } from "@tanstack/react-query";
@@ -13,7 +14,6 @@ import { api } from "@/lib/api/client";
 import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
-import type { AuthoringKind } from "../../types/authoring";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
 export function AuthoringReviewActions({

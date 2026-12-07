@@ -27,6 +27,7 @@ const api = vi.hoisted(() => ({
   branch: vi.fn(),
   messages: vi.fn(),
   reply: vi.fn(),
+  events: vi.fn(),
   receipt: vi.fn(),
   retry: vi.fn(),
   regenerate: vi.fn(),
@@ -36,6 +37,7 @@ const routes: Record<string, Record<string, (options: never) => unknown>> = {
   GET: {
     "/api/tutor/conversations/{id}/messages": api.messages,
     "/api/tutor/conversations/{id}/messages/{messageId}": api.reply,
+    "/api/tutor/conversations/{id}/messages/{messageId}/events": api.events,
     "/api/tutor/requests/{clientId}": api.receipt,
   },
   POST: {
@@ -423,6 +425,297 @@ describe("Tutor delivery and recovery", () => {
       /^[0-9a-f-]{36}$/,
     );
     expect(result.current.conversationId).toBe("branch");
+  });
+});
+
+describe("Tutor reply streaming", () => {
+  const encoder = new TextEncoder();
+  const frame = (event: Record<string, unknown>) =>
+    `event: ${String(event.type)}\ndata: ${JSON.stringify(event)}\n\n`;
+  /** What the client settles to for an open event stream; `feed` writes to it as the tutor writes the reply. */
+  function openStream(options: { signal: AbortSignal }) {
+    const cancelled = vi.fn();
+    let controller!: ReadableStreamDefaultController<Uint8Array>;
+    const data = new ReadableStream<Uint8Array>({
+      start(opened) {
+        controller = opened;
+        options.signal.addEventListener("abort", () =>
+          opened.error(new DOMException("aborted", "AbortError")),
+        );
+      },
+      cancel: cancelled,
+    });
+    return {
+      cancelled,
+      feed: (...events: Record<string, unknown>[]) =>
+        controller.enqueue(encoder.encode(events.map(frame).join(""))),
+      end: () => controller.close(),
+      answer: {
+        data,
+        response: new Response(null, {
+          headers: { "content-type": "text/event-stream" },
+        }),
+      },
+    };
+  }
+  const streamed = (...events: Record<string, unknown>[]) => {
+    const stream = openStream({ signal: new AbortController().signal });
+    stream.feed(...events);
+    stream.end();
+    return stream.answer;
+  };
+  const sendQuestion = async (hook: ReturnType<typeof renderChat>) =>
+    act(async () => {
+      await hook.result.current.send("Explain articles");
+    });
+  const content = (hook: ReturnType<typeof renderChat>) =>
+    hook.result.current.messages.find((message) => message.id === "a")?.content;
+
+  it("does not open a stream unless the tutor streams", async () => {
+    const hook = renderChat(undefined, "learner");
+
+    await sendQuestion(hook);
+    await waitFor(() => expect(hook.result.current.waiting).toBe(false));
+
+    expect(api.events).not.toHaveBeenCalled();
+    expect(api.reply).toHaveBeenCalled();
+  });
+
+  it("writes the reply as it arrives and finishes with the turn the stream ends on, without reading it again", async () => {
+    let stream!: ReturnType<typeof openStream>;
+    api.events.mockImplementation((options: { signal: AbortSignal }) => {
+      stream = openStream(options);
+      return stream.answer;
+    });
+    const hook = renderChat(undefined, "learner", true);
+
+    await sendQuestion(hook);
+    await waitFor(() => expect(api.events).toHaveBeenCalledTimes(1));
+    expect(api.events.mock.calls[0]![0]).toEqual({
+      params: {
+        path: { id: "c1", messageId: "a" },
+        query: { cursor: "" },
+      },
+      parseAs: "stream",
+      signal: expect.any(AbortSignal),
+    });
+
+    await act(async () => {
+      stream.feed(
+        { type: "reset", id: "0:-:0", delta: "" },
+        { type: "ping" },
+        { type: "delta", id: "0:-:2", delta: "Use an " },
+      );
+    });
+    await waitFor(() => expect(content(hook)).toBe("Use an "));
+    expect(hook.result.current.waiting).toBe(true);
+    await act(async () => {
+      stream.feed({ type: "delta", id: "0:-:5", delta: "before a vowel" });
+    });
+    await waitFor(() => expect(content(hook)).toBe("Use an before a vowel"));
+
+    await act(async () => {
+      stream.feed({ type: "done", id: "0:-:9", message: ready });
+    });
+    await waitFor(() => expect(hook.result.current.waiting).toBe(false));
+    expect(content(hook)).toBe(ready.content);
+    expect(hook.result.current.updated).toBeGreaterThan(0);
+    expect(stream.cancelled).toHaveBeenCalledOnce();
+    expect(api.reply).not.toHaveBeenCalled();
+    expect(api.events).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts the text over when the stream says so", async () => {
+    api.events.mockResolvedValue(
+      streamed(
+        { type: "delta", id: "0:-:2", delta: "wrong start" },
+        { type: "reset", id: "0:-:3", delta: "" },
+        { type: "delta", id: "0:-:4", delta: "Use an" },
+        { type: "done", id: "0:-:5", message: ready },
+      ),
+    );
+    const hook = renderChat(undefined, "learner", true);
+
+    await sendQuestion(hook);
+    await waitFor(() => expect(hook.result.current.waiting).toBe(false));
+
+    expect(content(hook)).toBe(ready.content);
+    expect(api.reply).not.toHaveBeenCalled();
+  });
+
+  it("goes on from the last frame it saw when the stream closes before the reply is done", async () => {
+    vi.useFakeTimers();
+    api.events
+      .mockResolvedValueOnce(
+        streamed({ type: "delta", id: "0:-:2", delta: "Use an " }),
+      )
+      .mockResolvedValueOnce(
+        streamed({ type: "done", id: "0:-:9", message: ready }),
+      );
+    const hook = renderChat(undefined, "learner", true);
+    try {
+      await sendQuestion(hook);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(api.events).toHaveBeenCalledTimes(1);
+      expect(content(hook)).toBe("Use an ");
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+
+      expect(api.events).toHaveBeenCalledTimes(2);
+      expect(api.events.mock.calls[1]![0].params.query).toEqual({
+        cursor: "0:-:2",
+      });
+      expect(hook.result.current.waiting).toBe(false);
+      expect(content(hook)).toBe(ready.content);
+      expect(api.reply).not.toHaveBeenCalled();
+    } finally {
+      hook.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("reads the reply by polling when the stream is refused, and does not ask for it again", async () => {
+    vi.useFakeTimers();
+    api.events.mockResolvedValue(answer(503, { code: "BACKEND_UNAVAILABLE" }));
+    api.reply.mockResolvedValue(ok(pending));
+    const hook = renderChat(undefined, "learner", true);
+    try {
+      await sendQuestion(hook);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(api.events).toHaveBeenCalledTimes(1);
+      expect(api.reply).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10000);
+      });
+
+      expect(api.events).toHaveBeenCalledTimes(1);
+      expect(api.reply.mock.calls.length).toBeGreaterThan(1);
+      expect(hook.result.current.waiting).toBe(true);
+    } finally {
+      hook.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("reads the reply by polling when what answers is not an event stream", async () => {
+    api.events.mockResolvedValue({
+      data: new ReadableStream(),
+      response: new Response(null, {
+        headers: { "content-type": "text/html" },
+      }),
+    });
+    const hook = renderChat(undefined, "learner", true);
+
+    await sendQuestion(hook);
+    await waitFor(() => expect(hook.result.current.waiting).toBe(false));
+
+    expect(api.events).toHaveBeenCalledTimes(1);
+    expect(api.reply).toHaveBeenCalled();
+  });
+
+  it("reads the reply by polling when the stream says it is gone, and does not ask for it again", async () => {
+    api.events.mockResolvedValue(streamed({ type: "gone" }));
+    const hook = renderChat(undefined, "learner", true);
+
+    await sendQuestion(hook);
+    await waitFor(() => expect(hook.result.current.waiting).toBe(false));
+
+    expect(api.events).toHaveBeenCalledTimes(1);
+    expect(api.reply).toHaveBeenCalledTimes(1);
+    expect(content(hook)).toBe(ready.content);
+  });
+
+  it("reads the reply by polling when a frame is not one of the tutor's", async () => {
+    api.events.mockResolvedValue({
+      data: new ReadableStream({
+        start(controller) {
+          controller.enqueue(encoder.encode('data: {"type":"surprise"}\n\n'));
+          controller.close();
+        },
+      }),
+      response: new Response(null, {
+        headers: { "content-type": "text/event-stream" },
+      }),
+    });
+    const hook = renderChat(undefined, "learner", true);
+
+    await sendQuestion(hook);
+    await waitFor(() => expect(hook.result.current.waiting).toBe(false));
+
+    expect(api.reply).toHaveBeenCalled();
+  });
+
+  it("closes the stream when the screen goes, and does not read again", async () => {
+    vi.useFakeTimers();
+    let signal!: AbortSignal;
+    api.events.mockImplementation((options: { signal: AbortSignal }) => {
+      signal = options.signal;
+      return openStream(options).answer;
+    });
+    const hook = renderChat(undefined, "learner", true);
+    try {
+      await sendQuestion(hook);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(signal.aborted).toBe(false);
+
+      hook.unmount();
+      await vi.advanceTimersByTimeAsync(60000);
+
+      expect(signal.aborted).toBe(true);
+      expect(api.events).toHaveBeenCalledTimes(1);
+      expect(api.reply).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("gives the stream up after fifty seconds and reads the reply by polling instead", async () => {
+    vi.useFakeTimers();
+    const deadline = new AbortController();
+    const timeout = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(deadline.signal);
+    let signal!: AbortSignal;
+    api.events.mockImplementation((options: { signal: AbortSignal }) => {
+      signal = options.signal;
+      const stream = openStream(options);
+      stream.feed({ type: "delta", id: "0:-:2", delta: "Use an " });
+      return stream.answer;
+    });
+    const hook = renderChat(undefined, "learner", true);
+    try {
+      await sendQuestion(hook);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(50000);
+      expect(signal.aborted).toBe(false);
+      expect(api.reply).not.toHaveBeenCalled();
+
+      await act(async () => {
+        deadline.abort(new DOMException("Deadline expired", "TimeoutError"));
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      expect(signal.aborted).toBe(true);
+      expect(api.events).toHaveBeenCalledTimes(1);
+      expect(api.reply).toHaveBeenCalledTimes(1);
+      expect(hook.result.current.waiting).toBe(false);
+      expect(content(hook)).toBe(ready.content);
+    } finally {
+      hook.unmount();
+      timeout.mockRestore();
+      vi.useRealTimers();
+    }
   });
 });
 

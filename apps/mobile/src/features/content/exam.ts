@@ -1,4 +1,13 @@
 import {
+  ExamSectionType,
+  type ExamMetadataDraft,
+  type ExamPartDraft,
+  type ExamQuestionDraft,
+  type ExamSectionDraft,
+  type ExamSetDraft,
+} from "@englow3/api";
+
+import {
   defaultTaskType,
   ExamQuestionKind,
   hasOwnOptions,
@@ -9,16 +18,9 @@ import {
   DEFAULT_SECTION_SECONDS,
   DEFAULT_SUBMISSION_WINDOW_SECONDS,
 } from "./examSubmissionWindow";
-import type {
-  ExamPart,
-  ExamQuestion,
-  ExamSection,
-  ExamSet,
-  Metadata,
-} from "./types";
 
 /** The exam tree's building blocks and rules, as the web's ExamTreeEditor keeps them. */
-export const blankSet = (): ExamSet => ({
+export const blankSet = (): ExamSetDraft => ({
   title: "",
   content: "",
   instruction: "",
@@ -26,7 +28,7 @@ export const blankSet = (): ExamSet => ({
   questions: [],
 });
 
-export const blankPart = (): ExamPart => ({
+export const blankPart = (): ExamPartDraft => ({
   title: "",
   content: "",
   instruction: "",
@@ -35,14 +37,14 @@ export const blankPart = (): ExamPart => ({
 });
 
 /** The answer type a section's questions have by default. */
-export const questionTypeOf = (skill: string) =>
+export const questionTypeOf = (skill: ExamSectionType) =>
   skill === "WRITING"
     ? ExamQuestionKind.WRITTEN_RESPONSE
     : skill === "SPEAKING"
       ? ExamQuestionKind.SPOKEN_RESPONSE
       : ExamQuestionKind.SINGLE_CHOICE;
 
-export const blankQuestion = (skill: string): ExamQuestion => {
+export const blankQuestion = (skill: ExamSectionType): ExamQuestionDraft => {
   const questionType = questionTypeOf(skill);
   const productive = isProductiveQuestionType(questionType);
   return {
@@ -58,13 +60,13 @@ export const blankQuestion = (skill: string): ExamQuestion => {
     options: productive
       ? []
       : [
-          { label: "A", content: "", correct: false, orderNo: 1 },
-          { label: "B", content: "", correct: false, orderNo: 2 },
+          { content: "", correct: false, orderNo: 1 },
+          { content: "", correct: false, orderNo: 2 },
         ],
   };
 };
 
-const blankOptions = () => blankQuestion("").options;
+const blankOptions = () => blankQuestion(ExamSectionType.READING).options;
 
 /**
  * Switch how a question is answered, dropping what the new type cannot hold -
@@ -72,9 +74,9 @@ const blankOptions = () => blankQuestion("").options;
  * spellings or list labels on anything else.
  */
 export function changeQuestionType(
-  question: ExamQuestion,
-  questionType: string,
-): ExamQuestion {
+  question: ExamQuestionDraft,
+  questionType: ExamQuestionKind,
+): ExamQuestionDraft {
   const own = hasOwnOptions(questionType);
   const productive = isProductiveQuestionType(questionType);
   return {
@@ -110,11 +112,14 @@ export function changeQuestionType(
 }
 
 /** Sections answered by writing or recording: a grader marks them after hand-in. */
-export function isProductive(sectionType: string): boolean {
-  return sectionType === "WRITING" || sectionType === "SPEAKING";
+export function isProductive(sectionType: ExamSectionType): boolean {
+  return (
+    sectionType === ExamSectionType.WRITING ||
+    sectionType === ExamSectionType.SPEAKING
+  );
 }
 
-export const hasProductiveSection = (sections: ExamSection[]) =>
+export const hasProductiveSection = (sections: ExamSectionDraft[]) =>
   sections.some((section) => isProductive(section.sectionType));
 
 /**
@@ -123,9 +128,9 @@ export const hasProductiveSection = (sections: ExamSection[]) =>
  * have never seen. A window already chosen is never replaced.
  */
 export function withSubmissionWindowDefault(
-  metadata: Metadata,
-  sections: ExamSection[],
-): Metadata {
+  metadata: ExamMetadataDraft,
+  sections: ExamSectionDraft[],
+): ExamMetadataDraft {
   if (
     metadata.submissionWindowSeconds != null ||
     metadata.examType !== "MOCK" ||
@@ -144,9 +149,9 @@ export function withSubmissionWindowDefault(
  * leftover Writing/Speaking clock goes when it becomes Listening or Reading.
  */
 export function changeSectionSkill(
-  section: ExamSection,
-  skill: string,
-): ExamSection {
+  section: ExamSectionDraft,
+  skill: ExamSectionType,
+): ExamSectionDraft {
   const was = section.sectionType;
   if (was === skill) return section;
   const converts = isProductive(was) || isProductive(skill);
@@ -178,7 +183,9 @@ export function changeSectionSkill(
 }
 
 /** Renumbers every level and totals each section's points from its questions. */
-export function normalizeExam(sections: ExamSection[]): ExamSection[] {
+export function normalizeExam(
+  sections: ExamSectionDraft[],
+): ExamSectionDraft[] {
   let questionOrder = 1;
   return sections.map((section, si) => {
     const parts = section.parts.map((part, pi) => ({
@@ -215,11 +222,19 @@ export function normalizeExam(sections: ExamSection[]): ExamSection[] {
   });
 }
 
-export const newSection = (sections: ExamSection[]): ExamSection => {
+/** The order a paper's sections are offered in. */
+const NEW_SECTION_ORDER: ExamSectionType[] = [
+  ExamSectionType.READING,
+  ExamSectionType.LISTENING,
+  ExamSectionType.WRITING,
+  ExamSectionType.SPEAKING,
+];
+
+export const newSection = (sections: ExamSectionDraft[]): ExamSectionDraft => {
   const sectionType =
-    ["READING", "LISTENING", "WRITING", "SPEAKING"].find(
+    NEW_SECTION_ORDER.find(
       (skill) => !sections.some((s) => s.sectionType === skill),
-    ) ?? "READING";
+    ) ?? ExamSectionType.READING;
   return {
     sectionType,
     orderNo: sections.length + 1,

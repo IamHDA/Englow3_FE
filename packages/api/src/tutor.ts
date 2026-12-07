@@ -3,6 +3,7 @@ import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { unwrap, type ApiClient } from "./client";
 import { ApiError } from "./error";
 import type { components } from "./generated/backend";
+import { readEventData } from "./sse";
 
 type Schemas = components["schemas"];
 
@@ -169,10 +170,50 @@ export type DiscardTutorRecordingInput = {
 };
 
 /** One page of what the tutor keeps about a learner, as the data export reads it. */
-export type TutorDataPage = {
-  items: unknown[];
-  page: number;
-  hasMore: boolean;
+export type TutorDataPage =
+  Schemas["com.englow3.tutor.dto.result.TutorDataPageResult"];
+
+/**
+ * What a frame of the reply stream is: `reset` clears the text of the turn,
+ * `delta` adds to it, `ping` only keeps the connection open, `done` carries
+ * the finished turn and `gone` says there is nothing to stream for it (the
+ * screen reads the turn instead).
+ */
+export const TutorStreamEventType = {
+  PING: "ping",
+  RESET: "reset",
+  DELTA: "delta",
+  DONE: "done",
+  GONE: "gone",
+} as const;
+export type TutorStreamEventType =
+  (typeof TutorStreamEventType)[keyof typeof TutorStreamEventType];
+
+/**
+ * One frame of the reply stream, as `tutorStreams.replyEvents` hands it over.
+ *
+ * This is the one shape in the package that is declared by hand: Spring's spec
+ * types the stream's 200 as `SseEmitter`, and an OpenAPI document has no way
+ * to describe what the frames of a `text/event-stream` carry. It is made of
+ * what the spec does describe - the finished turn is a `TutorMessage` - and
+ * every frame is checked for its `type` before it is handed over.
+ */
+export type TutorStreamEvent = {
+  type: TutorStreamEventType;
+  /** Where the frame sits in the stream: sent back as `cursor` to go on after it. */
+  id?: string | null;
+  /** The text a `delta` adds to the turn. */
+  delta?: string | null;
+  /** The finished turn a `done` carries. */
+  message?: TutorMessage | null;
+};
+
+/** Which reply to follow, and from where. */
+export type TutorReplyEventsInput = {
+  conversationId: string;
+  messageId: string;
+  /** The `id` of the last frame read, to go on after it; left out or empty to start from the beginning. */
+  cursor?: string | null;
 };
 
 export type TutorHistoryParams = {
@@ -243,6 +284,10 @@ export type UpdateTutorPolicyInput = {
 
 /** How a recording is sent: Spring takes the WAV file as the whole body. */
 const RECORDING_CONTENT_TYPE = "audio/wav";
+
+/** What the reply stream answers with. */
+const EVENT_STREAM = "text/event-stream";
+const STREAM_EVENT_TYPES = new Set<string>(Object.values(TutorStreamEventType));
 
 /** What the history shows when a screen does not say: 20 conversations to a page. */
 const DEFAULT_HISTORY_SIZE = 20;
@@ -322,26 +367,14 @@ export const tutorKeys = {
   reportList: (params: TutorListParams = {}) =>
     [...tutorKeys.reportLists(), listQuery(params)] as const,
   report: (id: string) => [...tutorKeys.all, "report", id] as const,
+  /** One page of one kind of record, as the data export reads it. */
+  dataPage: (params: TutorDataPageParams) =>
+    [
+      ...tutorKeys.all,
+      "data-page",
+      { kind: params.kind, page: page(params.page) },
+    ] as const,
 };
-
-/**
- * One page of what the tutor keeps about the learner, for the data export. A
- * plain function rather than a query: the export reads page after page until
- * `hasMore` is false, and stops when the learner cancels, so nothing of it is
- * worth keeping.
- */
-export function readTutorDataPage(
-  api: ApiClient,
-  { kind, page: at }: TutorDataPageParams,
-  signal?: AbortSignal,
-): Promise<TutorDataPage> {
-  return unwrap(
-    api.GET("/api/tutor/data/export", {
-      params: { query: { kind, page: page(at) } },
-      signal,
-    }),
-  ) as Promise<TutorDataPage>;
-}
 
 export const tutorQueries = {
   /** What the learner may still ask today, and what the tutor can do for them. */
@@ -549,6 +582,92 @@ export const tutorQueries = {
           }),
         ) as Promise<TutorReport>,
     }),
+
+  /**
+   * One page of what the tutor keeps about the learner, for the data export,
+   * which reads page after page until `hasMore` is false: read it with
+   * `queryClient.fetchQuery`. It is the learner's own data, so nothing of it is
+   * kept once it has been read. `signal` ends the read early, joined to the
+   * query's own: how the export stops when the learner cancels or leaves.
+   */
+  dataPage: (
+    api: ApiClient,
+    params: TutorDataPageParams,
+    { signal: deadline }: { signal?: AbortSignal } = {},
+  ) =>
+    queryOptions({
+      queryKey: tutorKeys.dataPage(params),
+      gcTime: 0,
+      queryFn: ({ signal }) =>
+        unwrap(
+          api.GET("/api/tutor/data/export", {
+            params: { query: { kind: params.kind, page: page(params.page) } },
+            signal: deadline ? AbortSignal.any([signal, deadline]) : signal,
+          }),
+        ),
+    }),
+};
+
+function parseStreamEvent(data: string): TutorStreamEvent {
+  const event: unknown = JSON.parse(data);
+  if (
+    typeof event !== "object" ||
+    event === null ||
+    !STREAM_EVENT_TYPES.has((event as { type?: unknown }).type as string)
+  )
+    throw new Error("Unknown stream event");
+  return event as TutorStreamEvent;
+}
+
+/**
+ * What is followed as it happens rather than read once: neither a query nor a
+ * mutation, because there is nothing to cache and no single answer.
+ */
+export const tutorStreams = {
+  /**
+   * The frames of a reply that is still being written, in order, from after
+   * `cursor`. Ends after a `done` or a `gone`, the two frames that close the
+   * stream, or when the stream does; ends early, closing the connection, when
+   * the caller stops reading. Rejects with an `ApiError` when Spring refuses,
+   * and with a plain `Error` when what answers is not an event stream or a frame
+   * is not one of ours. `signal` ends it as well: it rejects with whatever the
+   * signal carries. A caller that is cut off asks again with the `id` of the
+   * last frame it saw as `cursor`.
+   */
+  async *replyEvents(
+    api: ApiClient,
+    { conversationId, messageId, cursor }: TutorReplyEventsInput,
+    { signal }: { signal?: AbortSignal } = {},
+  ): AsyncGenerator<TutorStreamEvent, void, undefined> {
+    const { data, error, response } = await api.GET(
+      "/api/tutor/conversations/{id}/messages/{messageId}/events",
+      {
+        params: {
+          path: { id: conversationId, messageId },
+          query: { cursor: cursor ?? "" },
+        },
+        parseAs: "stream",
+        signal,
+      },
+    );
+    if (!response.ok) throw ApiError.fromBody(response.status, error);
+    if (
+      !data ||
+      !response.headers.get("content-type")?.includes(EVENT_STREAM)
+    ) {
+      await data?.cancel().catch(() => undefined);
+      throw new Error("Stream unavailable");
+    }
+    for await (const payload of readEventData(data)) {
+      const event = parseStreamEvent(payload);
+      yield event;
+      if (
+        event.type === TutorStreamEventType.DONE ||
+        event.type === TutorStreamEventType.GONE
+      )
+        return;
+    }
+  },
 };
 
 /** An optional field as the request carries it: left out, never `null`, which Spring's spec does not allow. */

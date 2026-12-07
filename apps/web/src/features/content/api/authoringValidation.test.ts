@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { validateAuthoring } from "./authoringValidation";
 import type {
-  AuthoringDocument,
-  ExamQuestion,
-  ExamSetOption,
-} from "../types/authoring";
+  ExamAuthoringDocument,
+  ExamMetadataDraft,
+  ExamQuestionDraft,
+  ExamSectionDraft,
+  ExamSetOptionDraft,
+  ExamTaskType,
+} from "@englow3/api";
 import { changeQuestionType } from "../components/blocks/ExamTreeEditor";
 describe("IELTS exam questions", () => {
-  const question = (extra: Partial<ExamQuestion>): ExamQuestion => ({
+  const question = (extra: Partial<ExamQuestionDraft>): ExamQuestionDraft => ({
     questionType: "SINGLE_CHOICE",
     content: "Question",
     difficultyLevel: "MEDIUM",
@@ -18,11 +21,17 @@ describe("IELTS exam questions", () => {
     ...extra,
   });
   const exam = (
-    questions: ExamQuestion[],
-    setOptions?: ExamSetOption[],
-  ): AuthoringDocument => ({
+    questions: ExamQuestionDraft[],
+    setOptions?: ExamSetOptionDraft[],
+  ): ExamAuthoringDocument => ({
     version: 0,
-    metadata: { title: "IELTS", description: "Mock", durationSeconds: 3600 },
+    metadata: {
+      title: "IELTS",
+      description: "Mock",
+      examType: "MOCK",
+      durationSeconds: 3600,
+      maxRawScore: 1,
+    },
     content: {
       sections: [
         {
@@ -42,7 +51,7 @@ describe("IELTS exam questions", () => {
     },
   });
   const path = "content.sections[0].parts[0].questionSets[0]";
-  const entries = [
+  const entries: ExamSetOptionDraft[] = [
     { label: "i", content: "Heading one", orderNo: 1 },
     { label: "ii", content: "Heading two", orderNo: 2 },
   ];
@@ -52,7 +61,7 @@ describe("IELTS exam questions", () => {
       questionType: "TEXT_ENTRY",
       acceptedAnswers: [{ text: "museum", caseSensitive: false, orderNo: 1 }],
     });
-    expect(validateAuthoring("EXAM", exam([gap]), false)).toEqual({});
+    expect(validateAuthoring(exam([gap]), false)).toEqual({});
   });
 
   it("asks a gap for a spelling and refuses empty rows", () => {
@@ -65,12 +74,12 @@ describe("IELTS exam questions", () => {
       ],
     });
     expect(
-      validateAuthoring("EXAM", exam([none]), false)[
+      validateAuthoring(exam([none]), false)[
         `${path}.questions[0].acceptedAnswers`
       ],
     ).toMatch(/at least one/);
     expect(
-      validateAuthoring("EXAM", exam([blank]), false)[
+      validateAuthoring(exam([blank]), false)[
         `${path}.questions[0].acceptedAnswers`
       ],
     ).toMatch(/empty/);
@@ -81,30 +90,28 @@ describe("IELTS exam questions", () => {
       questionType: "MATCHING",
       matchingLabels: ["ii"],
     });
-    expect(validateAuthoring("EXAM", exam([match], entries), false)).toEqual(
-      {},
-    );
+    expect(validateAuthoring(exam([match], entries), false)).toEqual({});
   });
 
   it("refuses a matching label the group's list does not have", () => {
     const match = question({ questionType: "MATCHING", matchingLabels: ["v"] });
     expect(
-      validateAuthoring("EXAM", exam([match], entries), false)[
+      validateAuthoring(exam([match], entries), false)[
         `${path}.questions[0].matchingLabels`
       ],
     ).toBeDefined();
   });
 
   it("refuses two list entries sharing a label", () => {
-    const twice = [entries[0], { ...entries[1], label: " i " }];
+    const twice = [{ ...entries[0] }, { ...entries[1], label: " i " }];
     expect(
-      validateAuthoring("EXAM", exam([], twice), false)[`${path}.setOptions`],
+      validateAuthoring(exam([], twice), false)[`${path}.setOptions`],
     ).toBeDefined();
   });
 });
 
 describe("changing a question's type", () => {
-  const choice: ExamQuestion = {
+  const choice: ExamQuestionDraft = {
     questionType: "SINGLE_CHOICE",
     content: "Q",
     difficultyLevel: "MEDIUM",
@@ -112,8 +119,8 @@ describe("changing a question's type", () => {
     orderNo: 1,
     maxRawScore: 1,
     options: [
-      { label: "A", content: "yes", correct: true, orderNo: 1 },
-      { label: "B", content: "no", correct: false, orderNo: 2 },
+      { content: "yes", correct: true, orderNo: 1 },
+      { content: "no", correct: false, orderNo: 2 },
     ],
   };
 
@@ -146,8 +153,8 @@ describe("changing a question's type", () => {
 describe("Writing and Speaking papers", () => {
   const response = (
     questionType: "WRITTEN_RESPONSE" | "SPOKEN_RESPONSE",
-    taskType?: string | null,
-  ): ExamQuestion => ({
+    taskType?: ExamTaskType | null,
+  ): ExamQuestionDraft => ({
     questionType,
     content: "Prompt",
     difficultyLevel: "MEDIUM",
@@ -160,8 +167,8 @@ describe("Writing and Speaking papers", () => {
   const section = (
     sectionType: "WRITING" | "SPEAKING",
     timeLimitSeconds: number | null | undefined,
-    questions: ExamQuestion[],
-  ) => ({
+    questions: ExamQuestionDraft[],
+  ): ExamSectionDraft => ({
     sectionType,
     orderNo: 1,
     maxRawScore: 9 * questions.length,
@@ -176,31 +183,31 @@ describe("Writing and Speaking papers", () => {
     ],
   });
   const paper = (
-    sections: ReturnType<typeof section>[],
-    metadata: Partial<AuthoringDocument["metadata"]> = {},
-  ): AuthoringDocument => ({
+    sections: ExamSectionDraft[],
+    metadata: Partial<ExamMetadataDraft> = {},
+  ): ExamAuthoringDocument => ({
     version: 0,
     metadata: {
       title: "Mock",
       description: "Mock",
       examType: "MOCK",
       durationSeconds: 3600,
+      maxRawScore: 9,
       submissionWindowSeconds: 604800,
       ...metadata,
     },
     content: { sections },
   });
-  const writing = (taskType: string | null = "TASK_1") =>
+  const writing = (taskType: ExamTaskType | null = "TASK_1") =>
     section("WRITING", 1800, [response("WRITTEN_RESPONSE", taskType)]);
 
   it("accepts a complete Writing paper", () => {
-    expect(validateAuthoring("EXAM", paper([writing()]), false)).toEqual({});
+    expect(validateAuthoring(paper([writing()]), false)).toEqual({});
   });
 
   it("asks a Writing or Speaking section for a clock of its own", () => {
     for (const clock of [null, undefined, 0]) {
       const errors = validateAuthoring(
-        "EXAM",
         paper([
           section("SPEAKING", clock, [response("SPOKEN_RESPONSE", "PART_1")]),
         ]),
@@ -215,7 +222,6 @@ describe("Writing and Speaking papers", () => {
   it("does not ask a Listening or Reading section for one", () => {
     expect(
       validateAuthoring(
-        "EXAM",
         {
           ...paper([]),
           content: {
@@ -263,7 +269,6 @@ describe("Writing and Speaking papers", () => {
     for (const window of [null, undefined]) {
       expect(
         validateAuthoring(
-          "EXAM",
           paper([writing()], { submissionWindowSeconds: window }),
           false,
         )["metadata.submissionWindowSeconds"],
@@ -273,11 +278,9 @@ describe("Writing and Speaking papers", () => {
 
   it("does not require a window for a paper without them", () => {
     expect(
-      validateAuthoring(
-        "EXAM",
-        paper([], { submissionWindowSeconds: null }),
-        false,
-      )["metadata.submissionWindowSeconds"],
+      validateAuthoring(paper([], { submissionWindowSeconds: null }), false)[
+        "metadata.submissionWindowSeconds"
+      ],
     ).toBeUndefined();
   });
 
@@ -286,7 +289,6 @@ describe("Writing and Speaking papers", () => {
     (window) => {
       expect(
         validateAuthoring(
-          "EXAM",
           paper([writing()], { submissionWindowSeconds: window }),
           false,
         )["metadata.submissionWindowSeconds"],
@@ -297,7 +299,6 @@ describe("Writing and Speaking papers", () => {
   it.each([3600, 604800, 2592000])("accepts the submission window %s", (w) => {
     expect(
       validateAuthoring(
-        "EXAM",
         paper([writing()], { submissionWindowSeconds: w }),
         false,
       )["metadata.submissionWindowSeconds"],
@@ -305,10 +306,18 @@ describe("Writing and Speaking papers", () => {
   });
 
   it("needs a task type on every productive question that fits its type", () => {
-    for (const taskType of [null, undefined, "", "PART_1", "TASK_3"]) {
+    // "" and "TASK_3" are no task type of the spec: what a draft kept from an
+    // older editor, or an import, could still hold.
+    const unlisted = (value: string) => value as ExamTaskType;
+    for (const taskType of [
+      null,
+      undefined,
+      unlisted(""),
+      "PART_1" as const,
+      unlisted("TASK_3"),
+    ]) {
       expect(
         validateAuthoring(
-          "EXAM",
           paper([
             section("WRITING", 1800, [response("WRITTEN_RESPONSE", taskType)]),
           ]),
@@ -318,7 +327,6 @@ describe("Writing and Speaking papers", () => {
     }
     expect(
       validateAuthoring(
-        "EXAM",
         paper([
           section("SPEAKING", 720, [response("SPOKEN_RESPONSE", "TASK_1")]),
         ]),
@@ -328,7 +336,7 @@ describe("Writing and Speaking papers", () => {
   });
 
   it("refuses a task type on a question that is neither written nor spoken", () => {
-    const gap: ExamQuestion = {
+    const gap: ExamQuestionDraft = {
       questionType: "TEXT_ENTRY",
       content: "Gap",
       difficultyLevel: "MEDIUM",
@@ -358,7 +366,7 @@ describe("Writing and Speaking papers", () => {
       ],
     };
     expect(
-      validateAuthoring("EXAM", doc, false)[
+      validateAuthoring(doc, false)[
         "content.sections[0].parts[0].questionSets[0].questions[0].taskType"
       ],
     ).toMatch(/Only a written or spoken/);
@@ -368,11 +376,7 @@ describe("Writing and Speaking papers", () => {
     const spoken = response("SPOKEN_RESPONSE", "PART_1");
     spoken.minimumWords = 100;
     expect(
-      validateAuthoring(
-        "EXAM",
-        paper([section("SPEAKING", 720, [spoken])]),
-        false,
-      )[
+      validateAuthoring(paper([section("SPEAKING", 720, [spoken])]), false)[
         "content.sections[0].parts[0].questionSets[0].questions[0].minimumWords"
       ],
     ).toBeDefined();
@@ -380,7 +384,6 @@ describe("Writing and Speaking papers", () => {
 
   it("keeps Writing and Speaking out of a TOEIC paper", () => {
     const errors = validateAuthoring(
-      "EXAM",
       paper([writing()], {
         certificateType: "TOEIC",
         certificateVariant: "LR",
@@ -391,15 +394,19 @@ describe("Writing and Speaking papers", () => {
   });
 
   describe("the IELTS mock blueprint", () => {
-    const ielts = { certificateType: "IELTS", certificateVariant: "ACADEMIC" };
-    const task = (taskType: string) => response("WRITTEN_RESPONSE", taskType);
-    const part = (taskType: string) => response("SPOKEN_RESPONSE", taskType);
+    const ielts: Partial<ExamMetadataDraft> = {
+      certificateType: "IELTS",
+      certificateVariant: "ACADEMIC",
+    };
+    const task = (taskType: ExamTaskType) =>
+      response("WRITTEN_RESPONSE", taskType);
+    const part = (taskType: ExamTaskType) =>
+      response("SPOKEN_RESPONSE", taskType);
     const at = "content.sections[0]";
 
     it("accepts Writing of 3600 s with one Task 1 and one Task 2", () => {
       expect(
         validateAuthoring(
-          "EXAM",
           paper(
             [section("WRITING", 3600, [task("TASK_1"), task("TASK_2")])],
             ielts,
@@ -411,7 +418,6 @@ describe("Writing and Speaking papers", () => {
 
     it("refuses another Writing clock or task mix", () => {
       const errors = validateAuthoring(
-        "EXAM",
         paper(
           [section("WRITING", 1800, [task("TASK_1"), task("TASK_1")])],
           ielts,
@@ -427,7 +433,6 @@ describe("Writing and Speaking papers", () => {
       for (const seconds of [660, 750, 840])
         expect(
           validateAuthoring(
-            "EXAM",
             paper([section("SPEAKING", seconds, parts)], ielts),
             false,
           ),
@@ -438,7 +443,6 @@ describe("Writing and Speaking papers", () => {
       for (const seconds of [659, 841]) {
         expect(
           validateAuthoring(
-            "EXAM",
             paper(
               [
                 section("SPEAKING", seconds, [
@@ -455,7 +459,6 @@ describe("Writing and Speaking papers", () => {
       }
       expect(
         validateAuthoring(
-          "EXAM",
           paper(
             [section("SPEAKING", 720, [part("PART_1"), part("PART_3")])],
             ielts,
@@ -468,7 +471,6 @@ describe("Writing and Speaking papers", () => {
     it("leaves a mock without a certificate to the plain rules", () => {
       expect(
         validateAuthoring(
-          "EXAM",
           paper([section("WRITING", 1800, [task("TASK_1")])]),
           false,
         ),
@@ -478,7 +480,7 @@ describe("Writing and Speaking papers", () => {
 });
 
 describe("a productive question's task type when its type changes", () => {
-  const written: ExamQuestion = {
+  const written: ExamQuestionDraft = {
     questionType: "WRITTEN_RESPONSE",
     content: "Q",
     difficultyLevel: "MEDIUM",

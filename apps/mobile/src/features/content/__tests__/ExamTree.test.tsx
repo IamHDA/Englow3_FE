@@ -1,4 +1,4 @@
-import { createQueryClient } from "@englow3/api";
+import { createQueryClient, type ExamSectionDraft } from "@englow3/api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactElement } from "react";
@@ -7,7 +7,6 @@ import { OptionPicker } from "@/ui/OptionPicker";
 
 import { blankPart, blankQuestion, newSection, normalizeExam } from "../exam";
 import { ExamTree } from "../ExamTree";
-import type { ExamSection } from "../types";
 
 jest.mock("expo-document-picker", () => ({
   getDocumentAsync: jest.fn(),
@@ -20,7 +19,7 @@ const renderTree = (tree: ReactElement) =>
   render(<QueryClientProvider client={client}>{tree}</QueryClientProvider>);
 afterEach(() => client.clear());
 
-function oneQuestionExam(): ExamSection[] {
+function oneQuestionExam(): ExamSectionDraft[] {
   return normalizeExam([
     {
       ...newSection([]),
@@ -47,7 +46,7 @@ describe("ExamTree", () => {
 
     await fireEvent.press(screen.getByText("Thêm kỹ năng"));
 
-    const [sections] = change.mock.calls[0] as [ExamSection[]];
+    const [sections] = change.mock.calls[0] as [ExamSectionDraft[]];
     expect(sections).toHaveLength(1);
     expect(sections[0]?.sectionType).toBe("READING");
     expect(sections[0]?.parts).toHaveLength(1);
@@ -70,7 +69,7 @@ describe("ExamTree", () => {
 
     await fireEvent.press(screen.getByText("Điền từ"));
 
-    const [sections] = change.mock.calls[0] as [ExamSection[]];
+    const [sections] = change.mock.calls[0] as [ExamSectionDraft[]];
     const question = sections[0]?.parts[0]?.questionSets[0]?.questions[0];
     expect(question?.questionType).toBe("TEXT_ENTRY");
     expect(question?.options).toEqual([]);
@@ -78,7 +77,7 @@ describe("ExamTree", () => {
   });
 
   it("only offers a Writing section the written response, and asks for its task type", async () => {
-    const writing: ExamSection[] = normalizeExam([
+    const writing: ExamSectionDraft[] = normalizeExam([
       {
         ...newSection([newSection([]), newSection([newSection([])])]),
         parts: [
@@ -123,7 +122,7 @@ describe("ExamTree", () => {
 
   it("picks the task type of a spoken response without a word minimum", async () => {
     const change = jest.fn();
-    const speaking: ExamSection[] = normalizeExam([
+    const speaking: ExamSectionDraft[] = normalizeExam([
       {
         ...newSection([newSection([]), newSection([newSection([])])]),
         sectionType: "SPEAKING",
@@ -148,7 +147,7 @@ describe("ExamTree", () => {
 
     await fireEvent.press(screen.getByText("Part 2 (bài nói dài)"));
 
-    const [sections] = change.mock.calls[0] as [ExamSection[]];
+    const [sections] = change.mock.calls[0] as [ExamSectionDraft[]];
     expect(sections[0]?.parts[0]?.questionSets[0]?.questions[0]?.taskType).toBe(
       "PART_2",
     );

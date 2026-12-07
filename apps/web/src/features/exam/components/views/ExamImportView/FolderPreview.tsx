@@ -120,7 +120,7 @@ export function FolderPreview({ folder }: { folder: PreparedExamFolder }) {
                     </Text>
                     {q.options.map((o, oi) => (
                       <Text key={oi} c={o.correct ? "green.7" : undefined}>
-                        {o.label ?? String.fromCharCode(65 + oi)}. {o.content}{" "}
+                        {String.fromCharCode(65 + oi)}. {o.content}{" "}
                         {o.correct && `(${t("đáp án đúng", "correct")})`}
                       </Text>
                     ))}

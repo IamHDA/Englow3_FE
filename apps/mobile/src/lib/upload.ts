@@ -1,22 +1,23 @@
+import {
+  uploadToSignedUrl as putToStorage,
+  type StorageBody,
+  type UploadToSignedUrlOptions,
+} from "@englow3/api";
 import { fetch } from "expo/fetch";
 
 /**
- * PUTs a file to a pre-signed storage URL the backend handed out. The content type
- * must be the one the URL was signed for, or storage refuses the upload.
+ * The phone's way to PUT bytes to a pre-signed storage address: the shared
+ * `uploadToSignedUrl` of `@englow3/api` (type, no credentials, a
+ * `StorageUploadError` for a refusal) sent with `expo/fetch`, which takes the raw
+ * bytes as the body - a phone cannot make a `Blob` out of them, and this is how
+ * the phone has always sent them. The content type must be the one the address
+ * was signed for, or storage refuses the upload.
  */
-export async function uploadToSignedUrl(
+export function uploadToSignedUrl(
   url: string,
+  body: StorageBody,
   contentType: string,
-  bytes: Uint8Array,
+  options: Omit<UploadToSignedUrlOptions, "fetch"> = {},
 ) {
-  const response = await fetch(url, {
-    method: "PUT",
-    headers: { "Content-Type": contentType },
-    // A standalone ArrayBuffer: the view may sit inside a larger buffer.
-    body: bytes.buffer.slice(
-      bytes.byteOffset,
-      bytes.byteOffset + bytes.byteLength,
-    ) as ArrayBuffer,
-  });
-  if (!response.ok) throw new Error(`Upload failed with ${response.status}`);
+  return putToStorage(url, body, contentType, { ...options, fetch });
 }

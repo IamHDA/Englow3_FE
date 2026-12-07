@@ -163,13 +163,16 @@ export type ExamAttemptPage =
 export type ExamDraft =
   Schemas["com.englow3.exam.dto.response.ExamDraftResponse"];
 
-/** One answer as it is sent. A `null` text answer is left out of the request, where the spec has it optional. */
-export type ExamAnswerInput = {
-  questionId: string;
-  selectedOptionIds: string[];
-  textAnswer?: string | null;
-  audioUploadId?: string | null;
-};
+/**
+ * One answer as it is sent, and as a screen holds it while it is written. The
+ * spec has the text and the recording optional as a plain `string`; a screen
+ * has them `null` when there is none, and `answersBody` leaves a `null` out of
+ * the request.
+ */
+export type ExamAnswerInput = With<
+  Schemas["com.englow3.exam.dto.request.SubmitExamAttemptRequest.AnswerRequest"],
+  { textAnswer?: string | null; audioUploadId?: string | null }
+>;
 
 /** The paper's own words for an admin's list row. */
 export type AdminExamListItem =

@@ -10,8 +10,8 @@ import {
   TextInput,
 } from "@mantine/core";
 import { IconDownload, IconTrash } from "@tabler/icons-react";
-import { readTutorDataPage, tutorMutations } from "@englow3/api";
-import { useMutation } from "@tanstack/react-query";
+import { tutorMutations, tutorQueries } from "@englow3/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { removeRecording } from "@/shared/storage/browserDrafts";
@@ -34,6 +34,7 @@ export function TutorDataControls({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const client = useQueryClient();
   const { mutateAsync: purgeData } = useMutation(tutorMutations.purgeData(api));
   const lock = useRef(false);
   const exportAbort = useRef<AbortController | null>(null);
@@ -68,11 +69,19 @@ export function TutorDataControls({
       ]) {
         data[kind] = [];
         for (let page = 0; page <= 100000; page++) {
-          const result = await readTutorDataPage(
-            api,
-            { kind, page },
-            AbortSignal.any([controller.signal, AbortSignal.timeout(40_000)]),
-          );
+          const result = await client.fetchQuery({
+            ...tutorQueries.dataPage(
+              api,
+              { kind, page },
+              {
+                signal: AbortSignal.any([
+                  controller.signal,
+                  AbortSignal.timeout(40_000),
+                ]),
+              },
+            ),
+            staleTime: 0,
+          });
           data[kind].push(...result.items);
           setExportCount((value) => value + result.items.length);
           if (!result.hasMore) break;

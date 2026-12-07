@@ -40,6 +40,37 @@ export type SaveAuthoring =
   SaveFlashcardAuthoring | SaveDictationAuthoring | SaveExamAuthoring;
 
 /**
+ * `T` with every field the spec lets a client leave out also allowed to be
+ * `null`.
+ *
+ * The backend reads a `null` and a missing field alike (its request records
+ * have no rule against either), and the editor leaves a cleared field as
+ * `null` rather than dropping the key. The spec only says `nullable` where a
+ * DTO says so (an exam's `learningPurpose` does), so none of the other
+ * optional fields admits it. Backend follow-up: mark each optional field of
+ * the authoring requests `@Schema(nullable = true)`; this type and the three
+ * casts below go once the spec says it.
+ */
+export type Nullish<T> = T extends readonly (infer Item)[]
+  ? Nullish<Item>[]
+  : T extends object
+    ? {
+        [Key in keyof T]: undefined extends T[Key]
+          ? Nullish<Exclude<T[Key], undefined>> | null | undefined
+          : Nullish<T[Key]>;
+      }
+    : T;
+
+/** A save request as the editor sends it: the spec's, with `null` where a field was cleared. */
+export type SaveFlashcardAuthoringBody = Nullish<SaveFlashcardAuthoring>;
+export type SaveDictationAuthoringBody = Nullish<SaveDictationAuthoring>;
+export type SaveExamAuthoringBody = Nullish<SaveExamAuthoring>;
+export type SaveAuthoringBody =
+  | SaveFlashcardAuthoringBody
+  | SaveDictationAuthoringBody
+  | SaveExamAuthoringBody;
+
+/**
  * An upload that has been stored. `url` is where to read it back; an exam's
  * form upload answers with the key alone, so it is `""` there.
  */
@@ -56,7 +87,7 @@ export type SaveAuthoringVariables = {
   kind: AuthoringKind;
   /** Left out, the document is created; given, it is saved over the one with that id. */
   id?: string;
-  body: SaveAuthoring;
+  body: SaveAuthoringBody;
 };
 
 export type UploadMediaVariables = {
@@ -110,10 +141,16 @@ export const authoringQueries = {
     }),
 };
 
+/*
+ * `create`, `update` and `validateExam` take the body as the editor holds it
+ * (`Nullish`, see above) and put it back to the spec's type with the cast
+ * each of them carries: the one place a `null` crosses to a field the spec
+ * calls optional, and the kind picks the member of the union.
+ */
 function create(
   api: ApiClient,
   kind: AuthoringKind,
-  body: SaveAuthoring,
+  body: SaveAuthoringBody,
 ): Promise<Authoring> {
   switch (kind) {
     case AuthoringKind.FLASHCARD_SET:
@@ -141,7 +178,7 @@ function update(
   api: ApiClient,
   kind: AuthoringKind,
   id: string,
-  body: SaveAuthoring,
+  body: SaveAuthoringBody,
 ): Promise<Authoring> {
   const params = { path: { id } };
   switch (kind) {
@@ -209,8 +246,12 @@ export const authoringMutations = {
   validateExam: (api: ApiClient) =>
     mutationOptions({
       mutationKey: [...authoringKeys.all, "validate-exam"],
-      mutationFn: async (body: SaveExamAuthoring): Promise<void> => {
-        await unwrap(api.POST("/api/admin/exams/authoring/validate", { body }));
+      mutationFn: async (body: SaveExamAuthoringBody): Promise<void> => {
+        await unwrap(
+          api.POST("/api/admin/exams/authoring/validate", {
+            body: body as SaveExamAuthoring,
+          }),
+        );
       },
     }),
 

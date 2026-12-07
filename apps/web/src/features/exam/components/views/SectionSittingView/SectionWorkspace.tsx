@@ -3,14 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Alert, Box, Button, Card, Grid, Group, Text } from "@mantine/core";
-import {
-  isSubmittedAnswers,
-  writingTaskOf,
-  type SectionSitting,
-  type SubmittedAnswer,
-} from "@englow3/contracts";
+import { isSubmittedAnswers, writingTaskOf } from "@englow3/contracts";
 
-import { ExamQuestionType } from "@englow3/api";
+import {
+  ExamQuestionType,
+  type ExamAnswerInput,
+  type SectionSitting,
+} from "@englow3/api";
 import { FocusMode } from "@/shared/components/SiteHeader/FocusMode";
 import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -59,7 +58,7 @@ export interface SectionWorkspaceProps {
   /** An untimed practice: no countdown is shown. */
   untimed: boolean;
   /** The saved draft of the whole attempt; this section takes its own questions from it. */
-  draftAnswers: SubmittedAnswer[];
+  draftAnswers: ExamAnswerInput[];
   results: SectionSitting["answers"];
   timer: {
     formattedTime: string;
@@ -72,8 +71,8 @@ export interface SectionWorkspaceProps {
   /** A failed save or hand-in, shown above the sheet. */
   alert?: ReactNode;
   uploadRecording: (questionId: string, recording: Blob) => Promise<string>;
-  onChange: (answers: SubmittedAnswer[]) => void;
-  onSubmit: (answers: SubmittedAnswer[]) => void;
+  onChange: (answers: ExamAnswerInput[]) => void;
+  onSubmit: (answers: ExamAnswerInput[]) => void;
   onBusy: (busy: boolean) => void;
   onExit: () => void;
 }
@@ -149,7 +148,7 @@ export function SectionWorkspace({
     () => sanitizeExamAnswers(slots, answers),
     [slots, answers],
   );
-  const submitted = (): SubmittedAnswer[] => toAnswerInputs(valid);
+  const submitted = (): ExamAnswerInput[] => toAnswerInputs(valid);
 
   // A copy on this device, so a refresh or a dropped connection loses no typing.
   const key = `englow3:section:${owner}:${attemptId}:${section.id}`;

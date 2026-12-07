@@ -15,15 +15,21 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
+import {
+  ExamDifficultyLevel,
+  ExamQuestionType,
+  ExamSectionType,
+  ExamTaskType,
+  enumValue,
+  type CertificateType,
+  type ExamPartDraft,
+  type ExamQuestionDraft,
+  type ExamSectionDraft,
+  type ExamSetDraft,
+} from "@englow3/api";
 import { useState } from "react";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import type {
-  ExamSection,
-  ExamPart,
-  ExamSet,
-  ExamQuestion,
-} from "../../types/authoring";
 import { OptionsEditor } from "./AuthoringFields";
 import { AuthoringMedia } from "./AuthoringMedia";
 import { AcceptedAnswersEditor } from "./AcceptedAnswersEditor";
@@ -38,21 +44,25 @@ import {
   taskTypeFits,
 } from "../../constants/examQuestionTypes";
 import { DEFAULT_SECTION_SECONDS } from "../../constants/examSubmissionWindow";
-const blankSet = (): ExamSet => ({
+const blankSet = (): ExamSetDraft => ({
   title: "",
   content: "",
   instruction: "",
   orderNo: 1,
   questions: [],
 });
-const blankPart = (): ExamPart => ({
+const blankPart = (): ExamPartDraft => ({
   title: "",
   content: "",
   instruction: "",
   orderNo: 1,
   questionSets: [blankSet()],
 });
-const blankQuestion = (skill: string): ExamQuestion => ({
+const blankOptions = (): ExamQuestionDraft["options"] => [
+  { content: "", correct: false, orderNo: 1 },
+  { content: "", correct: false, orderNo: 2 },
+];
+const blankQuestion = (skill: ExamSectionType): ExamQuestionDraft => ({
   content: "",
   questionType:
     skill === "WRITING"
@@ -73,14 +83,8 @@ const blankQuestion = (skill: string): ExamQuestion => ({
   orderNo: 1,
   maxRawScore: ["WRITING", "SPEAKING"].includes(skill) ? 9 : 1,
   explanation: "",
-  options: ["WRITING", "SPEAKING"].includes(skill)
-    ? []
-    : [
-        { label: "A", content: "", correct: false, orderNo: 1 },
-        { label: "B", content: "", correct: false, orderNo: 2 },
-      ],
+  options: ["WRITING", "SPEAKING"].includes(skill) ? [] : blankOptions(),
 });
-const blankOptions = () => blankQuestion("").options;
 
 /**
  * Switch how a question is answered, dropping what the new type cannot hold -
@@ -88,9 +92,9 @@ const blankOptions = () => blankQuestion("").options;
  * spellings or list labels on anything else.
  */
 export function changeQuestionType(
-  question: ExamQuestion,
-  questionType: string,
-): ExamQuestion {
+  question: ExamQuestionDraft,
+  questionType: ExamQuestionType,
+): ExamQuestionDraft {
   const own = hasOwnOptions(questionType);
   return {
     ...question,
@@ -125,6 +129,13 @@ export function changeQuestionType(
         : [],
   };
 }
+/** The skills a paper's next section is taken from, first one it does not have yet. */
+const NEW_SECTION_ORDER: ExamSectionType[] = [
+  "READING",
+  "LISTENING",
+  "WRITING",
+  "SPEAKING",
+];
 /** Sections answered by writing or recording, without an objective answer key. */
 function isProductive(sectionType: string): boolean {
   return sectionType === "WRITING" || sectionType === "SPEAKING";
@@ -161,7 +172,7 @@ export function partsWithErrors(errors: Record<string, string>): string[] {
 }
 
 /** How many questions a part holds, for its folded header. */
-export function questionCount(part: ExamPart): number {
+export function questionCount(part: ExamPartDraft): number {
   return part.questionSets.reduce((sum, set) => sum + set.questions.length, 0);
 }
 
@@ -175,14 +186,14 @@ export function ExamTreeEditor({
   onMediaBusy,
   certificateType,
 }: {
-  sections: ExamSection[];
-  change: (s: ExamSection[]) => void;
+  sections: ExamSectionDraft[];
+  change: (s: ExamSectionDraft[]) => void;
   id?: string;
   errors: Record<string, string>;
   disabled?: boolean;
   media?: Record<string, string>;
   onMediaBusy?: (active: boolean) => void;
-  certificateType?: string | null;
+  certificateType?: CertificateType | null;
 }) {
   const { isVi } = useLanguage();
   const t = (vi: string, en: string) => (isVi ? vi : en);
@@ -202,13 +213,13 @@ export function ExamTreeEditor({
         return p === pi ? [] : [partKey(s, p - 1)];
       }),
     );
-  function mutate(run: (s: ExamSection[]) => void) {
+  function mutate(run: (s: ExamSectionDraft[]) => void) {
     const next = structuredClone(sections);
     run(next);
     change(normalizeExam(next, certificateType));
   }
   const { confirm, confirmModal } = useConfirm();
-  async function changeSkill(index: number, skill: string) {
+  async function changeSkill(index: number, skill: ExamSectionType) {
     const old = sections[index];
     if (old.sectionType === skill) return;
     const converts = isProductive(old.sectionType) || isProductive(skill);
@@ -267,7 +278,7 @@ export function ExamTreeEditor({
       danger: true,
     });
   const remove = async (
-    run: (s: ExamSection[]) => void,
+    run: (s: ExamSectionDraft[]) => void,
     what: string = t("mục này", "item"),
   ) => {
     if (await confirmRemoval(what)) mutate(run);
@@ -313,7 +324,8 @@ export function ExamTreeEditor({
                     allowDeselect={false}
                     error={errors[`content.sections[${si}].sectionType`]}
                     onChange={(v) => {
-                      if (v) void changeSkill(si, v);
+                      const skill = enumValue(ExamSectionType, v);
+                      if (skill) void changeSkill(si, skill);
                     }}
                   />
                   <NumberInput
@@ -611,7 +623,7 @@ export function ExamTreeEditor({
                                 />
                                 {set.questions.map((q, ji) => {
                                   const prefix = `content.sections[${si}].parts[${pi}].questionSets[${qi}].questions[${ji}]`;
-                                  const update = (v: ExamQuestion) =>
+                                  const update = (v: ExamQuestionDraft) =>
                                     mutate((a) => {
                                       a[si].parts[pi].questionSets[
                                         qi
@@ -731,7 +743,10 @@ export function ExamTreeEditor({
                                               update(
                                                 changeQuestionType(
                                                   q,
-                                                  v ??
+                                                  enumValue(
+                                                    ExamQuestionType,
+                                                    v,
+                                                  ) ??
                                                     ExamQuestionKind.SINGLE_CHOICE,
                                                 ),
                                               )
@@ -746,7 +761,11 @@ export function ExamTreeEditor({
                                             onChange={(v) =>
                                               update({
                                                 ...q,
-                                                difficultyLevel: v ?? "MEDIUM",
+                                                difficultyLevel:
+                                                  enumValue(
+                                                    ExamDifficultyLevel,
+                                                    v,
+                                                  ) ?? "MEDIUM",
                                               })
                                             }
                                           />
@@ -790,7 +809,11 @@ export function ExamTreeEditor({
                                             onChange={(v) =>
                                               update({
                                                 ...q,
-                                                skillType: v ?? s.sectionType,
+                                                skillType:
+                                                  enumValue(
+                                                    ExamSectionType,
+                                                    v,
+                                                  ) ?? s.sectionType,
                                               })
                                             }
                                           />
@@ -839,7 +862,14 @@ export function ExamTreeEditor({
                                                 errors[`${prefix}.taskType`]
                                               }
                                               onChange={(v) =>
-                                                update({ ...q, taskType: v })
+                                                update({
+                                                  ...q,
+                                                  taskType:
+                                                    enumValue(
+                                                      ExamTaskType,
+                                                      v,
+                                                    ) ?? null,
+                                                })
                                               }
                                             />
                                             <Textarea
@@ -977,11 +1007,6 @@ export function ExamTreeEditor({
                                                     options: [
                                                       ...q.options,
                                                       {
-                                                        label:
-                                                          String.fromCharCode(
-                                                            65 +
-                                                              q.options.length,
-                                                          ),
                                                         content: "",
                                                         correct: false,
                                                         orderNo:
@@ -1106,7 +1131,7 @@ export function ExamTreeEditor({
         onClick={() =>
           mutate((a) => {
             const sectionType =
-              ["READING", "LISTENING", "WRITING", "SPEAKING"].find(
+              NEW_SECTION_ORDER.find(
                 (skill) => !a.some((s) => s.sectionType === skill),
               ) ?? "READING";
             a.push({

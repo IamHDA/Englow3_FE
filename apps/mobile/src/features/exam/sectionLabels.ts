@@ -1,11 +1,7 @@
-import {
-  writingTaskOf,
-  type AwaitingAnswer,
-  type SectionSitting,
-  type SectionType,
-} from "@englow3/contracts";
+import type { ExamSectionType, SectionSitting } from "@englow3/api";
+import { writingTaskOf, type AwaitingAnswer } from "@englow3/contracts";
 
-export const SECTION_LABELS: Record<SectionType, string> = {
+export const SECTION_LABELS: Record<ExamSectionType, string> = {
   LISTENING: "Nghe",
   READING: "Đọc",
   WRITING: "Viết",

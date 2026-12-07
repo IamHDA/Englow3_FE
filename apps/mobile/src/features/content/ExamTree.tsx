@@ -1,3 +1,11 @@
+import {
+  ExamDifficultyLevel,
+  ExamSectionType,
+  type ExamAcceptedAnswerDraft,
+  type ExamQuestionDraft,
+  type ExamSectionDraft,
+  type ExamSetOptionDraft,
+} from "@englow3/api";
 import { useState } from "react";
 import { Alert, Pressable, Switch, View } from "react-native";
 
@@ -33,14 +41,8 @@ import {
   TASK_TYPES_BY_QUESTION_TYPE,
 } from "./examQuestionTypes";
 import { MediaUpload } from "./MediaUpload";
-import type {
-  ExamAcceptedAnswer,
-  ExamQuestion,
-  ExamSection,
-  ExamSetOption,
-} from "./types";
 
-const ANSWER_TYPES: [string, string][] = [
+const ANSWER_TYPES: [ExamQuestionKind, string][] = [
   [ExamQuestionKind.WRITTEN_RESPONSE, "Bài viết tự luận"],
   [ExamQuestionKind.SPOKEN_RESPONSE, "Trả lời bằng ghi âm"],
   [ExamQuestionKind.SINGLE_CHOICE, "Một đáp án đúng"],
@@ -50,7 +52,7 @@ const ANSWER_TYPES: [string, string][] = [
 ];
 
 /** Only the answer types a section can hold: Writing and Speaking are answered by a response, the rest by a key. */
-const answerTypesFor = (sectionType: string) =>
+const answerTypesFor = (sectionType: ExamSectionType) =>
   ANSWER_TYPES.filter(([value]) =>
     sectionType === "WRITING"
       ? value === ExamQuestionKind.WRITTEN_RESPONSE
@@ -58,6 +60,14 @@ const answerTypesFor = (sectionType: string) =>
         ? value === ExamQuestionKind.SPOKEN_RESPONSE
         : !isProductiveQuestionType(value),
   );
+
+/** The skills a section can be, in the order they are offered. */
+const SKILLS: ExamSectionType[] = [
+  ExamSectionType.LISTENING,
+  ExamSectionType.READING,
+  ExamSectionType.WRITING,
+  ExamSectionType.SPEAKING,
+];
 
 /** Validation errors that belong to a section itself rather than to a part in it. */
 export function sectionErrors(
@@ -88,8 +98,8 @@ export function ExamTree({
   media,
   onMediaBusy,
 }: {
-  sections: ExamSection[];
-  change: (sections: ExamSection[]) => void;
+  sections: ExamSectionDraft[];
+  change: (sections: ExamSectionDraft[]) => void;
   id?: string;
   errors: Record<string, string>;
   disabled?: boolean;
@@ -98,13 +108,13 @@ export function ExamTree({
 }) {
   const [open, setOpen] = useState<number | null>(sections.length ? 0 : null);
 
-  function mutate(run: (draft: ExamSection[]) => void) {
+  function mutate(run: (draft: ExamSectionDraft[]) => void) {
     const next = clone(sections);
     run(next);
     change(normalizeExam(next));
   }
 
-  function remove(what: string, run: (draft: ExamSection[]) => void) {
+  function remove(what: string, run: (draft: ExamSectionDraft[]) => void) {
     Alert.alert(`Xoá ${what}?`, "Nội dung bên trong cũng bị xoá.", [
       { text: "Huỷ", style: "cancel" },
       { text: "Xoá", style: "destructive", onPress: () => mutate(run) },
@@ -145,52 +155,48 @@ export function ExamTree({
               <View style={{ marginTop: spacing.sm }}>
                 <AppText variant="label">Kỹ năng</AppText>
                 <ChipRow>
-                  {["LISTENING", "READING", "WRITING", "SPEAKING"].map(
-                    (type) => (
-                      <Chip
-                        key={type}
-                        label={type}
-                        selected={section.sectionType === type}
-                        onPress={() => {
-                          if (
-                            disabled ||
-                            section.sectionType === type ||
-                            sections.some(
-                              (other, i) =>
-                                i !== si && other.sectionType === type,
-                            )
+                  {SKILLS.map((type) => (
+                    <Chip
+                      key={type}
+                      label={type}
+                      selected={section.sectionType === type}
+                      onPress={() => {
+                        if (
+                          disabled ||
+                          section.sectionType === type ||
+                          sections.some(
+                            (other, i) =>
+                              i !== si && other.sectionType === type,
                           )
-                            return;
-                          const converts =
-                            isProductive(section.sectionType) ||
-                            isProductive(type);
-                          const hasQuestions = section.parts.some((part) =>
-                            part.questionSets.some(
-                              (set) => set.questions.length,
-                            ),
+                        )
+                          return;
+                        const converts =
+                          isProductive(section.sectionType) ||
+                          isProductive(type);
+                        const hasQuestions = section.parts.some((part) =>
+                          part.questionSets.some((set) => set.questions.length),
+                        );
+                        const apply = () =>
+                          mutate((draft) => {
+                            draft[si] = changeSectionSkill(draft[si]!, type);
+                          });
+                        if (converts && hasQuestions)
+                          Alert.alert(
+                            "Đổi kỹ năng?",
+                            "Dạng trả lời và đáp án trong phần này sẽ đổi theo kỹ năng mới. Nội dung câu hỏi được giữ lại.",
+                            [
+                              { text: "Huỷ", style: "cancel" },
+                              {
+                                text: "Đổi kỹ năng",
+                                style: "destructive",
+                                onPress: apply,
+                              },
+                            ],
                           );
-                          const apply = () =>
-                            mutate((draft) => {
-                              draft[si] = changeSectionSkill(draft[si]!, type);
-                            });
-                          if (converts && hasQuestions)
-                            Alert.alert(
-                              "Đổi kỹ năng?",
-                              "Dạng trả lời và đáp án trong phần này sẽ đổi theo kỹ năng mới. Nội dung câu hỏi được giữ lại.",
-                              [
-                                { text: "Huỷ", style: "cancel" },
-                                {
-                                  text: "Đổi kỹ năng",
-                                  style: "destructive",
-                                  onPress: apply,
-                                },
-                              ],
-                            );
-                          else apply();
-                        }}
-                      />
-                    ),
-                  )}
+                        else apply();
+                      }}
+                    />
+                  ))}
                 </ChipRow>
                 {errors[`content.sections[${si}].sectionType`] ? (
                   <AppText variant="caption" tone="danger">
@@ -316,7 +322,7 @@ export function ExamTree({
 
                       {part.questionSets.map((set, qi) => {
                         const setPath = `${partPath}.questionSets[${qi}]`;
-                        const at = (draft: ExamSection[]) =>
+                        const at = (draft: ExamSectionDraft[]) =>
                           draft[si]!.parts[pi]!.questionSets[qi]!;
                         return (
                           <View key={qi} style={styles.set}>
@@ -525,13 +531,13 @@ function QuestionEditor({
   update,
   onRemove,
 }: {
-  question: ExamQuestion;
+  question: ExamQuestionDraft;
   prefix: string;
   labels: string[];
-  sectionType: string;
+  sectionType: ExamSectionType;
   errors: Record<string, string>;
   disabled?: boolean;
-  update: (question: ExamQuestion) => void;
+  update: (question: ExamQuestionDraft) => void;
   onRemove: () => void;
 }) {
   const [score, setScore] = useState(String(question.maxRawScore));
@@ -575,7 +581,7 @@ function QuestionEditor({
       ) : null}
       <AppText variant="label">Độ khó</AppText>
       <ChipRow>
-        {["EASY", "MEDIUM", "HARD"].map((level) => (
+        {Object.values(ExamDifficultyLevel).map((level) => (
           <Chip
             key={level}
             label={level}
@@ -588,7 +594,7 @@ function QuestionEditor({
       </ChipRow>
       <AppText variant="label">Kỹ năng câu hỏi</AppText>
       <ChipRow>
-        {["LISTENING", "READING", "WRITING", "SPEAKING"].map((skill) => (
+        {SKILLS.map((skill) => (
           <Chip
             key={skill}
             label={skill}
@@ -761,7 +767,6 @@ function QuestionEditor({
                   options: [
                     ...question.options,
                     {
-                      label: String.fromCharCode(65 + question.options.length),
                       content: "",
                       correct: false,
                       orderNo: question.options.length + 1,
@@ -809,12 +814,12 @@ function SetOptionsEditor({
   error,
   disabled,
 }: {
-  entries: ExamSetOption[];
-  change: (entries: ExamSetOption[]) => void;
+  entries: ExamSetOptionDraft[];
+  change: (entries: ExamSetOptionDraft[]) => void;
   error?: string;
   disabled?: boolean;
 }) {
-  const renumber = (list: ExamSetOption[]) =>
+  const renumber = (list: ExamSetOptionDraft[]) =>
     list.map((entry, i) => ({ ...entry, orderNo: i + 1 }));
   return (
     <View style={{ marginBottom: spacing.sm }}>
@@ -900,12 +905,12 @@ function AcceptedAnswersEditor({
   error,
   disabled,
 }: {
-  answers: ExamAcceptedAnswer[];
-  change: (answers: ExamAcceptedAnswer[]) => void;
+  answers: ExamAcceptedAnswerDraft[];
+  change: (answers: ExamAcceptedAnswerDraft[]) => void;
   error?: string;
   disabled?: boolean;
 }) {
-  const renumber = (list: ExamAcceptedAnswer[]) =>
+  const renumber = (list: ExamAcceptedAnswerDraft[]) =>
     list.map((answer, i) => ({ ...answer, orderNo: i + 1 }));
   return (
     <View style={{ marginBottom: spacing.sm }}>
@@ -935,7 +940,7 @@ function AcceptedAnswersEditor({
           <View style={{ alignItems: "center" }}>
             <AppText variant="caption">Hoa thường</AppText>
             <Switch
-              value={answer.caseSensitive}
+              value={answer.caseSensitive ?? false}
               disabled={disabled}
               trackColor={{ true: colors.primary }}
               accessibilityLabel={`Đáp án ${i + 1} phân biệt hoa thường`}

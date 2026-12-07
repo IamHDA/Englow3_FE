@@ -2,11 +2,14 @@ import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 
 import { createApiClient } from "./client";
+import { ApiError } from "./error";
 import {
-  readTutorDataPage,
+  TutorStreamEventType,
   tutorKeys,
   tutorMutations,
   tutorQueries,
+  tutorStreams,
+  type TutorStreamEvent,
 } from "./tutor";
 
 function setup(
@@ -222,10 +225,15 @@ describe("the data export", () => {
       Response.json({ items: [{ a: 1 }], page: 0, hasMore: true }),
     );
 
-    const first = await readTutorDataPage(context.api, { kind: "messages" });
-    await readTutorDataPage(context.api, { kind: "messages", page: 4 });
+    const first = await context.client.fetchQuery(
+      tutorQueries.dataPage(context.api, { kind: "messages" }),
+    );
+    await context.client.fetchQuery(
+      tutorQueries.dataPage(context.api, { kind: "messages", page: 4 }),
+    );
 
     expect(first).toEqual({ items: [{ a: 1 }], page: 0, hasMore: true });
+    expect(context.sent().method).toBe("GET");
     expect(context.paths()).toEqual([
       "/api/tutor/data/export",
       "/api/tutor/data/export",
@@ -234,7 +242,79 @@ describe("the data export", () => {
     expect(context.params(1)).toEqual({ kind: "messages", page: "4" });
   });
 
-  it("stops reading when the signal is aborted", async () => {
+  it("never goes below the first page", async () => {
+    const context = setup(() => Response.json({ items: [], page: 0 }));
+
+    await context.client.fetchQuery(
+      tutorQueries.dataPage(context.api, { kind: "messages", page: -2 }),
+    );
+
+    expect(context.params()).toEqual({ kind: "messages", page: "0" });
+  });
+
+  it("keys a page by its kind and its page, so no two pages share one", () => {
+    expect(tutorKeys.dataPage({ kind: "MESSAGES" })).toEqual(
+      tutorKeys.dataPage({ kind: "MESSAGES", page: 0 }),
+    );
+    expect(tutorKeys.dataPage({ kind: "MESSAGES", page: 1 })).not.toEqual(
+      tutorKeys.dataPage({ kind: "MESSAGES", page: 0 }),
+    );
+    expect(tutorKeys.dataPage({ kind: "REPORTS" })).not.toEqual(
+      tutorKeys.dataPage({ kind: "MESSAGES" }),
+    );
+    expect(tutorKeys.dataPage({ kind: "MESSAGES" }).slice(0, 1)).toEqual(
+      tutorKeys.all,
+    );
+  });
+
+  it("does not keep the learner's own data once it has been read", async () => {
+    const context = setup(() =>
+      Response.json({ items: [{ a: 1 }], page: 0, hasMore: false }),
+    );
+    const options = tutorQueries.dataPage(context.api, { kind: "MESSAGES" });
+
+    expect(options.gcTime).toBe(0);
+    await context.client.fetchQuery(options);
+    await vi.waitFor(() =>
+      expect(
+        context.client.getQueryCache().find({ queryKey: options.queryKey }),
+      ).toBeUndefined(),
+    );
+  });
+
+  it("asks again every time it is read when the caller says nothing is fresh", async () => {
+    const context = setup(() =>
+      Response.json({ items: [], page: 0, hasMore: false }),
+    );
+    const read = () =>
+      context.client.fetchQuery({
+        ...tutorQueries.dataPage(context.api, { kind: "MESSAGES" }),
+        staleTime: 0,
+      });
+
+    await read();
+    await read();
+
+    expect(context.paths()).toHaveLength(2);
+  });
+
+  it("fails with the status and the code Spring gave for a kind it does not keep", async () => {
+    const context = setup(() =>
+      Response.json({ code: "TUTOR_DATA_KIND_UNKNOWN" }, { status: 400 }),
+    );
+
+    await expect(
+      context.client.fetchQuery(
+        tutorQueries.dataPage(context.api, { kind: "nope" }),
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      kind: "BAD_USER_INPUT",
+      code: "TUTOR_DATA_KIND_UNKNOWN",
+    });
+  });
+
+  it("stops reading when the signal it is handed fires, and not before", async () => {
     const context = setup(
       (request) =>
         new Promise((_resolve, reject) =>
@@ -245,11 +325,15 @@ describe("the data export", () => {
     );
     const controller = new AbortController();
 
-    const pending = readTutorDataPage(
-      context.api,
-      { kind: "messages" },
-      controller.signal,
+    const pending = context.client.fetchQuery(
+      tutorQueries.dataPage(
+        context.api,
+        { kind: "messages" },
+        { signal: controller.signal },
+      ),
     );
+    await vi.waitFor(() => expect(context.paths()).toHaveLength(1));
+    expect(context.sent().signal.aborted).toBe(false);
     controller.abort();
 
     await expect(pending).rejects.toMatchObject({ name: "AbortError" });
@@ -262,6 +346,303 @@ describe("the data export", () => {
 
     expect(context.sent().method).toBe("DELETE");
     expect(context.paths()).toEqual(["/api/tutor/data"]);
+  });
+});
+
+describe("following a reply as it is written", () => {
+  const encoder = new TextEncoder();
+  const frame = (event: TutorStreamEvent) =>
+    `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
+  const eventStream = (body: BodyInit | null, status = 200) =>
+    new Response(body, {
+      status,
+      headers: { "content-type": "text/event-stream;charset=UTF-8" },
+    });
+  /**
+   * The text as a body whose bytes arrive `size` at a time, and that then stays
+   * open, as a stream that is still being written does.
+   */
+  const chunked = (text: string, size: number, onCancel = vi.fn()) => {
+    const bytes = encoder.encode(text);
+    let at = 0;
+    return new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (at >= bytes.length) return;
+        controller.enqueue(bytes.slice(at, at + size));
+        at += size;
+      },
+      cancel: onCancel,
+    });
+  };
+  const events = async (
+    source: AsyncIterable<TutorStreamEvent>,
+  ): Promise<TutorStreamEvent[]> => {
+    const read: TutorStreamEvent[] = [];
+    for await (const event of source) read.push(event);
+    return read;
+  };
+  const input = { conversationId: ID, messageId: MESSAGE };
+
+  it("subscribes to the reply's events with a GET, from the cursor it is given, and asks for nothing more", async () => {
+    const context = setup(() => eventStream(frame({ type: "gone" })));
+
+    await events(
+      tutorStreams.replyEvents(context.api, {
+        conversationId: "c 1",
+        messageId: "m/2",
+        cursor: "0:-:2",
+      }),
+    );
+
+    const request = context.sent();
+    expect(request.method).toBe("GET");
+    expect(request.url).toBe(
+      "http://api.test/api/tutor/conversations/c%201/messages/m%2F2/events?cursor=0%3A-%3A2",
+    );
+    expect(request.headers.has("authorization")).toBe(false);
+    expect(request.body).toBeNull();
+  });
+
+  it("sends an empty cursor, not none, when it starts from the beginning", async () => {
+    const context = setup(() => eventStream(frame({ type: "gone" })));
+
+    await events(tutorStreams.replyEvents(context.api, input));
+    await events(
+      tutorStreams.replyEvents(context.api, { ...input, cursor: null }),
+    );
+
+    expect(new URL(context.sent(0).url).search).toBe("?cursor=");
+    expect(new URL(context.sent(1).url).search).toBe("?cursor=");
+  });
+
+  it("does not ask until it is read", () => {
+    const context = setup();
+
+    tutorStreams.replyEvents(context.api, input);
+
+    expect(context.paths()).toEqual([]);
+  });
+
+  it("hands over the frames in order, and stops after the one that finishes the reply, closing the connection", async () => {
+    const finished = {
+      id: MESSAGE,
+      status: "READY",
+      content: "Use an before a vowel sound.",
+    };
+    const cancelled = vi.fn();
+    const text =
+      ": open\n\n" +
+      frame({ type: "reset", id: "0:-:0", delta: "" }) +
+      frame({ type: "delta", id: "0:-:2", delta: "Use " }) +
+      'event: ping\ndata: {"type":"ping"}\n\n' +
+      frame({
+        type: "done",
+        id: "0:-:5",
+        message: finished as unknown as TutorStreamEvent["message"],
+      }) +
+      frame({ type: "delta", id: "never", delta: "read" });
+    const context = setup(() => eventStream(chunked(text, 1024, cancelled)));
+
+    const read = await events(tutorStreams.replyEvents(context.api, input));
+
+    expect(read).toEqual([
+      { type: "reset", id: "0:-:0", delta: "" },
+      { type: "delta", id: "0:-:2", delta: "Use " },
+      { type: "ping" },
+      { type: "done", id: "0:-:5", message: finished },
+    ]);
+    expect(cancelled).toHaveBeenCalledOnce();
+  });
+
+  it("ends after a frame that says there is nothing to stream", async () => {
+    const context = setup(() =>
+      eventStream(
+        frame({ type: "gone" }) + frame({ type: "delta", delta: "late" }),
+      ),
+    );
+
+    expect(await events(tutorStreams.replyEvents(context.api, input))).toEqual([
+      { type: TutorStreamEventType.GONE },
+    ]);
+  });
+
+  it("ends when the stream does, with no frame to say so", async () => {
+    const context = setup(() =>
+      eventStream(frame({ type: "delta", id: "0:-:2", delta: "Use " })),
+    );
+
+    expect(await events(tutorStreams.replyEvents(context.api, input))).toEqual([
+      { type: "delta", id: "0:-:2", delta: "Use " },
+    ]);
+  });
+
+  it("reads frames cut at any byte, characters and line breaks included, and multi-line data", async () => {
+    const text =
+      'event: delta\r\ndata: {"type":"delta",\r\ndata: "id":"0:-:2","delta":"âm \u{1F600}"}\r\n\r\n' +
+      ": heartbeat\r\n\r\n" +
+      frame({ type: "gone" });
+    const context = setup(() => eventStream(chunked(text, 2)));
+
+    expect(await events(tutorStreams.replyEvents(context.api, input))).toEqual([
+      { type: "delta", id: "0:-:2", delta: "âm \u{1F600}" },
+      { type: "gone" },
+    ]);
+  });
+
+  it("refuses a frame that is not one of ours", async () => {
+    const context = setup(() =>
+      eventStream(
+        frame({ type: "delta", delta: "ok" }) +
+          'data: {"type":"surprise"}\n\n' +
+          frame({ type: "done" }),
+      ),
+    );
+    const read: TutorStreamEvent[] = [];
+
+    await expect(
+      (async () => {
+        for await (const event of tutorStreams.replyEvents(context.api, input))
+          read.push(event);
+      })(),
+    ).rejects.toThrow("Unknown stream event");
+    expect(read).toEqual([{ type: "delta", delta: "ok" }]);
+  });
+
+  it.each(["null", "42", '"delta"', "{}", '{"type":"toString"}'])(
+    "refuses a frame whose data is %s",
+    async (data) => {
+      const context = setup(() => eventStream(`data: ${data}\n\n`));
+
+      await expect(
+        events(tutorStreams.replyEvents(context.api, input)),
+      ).rejects.toThrow("Unknown stream event");
+    },
+  );
+
+  it("fails with the status and the code Spring gave when it refuses the stream", async () => {
+    const context = setup(() =>
+      Response.json({ code: "TUTOR_MESSAGE_NOT_FOUND" }, { status: 404 }),
+    );
+
+    const failure = await events(
+      tutorStreams.replyEvents(context.api, input),
+    ).catch((caught: unknown) => caught);
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure).toMatchObject({
+      status: 404,
+      kind: "NOT_FOUND",
+      code: "TUTOR_MESSAGE_NOT_FOUND",
+    });
+  });
+
+  it("fails with the status when the answer is not JSON", async () => {
+    const context = setup(() => new Response("Unavailable", { status: 503 }));
+
+    await expect(
+      events(tutorStreams.replyEvents(context.api, input)),
+    ).rejects.toMatchObject({ status: 503, kind: "BACKEND_UNAVAILABLE" });
+  });
+
+  it.each([
+    ["JSON", () => Response.json({ type: "done" })],
+    [
+      "HTML",
+      () =>
+        new Response("<html></html>", {
+          headers: { "content-type": "text/html" },
+        }),
+    ],
+    ["nothing", () => new Response(null, { status: 204 })],
+    ["no content type", () => new Response("data: {}\n\n")],
+  ])(
+    "is unavailable when what answers is %s, not an event stream",
+    async (_name, answer) => {
+      const context = setup(answer);
+
+      await expect(
+        events(tutorStreams.replyEvents(context.api, input)),
+      ).rejects.toThrow("Stream unavailable");
+    },
+  );
+
+  it("gives the read up when the signal fires, closing the connection", async () => {
+    const cancelled = vi.fn();
+    const context = setup((request) =>
+      eventStream(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              encoder.encode(frame({ type: "delta", delta: "Use " })),
+            );
+            request.signal.addEventListener("abort", () =>
+              controller.error(new DOMException("aborted", "AbortError")),
+            );
+          },
+          cancel: cancelled,
+        }),
+      ),
+    );
+    const controller = new AbortController();
+    const read: TutorStreamEvent[] = [];
+
+    await expect(
+      (async () => {
+        for await (const event of tutorStreams.replyEvents(context.api, input, {
+          signal: controller.signal,
+        })) {
+          read.push(event);
+          controller.abort();
+        }
+      })(),
+    ).rejects.toMatchObject({ name: "AbortError" });
+
+    expect(read).toEqual([{ type: "delta", delta: "Use " }]);
+    expect(context.sent().signal.aborted).toBe(true);
+  });
+
+  it("gives the connection up before it answers when the signal fires", async () => {
+    const context = setup(
+      (request) =>
+        new Promise((_resolve, reject) =>
+          request.signal.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          ),
+        ),
+    );
+    const controller = new AbortController();
+
+    const pending = events(
+      tutorStreams.replyEvents(context.api, input, {
+        signal: controller.signal,
+      }),
+    );
+    await vi.waitFor(() => expect(context.paths()).toHaveLength(1));
+    expect(context.sent().signal.aborted).toBe(false);
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("closes the connection when the caller stops reading", async () => {
+    const cancelled = vi.fn();
+    const context = setup(() =>
+      eventStream(
+        chunked(
+          frame({ type: "delta", delta: "a" }) +
+            frame({ type: "delta", delta: "b" }),
+          1024,
+          cancelled,
+        ),
+      ),
+    );
+
+    for await (const event of tutorStreams.replyEvents(context.api, input)) {
+      expect(event.delta).toBe("a");
+      break;
+    }
+
+    expect(cancelled).toHaveBeenCalledOnce();
   });
 });
 

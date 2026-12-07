@@ -175,6 +175,9 @@ describe("SupportTicketsView", () => {
       expect.objectContaining({
         method: "PUT",
         headers: { "Content-Type": "image/png" },
+        credentials: "omit",
+        body: file,
+        signal: expect.any(AbortSignal),
       }),
     );
     expect(mocks.post).toHaveBeenNthCalledWith(2, "/api/support/tickets", {

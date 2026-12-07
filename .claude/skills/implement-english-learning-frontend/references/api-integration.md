@@ -17,7 +17,7 @@
 13. What the `/api/backend` proxy does
 14. Third-party calls
 
-The three rules about the API layer (no per-endpoint wrapper, types only from the generated file, no `fetch` in components) are in [SKILL.md](../SKILL.md), with their exceptions and the deviations still to fix. This file is how to do it.
+The three rules about the API layer (no per-endpoint wrapper, types only from the generated file, no `fetch` in components) are in [SKILL.md](../SKILL.md), with their exceptions. This file is how to do it.
 
 ## The pieces
 
@@ -29,6 +29,8 @@ packages/api/                        @englow3/api - no UI imports, shared by web
 ├── src/error.ts                     ApiError
 ├── src/queryClient.ts               createQueryClient - the one set of TanStack Query defaults
 ├── src/multipart.ts                 filePart / jsonFile for multipart/form-data bodies
+├── src/sse.ts                       The frames of a text/event-stream body (the tutor's reply stream)
+├── src/storage.ts                   uploadToSignedUrl - the PUT of bytes to a presigned storage URL
 ├── src/<module>.ts                  <module>Keys, <module>Queries, <module>Mutations, and the types
 ├── src/<module>.test.ts             What each call sends and how it fails
 └── src/index.ts                     Everything the apps may import
@@ -121,7 +123,7 @@ Conventions the modules already follow:
 - **Every key starts with the module's `all`** (`["friendship"]`), so one `invalidateQueries({ queryKey: friendshipKeys.all })` refreshes everything the module shows.
 - **Types are aliases of the generated ones** (`Schemas["..."]`, or `paths[...]` for query params). Where the spec is too loose, narrow it in the module and say why in a comment: `Omit<T, "x"> & { x: ... }` or the `With<T, {...}>` helper that `exam.ts` and `tutor.ts` define, for a plain `string` that is really a fixed set, or a field the spec calls required but the backend sends as `null` (`roadmapStageTitle` is `string | null`).
 - **Mutation factories do not invalidate anything.** The screen knows what changed and says what to refresh (section 7).
-- **Caching exceptions are set in the factory, with a reason**: `gcTime: 0` for what is private and should not linger (the tutor's recording receipt; the account export, which is a mutation for that reason), `staleTime: Infinity` for what does not change in a session (the onboarding purposes, the avatar presets).
+- **Caching exceptions are set in the factory, with a reason**: `gcTime: 0` for what is private and should not linger (the tutor's recording receipt and the pages of its data export, read with `queryClient.fetchQuery`; the account export, which is a mutation for that reason), `staleTime: Infinity` for what does not change in a session (the onboarding purposes, the avatar presets).
 - **Export from `src/index.ts`** the keys, queries, mutations, and every type and constant a screen needs.
 
 An endpoint the spec describes badly - no request body listed, a body that is not JSON - still goes through the typed client, with a `bodySerializer` and explicit headers (`tutorMutations.uploadRecording` sends raw `audio/wav`; `filePart` builds a multipart body). The factory stays the only place that knows.
@@ -166,7 +168,7 @@ await create.mutateAsync({ title, description });
 ```
 
 - **One cache per signed-in user.** `QueryProvider` (`src/lib/api/QueryProvider.tsx`) is mounted in the root layout and keyed by the user id, so signing in or out drops the previous person's data. It builds its client with `createQueryClient()`, which the phone shares: `staleTime: 0` (a screen shows what is cached and asks again each time it mounts), `gcTime: Infinity`, `retry: false` (a failed request fails once and the screen's Retry button asks again), no refetch on focus or reconnect, and `networkMode: "always"` (an offline screen shows its error state instead of sitting on its skeleton).
-- **Every request is tracked.** The browser client counts a request as pending until it answers, and reports a 5xx or a request that never got an answer as an outage. That drives the slow-backend notice and `ServiceRecovery`, which refetches the on-screen queries that failed because the service was down once Spring reports ready again (`shared/network/refetchAfterRecovery.ts`). A 4xx is an answer and is not refetched; a mutation is never replayed.
+- **Every request is tracked.** The browser client counts a request as pending until it answers (a stream, until it starts to answer, not for as long as it stays open), and reports a 5xx or a request that never got an answer as an outage. That drives the slow-backend notice and `ServiceRecovery`, which refetches the on-screen queries that failed because the service was down once Spring reports ready again (`shared/network/refetchAfterRecovery.ts`). A 4xx is an answer and is not refetched; a mutation is never replayed.
 - **Polling** is `refetchInterval` as a function that returns `false` at a terminal state (`RoadmapView`, `LevelCheckView`), with `refetchIntervalInBackground: false`.
 - **Tests** mock the client, never global `fetch`: `vi.mock("@/lib/api/client", () => ({ api: { GET: mocks.get, POST: mocks.post } }))`, answer with the pair `unwrap` reads (`{ data, response }` or `{ error, response }`), and render inside a `QueryClientProvider` with `createQueryClient()`. What the call sends is already covered in `packages/api`; the component test checks what the component asks of the client and what it shows.
 
@@ -310,7 +312,7 @@ Browser -> object storage: PUT the bytes directly
 Browser -> Spring (mutation): complete or seal - Spring checks what reached storage and records it
 ```
 
-Validate type and size before asking for the URL. The `PUT` is a plain `fetch` to the storage host - the one place a component-level `fetch` of backend-adjacent data is right - and it belongs in a helper outside the component (see the exceptions and the deviations in [SKILL.md](../SKILL.md)), with the content type the URL was signed for and no cookie or token. The start and complete steps stay factory mutations. A successful upload alone must never create trusted business state - the complete step does. Upload progress is a determinate progress indicator, not a skeleton.
+Validate type and size before asking for the URL. Send the bytes with `uploadToSignedUrl` from `@englow3/api` (`src/storage.ts`), not a `fetch` of your own: it is the one place a `fetch` of backend-adjacent data is right (see the exceptions in [SKILL.md](../SKILL.md)), and it sends the content type the URL was signed for and no cookie or token. Give it `signal: AbortSignal.timeout(...)` when the upload needs a deadline; it throws a `StorageUploadError` (not an `ApiError`: the answer is storage's, not Spring's) when storage refuses, and the `fetch` error as it came when storage cannot be reached. The phone's `lib/upload.ts` wraps it with `expo/fetch`, which sends raw bytes. The start and complete steps stay factory mutations. A successful upload alone must never create trusted business state - the complete step does. Upload progress is a determinate progress indicator, not a skeleton.
 
 **A new endpoint whose body can be larger than 128 KiB needs an entry in `ALLOWANCES`** in `apps/web/src/server/requestSize.ts`, or the proxy answers 413 `REQUEST_TOO_LARGE` before Spring sees it. Name the endpoint with an anchored regex for its method and path - never a pattern wide enough to take a neighbour with it - set the bytes, say why in a comment, and extend `requestSize.test.ts`. The entries today cover the learner's flashcard sets and imports (4 MiB), exam drafts and submissions (256 KiB), grading reviews (256 KiB), the tutor recording (2.1 MB), batch imports (8 MiB + 1 KiB) and content authoring (2 MiB). A new form needs nothing.
 
@@ -326,7 +328,7 @@ Browser: reads the record until its status is terminal
 
 Read it with a query whose `refetchInterval` returns `false` once the status is terminal (`SCORED`, `READY`, `FAILED`, ...) - it must stop on both success and failure. Polling forever because nothing handles the failure state is the common bug here. Use a skeleton for the result area while pending, and show elapsed time or a message once it exceeds the expected duration, so a slow job does not look like a frozen page.
 
-The tutor also streams a reply over server-sent events, read by hand today (a known deviation, listed in SKILL.md). The proxy passes the stream through and cancels a read when the browser leaves; the route's `maxDuration` is 60 seconds. The chat falls back to polling when the stream is unavailable.
+The tutor also streams a reply over server-sent events, read through `tutorStreams.replyEvents(api, { conversationId, messageId, cursor }, { signal })` in `tutor.ts`: an async iterator of `TutorStreamEvent` frames that ends after the `done` or `gone` frame, parsed by `sse.ts` and sent by the same client as every other call (CSRF header, tracking and all), so `useTutorChat` only loops over it. A stream that closes without a `done` is opened again from the last frame's `id`, passed as `cursor`. The proxy passes the stream through and cancels a read when the browser leaves; the route's `maxDuration` is 60 seconds, and the web client's 60-second deadline covers a stream's body as well as its start, so the chat gives a stream up after 50 seconds at most. The chat falls back to polling when the stream is unavailable.
 
 ## What the `/api/backend` proxy does
 

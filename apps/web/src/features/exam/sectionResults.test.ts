@@ -1,9 +1,15 @@
-import { awaitingAnswers } from "@englow3/contracts";
+import type { SectionAnswerResult } from "@englow3/api";
+import {
+  AWAITING_MARKS_STATUS,
+  GRADED_STATUS,
+  awaitingAnswers,
+  type PaperQuestions,
+} from "@englow3/contracts";
 import { describe, expect, it } from "vitest";
 
 import { awaitingLabel } from "./sectionResults";
 
-const paper = {
+const paper: PaperQuestions = {
   sections: [
     {
       sectionType: "WRITING",
@@ -32,7 +38,10 @@ const paper = {
     },
   ],
 };
-const answer = (questionId: string, gradingStatus: string) => ({
+const answer = (
+  questionId: string,
+  gradingStatus: SectionAnswerResult["gradingStatus"],
+) => ({
   questionId,
   gradingStatus,
 });
@@ -42,9 +51,9 @@ describe("awaitingAnswers", () => {
     expect(
       awaitingAnswers(
         [
-          answer("w1", "AWAITING_MARKS"),
-          answer("w2", "GRADED"),
-          answer("s3", "AWAITING_MARKS"),
+          answer("w1", AWAITING_MARKS_STATUS),
+          answer("w2", GRADED_STATUS),
+          answer("s3", AWAITING_MARKS_STATUS),
         ],
         paper,
       ),
@@ -62,7 +71,7 @@ describe("awaitingAnswers", () => {
 
   it("still counts an answer before the paper has loaded", () => {
     expect(
-      awaitingAnswers([answer("w1", "AWAITING_MARKS")], undefined),
+      awaitingAnswers([answer("w1", AWAITING_MARKS_STATUS)], undefined),
     ).toEqual([{ questionId: "w1", place: null }]);
   });
 });
@@ -70,9 +79,9 @@ describe("awaitingAnswers", () => {
 describe("awaitingLabel", () => {
   const [task1, task2, speaking] = awaitingAnswers(
     [
-      answer("w1", "AWAITING_MARKS"),
-      answer("w2", "AWAITING_MARKS"),
-      answer("s3", "AWAITING_MARKS"),
+      answer("w1", AWAITING_MARKS_STATUS),
+      answer("w2", AWAITING_MARKS_STATUS),
+      answer("s3", AWAITING_MARKS_STATUS),
     ],
     paper,
   );
@@ -81,24 +90,27 @@ describe("awaitingLabel", () => {
     expect(awaitingLabel(task2, true)).toBe("Writing Task 2");
   });
   it("names a Writing answer by its task type, not by its number", () => {
-    const [practice] = awaitingAnswers([answer("only", "AWAITING_MARKS")], {
-      sections: [
-        {
-          sectionType: "WRITING",
-          parts: [
-            {
-              questionSets: [
-                {
-                  questions: [
-                    { id: "only", numberFrom: 1, taskType: "TASK_2" },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    });
+    const [practice] = awaitingAnswers(
+      [answer("only", AWAITING_MARKS_STATUS)],
+      {
+        sections: [
+          {
+            sectionType: "WRITING",
+            parts: [
+              {
+                questionSets: [
+                  {
+                    questions: [
+                      { id: "only", numberFrom: 1, taskType: "TASK_2" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    );
     expect(awaitingLabel(practice, false)).toBe("Writing Task 2");
   });
   it("names a Speaking answer by its question number", () => {

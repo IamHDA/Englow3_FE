@@ -1,7 +1,7 @@
 import {
   contentMutations,
   examMutations,
-  type ContentKind,
+  type AuthoringKind,
 } from "@englow3/api";
 import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -15,7 +15,6 @@ import { Button, Notice, Row, TextField } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
 import { CONTENT_ERRORS } from "./errors";
-import type { AuthoringKind } from "./types";
 
 type Action = "submit" | "approve" | "reject" | "archive";
 
@@ -77,7 +76,7 @@ export function ReviewActions({
         else if (action === "reject") await rejectExam({ id, note });
         else await archiveExam({ id });
       } else {
-        const target = { id, kind: kind as ContentKind };
+        const target = { id, kind };
         if (action === "submit") await submitContent(target);
         else if (action === "approve") await approveContent(target);
         else if (action === "reject") await rejectContent({ ...target, note });

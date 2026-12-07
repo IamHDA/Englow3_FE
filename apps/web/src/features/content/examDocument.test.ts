@@ -5,8 +5,13 @@ import {
   withSubmissionWindowDefault,
 } from "./examDocument";
 import { changeQuestionType } from "./components/blocks/ExamTreeEditor";
-import type { ExamSection, ExamQuestion } from "./types/authoring";
-function section(skill: string, parts: number): ExamSection {
+import type {
+  ExamMetadataDraft,
+  ExamQuestionDraft,
+  ExamSectionDraft,
+  ExamSectionType,
+} from "@englow3/api";
+function section(skill: ExamSectionType, parts: number): ExamSectionDraft {
   return {
     sectionType: skill,
     orderNo: 9,
@@ -75,11 +80,11 @@ it("restarts IELTS question and part numbering for each section", () => {
 it("drops private grading fields when a written response becomes a choice question", () => {
   const question = {
     ...section("WRITING", 1).parts[0].questionSets[0].questions[0],
-    questionType: "WRITTEN_RESPONSE",
+    questionType: "WRITTEN_RESPONSE" as const,
     rubricNotes: "Rubric",
     sampleAnswer: "Sample",
     minimumWords: 150,
-  } satisfies ExamQuestion;
+  } satisfies ExamQuestionDraft;
   const next = changeQuestionType(question, "SINGLE_CHOICE");
   expect(next.rubricNotes).toBeNull();
   expect(next.sampleAnswer).toBeNull();
@@ -89,13 +94,23 @@ it("drops private grading fields when a written response becomes a choice questi
 });
 
 describe("the submission window a mock starts with", () => {
-  const sectionOf = (sectionType: string) =>
-    ({ sectionType }) as unknown as ExamSection;
+  const sectionOf = (sectionType: ExamSectionType): ExamSectionDraft => ({
+    sectionType,
+    maxRawScore: 1,
+    parts: [],
+  });
+  const paperOf = (extra: Partial<ExamMetadataDraft>): ExamMetadataDraft => ({
+    title: "Mock",
+    description: "Mock",
+    examType: "MOCK",
+    maxRawScore: 1,
+    ...extra,
+  });
 
   it("is 7 days once a Writing or Speaking section is added", () => {
-    for (const skill of ["WRITING", "SPEAKING"])
+    for (const skill of ["WRITING", "SPEAKING"] as const)
       expect(
-        withSubmissionWindowDefault({ examType: "MOCK" }, [
+        withSubmissionWindowDefault(paperOf({}), [
           sectionOf("LISTENING"),
           sectionOf(skill),
         ]).submissionWindowSeconds,
@@ -103,18 +118,18 @@ describe("the submission window a mock starts with", () => {
   });
 
   it("never replaces a window the author chose", () => {
-    const metadata = { examType: "MOCK", submissionWindowSeconds: 86400 };
+    const metadata = paperOf({ submissionWindowSeconds: 86400 });
     expect(withSubmissionWindowDefault(metadata, [sectionOf("WRITING")])).toBe(
       metadata,
     );
   });
 
   it("leaves a paper without Writing or Speaking, or a placement test, alone", () => {
-    const mock = { examType: "MOCK" };
+    const mock = paperOf({});
     expect(withSubmissionWindowDefault(mock, [sectionOf("READING")])).toBe(
       mock,
     );
-    const placement = { examType: "PLACEMENT" };
+    const placement = paperOf({ examType: "PLACEMENT" });
     expect(withSubmissionWindowDefault(placement, [sectionOf("WRITING")])).toBe(
       placement,
     );

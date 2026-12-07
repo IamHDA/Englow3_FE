@@ -10,7 +10,7 @@ import {
 } from "@mantine/core";
 import { Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import type { ExamAcceptedAnswer } from "../../types/authoring";
+import type { ExamAcceptedAnswerDraft } from "@englow3/api";
 import { MAX_ACCEPTED_ANSWER_LENGTH } from "../../constants/examQuestionTypes";
 
 /** Every spelling a gap accepts; capitals and spaces are folded unless ticked. */
@@ -20,13 +20,13 @@ export function AcceptedAnswersEditor({
   error,
   disabled,
 }: {
-  answers: ExamAcceptedAnswer[];
-  change: (v: ExamAcceptedAnswer[]) => void;
+  answers: ExamAcceptedAnswerDraft[];
+  change: (v: ExamAcceptedAnswerDraft[]) => void;
   error?: string;
   disabled?: boolean;
 }) {
   const { isVi } = useLanguage();
-  const renumber = (list: ExamAcceptedAnswer[]) =>
+  const renumber = (list: ExamAcceptedAnswerDraft[]) =>
     list.map((a, i) => ({ ...a, orderNo: i + 1 }));
   return (
     <Input.Wrapper
@@ -55,7 +55,7 @@ export function AcceptedAnswersEditor({
             />
             <Checkbox
               label={isVi ? "Phân biệt hoa thường" : "Case sensitive"}
-              checked={a.caseSensitive}
+              checked={a.caseSensitive ?? false}
               disabled={disabled}
               onChange={(e) => {
                 const caseSensitive = e.currentTarget.checked;

@@ -86,6 +86,8 @@ describe("upload", () => {
     expect(url).toBe("https://storage.example/blog/posts/u1/x.png?sig=1");
     expect(init.method).toBe("PUT");
     expect(init.headers).toEqual({ "Content-Type": "image/png" });
+    expect(init.credentials).toBe("omit");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(init.body).toBe(photo);
     expect(uploaded).toEqual({ imageId: ID, reference: `blog-image:${ID}` });
   });
@@ -124,7 +126,7 @@ describe("upload", () => {
     fetchMock.mockResolvedValue({ ok: false, status: 403 });
 
     await expect(result.current.upload(file(), 0)).rejects.toThrow(
-      "Image upload failed with 403",
+      "Upload failed with 403",
     );
   });
 

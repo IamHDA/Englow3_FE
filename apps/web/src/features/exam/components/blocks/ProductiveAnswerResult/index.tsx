@@ -5,9 +5,9 @@ import {
   AWAITING_MARKS_STATUS,
   GRADED_STATUS,
   parseGradingReport,
-  type SectionSitting,
   type WritingTask,
 } from "@englow3/contracts";
+import type { SectionSitting } from "@englow3/api";
 import { Badge, Group, Paper, Stack, Text } from "@mantine/core";
 
 import { StableAudio } from "@/shared/components/StableAudio";

@@ -209,8 +209,8 @@ describe("writing a post", () => {
     );
     expect(mockUpload).toHaveBeenCalledWith(
       "https://storage.test/put",
-      "image/png",
       expect.any(Uint8Array),
+      "image/png",
     );
     await waitFor(() =>
       expect(screen.getByLabelText("Nội dung").props.value).toBe(

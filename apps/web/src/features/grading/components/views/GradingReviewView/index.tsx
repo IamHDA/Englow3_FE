@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal, VisuallyHidden } from "@mantine/core";
-import type { GradingReview } from "@englow3/contracts";
+import type { Grading } from "@englow3/api";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { GRADING_REVIEW_COPY } from "../../../constants/review";
 import { useGradingReview } from "../../../hooks/useGradingReview";
@@ -9,10 +9,10 @@ import { GradingReviewEditor } from "../../blocks/GradingReviewEditor";
 import classes from "./GradingReviewView.module.css";
 
 export function GradingReviewView(props: {
-  grading: GradingReview;
+  grading: Grading;
   actor: string;
   admin: boolean;
-  onChanged: (value: GradingReview) => void;
+  onChanged: (value: Grading) => void;
   onClose: () => void;
 }) {
   const model = useGradingReview(props);

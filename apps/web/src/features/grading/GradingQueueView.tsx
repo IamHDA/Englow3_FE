@@ -18,7 +18,7 @@ import {
   Title,
 } from "@mantine/core";
 import { ClipboardCheck, Mic, PenLine, RefreshCw } from "lucide-react";
-import type { GradingReview } from "@englow3/contracts";
+import type { Grading } from "@englow3/api";
 import { useAccountProfile } from "@/features/account";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
@@ -48,7 +48,7 @@ export function GradingQueueView() {
   const language = isVi ? "vi" : "en";
   const [status, setStatus] = useState<GradingStatus>(DEFAULT_GRADING_STATUS);
   const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState<GradingReview | null>(null);
+  const [selected, setSelected] = useState<Grading | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState(false);
   const { data, loading, error, refresh } = useGradingQueue(status, page);

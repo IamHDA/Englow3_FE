@@ -1,8 +1,12 @@
-import type { ExamSection, Metadata } from "./types/authoring";
+import type {
+  CertificateType,
+  ExamMetadataDraft,
+  ExamSectionDraft,
+} from "@englow3/api";
 import { DEFAULT_SUBMISSION_WINDOW_SECONDS } from "./constants/examSubmissionWindow";
 
 /** Writing and Speaking are marked by a grader after they are handed in. */
-export const hasProductiveSection = (sections: ExamSection[]) =>
+export const hasProductiveSection = (sections: ExamSectionDraft[]) =>
   sections.some((s) => ["WRITING", "SPEAKING"].includes(s.sectionType));
 
 /**
@@ -11,9 +15,9 @@ export const hasProductiveSection = (sections: ExamSection[]) =>
  * have never seen. A window already chosen is never replaced.
  */
 export function withSubmissionWindowDefault(
-  metadata: Metadata,
-  sections: ExamSection[],
-): Metadata {
+  metadata: ExamMetadataDraft,
+  sections: ExamSectionDraft[],
+): ExamMetadataDraft {
   if (
     metadata.submissionWindowSeconds != null ||
     metadata.examType !== "MOCK" ||
@@ -31,9 +35,9 @@ export const sumExamScores = (scores: number[]) =>
   scores.reduce((n, score) => n + Math.round(score * 100), 0) / 100;
 
 export function normalizeExam(
-  sections: ExamSection[],
-  certificateType?: string | null,
-) {
+  sections: ExamSectionDraft[],
+  certificateType?: CertificateType | null,
+): ExamSectionDraft[] {
   let questionOrder = 1;
   const skills = ["LISTENING", "READING", "WRITING", "SPEAKING"];
   const ordered = ["IELTS", "TOEIC"].includes(certificateType ?? "")

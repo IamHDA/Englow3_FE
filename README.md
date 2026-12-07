@@ -56,8 +56,7 @@ Mobile       ──► EXPO_PUBLIC_API_URL (Bearer từ phiên Supabase) ──�
 ## Quy tắc kiến trúc API cho Frontend
 
 Ba quy tắc giữ toàn bộ contract với backend ở một chỗ. Chúng bắt buộc với code mới. Mỗi quy tắc ghi rõ
-ngoại lệ đang tồn tại trong code và những chỗ **còn vi phạm** — các chỗ đó là việc cần sửa tiếp (follow-up),
-**không** phải mẫu để làm theo. Phiên bản đầy đủ dành cho agent: skill
+các ngoại lệ hẹp được phép; mọi chỗ khác làm trái quy tắc là lỗi cần sửa, **không** phải mẫu để làm theo. Phiên bản đầy đủ dành cho agent: skill
 [`implement-english-learning-frontend`](.claude/skills/implement-english-learning-frontend/SKILL.md)
 (mục _API layer rules_) và [`api-integration.md`](.claude/skills/implement-english-learning-frontend/references/api-integration.md)
 (cách thêm và dùng một endpoint).
@@ -74,11 +73,9 @@ endpoint, được kiểm theo spec và có test — một lần cho cả web v�
 thứ hai: key riêng, không hủy được request, không map `ApiError`, không test, và dễ lệch giữa hai app.
 
 _Ngoại lệ:_ không có với code ứng dụng. Hàm phụ **không export** mà `queryFn` của chính factory gọi
-(ví dụ `readWall` trong `friendship.ts`) vẫn là một phần của factory.
-
-_Còn vi phạm (cần sửa):_ `readTutorDataPage` trong `packages/api/src/tutor.ts` là hàm export riêng cho
-một endpoint (được `TutorDataControls` gọi). Cần chuyển thành factory trong `tutorQueries`
-(dùng với `queryClient.fetchQuery`, `gcTime: 0`).
+(ví dụ `readWall` trong `friendship.ts`) vẫn là một phần của factory. Thứ được theo dõi khi nó đang diễn ra,
+không phải query cũng không phải mutation (luồng sự kiện của tutor), là một factory cùng loại:
+`tutorStreams.replyEvents(api, ...)`, trả các frame dưới dạng async iterator.
 
 ### 2. Kiểu dữ liệu chỉ lấy từ `packages/api/src/generated/backend.ts`
 
@@ -94,21 +91,12 @@ từ spec biến thay đổi của backend thành lỗi biên dịch ngay ở mo
 `pnpm --filter @englow3/api generate`.
 
 _Ngoại lệ:_ những kiểu không phải hình dạng của API — view model và props của component, giá trị form suy ra
-từ Zod, payload của các route riêng của app (`/api/auth/*`), kiểu của Supabase/SDK.
+từ Zod, payload của các route riêng của app (`/api/auth/*`), kiểu của Supabase/SDK. Và frame của một luồng
+sự kiện: spec chỉ ghi `SseEmitter`, không mô tả được frame mang gì, nên frame được khai báo một lần trong
+`packages/api`, dẫn xuất từ kiểu sinh ra ở mọi chỗ có thể (`TutorStreamEvent`: lượt trả lời hoàn chỉnh là `TutorMessage`).
 
-_Còn vi phạm (cần sửa):_
-
-- `packages/contracts/src/index.ts` (`@englow3/contracts`) tự khai báo `SectionSitting`, `SectionState`,
-  `SubmittedAnswer`, `RecordingTicket`, `GradingReview`, `PageResult`; các màn thi và chấm bài của cả hai app
-  import từ đó, trong khi `@englow3/api` đã dẫn xuất `SectionSitting`, `SectionState`, `RecordingTicket`
-  (`exam.ts`) và `Grading` (`grading.ts`) từ spec.
-- `TutorEvent` trong `apps/web/src/features/ai-tutor/hooks/tutorStream.ts`: frame của luồng tutor khai báo
-  tay và ép kiểu từ `JSON.parse` (spec không mô tả luồng này).
-- `TutorDataPage` trong `packages/api/src/tutor.ts`: bản sao viết tay của `TutorDataPageResult` (đi cùng
-  `readTutorDataPage`).
-- Mô hình soạn nội dung (`AuthoringDocument`, `Metadata`, `Entry`, `ExamSection`, ...) trong
-  `apps/web/src/features/content/types/authoring.ts` và `apps/mobile/src/features/content/types.ts`: bản gộp
-  khai báo tay, nới lỏng, của `SaveAuthoringRequest` ba loại nội dung.
+`@englow3/contracts` chỉ giữ logic dùng chung (nháp bài thi, đọc báo cáo chấm, audio) và không tự khai báo
+hình dạng API nào: nó import kiểu từ `@englow3/api` (`SectionSitting`, `ExamAnswerInput`, `Grading`, ...).
 
 ### 3. Component không gọi `fetch` trực tiếp
 
@@ -124,24 +112,18 @@ _Ngoại lệ (chỉ hai):_
 
 - **Upload lên storage bằng URL ký sẵn (presigned).** `PUT` byte tới `uploadUrl` mà một endpoint có kiểu vừa
   cấp là gửi tới object storage chứ không phải API của ta: không được gửi cookie, token hay header CSRF
-  tới đó, và byte không được đi qua function của Vercel. Đây là `fetch` thuần, đặt trong một helper
-  **ngoài component** — web: `uploadExamMedia` ở `features/content/api/examMedia.ts`; mobile:
-  `uploadToSignedUrl` ở `lib/upload.ts`. Bước "bắt đầu" và "hoàn tất" quanh nó vẫn là mutation của factory.
+  tới đó, và byte không được đi qua function của Vercel. Đây là `fetch` thuần, viết đúng một lần trong
+  helper dùng chung **ngoài component**: `uploadToSignedUrl` ở `packages/api/src/storage.ts` (export từ
+  `@englow3/api`). Helper chỉ gửi content type mà URL đã được ký, với `credentials: "omit"`, và ném
+  `StorageUploadError` khi storage từ chối. Web gọi trực tiếp (`uploadExamMedia` ở
+  `features/content/api/examMedia.ts` thêm bước kiểm tra media quanh nó); mobile gọi qua `lib/upload.ts`, nơi
+  truyền `expo/fetch` vào. Bước "bắt đầu" và "hoàn tất" quanh nó vẫn là mutation của factory.
 - **Các route riêng của app**, không phải dữ liệu backend: `/api/auth/*` (qua `features/auth/api/authClient.ts`),
   `/api/performance` (`PerformanceReporter`), `/api/system/status` (`shared/network/serviceAvailability.ts`).
 
 Phần vận chuyển (transport) nằm ngoài quy tắc vì nó không gọi endpoint nào: `fetch` được truyền vào
 `createApiClient` (`lib/api/client.ts`, `lib/api/server.ts`), proxy (`server/forward.ts`), thăm dò sức khoẻ
 (`server/serviceStatus.ts`) và transport của Supabase SDK (`lib/supabase/availability.ts`).
-
-_Còn vi phạm (cần sửa; không phải mẫu hợp lệ):_
-
-- `apps/web/src/features/ai-tutor/hooks/tutorStream.ts` tự đọc luồng sự kiện của tutor bằng `fetch` qua `/api/backend`.
-- `PUT` presigned viết thẳng trong component thay vì helper: web `features/exam/components/views/SectionSittingView/index.tsx`,
-  `features/support/components/views/SupportTicketsView/index.tsx`, `features/blog/hooks/useBlogImageUpload.ts`;
-  mobile `src/app/(app)/exams/sections/[attemptId].tsx` (trong khi `PostEditor` đã dùng `uploadToSignedUrl`).
-  Web chưa có helper dùng chung (`examMedia.ts` dành riêng cho media của đề thi) — cần thêm một helper và chuyển các chỗ này sang.
-- `readTutorDataPage` (quy tắc 1).
 
 ---
 

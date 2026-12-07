@@ -99,8 +99,8 @@ export function PostEditor({ initial }: { initial?: Initial }) {
       });
       await uploadToSignedUrl(
         ticket.uploadUrl,
-        ticket.contentType,
         picked.bytes,
+        ticket.contentType,
       );
       setBody(
         (current) =>

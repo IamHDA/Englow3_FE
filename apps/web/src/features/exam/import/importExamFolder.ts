@@ -1,23 +1,21 @@
-import { ApiError, type SaveAuthoringVariables } from "@englow3/api";
-import type { AuthoringDocument } from "@/features/content/types/authoring";
+import { ApiError, type ExamAuthoringDocument } from "@englow3/api";
 import { attachFolderAsset, type PreparedExamFolder } from "./examFolder";
 
 /** The calls an import makes to the backend, which the view hands in as mutations. */
 export type ExamImportSteps = {
   /** Checks the tree the way a save would, and stores nothing. */
-  validate: (document: AuthoringDocument) => Promise<void>;
+  validate: (document: ExamAuthoringDocument) => Promise<void>;
   /** Creates the draft, or saves over it. Settles to the document as stored. */
-  save: (
-    variables: Omit<SaveAuthoringVariables, "body"> & {
-      body: AuthoringDocument;
-    },
-  ) => Promise<AuthoringDocument>;
+  save: (variables: {
+    id?: string;
+    body: ExamAuthoringDocument;
+  }) => Promise<ExamAuthoringDocument>;
   /** Sends one file to storage and seals it under the draft. */
   uploadMedia: (id: string, file: File) => Promise<{ objectKey: string }>;
 };
 
 export type FolderImportSession = {
-  draft?: AuthoringDocument;
+  draft?: ExamAuthoringDocument;
   uploaded: Map<string, string>;
   uncertain?: boolean;
   running?: boolean;
@@ -51,7 +49,6 @@ export async function importExamFolder(
       session.uncertain = true;
       try {
         session.draft = await steps.save({
-          kind: "EXAM",
           body: { ...folder.document, content: { sections: [] } },
         });
         if (!session.draft.id) throw new Error("INVALID_DRAFT_RESPONSE");
@@ -88,7 +85,6 @@ export async function importExamFolder(
     progress({ stage: "save", current: total, total });
     session.uncertain = true;
     const saved = await steps.save({
-      kind: "EXAM",
       id: draft.id,
       body: { ...document, version: draft.version },
     });

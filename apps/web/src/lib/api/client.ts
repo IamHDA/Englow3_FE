@@ -15,6 +15,11 @@ const TIMEOUT_MS = 60_000;
  * or a 5xx tells the app the backend is unavailable, which drives the
  * slow-backend notice and the recovery. The failed call is never replayed. A caller that abandons a request is not an
  * outage.
+ *
+ * In flight means until the answer starts: the call settles when the headers
+ * arrive, so a response that is read as it is written (the tutor's event
+ * stream) is pending only while it is being opened, not for as long as it
+ * stays open. Its body is still cut off by the same deadline.
  */
 async function trackedFetch(request: Request): Promise<Response> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
