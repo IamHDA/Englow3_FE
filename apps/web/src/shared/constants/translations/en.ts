@@ -9,7 +9,7 @@ import { friendsEn } from "./friends.en";
 export const en: AppTranslations = {
   nav: {
     study: "Study",
-    exams: "Mock Exams",
+    exams: "Practice Tests",
     aiTutor: "AI Tutor",
     flashcards: "Flashcards",
     flashcardsDesc: "3D cards tailored to your memory retention",
@@ -724,7 +724,7 @@ export const en: AppTranslations = {
     highlightsAria: "What Englow3 covers",
     highlights: [
       { value: "A1 → C1", label: "Vocabulary across 5 CEFR levels" },
-      { value: "IELTS · TOEIC", label: "Mock exams in the real format" },
+      { value: "IELTS · TOEIC", label: "Practice tests in the real format" },
       {
         value: "4 skills",
         label: "Listening · Speaking · Reading · Writing",

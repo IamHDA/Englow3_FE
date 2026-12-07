@@ -98,7 +98,7 @@ const SHORTCUTS: Shortcut[] = [
     tourTarget: "learner-exams",
     icon: ClipboardCheck,
     vi: "Thi thử",
-    en: "Mock exams",
+    en: "Practice tests",
     tone: "grape",
   },
   {

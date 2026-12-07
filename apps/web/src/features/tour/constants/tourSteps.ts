@@ -60,7 +60,7 @@ export const LEARNER_TOUR: readonly TourStep[] = [
     bodyVi:
       "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Với đề IELTS, bạn có thể luyện riêng từng phần Writing hoặc Speaking ngay trong trang đề. Kết quả được lưu để xem lại sau khi nộp.",
     bodyEn:
-      "Choose Mock exams to select a published paper, review its structure and start. On an IELTS paper you can also practise a single Writing or Speaking part from the paper page. Results are saved after submission.",
+      "Choose Practice tests to select a published paper, review its structure and start. On an IELTS paper you can also practise a single Writing or Speaking part from the paper page. Results are saved after submission.",
   },
   {
     target: "learner-profile",
