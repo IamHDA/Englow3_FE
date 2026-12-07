@@ -62,7 +62,7 @@ export function LevelCheckView({ startNew }: { startNew: boolean }) {
 
   if (error && data === undefined) {
     return (
-      <Page width="focus">
+      <Page>
         <Alert color="warn" radius="lg">
           {tr(
             "Không tải được bài đo trình độ.",
@@ -89,7 +89,7 @@ export function LevelCheckView({ startNew }: { startNew: boolean }) {
   }
 
   return (
-    <Page width="focus">
+    <Page>
       <PageHeader
         title={tr("Bài đo trình độ", "Level test")}
         actions={

@@ -5,7 +5,7 @@ import { Page } from "@/shared/components/Page";
 /** Stands in for the level check page: its title and one card. */
 export function LevelCheckViewSkeleton() {
   return (
-    <Page width="focus">
+    <Page>
       <Stack gap="lg" aria-busy="true">
         <Skeleton h={36} w={240} />
         <Skeleton h={16} w="80%" />

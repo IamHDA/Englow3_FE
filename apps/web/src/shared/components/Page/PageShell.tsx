@@ -6,9 +6,13 @@ import classes from "./Page.module.css";
 /**
  * Two widths for the whole app, and nothing in between - plus the exam sitting.
  *
- * `wide` for libraries, lists, statistics and dashboards; `focus` for the
- * screens where the learner does one thing - a card, a sentence, a paper -
- * and a wide line would only put distance between the eye and the work.
+ * `wide` for libraries, lists, statistics and dashboards, and for every
+ * screen under /study - the flashcard session, dictation practice and review
+ * and the level test included - so moving between study screens never
+ * changes the page's edges; the card or sentence inside keeps its own
+ * readable width. `focus` for long-form reading, such as a blog post or a
+ * legal page, where a wide line would only put distance between the eye and
+ * the text.
  * Before this, pages were built at five widths (960 to 1360) and each looked a
  * different size from the one before it.
  *

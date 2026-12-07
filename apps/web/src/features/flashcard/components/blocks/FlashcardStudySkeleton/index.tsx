@@ -6,7 +6,7 @@ import { Page } from "@/shared/components/Page";
 
 export function FlashcardStudySkeleton() {
   return (
-    <Page width="focus">
+    <Page>
       <Stack gap="xl" align="center">
         <Box w="100%">
           <Skeleton height={40} radius="md" />

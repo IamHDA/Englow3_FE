@@ -90,7 +90,7 @@ export function DictationReviewView() {
   );
 
   return (
-    <Page width="focus">
+    <Page>
       <Stack gap="lg">
         <Paper radius="md" p="md" withBorder bg="white">
           <Group justify="space-between" align="center">

@@ -172,7 +172,7 @@ export function DictationPracticeView({
 
   if (error || lesson === undefined) {
     return (
-      <Page width="focus">
+      <Page>
         <LoadErrorState
           error={error}
           thing={{ vi: "bài nghe", en: "lesson" }}
@@ -188,7 +188,7 @@ export function DictationPracticeView({
 
   if (practice.isCompleted) {
     return (
-      <Page width="focus">
+      <Page>
         <Stack gap="lg">
           {draftStatus}
           {saveStatus}
@@ -204,7 +204,7 @@ export function DictationPracticeView({
 
   if (sentences.length === 0) {
     return (
-      <Page width="focus">
+      <Page>
         <Alert color="blue">
           {isVi
             ? "Bài nghe này chưa có câu luyện tập. Vui lòng chọn bài khác."
@@ -218,7 +218,7 @@ export function DictationPracticeView({
   }
 
   return (
-    <Page width="focus">
+    <Page>
       <Stack gap="lg">
         {draftStatus}
         {saveStatus}

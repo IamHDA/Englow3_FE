@@ -5,7 +5,7 @@ import { Page } from "@/shared/components/Page";
 
 export function DictationPracticeSkeleton() {
   return (
-    <Page width="focus">
+    <Page>
       <Stack gap="lg">
         {/* Top bar */}
         <Paper radius="md" p="md" withBorder>

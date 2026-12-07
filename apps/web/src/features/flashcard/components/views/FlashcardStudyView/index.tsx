@@ -131,7 +131,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
 
   if (!isCompleted && queueError && cards.length === 0) {
     return (
-      <Page width="focus">
+      <Page>
         <LoadErrorState
           error={queueError}
           thing={{ vi: "bộ thẻ", en: "deck" }}
@@ -147,7 +147,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
 
   if (isCompleted) {
     return (
-      <Page width="focus">
+      <Page>
         <FlashcardSessionSummary
           summary={summaryData}
           onRestart={startNextSession}
@@ -162,7 +162,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
   // used to be.
   if (!currentCard) {
     return (
-      <Page width="focus">
+      <Page>
         <Stack align="center" gap="md" py={60}>
           <Text size="lg" fw={700} c="navy.9" ta="center">
             {t.flashcard.nothingToReviewTitle}
@@ -184,7 +184,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
   }
 
   return (
-    <Page width="focus">
+    <Page>
       <Stack gap="xl">
         {/* Top Navigation & Status Bar */}
         <Group justify="space-between" align="center">
