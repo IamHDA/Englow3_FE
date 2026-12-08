@@ -115,10 +115,6 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Bộ thẻ đang chờ duyệt hoặc đã lưu trữ nên không thêm thẻ được.",
     en: "The set is awaiting review or archived, so cards cannot be added.",
   },
-  FLASHCARD_SET_LIVE_ADMIN_ONLY: {
-    vi: "Bộ thẻ đã phát hành - chỉ quản trị viên được thêm thẻ.",
-    en: "The set is published - only an administrator can add cards.",
-  },
   FLASHCARD_SET_NOT_SUBMITTABLE: {
     vi: "Chỉ gửi duyệt được bộ thẻ đang là bản nháp hoặc bị trả lại.",
     en: "Only a draft or returned set can be submitted.",
@@ -126,10 +122,6 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
   FLASHCARD_SET_NOT_PENDING_REVIEW: {
     vi: "Bộ thẻ này không còn chờ duyệt - có thể ai đó vừa xử lý.",
     en: "This set is no longer awaiting review - someone may have just handled it.",
-  },
-  FLASHCARD_SET_ALREADY_ARCHIVED: {
-    vi: "Bộ thẻ này đã được lưu trữ từ trước.",
-    en: "This set was already archived.",
   },
   FLASHCARD_SET_NOT_ARCHIVED: {
     vi: "Chỉ khôi phục được bộ thẻ đã lưu trữ.",
@@ -148,9 +140,9 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Bài đang chờ duyệt hoặc đã lưu trữ nên không thêm câu được.",
     en: "The lesson is awaiting review or archived, so sentences cannot be added.",
   },
-  DICTATION_LESSON_LIVE_ADMIN_ONLY: {
-    vi: "Bài đã phát hành - chỉ quản trị viên được thêm câu.",
-    en: "The lesson is published - only an administrator can add sentences.",
+  ACCESS_DENIED: {
+    vi: "Bạn không có quyền làm việc này. Nội dung đã phát hành chỉ quản trị viên được thêm.",
+    en: "You are not allowed to do that. Only an administrator can add to published content.",
   },
   DICTATION_LESSON_NOT_SUBMITTABLE: {
     vi: "Chỉ gửi duyệt được bài đang là bản nháp hoặc bị trả lại.",
@@ -160,9 +152,9 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Bài này không còn chờ duyệt - có thể ai đó vừa xử lý.",
     en: "This lesson is no longer awaiting review - someone may have just handled it.",
   },
-  DICTATION_LESSON_ALREADY_ARCHIVED: {
-    vi: "Bài này đã được lưu trữ từ trước.",
-    en: "This lesson was already archived.",
+  ALREADY_ARCHIVED: {
+    vi: "Nội dung này đã được lưu trữ từ trước.",
+    en: "This content was already archived.",
   },
   DICTATION_LESSON_NOT_ARCHIVED: {
     vi: "Chỉ khôi phục được bài đã lưu trữ.",

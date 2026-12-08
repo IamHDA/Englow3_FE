@@ -183,7 +183,7 @@ describe("saving", () => {
     ],
     [
       "a concurrent update",
-      answer(409, { code: "CONCURRENT_UPDATE" }),
+      answer(409, { code: "CONTENT_CHANGED" }),
       "This item changed in another session. Your draft is retained; reload before saving again.",
     ],
     [

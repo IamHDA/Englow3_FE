@@ -15,7 +15,7 @@ describe("sectionErrorMessage", () => {
   it("still explains a draft changed on another device", () => {
     expect(
       sectionErrorMessage(
-        new ApiError({ status: 409, code: "EXAM_DRAFT_CHANGED" }),
+        new ApiError({ status: 409, code: "CONTENT_CHANGED" }),
         "save",
       ),
     ).toMatch(/Bản nháp đã đổi/);

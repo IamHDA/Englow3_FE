@@ -163,7 +163,7 @@ describe("grading review form", () => {
     ).toBeNull();
   });
   it("keeps feedback after a concurrent update and uses the correction endpoint", async () => {
-    mocks.post.mockResolvedValue(answer(409, { code: "CONCURRENT_UPDATE" }));
+    mocks.post.mockResolvedValue(answer(409, { code: "CONTENT_CHANGED" }));
     const user = userEvent.setup();
     await openReview({
       ...grading(),
@@ -311,9 +311,7 @@ describe("grading review form", () => {
       .mockResolvedValueOnce(
         answer(200, [{ id: actor, displayName: "Current teacher" }]),
       );
-    mocks.post.mockResolvedValueOnce(
-      answer(409, { code: "GRADING_ASSIGNMENT_CHANGED" }),
-    );
+    mocks.post.mockResolvedValueOnce(answer(409, { code: "CONTENT_CHANGED" }));
     const user = userEvent.setup();
     const { onChanged } = await openReview();
     await user.click(screen.getByRole("button", { name: "Phân công" }));

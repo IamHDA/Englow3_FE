@@ -93,7 +93,7 @@ it("sends only editable settings with their original version and a required reas
 });
 
 it("keeps an unsaved draft when optimistic concurrency rejects the update", async () => {
-  http.PUT.mockResolvedValue(answer(409, { code: "TUTOR_POLICY_STALE" }));
+  http.PUT.mockResolvedValue(answer(409, { code: "CONTENT_CHANGED" }));
   await mount();
   const user = userEvent.setup();
   await user.click(screen.getByRole("switch"));
