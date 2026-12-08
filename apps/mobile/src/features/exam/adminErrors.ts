@@ -7,7 +7,7 @@ export const EXAM_ADMIN_ERRORS: Record<string, string> = {
     "Chỉ gửi duyệt được đề đang là bản nháp hoặc bị trả lại.",
   EXAM_NOT_PENDING_REVIEW:
     "Đề này không còn chờ duyệt - có thể ai đó vừa xử lý.",
-  EXAM_REVIEW_NOTE_REQUIRED: "Phải ghi rõ lý do khi trả lại đề.",
+  REVIEW_NOTE_REQUIRED: "Phải ghi rõ lý do khi trả lại đề.",
   EXAM_SECTION_TIME_REQUIRED:
     "Phần Writing/Speaking cần thời gian riêng (giây). Nhập ở ô thời gian của từng phần rồi lưu.",
   EXAM_PRODUCTIVE_NEEDS_WINDOW:
@@ -32,6 +32,6 @@ export const EXAM_ADMIN_ERRORS: Record<string, string> = {
   EXAM_HAS_NO_QUESTION: "Đề chưa có câu hỏi nào.",
   EXAM_UNGRADEABLE_QUESTION:
     "Có câu hỏi chưa chấm được (thiếu đáp án đúng hoặc thiếu điểm).",
-  EXAM_ALREADY_ARCHIVED: "Đề này đã được lưu trữ từ trước.",
+  ALREADY_ARCHIVED: "Đề này đã được lưu trữ từ trước.",
   EXAM_NOT_ARCHIVED: "Chỉ khôi phục được đề đã lưu trữ.",
 };

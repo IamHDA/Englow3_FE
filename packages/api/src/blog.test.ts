@@ -480,7 +480,7 @@ describe("saving a post", () => {
   });
 
   it("fails with BLOG_POST_STALE when the post moved on", async () => {
-    const context = setup(() => refuse(409, "BLOG_POST_STALE"));
+    const context = setup(() => refuse(409, "CONTENT_CHANGED"));
 
     await expect(
       run(context, blogMutations.updatePost(context.api), {
@@ -488,7 +488,7 @@ describe("saving a post", () => {
         input,
         version: 7,
       }),
-    ).rejects.toMatchObject({ kind: "CONFLICT", code: "BLOG_POST_STALE" });
+    ).rejects.toMatchObject({ kind: "CONFLICT", code: "CONTENT_CHANGED" });
   });
 
   it("deletes it and answers with nothing", async () => {
@@ -677,7 +677,7 @@ describe("moderating", () => {
   });
 
   it("fails with BLOG_MODERATION_OWN_CONTENT for content the moderator wrote", async () => {
-    const context = setup(() => refuse(403, "BLOG_MODERATION_OWN_CONTENT"));
+    const context = setup(() => refuse(403, "ACCESS_DENIED"));
 
     await expect(
       run(context, blogMutations.moderate(context.api), {
@@ -688,7 +688,7 @@ describe("moderating", () => {
       }),
     ).rejects.toMatchObject({
       kind: "FORBIDDEN",
-      code: "BLOG_MODERATION_OWN_CONTENT",
+      code: "ACCESS_DENIED",
     });
   });
 });

@@ -159,7 +159,7 @@ describe("BlogEditorView: editing a post", () => {
   it("says the post changed, keeps the text, and reloads it only when asked", async () => {
     const user = userEvent.setup();
     backend(() => answer(200, editable({ version: 4 })));
-    mocks.put.mockRejectedValue(refusal("BLOG_POST_STALE", "CONFLICT"));
+    mocks.put.mockRejectedValue(refusal("CONTENT_CHANGED", "CONFLICT"));
     draw("p1");
 
     const title = await screen.findByDisplayValue("Post p1");

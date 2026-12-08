@@ -249,9 +249,7 @@ describe("SupportTicketsView for staff", () => {
 
   it("says the ticket changed when someone else saved it first", async () => {
     const user = userEvent.setup();
-    mocks.put.mockResolvedValue(
-      answer(409, { code: "SUPPORT_TICKET_CHANGED" }),
-    );
+    mocks.put.mockResolvedValue(answer(409, { code: "CONTENT_CHANGED" }));
     renderView(true);
 
     await user.click(

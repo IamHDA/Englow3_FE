@@ -15,10 +15,9 @@ export type FriendsBackendCode =
   | "FRIEND_REQUEST_NOT_ALLOWED"
   | "ALREADY_FRIENDS"
   | "SEARCH_TERM_TOO_SHORT"
-  | "FRIENDSHIP_LEARNERS_ONLY"
+  | "ACCESS_DENIED"
   | "FRIENDSHIP_NOT_ACCEPTED"
   | "FRIEND_REQUEST_NOT_PENDING"
-  | "FRIEND_REQUEST_NOT_ADDRESSEE"
   | "FRIENDSHIP_SELF"
   | "NOT_FOUND";
 
@@ -169,11 +168,10 @@ export const friendsVi: FriendsTranslations = {
     FRIEND_REQUEST_NOT_ALLOWED: "Không thể gửi lời mời cho người này.",
     ALREADY_FRIENDS: "Hai bạn đã là bạn bè.",
     SEARCH_TERM_TOO_SHORT: "Nhập ít nhất {min} ký tự.",
-    FRIENDSHIP_LEARNERS_ONLY: "Tính năng bạn bè dành cho học viên.",
+    ACCESS_DENIED:
+      "Bạn không có quyền làm việc này. Tính năng bạn bè dành cho học viên.",
     FRIENDSHIP_NOT_ACCEPTED: "Hai bạn chưa là bạn bè.",
     FRIEND_REQUEST_NOT_PENDING: "Lời mời này đã được trả lời.",
-    FRIEND_REQUEST_NOT_ADDRESSEE:
-      "Chỉ người được mời mới chấp nhận được lời mời.",
     FRIENDSHIP_SELF: "Bạn không thể kết bạn với chính mình.",
     NOT_FOUND: "Lời mời, tình bạn hoặc học viên này không còn nữa.",
   },

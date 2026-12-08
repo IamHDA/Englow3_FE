@@ -174,11 +174,11 @@ describe("handing a marking in", () => {
 
   it("surfaces a change made meanwhile as the code the editor words", async () => {
     const context = setup(() =>
-      Response.json({ code: "GRADE_CHANGED" }, { status: 409 }),
+      Response.json({ code: "CONTENT_CHANGED" }, { status: 409 }),
     );
 
     await expect(
       run(context, gradingMutations.review(context.api), { id: ID, ...input }),
-    ).rejects.toMatchObject({ kind: "CONFLICT", code: "GRADE_CHANGED" });
+    ).rejects.toMatchObject({ kind: "CONFLICT", code: "CONTENT_CHANGED" });
   });
 });

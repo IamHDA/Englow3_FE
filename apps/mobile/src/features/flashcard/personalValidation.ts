@@ -71,8 +71,6 @@ export const emptyCard: CardFields = {
 export const personalErrors = {
   CONTENT_CHANGED:
     "Bộ thẻ đã đổi trên thiết bị khác. Giữ lại nội dung cần thiết rồi mở lại trang để tải phiên bản mới.",
-  CONCURRENT_UPDATE:
-    "Bộ thẻ vừa thay đổi. Mở lại trang để tải phiên bản mới trước khi lưu.",
   FLASHCARD_SHARE_NOT_FRIEND:
     "Có người không còn là bạn bè của bạn. Tải lại danh sách và chọn lại.",
   FLASHCARD_SET_NO_FRIENDS_SELECTED: "Chọn ít nhất một người bạn.",

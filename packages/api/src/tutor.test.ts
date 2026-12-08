@@ -1147,7 +1147,7 @@ describe("running the back office", () => {
 
   it("surfaces a resource changed meanwhile as the code the editor words", async () => {
     const context = setup(() =>
-      Response.json({ code: "TUTOR_RESOURCE_CONFLICT" }, { status: 409 }),
+      Response.json({ code: "CONTENT_CHANGED" }, { status: 409 }),
     );
 
     await expect(
@@ -1159,7 +1159,7 @@ describe("running the back office", () => {
       }),
     ).rejects.toMatchObject({
       kind: "CONFLICT",
-      code: "TUTOR_RESOURCE_CONFLICT",
+      code: "CONTENT_CHANGED",
     });
   });
 });

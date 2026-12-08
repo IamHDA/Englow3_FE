@@ -77,7 +77,7 @@ export function useExamAutosave(
               if (context === active.current) setLastSavedAt(saved.savedAt);
             } catch (failure) {
               context.latest ??= snapshot;
-              context.blocked = backendCodeOf(failure) === "EXAM_DRAFT_CHANGED";
+              context.blocked = backendCodeOf(failure) === "CONTENT_CHANGED";
               if (context === active.current) {
                 setBlocked(context.blocked);
                 setSaveError(true);

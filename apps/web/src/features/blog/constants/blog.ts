@@ -99,7 +99,7 @@ export const TARGET_TYPE_SEGMENT = {
 
 export const BACKEND_CODES = {
   notFound: "NOT_FOUND",
-  postStale: "BLOG_POST_STALE",
+  postStale: "CONTENT_CHANGED",
   titleInvalid: "BLOG_TITLE_INVALID",
   bodyInvalid: "BLOG_BODY_INVALID",
   tooManyTags: "BLOG_TOO_MANY_TAGS",
@@ -110,7 +110,6 @@ export const BACKEND_CODES = {
   commentInvalid: "BLOG_COMMENT_INVALID",
   reportDetailTooLong: "BLOG_REPORT_DETAIL_TOO_LONG",
   moderationReasonInvalid: "BLOG_MODERATION_REASON_INVALID",
-  moderationOwnContent: "BLOG_MODERATION_OWN_CONTENT",
 } as const;
 
 /** The field of the post form a refusal of the save belongs under. */

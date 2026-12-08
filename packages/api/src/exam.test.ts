@@ -398,7 +398,7 @@ describe("sitting an attempt a section at a time", () => {
   });
 
   it("surfaces the codes the screen words: a draft changed elsewhere, a day's marking used up", async () => {
-    const changed = setup(() => refuse(409, "EXAM_DRAFT_CHANGED"));
+    const changed = setup(() => refuse(409, "CONTENT_CHANGED"));
     const limited = setup(() => refuse(429, "GRADING_DAILY_LIMIT_REACHED"));
 
     await expect(
@@ -408,7 +408,7 @@ describe("sitting an attempt a section at a time", () => {
         version: 1,
         answers: [],
       }),
-    ).rejects.toMatchObject({ code: "EXAM_DRAFT_CHANGED" });
+    ).rejects.toMatchObject({ code: "CONTENT_CHANGED" });
     await expect(
       run(limited, examMutations.openSection(limited.api), {
         attemptId: ATTEMPT,

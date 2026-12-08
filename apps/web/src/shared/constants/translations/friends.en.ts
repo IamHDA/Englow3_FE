@@ -42,11 +42,9 @@ export const friendsEn: FriendsTranslations = {
     FRIEND_REQUEST_NOT_ALLOWED: "A request cannot be sent to this person.",
     ALREADY_FRIENDS: "You are already friends.",
     SEARCH_TERM_TOO_SHORT: "Type at least {min} characters.",
-    FRIENDSHIP_LEARNERS_ONLY: "Friends are for learners.",
+    ACCESS_DENIED: "You are not allowed to do that. Friends are for learners.",
     FRIENDSHIP_NOT_ACCEPTED: "You are not friends yet.",
     FRIEND_REQUEST_NOT_PENDING: "This request has already been answered.",
-    FRIEND_REQUEST_NOT_ADDRESSEE:
-      "Only the person who was asked can accept a request.",
     FRIENDSHIP_SELF: "You cannot befriend yourself.",
     NOT_FOUND: "This request, friendship or learner no longer exists.",
   },
