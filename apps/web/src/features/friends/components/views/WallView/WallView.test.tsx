@@ -221,8 +221,8 @@ describe("WallView", () => {
     ).toHaveLength(2);
   });
 
-  it("says the user does not exist when the wall is USER_NOT_FOUND", async () => {
-    backend({ wall: () => answer(404, { code: "USER_NOT_FOUND" }) });
+  it("says the user does not exist when the wall is NOT_FOUND", async () => {
+    backend({ wall: () => answer(404, { code: "NOT_FOUND" }) });
     renderWall();
 
     expect(

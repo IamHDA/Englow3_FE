@@ -67,12 +67,13 @@ const STEP_ORDER: readonly OnboardingStep[] = [
   "TARGET_SKILLS",
 ];
 
+const NO_PLACEMENT_EXAM =
+  "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.";
+
 const ONBOARDING_ERRORS: Record<string, string> = {
   ONBOARDING_PURPOSE_REQUIRED: "Hãy chọn ít nhất một mục tiêu học.",
   TARGET_LEVEL_NOT_ABOVE_CURRENT:
     "Trình độ mục tiêu phải cao hơn trình độ hiện tại.",
-  PLACEMENT_EXAM_NOT_FOUND:
-    "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
   PLACEMENT_NOT_AVAILABLE:
     "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
   LEVEL_CHECK_NOT_AVAILABLE:
@@ -193,9 +194,12 @@ export default function OnboardingScreen() {
             params: { id: placement.id },
           });
         } catch (failure) {
+          // A 404 here means no placement paper is published yet.
           setError(
-            ONBOARDING_ERRORS[backendCodeOf(failure) ?? ""] ??
-              errorMessage(failure),
+            backendCodeOf(failure) === "NOT_FOUND"
+              ? NO_PLACEMENT_EXAM
+              : (ONBOARDING_ERRORS[backendCodeOf(failure) ?? ""] ??
+                  errorMessage(failure)),
           );
         }
         return;

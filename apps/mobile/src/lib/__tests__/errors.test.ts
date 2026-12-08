@@ -12,9 +12,7 @@ const failure = (status: number, code?: string) =>
 
 describe("errors from a call through @englow3/api", () => {
   it("reads a missing thing or a malformed id as not found", () => {
-    expect(loadErrorKind(failure(404, "DICTATION_LESSON_NOT_FOUND"))).toBe(
-      "not-found",
-    );
+    expect(loadErrorKind(failure(404, "NOT_FOUND"))).toBe("not-found");
     expect(loadErrorKind(failure(400))).toBe("not-found");
     expect(loadErrorKind(failure(500))).toBe("unavailable");
   });

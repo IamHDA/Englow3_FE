@@ -43,14 +43,12 @@ export const friendsEn: FriendsTranslations = {
     ALREADY_FRIENDS: "You are already friends.",
     SEARCH_TERM_TOO_SHORT: "Type at least {min} characters.",
     FRIENDSHIP_LEARNERS_ONLY: "Friends are for learners.",
-    FRIENDSHIP_NOT_FOUND: "You are no longer friends.",
     FRIENDSHIP_NOT_ACCEPTED: "You are not friends yet.",
-    FRIEND_REQUEST_NOT_FOUND: "This request no longer exists.",
     FRIEND_REQUEST_NOT_PENDING: "This request has already been answered.",
     FRIEND_REQUEST_NOT_ADDRESSEE:
       "Only the person who was asked can accept a request.",
     FRIENDSHIP_SELF: "You cannot befriend yourself.",
-    LEARNER_NOT_FOUND: "This learner could not be found.",
+    NOT_FOUND: "This request, friendship or learner no longer exists.",
   },
   genericError: "Something went wrong. Please try again.",
   list: {

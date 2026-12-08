@@ -119,12 +119,12 @@ describe("useStartLevelCheck", () => {
   });
 
   it("says why the backend refused to start it, in words the learner can act on", async () => {
-    mocks.post.mockResolvedValue(refused(404, "LEVEL_CHECK_PAPER_NOT_FOUND"));
+    mocks.post.mockResolvedValue(refused(404, "NOT_FOUND"));
     const { result } = renderStart();
 
     await act(() => result.current.begin(true));
 
     expect(mocks.push).not.toHaveBeenCalled();
-    expect(result.current.errorMessage).toContain("not ready yet");
+    expect(result.current.errorMessage).toContain("not ready");
   });
 });
