@@ -60,7 +60,8 @@ export function PostArticle({
 }: PostArticleProps) {
   const { t } = useLanguage();
   const copy = t.blog.post;
-  const canDelete = ownership === "own";
+  // A post a moderator hid or removed stays as evidence; its author can no longer delete it.
+  const canDelete = ownership === "own" && post.canInteract;
   const canReport = ownership === "other" && post.canInteract;
   const waiting = ownership === "loading";
 

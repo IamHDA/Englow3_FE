@@ -29,10 +29,12 @@ export const blogEn: BlogTranslations = {
     BLOG_POST_NOT_AUTHOR: "Only the author can do that.",
     BLOG_POST_NOT_EDITABLE: "A hidden or removed post cannot be edited.",
     BLOG_POST_NOT_OPEN: "This post no longer takes reports.",
+    BLOG_POST_MODERATED: "A hidden or removed post cannot be deleted.",
     BLOG_COMMENT_INVALID: "A comment needs 1 to 2,000 characters.",
     BLOG_COMMENT_NOT_AUTHOR:
       "Only the person who wrote a comment can edit or delete it.",
     BLOG_COMMENT_NOT_EDITABLE: "A hidden or removed comment cannot be edited.",
+    BLOG_COMMENT_MODERATED: "A hidden or removed comment cannot be deleted.",
     BLOG_INTERACTION_NOT_ALLOWED: "You cannot comment on this post.",
     BLOG_REPORT_OWN_CONTENT: "You cannot report your own content.",
     BLOG_REPORT_CLOSED: "That report has already been closed.",
