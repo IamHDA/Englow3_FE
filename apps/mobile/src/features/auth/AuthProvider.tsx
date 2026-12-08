@@ -17,7 +17,7 @@ import { setUnauthenticatedHandler } from "@/lib/session";
 import { api } from "@/lib/api/client";
 import { supabase } from "@/lib/supabase";
 
-import type { AuthErrorLike } from "./authErrorMessage";
+import type { AuthErrorLike } from "@englow3/contracts";
 import type { RegistrationInput } from "./validation";
 
 WebBrowser.maybeCompleteAuthSession();

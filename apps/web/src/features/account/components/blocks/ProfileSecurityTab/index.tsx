@@ -16,7 +16,7 @@ import { useState } from "react";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { sendPasswordResetLink } from "@/features/auth/api/authClient";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import type { AccountProfile } from "../../../types";
 import { ProfileDataCard } from "../ProfileDataCard";
 

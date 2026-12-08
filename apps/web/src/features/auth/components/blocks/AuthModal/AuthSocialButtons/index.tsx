@@ -5,7 +5,7 @@ import { notifications } from "@mantine/notifications";
 import { FaFacebook } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useRef, useState } from "react";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 
 import { AuthProvider } from "@/features/auth/constants/authOptions";
 import { startOAuth } from "@/features/auth/api/authClient";

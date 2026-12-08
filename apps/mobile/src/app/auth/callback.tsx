@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { Button, ErrorState, LoadingState, Screen } from "@/ui/components";
 
 /**

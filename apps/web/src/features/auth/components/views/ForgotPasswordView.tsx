@@ -13,7 +13,7 @@ import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { ForgotPasswordForm } from "@/features/auth/components/blocks/ForgotPasswordForm";
 import { sendPasswordResetLink } from "@/features/auth/api/authClient";
 import { useLanguage } from "@/shared/hooks/useLanguage";

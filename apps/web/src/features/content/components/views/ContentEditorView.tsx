@@ -46,7 +46,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";

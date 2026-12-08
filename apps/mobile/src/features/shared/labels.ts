@@ -1,4 +1,9 @@
-import type { CefrLevel, LearningSkill, TargetCertificate } from "@englow3/api";
+import type { CefrLevel } from "@englow3/api";
+import {
+  CERTIFICATE_SCORE_RANGE,
+  LEARNING_SKILL_LABELS,
+  inVietnamese,
+} from "@englow3/contracts";
 
 /** Ordered lowest to highest; enum declaration order is alphabetical and means nothing. */
 export const CEFR_ORDER: readonly CefrLevel[] = [
@@ -40,24 +45,9 @@ export const CEFR_LABELS: Record<
   },
 };
 
-export const SKILL_LABELS: Record<LearningSkill, string> = {
-  LISTENING: "Nghe",
-  SPEAKING: "Nói",
-  READING: "Đọc",
-  WRITING: "Viết",
-  VOCABULARY: "Từ vựng",
-  GRAMMAR: "Ngữ pháp",
-  PRONUNCIATION: "Phát âm",
-};
+export const SKILL_LABELS = inVietnamese(LEARNING_SKILL_LABELS);
 
-/** Same scales as the web's onboarding (CERTIFICATE_SCORE_RANGE). */
-export const CERTIFICATE_SCORE_RANGE: Record<
-  TargetCertificate,
-  { min: number; max: number; step: number }
-> = {
-  IELTS: { min: 1, max: 9, step: 0.5 },
-  TOEIC: { min: 10, max: 990, step: 5 },
-};
+export { CERTIFICATE_SCORE_RANGE };
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "";

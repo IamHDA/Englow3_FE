@@ -1,9 +1,12 @@
+import type { Words } from "./words";
+
 /**
  * Supabase Auth's own messages are English sentences written for developers
  * ("Invalid login credentials", "Auth session missing!"). These are what a
  * learner sees instead, keyed on the stable `code` Supabase sends alongside.
  */
-type Words = { vi: string; en: string };
+export type AuthErrorLike =
+  { code?: string; status?: number; name?: string } | null | undefined;
 
 const ACCOUNT_EXISTS: Words = {
   vi: "Email này đã có tài khoản. Hãy đăng nhập, hoặc dùng Quên mật khẩu.",
@@ -76,24 +79,19 @@ const FALLBACK: Words = {
   en: "Something went wrong. Check the connection and try again.",
 };
 
-function pickWords(
-  error: { code?: string; status?: number; name?: string } | null | undefined,
-): Words {
+function pickWords(error: AuthErrorLike): Words {
   if (!error) return FALLBACK;
-  if (error.code && MESSAGES[error.code]) return MESSAGES[error.code];
+  if (error.code && MESSAGES[error.code]) return MESSAGES[error.code]!;
   // Thrown client-side, before any request, when there is no session at all -
   // the reset page opened without the link, or after it expired.
   if (error.name === "AuthSessionMissingError") {
-    return MESSAGES.session_not_found;
+    return MESSAGES.session_not_found!;
   }
-  if (error.status === 429) return MESSAGES.over_request_rate_limit;
+  if (error.status === 429) return MESSAGES.over_request_rate_limit!;
   return FALLBACK;
 }
 
-export function authErrorMessage(
-  error: { code?: string; status?: number; name?: string } | null | undefined,
-  isVi = true,
-): string {
+export function authErrorMessage(error: AuthErrorLike, isVi = true): string {
   const words = pickWords(error);
   return isVi ? words.vi : words.en;
 }
