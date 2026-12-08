@@ -22,7 +22,11 @@ import {
   PenLine,
   type LucideIcon,
 } from "lucide-react";
-import type { AwaitingAnswer } from "@englow3/contracts";
+import {
+  sectionLock,
+  type AwaitingAnswer,
+  type SectionLock,
+} from "@englow3/contracts";
 import type { ExamSectionType, SectionSitting } from "@englow3/api";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -42,6 +46,21 @@ const SECTION_ICONS: Record<ExamSectionType, LucideIcon> = {
 };
 
 const SECONDS_PER_MINUTE = 60;
+
+const LOCK_REASONS: Record<SectionLock, { vi: string; en: string }> = {
+  ANOTHER_RUNNING: {
+    vi: "Nộp phần đang làm trước đã.",
+    en: "Hand in the section in progress first.",
+  },
+  EARLIER_FIRST: {
+    vi: "Làm lần lượt theo thứ tự của đề.",
+    en: "Take the skills in the paper's order.",
+  },
+  SPEAKING_BETWEEN: {
+    vi: "Speaking làm trước hoặc sau cả Listening, Reading, Writing.",
+    en: "Speaking comes before or after Listening, Reading and Writing.",
+  },
+};
 
 export interface SectionHubProps {
   sitting: SectionSitting;
@@ -86,8 +105,8 @@ export function SectionHub({
           `This practice has ${minutes(sitting.timeLimitSeconds ?? 0)} minutes for all the chosen parts, counted from the start (until ${at(sitting.deadlineAt)}). When time runs out the last saved draft is handed in.`,
         )
       : tr(
-          `Như bài thi IELTS thật, mỗi kỹ năng có giờ làm riêng. Đồng hồ của một kỹ năng chạy từ lúc bạn bắt đầu kỹ năng đó và không dừng khi bạn rời trang; hết giờ, hệ thống nộp bản nháp đã lưu. Bạn được nghỉ giữa các kỹ năng, miễn là nộp đủ trước ${at(sitting.deadlineAt)}.`,
-          `As in the real IELTS, each skill has its own time. A skill's clock runs from the moment you start it and does not stop if you leave the page; when it runs out the last saved draft is handed in. You may take breaks between skills as long as everything is in by ${at(sitting.deadlineAt)}.`,
+          `Như bài thi IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. Mỗi kỹ năng có giờ riêng, chạy từ lúc bắt đầu và không dừng khi bạn rời trang; hết giờ, hệ thống nộp bản nháp đã lưu. Nộp đủ trước ${at(sitting.deadlineAt)}.`,
+          `As in the real IELTS: Listening, Reading and Writing run back to back in order, each hand-in going straight into the next; Speaking comes before or after all three. Each skill has its own clock, running from its start and not stopping if you leave the page; when it runs out the last saved draft is handed in. Hand everything in by ${at(sitting.deadlineAt)}.`,
         );
 
   const clockOf = (section: SectionSitting["sections"][number]) => {
@@ -164,6 +183,7 @@ export function SectionHub({
             {sitting.sections.map((section) => {
               const Icon = SECTION_ICONS[section.type];
               const clock = clockOf(section);
+              const lock = sectionLock(sitting, section.type);
               const marking = awaiting.some(
                 (answer) => answer.place?.sectionType === section.type,
               );
@@ -235,9 +255,14 @@ export function SectionHub({
                         </Text>
                       ) : null}
                     </Stack>
+                    {lock ? (
+                      <Text size="sm" c="ink.6">
+                        {tr(LOCK_REASONS[lock].vi, LOCK_REASONS[lock].en)}
+                      </Text>
+                    ) : null}
                     <Button
                       radius="xl"
-                      disabled={busy}
+                      disabled={busy || lock !== null}
                       variant={
                         section.status === "NOT_STARTED" ||
                         section.status === "IN_PROGRESS"

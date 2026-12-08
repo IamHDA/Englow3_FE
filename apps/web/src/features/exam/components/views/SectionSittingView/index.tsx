@@ -2,7 +2,12 @@
 import { useVisiblePolling } from "@/shared/hooks/useVisiblePolling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Button, Group } from "@mantine/core";
-import { awaitingAnswers, createSectionDraftWriter } from "@englow3/contracts";
+import {
+  awaitingAnswers,
+  createSectionDraftWriter,
+  nextWrittenSection,
+  sectionLock,
+} from "@englow3/contracts";
 import {
   examMutations,
   examQueries,
@@ -179,9 +184,19 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     await run(async () => {
       // At expiry the server finalizes its last accepted draft; a failed late save must not block reading that result.
       if (untimed || clock.remainingSeconds > 0) await flush();
-      setData(await submitSection({ attemptId, section: type, answers }));
-      // Handed in: back to the sections, where the next one is waiting.
+      const sitting = await submitSection({
+        attemptId,
+        section: type,
+        answers,
+      });
+      setData(sitting);
+      // Handed in: back to the sections, unless a written skill follows back to back, as in the real IELTS.
       setSelected(null);
+      const next = nextWrittenSection(sitting, type);
+      if (next && !sectionLock(sitting, next)) {
+        setData(await openSection({ attemptId, section: next }));
+        setSelected(next);
+      }
     }, "save");
   }
   async function run(action: () => Promise<void>, context: "save" | "open") {

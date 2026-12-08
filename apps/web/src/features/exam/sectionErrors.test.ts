@@ -25,6 +25,12 @@ describe("sectionErrorMessage", () => {
     expect(message).not.toMatch(/could not be saved/i);
   });
 
+  it("explains a section opened out of turn", () => {
+    expect(
+      sectionErrorMessage(conflict("SECTION_OUT_OF_ORDER"), false, "open"),
+    ).toMatch(/not up yet/);
+  });
+
   it("still explains a draft changed on another device", () => {
     expect(
       sectionErrorMessage(conflict("CONTENT_CHANGED"), false, "save"),
