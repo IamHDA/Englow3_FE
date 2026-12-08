@@ -87,9 +87,9 @@ export const ROADMAP_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Lộ trình của bạn đang được tạo.",
     en: "Your roadmap is still being made.",
   },
-  LEVEL_CHECK_PAPER_NOT_FOUND: {
-    vi: "Bài đo trình độ chưa sẵn sàng. Vui lòng thử lại sau.",
-    en: "The level test is not ready yet. Try again later.",
+  NOT_FOUND: {
+    vi: "Nội dung này (ví dụ bài đo trình độ) chưa sẵn sàng hoặc không còn nữa. Vui lòng thử lại sau.",
+    en: "This content (such as the level test) is not ready or no longer exists. Try again later.",
   },
   LEVEL_CHECK_NOT_FOR_CERTIFICATE: {
     vi: "Bài đo trình độ dành cho người học không luyện chứng chỉ. Trình độ của bạn được ghi từ đề thi của chứng chỉ.",

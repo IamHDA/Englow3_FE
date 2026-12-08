@@ -62,8 +62,9 @@ describe("userQueries.me", () => {
   });
 
   it.each([
-    ["a 404 that is not USER_NOT_FOUND", () => notFound()],
-    ["a 404 with another code", () => notFound("NO_SUCH_ROUTE")],
+    ["a 404 without a code", () => notFound()],
+    // A missing route and a missing account both answer NOT_FOUND.
+    ["a NOT_FOUND 404", () => notFound("NOT_FOUND")],
     ["a 405", () => new Response(null, { status: 405 })],
   ])(
     "falls back to the two reads it replaced on %s (a backend without bootstrap)",
@@ -88,7 +89,6 @@ describe("userQueries.me", () => {
   );
 
   it.each([
-    ["a missing account", () => notFound("USER_NOT_FOUND"), 404],
     [
       "an expired token",
       () => Response.json({ code: "UNAUTHENTICATED" }, { status: 401 }),

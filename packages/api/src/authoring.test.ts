@@ -75,7 +75,7 @@ describe("authoringQueries.document", () => {
 
   it("fails with the backend's own code and status", async () => {
     const context = setup(() =>
-      Response.json({ code: "EXAM_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     const failure = await context.client
@@ -87,7 +87,7 @@ describe("authoringQueries.document", () => {
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({
       kind: "NOT_FOUND",
-      code: "EXAM_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });

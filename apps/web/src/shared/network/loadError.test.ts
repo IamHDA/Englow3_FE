@@ -13,12 +13,8 @@ const failure = (status: number, code?: string) =>
 
 describe("loadErrorKind", () => {
   it("reads a missing thing as not found", () => {
-    expect(loadErrorKind(failure(404, "FLASHCARD_SET_NOT_FOUND"))).toBe(
-      "not-found",
-    );
-    expect(loadErrorKind(failure(404, "DICTATION_LESSON_NOT_FOUND"))).toBe(
-      "not-found",
-    );
+    expect(loadErrorKind(failure(404, "NOT_FOUND"))).toBe("not-found");
+    expect(loadErrorKind(failure(404, "NOT_FOUND"))).toBe("not-found");
   });
 
   /** "abc" in the address is not an id the backend could ever find. */

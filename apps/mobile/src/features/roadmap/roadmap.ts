@@ -57,8 +57,8 @@ export const ROADMAP_ERRORS: Record<string, string> = {
   ROADMAP_DAILY_LIMIT:
     "Lộ trình đã được tạo lại nhiều lần hôm nay. Vui lòng thử lại vào ngày mai.",
   ROADMAP_GENERATING: "Lộ trình của bạn đang được tạo.",
-  LEVEL_CHECK_PAPER_NOT_FOUND:
-    "Bài đo trình độ chưa sẵn sàng. Vui lòng thử lại sau.",
+  NOT_FOUND:
+    "Nội dung này (ví dụ bài đo trình độ) chưa sẵn sàng hoặc không còn nữa. Vui lòng thử lại sau.",
   LEVEL_CHECK_NOT_FOR_CERTIFICATE:
     "Bài đo trình độ dành cho người học không luyện chứng chỉ. Trình độ của bạn được ghi từ đề thi của chứng chỉ.",
   SECTION_NOT_SKIPPABLE:

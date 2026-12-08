@@ -15,8 +15,7 @@ vi.mock("@/shared/hooks/useLanguage", () => ({
 const BACK = { href: "/study/flashcards", label: "Về thư viện bộ thẻ" };
 const THING = { vi: "bộ thẻ", en: "deck" };
 
-const missing = () =>
-  new ApiError({ status: 404, code: "FLASHCARD_SET_NOT_FOUND" });
+const missing = () => new ApiError({ status: 404, code: "NOT_FOUND" });
 const unavailable = () => new ApiError({ status: 503 });
 
 function renderState(props: Partial<Parameters<typeof LoadErrorState>[0]>) {

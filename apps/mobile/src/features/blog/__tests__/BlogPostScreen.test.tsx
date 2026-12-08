@@ -196,7 +196,7 @@ describe("reading a post", () => {
 
   it("says the post is not found, with no retry, when there is none", async () => {
     backend({
-      post: () => answer(404, { code: "BLOG_POST_NOT_FOUND", message: "x" }),
+      post: () => answer(404, { code: "NOT_FOUND", message: "x" }),
     });
     await renderScreen();
 

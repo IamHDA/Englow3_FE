@@ -220,11 +220,10 @@ export function useTutorChat(
             "Bài này chưa có kết quả chấm. Hãy hoàn tất và chấm bài trước khi nhờ Tutor giải thích.",
             "This work has not been assessed. Finish and grade it before asking Tutor for feedback.",
           );
-        case "ATTEMPT_NOT_FOUND":
-        case "TUTOR_CONTEXT_QUESTION":
+        case "NOT_FOUND":
           return tr(
-            "Không đọc được bài đã chấm thuộc tài khoản này. Hãy mở lại từ màn hình kết quả.",
-            "This account's completed work is unavailable. Open it again from its result page.",
+            "Không còn tìm thấy cuộc trò chuyện hoặc bài đã chấm này. Hãy mở lại từ màn hình trước.",
+            "This conversation or completed work is no longer available. Open it again from the previous screen.",
           );
         case "TUTOR_CONTEXT_CHANGE":
           return tr(
@@ -557,10 +556,8 @@ export function useTutorChat(
             "TUTOR_CONTEXT_INVALID",
             "TUTOR_CONTEXT_CHANGE",
             "TUTOR_CONTEXT_NOT_READY",
-            "TUTOR_CONTEXT_QUESTION",
-            "ATTEMPT_NOT_FOUND",
+            "NOT_FOUND",
             "TUTOR_HISTORY_LIMIT",
-            "TUTOR_VERSION_NOT_FOUND",
             "TUTOR_BRANCH_QUESTION",
             "TUTOR_REQUEST_REMOVED",
             "AI_QUEUE_BUSY",
@@ -574,8 +571,6 @@ export function useTutorChat(
             "TUTOR_REQUEST_CONFLICT",
             "TUTOR_MODE_INVALID",
             "TUTOR_MODE_DISABLED",
-            "TUTOR_CONVERSATION_NOT_FOUND",
-            "TUTOR_MESSAGE_NOT_FOUND",
             "VALIDATION_FAILED",
             "BAD_USER_INPUT",
             "ACCESS_DENIED",
@@ -677,7 +672,7 @@ export function useTutorChat(
         await open(receipt.conversation.id);
       }
     } catch (failure) {
-      if (backendCodeOf(failure) === "TUTOR_REQUEST_NOT_FOUND") {
+      if (backendCodeOf(failure) === "NOT_FOUND") {
         busy.current = false;
         await deliver(action);
       } else if (version === generation.current)

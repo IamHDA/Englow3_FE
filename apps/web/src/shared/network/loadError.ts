@@ -20,7 +20,7 @@ export function loadErrorKind(error: unknown): LoadErrorKind {
 }
 
 /**
- * The backend's own error code (e.g. "FLASHCARD_SET_NOT_FOUND"). Null when the
+ * The backend's own error code (e.g. "CONTENT_CHANGED"). Null when the
  * error did not come from the backend at all - a network failure, say - or the
  * response carried none.
  */

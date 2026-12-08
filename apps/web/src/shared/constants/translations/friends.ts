@@ -16,13 +16,11 @@ export type FriendsBackendCode =
   | "ALREADY_FRIENDS"
   | "SEARCH_TERM_TOO_SHORT"
   | "FRIENDSHIP_LEARNERS_ONLY"
-  | "FRIENDSHIP_NOT_FOUND"
   | "FRIENDSHIP_NOT_ACCEPTED"
-  | "FRIEND_REQUEST_NOT_FOUND"
   | "FRIEND_REQUEST_NOT_PENDING"
   | "FRIEND_REQUEST_NOT_ADDRESSEE"
   | "FRIENDSHIP_SELF"
-  | "LEARNER_NOT_FOUND";
+  | "NOT_FOUND";
 
 type ConfirmCopy = {
   title: string;
@@ -172,14 +170,12 @@ export const friendsVi: FriendsTranslations = {
     ALREADY_FRIENDS: "Hai bạn đã là bạn bè.",
     SEARCH_TERM_TOO_SHORT: "Nhập ít nhất {min} ký tự.",
     FRIENDSHIP_LEARNERS_ONLY: "Tính năng bạn bè dành cho học viên.",
-    FRIENDSHIP_NOT_FOUND: "Hai bạn không còn là bạn bè.",
     FRIENDSHIP_NOT_ACCEPTED: "Hai bạn chưa là bạn bè.",
-    FRIEND_REQUEST_NOT_FOUND: "Lời mời này không còn nữa.",
     FRIEND_REQUEST_NOT_PENDING: "Lời mời này đã được trả lời.",
     FRIEND_REQUEST_NOT_ADDRESSEE:
       "Chỉ người được mời mới chấp nhận được lời mời.",
     FRIENDSHIP_SELF: "Bạn không thể kết bạn với chính mình.",
-    LEARNER_NOT_FOUND: "Không tìm thấy học viên này.",
+    NOT_FOUND: "Lời mời, tình bạn hoặc học viên này không còn nữa.",
   },
   genericError: "Có lỗi xảy ra. Vui lòng thử lại.",
   list: {

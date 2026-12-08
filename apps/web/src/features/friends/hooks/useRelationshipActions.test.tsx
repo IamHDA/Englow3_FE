@@ -218,7 +218,7 @@ describe("cancelling a request the screen has no id for", () => {
       expect(toast.show).toHaveBeenCalledWith({
         color: "warn",
         title: "Không thực hiện được",
-        message: "Lời mời này không còn nữa.",
+        message: "Lời mời, tình bạn hoặc học viên này không còn nữa.",
       }),
     );
     expect(mocks.del).not.toHaveBeenCalled();
@@ -325,7 +325,7 @@ describe("a refusal", () => {
   });
 
   it("closes the confirmation after a refusal, with its sentence shown", async () => {
-    mocks.del.mockResolvedValue(refusal("FRIENDSHIP_NOT_FOUND", 404));
+    mocks.del.mockResolvedValue(refusal("NOT_FOUND", 404));
     const { result } = renderActions();
     await perform(result, "unfriend", PERSON);
 
@@ -334,7 +334,9 @@ describe("a refusal", () => {
     });
 
     expect(toast.show).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Hai bạn không còn là bạn bè." }),
+      expect.objectContaining({
+        message: "Lời mời, tình bạn hoặc học viên này không còn nữa.",
+      }),
     );
     expect(result.current.confirmation.confirming).toBeNull();
   });

@@ -41,7 +41,7 @@ const ROLE_ERRORS: Record<string, string> = {
     "Vai trò của người này vừa được người khác đổi. Hãy tải lại.",
   SELF_ROLE_CHANGE_NOT_ALLOWED: "Bạn không thể tự đổi vai trò của mình.",
   ROLE_CHANGE_INVALID: "Không thể đổi sang vai trò này.",
-  USER_NOT_FOUND: "Không tìm thấy người dùng này.",
+  NOT_FOUND: "Không tìm thấy người dùng này.",
 };
 
 export default function AdminUsersScreen() {

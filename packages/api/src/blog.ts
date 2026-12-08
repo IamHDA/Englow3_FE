@@ -411,7 +411,7 @@ export const blogQueries = {
         ).totalItems,
     }),
 
-  /** One post in full. The backend answers `BLOG_POST_NOT_FOUND` for one that is not there or that the viewer may not see. */
+  /** One post in full. The backend answers `NOT_FOUND` for one that is not there or that the viewer may not see. */
   postDetail: (api: ApiClient, id: string) =>
     queryOptions({
       queryKey: blogKeys.postDetail(id),

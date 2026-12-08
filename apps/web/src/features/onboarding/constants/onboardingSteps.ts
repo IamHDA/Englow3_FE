@@ -215,9 +215,9 @@ export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Thời gian học mỗi ngày nằm trong khoảng 10 - 240 phút.",
     en: "Daily study time is between 10 and 240 minutes.",
   },
-  LEARNING_PURPOSE_NOT_FOUND: {
-    vi: "Mục đích học vừa chọn không còn tồn tại. Tải lại trang rồi thử lại.",
-    en: "That learning goal no longer exists. Reload the page and try again.",
+  NOT_FOUND: {
+    vi: "Lựa chọn vừa gửi không còn tồn tại. Tải lại trang rồi thử lại.",
+    en: "That choice no longer exists. Reload the page and try again.",
   },
   CERTIFICATE_TARGET_NOT_APPLICABLE: {
     vi: "Bước này chỉ dành cho người học luyện chứng chỉ.",
@@ -255,10 +255,12 @@ export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Cần chọn chứng chỉ bạn đang nhắm tới.",
     en: "Pick the certificate you are aiming for.",
   },
-  PLACEMENT_EXAM_NOT_FOUND: {
-    vi: "Chưa có đề kiểm tra đầu vào nào được phát hành. Hãy tự chọn một mức bên dưới.",
-    en: "No placement test has been published yet. Pick a level below yourself.",
-  },
+};
+
+/** Reading the placement test answered 404: none is published yet. */
+export const NO_PLACEMENT_EXAM = {
+  vi: "Chưa có đề kiểm tra đầu vào nào được phát hành. Hãy tự chọn một mức bên dưới.",
+  en: "No placement test has been published yet. Pick a level below yourself.",
 };
 
 /**

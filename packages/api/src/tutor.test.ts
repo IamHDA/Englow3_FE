@@ -145,14 +145,14 @@ describe("reading the conversations", () => {
 
   it("fails a conversation that is not the learner's with the code Spring gave", async () => {
     const context = setup(() =>
-      Response.json({ code: "TUTOR_CONVERSATION_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     await expect(
       context.client.fetchQuery(tutorQueries.conversation(context.api, ID)),
     ).rejects.toMatchObject({
       kind: "NOT_FOUND",
-      code: "TUTOR_CONVERSATION_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });
@@ -521,7 +521,7 @@ describe("following a reply as it is written", () => {
 
   it("fails with the status and the code Spring gave when it refuses the stream", async () => {
     const context = setup(() =>
-      Response.json({ code: "TUTOR_MESSAGE_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     const failure = await events(
@@ -532,7 +532,7 @@ describe("following a reply as it is written", () => {
     expect(failure).toMatchObject({
       status: 404,
       kind: "NOT_FOUND",
-      code: "TUTOR_MESSAGE_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 
@@ -870,7 +870,7 @@ describe("spoken questions", () => {
 
   it("fails a question nobody sent with the status and the code Spring gave", async () => {
     const context = setup(() =>
-      Response.json({ code: "TUTOR_RECORDING_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     await expect(
@@ -878,7 +878,7 @@ describe("spoken questions", () => {
     ).rejects.toMatchObject({
       status: 404,
       kind: "NOT_FOUND",
-      code: "TUTOR_RECORDING_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 
@@ -995,7 +995,7 @@ describe("spoken questions", () => {
 
   it("does not count a recording that is already gone as a failure, but any other refusal is one", async () => {
     const gone = setup(() =>
-      Response.json({ code: "TUTOR_RECORDING_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
     const refused = setup(() =>
       Response.json({ code: "BACKEND_UNAVAILABLE" }, { status: 503 }),

@@ -279,7 +279,7 @@ describe("the tutor's event stream through the browser client", () => {
 
   it("does not call a stream refused with a 4xx an outage", async () => {
     fetchMock.mockResolvedValue(
-      Response.json({ code: "TUTOR_MESSAGE_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     await expect(events().next()).rejects.toMatchObject({ status: 404 });
