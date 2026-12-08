@@ -25,13 +25,11 @@ export type BlogBackendCode =
   | "BLOG_IMAGE_INVALID"
   | "BLOG_IMAGE_TYPE_NOT_ALLOWED"
   | "BLOG_IMAGE_TOO_LARGE"
-  | "BLOG_POST_STALE"
-  | "BLOG_POST_NOT_AUTHOR"
+  | "CONTENT_CHANGED"
   | "BLOG_POST_NOT_EDITABLE"
   | "BLOG_POST_NOT_OPEN"
   | "BLOG_POST_MODERATED"
   | "BLOG_COMMENT_INVALID"
-  | "BLOG_COMMENT_NOT_AUTHOR"
   | "BLOG_COMMENT_NOT_EDITABLE"
   | "BLOG_COMMENT_MODERATED"
   | "BLOG_INTERACTION_NOT_ALLOWED"
@@ -40,7 +38,6 @@ export type BlogBackendCode =
   | "BLOG_REPORT_DETAIL_TOO_LONG"
   | "BLOG_MODERATION_INVALID_TRANSITION"
   | "BLOG_NO_OPEN_REPORTS"
-  | "BLOG_MODERATION_OWN_CONTENT"
   | "BLOG_MODERATION_REASON_INVALID"
   | "SEARCH_TERM_TOO_SHORT"
   | "RATE_LIMITED"
@@ -403,14 +400,12 @@ export const blogVi: BlogTranslations = {
     BLOG_IMAGE_INVALID: "Có ảnh không hợp lệ trong bài.",
     BLOG_IMAGE_TYPE_NOT_ALLOWED: "Chỉ nhận ảnh JPEG, PNG hoặc WebP.",
     BLOG_IMAGE_TOO_LARGE: "Ảnh quá lớn. Mỗi ảnh tối đa 5 MB.",
-    BLOG_POST_STALE:
+    CONTENT_CHANGED:
       "Bài đã thay đổi từ lúc bạn mở. Hãy tải lại để xem bản mới.",
-    BLOG_POST_NOT_AUTHOR: "Chỉ tác giả mới làm được điều này.",
     BLOG_POST_NOT_EDITABLE: "Bài đã bị ẩn hoặc gỡ nên không sửa được.",
     BLOG_POST_NOT_OPEN: "Bài này không còn nhận báo cáo.",
     BLOG_POST_MODERATED: "Bài đã bị ẩn hoặc gỡ nên không xóa được.",
     BLOG_COMMENT_INVALID: "Bình luận cần từ 1 đến 2000 ký tự.",
-    BLOG_COMMENT_NOT_AUTHOR: "Chỉ người viết mới sửa hoặc xóa được bình luận.",
     BLOG_COMMENT_NOT_EDITABLE: "Bình luận đã bị ẩn hoặc gỡ nên không sửa được.",
     BLOG_COMMENT_MODERATED: "Bình luận đã bị ẩn hoặc gỡ nên không xóa được.",
     BLOG_INTERACTION_NOT_ALLOWED: "Bạn không thể bình luận ở bài này.",
@@ -421,8 +416,6 @@ export const blogVi: BlogTranslations = {
       "Nội dung đang ở trạng thái khác, không thực hiện được thao tác này. Hãy tải lại trang.",
     BLOG_NO_OPEN_REPORTS:
       "Không còn báo cáo nào đang mở để bỏ qua. Hãy tải lại trang.",
-    BLOG_MODERATION_OWN_CONTENT:
-      "Bạn không thể tự kiểm duyệt nội dung của mình - cần một thành viên khác xử lý.",
     BLOG_MODERATION_REASON_INVALID: "Lý do cần từ 1 đến 500 ký tự.",
     SEARCH_TERM_TOO_SHORT: "Nhập ít nhất {min} ký tự để tìm.",
     RATE_LIMITED: "Bạn thao tác hơi nhanh. Hãy thử lại sau vài phút.",

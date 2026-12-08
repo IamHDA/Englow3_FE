@@ -25,7 +25,7 @@ export const ADMIN_EXAM_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Đề này không còn chờ duyệt - có thể ai đó vừa xử lý.",
     en: "This exam is no longer awaiting review - someone may have just handled it.",
   },
-  EXAM_REVIEW_NOTE_REQUIRED: {
+  REVIEW_NOTE_REQUIRED: {
     vi: "Phải ghi rõ lý do khi trả lại đề.",
     en: "A reason is required when returning an exam.",
   },
@@ -85,7 +85,7 @@ export const ADMIN_EXAM_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Có câu hỏi chưa chấm được (thiếu đáp án đúng hoặc thiếu điểm).",
     en: "A question cannot be scored yet (no correct answer or no points).",
   },
-  EXAM_ALREADY_ARCHIVED: {
+  ALREADY_ARCHIVED: {
     vi: "Đề này đã được lưu trữ từ trước.",
     en: "This exam was already archived.",
   },

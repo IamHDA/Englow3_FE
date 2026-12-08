@@ -213,7 +213,7 @@ describe("supportMutations", () => {
 
   it("surfaces a change made by someone else as a conflict with the backend's code", async () => {
     const context = setup(() =>
-      Response.json({ code: "SUPPORT_TICKET_CHANGED" }, { status: 409 }),
+      Response.json({ code: "CONTENT_CHANGED" }, { status: 409 }),
     );
 
     const failure = await run(context, supportMutations.handle(context.api), {
@@ -225,7 +225,7 @@ describe("supportMutations", () => {
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({
       kind: "CONFLICT",
-      code: "SUPPORT_TICKET_CHANGED",
+      code: "CONTENT_CHANGED",
     });
   });
 });

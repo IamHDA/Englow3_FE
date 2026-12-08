@@ -79,7 +79,7 @@ export function useExamAutosave(id: string | null, answers: Answers) {
           return context === active.current;
         } catch (failure) {
           if (context !== active.current) return false;
-          context.blocked = backendCodeOf(failure) === "EXAM_DRAFT_CHANGED";
+          context.blocked = backendCodeOf(failure) === "CONTENT_CHANGED";
           setStatus(context.blocked ? "conflict" : "error");
           return false;
         }

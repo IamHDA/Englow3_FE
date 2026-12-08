@@ -83,7 +83,7 @@ it("retries a failed network save and blocks only genuine cross-device conflicts
   mockSave
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValueOnce(saved(1))
-    .mockResolvedValueOnce(answer(409, { code: "EXAM_DRAFT_CHANGED" }));
+    .mockResolvedValueOnce(answer(409, { code: "CONTENT_CHANGED" }));
   const { result } = await renderHook(
     () => useExamAutosave("attempt", paper, 0),
     { wrapper },

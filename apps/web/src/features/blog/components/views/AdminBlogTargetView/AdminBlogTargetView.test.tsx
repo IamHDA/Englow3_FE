@@ -260,9 +260,7 @@ describe("AdminBlogTargetView: acting on the content", () => {
   });
 
   it("shows nothing as done when the backend refuses", async () => {
-    mocks.post.mockResolvedValue(
-      answer(403, { code: "BLOG_MODERATION_OWN_CONTENT" }),
-    );
+    mocks.post.mockResolvedValue(answer(403, { code: "ACCESS_DENIED" }));
     account.store = createAccountStore({
       profile: { id: "moderator-1" },
       hasError: false,
