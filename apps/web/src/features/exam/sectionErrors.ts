@@ -5,6 +5,7 @@ export type SectionFailureContext = "save" | "open";
 
 const DRAFT_CHANGED = "CONTENT_CHANGED";
 const DAILY_LIMIT = "GRADING_DAILY_LIMIT_REACHED";
+const OUT_OF_ORDER = "SECTION_OUT_OF_ORDER";
 
 /** The words for a failed section call: the backend's refusals by code, else a generic line for what was attempted. */
 export function sectionErrorMessage(
@@ -23,6 +24,11 @@ export function sectionErrorMessage(
     return tr(
       "Hôm nay bạn đã dùng hết lượt chấm AI cho bài Viết/Nói. Hãy quay lại vào ngày mai để mở phần này.",
       "Today's AI marking allowance is used up. Come back tomorrow to open this section.",
+    );
+  if (code === OUT_OF_ORDER)
+    return tr(
+      "Chưa tới lượt phần này: Listening, Reading, Writing làm lần lượt, Speaking làm trước hoặc sau cả ba.",
+      "This section is not up yet: Listening, Reading and Writing go in order, Speaking before or after all three.",
     );
   return context === "open"
     ? tr(

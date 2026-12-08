@@ -7,6 +7,7 @@ import type { Grading, GradingSkill } from "@englow3/api";
 
 export { createSectionDraftWriter, isSubmittedAnswers } from "./draftWriter";
 export * from "./gradingReport";
+export * from "./sectionTurn";
 export * from "./stableAudio";
 export * from "./copy/authErrorMessage";
 export * from "./copy/contentErrors";
