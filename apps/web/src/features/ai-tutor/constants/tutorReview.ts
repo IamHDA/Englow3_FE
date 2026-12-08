@@ -81,21 +81,4 @@ export const REPORT_STATUS_FILTERS: readonly TutorReportStatus[] = [
   TutorReportStatus.DISMISSED,
 ];
 
-/** What each status is called on screen. */
-export const TUTOR_STATUS_LABELS: Readonly<
-  Record<TutorResourceStatus | TutorReportStatus, { vi: string; en: string }>
-> = {
-  [TutorResourceStatus.DRAFT]: { vi: "Bản nháp", en: "Draft" },
-  [TutorResourceStatus.SUBMITTED]: { vi: "Chờ duyệt", en: "Submitted" },
-  [TutorResourceStatus.PUBLISHED]: { vi: "Đã xuất bản", en: "Published" },
-  [TutorResourceStatus.REJECTED]: { vi: "Cần sửa", en: "Rejected" },
-  [TutorResourceStatus.ARCHIVED]: { vi: "Đã lưu trữ", en: "Archived" },
-  [TutorReportStatus.OPEN]: { vi: "Mới nhận", en: "New" },
-  [TutorReportStatus.ASSIGNED]: { vi: "Đã phân công", en: "Assigned" },
-  [TutorReportStatus.PROPOSED]: {
-    vi: "Chờ kết luận",
-    en: "Awaiting decision",
-  },
-  [TutorReportStatus.RESOLVED]: { vi: "Đã xử lý", en: "Resolved" },
-  [TutorReportStatus.DISMISSED]: { vi: "Đã đóng", en: "Dismissed" },
-};
+export { TUTOR_STATUS_LABELS } from "@englow3/contracts";

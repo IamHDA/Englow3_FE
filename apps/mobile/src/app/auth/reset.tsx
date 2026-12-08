@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { newAuthPassword } from "@/features/auth/validation";
 import {
   AppText,

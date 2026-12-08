@@ -11,7 +11,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useAccountProfile } from "@/features/account";
 import { api } from "@/lib/api/client";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 import { useConfirm } from "@/shared/hooks/useConfirm";

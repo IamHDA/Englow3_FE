@@ -3,7 +3,7 @@
 import { Alert, Button, Stack } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { resendConfirmation } from "@/features/auth/api/authClient";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 export function ResendConfirmation({ email }: { email: string }) {

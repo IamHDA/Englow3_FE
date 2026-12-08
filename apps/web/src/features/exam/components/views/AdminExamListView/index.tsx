@@ -15,7 +15,7 @@ import {
   ADMIN_EXAMS_PAGE_SIZE,
   ADMIN_EXAM_GENERIC_ERROR,
 } from "../../../constants/adminExams";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
 import {
   AdminExamFilters,
   type AdminExamFiltersState,

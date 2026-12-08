@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  CONTENT_ERROR_MESSAGES,
+  CONTENT_GENERIC_ERROR,
+} from "@englow3/contracts";
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -34,8 +38,6 @@ import { api } from "@/lib/api/client";
 
 import {
   ADMIN_CONTENT_PAGE_SIZE,
-  CONTENT_ERROR_MESSAGES,
-  CONTENT_GENERIC_ERROR,
   CONTENT_KIND_LABELS,
   CONTENT_STATUS_LABELS,
 } from "../../../constants/adminContent";

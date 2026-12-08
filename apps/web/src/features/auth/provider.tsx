@@ -12,7 +12,7 @@ import {
 import { Group, Loader, Modal, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { readStoredLanguage } from "@/shared/context/LanguageContext";
-import { authErrorMessage } from "./authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 
 import { clearBrowserDrafts } from "@/shared/storage/browserDrafts";
 

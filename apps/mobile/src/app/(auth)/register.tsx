@@ -10,7 +10,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { fieldErrors, registrationRequest } from "@/features/auth/validation";
 import { env } from "@/lib/env";
 import {
