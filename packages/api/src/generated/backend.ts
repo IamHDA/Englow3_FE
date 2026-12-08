@@ -2948,7 +2948,7 @@ export interface components {
             /** Format: uuid */
             questionId: string;
             /** @enum {string} */
-            gradingStatus: "GRADED" | "AWAITING_MARKS";
+            gradingStatus: "GRADED" | "AWAITING_GRADE";
             textAnswer: string;
             audioUrl: string;
             report: string;

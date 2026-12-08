@@ -186,8 +186,8 @@ export function criterionLabel(
  * `answers[].gradingStatus` of an answer still waiting for the AI or a teacher.
  * Checked against the spec's own two values, so a backend rename stops the build here.
  */
-export const AWAITING_MARKS_STATUS =
-  "AWAITING_MARKS" as const satisfies SectionAnswerResult["gradingStatus"];
+export const AWAITING_GRADE_STATUS =
+  "AWAITING_GRADE" as const satisfies SectionAnswerResult["gradingStatus"];
 /** `answers[].gradingStatus` of an answer whose mark is final. */
 export const GRADED_STATUS =
   "GRADED" as const satisfies SectionAnswerResult["gradingStatus"];
@@ -237,7 +237,7 @@ export function awaitingAnswers(
             taskType: question.taskType ?? null,
           });
   return answers
-    .filter((answer) => answer.gradingStatus === AWAITING_MARKS_STATUS)
+    .filter((answer) => answer.gradingStatus === AWAITING_GRADE_STATUS)
     .map(({ questionId }) => ({
       questionId,
       place: places.get(questionId) ?? null,

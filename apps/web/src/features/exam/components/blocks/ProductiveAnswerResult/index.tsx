@@ -2,7 +2,7 @@
 
 import {
   answerBand,
-  AWAITING_MARKS_STATUS,
+  AWAITING_GRADE_STATUS,
   GRADED_STATUS,
   parseGradingReport,
   type WritingTask,
@@ -40,7 +40,7 @@ export function ProductiveAnswerResult({
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const written = kind === "WRITING";
-  const waiting = result?.gradingStatus === AWAITING_MARKS_STATUS;
+  const waiting = result?.gradingStatus === AWAITING_GRADE_STATUS;
   const answered =
     !!result?.textAnswer?.trim() ||
     !!result?.audioUrl ||

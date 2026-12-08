@@ -1,5 +1,5 @@
 import {
-  AWAITING_MARKS_STATUS,
+  AWAITING_GRADE_STATUS,
   awaitingAnswers,
   type PaperQuestions,
 } from "@englow3/contracts";
@@ -40,7 +40,7 @@ describe("awaitingLabel", () => {
   it("names each answer being marked by task or question", () => {
     const waiting = ["w1", "w2", "s3"].map((questionId) => ({
       questionId,
-      gradingStatus: AWAITING_MARKS_STATUS,
+      gradingStatus: AWAITING_GRADE_STATUS,
     }));
     expect(awaitingAnswers(waiting, paper).map(awaitingLabel)).toEqual([
       "Writing Task 1",
@@ -69,7 +69,7 @@ describe("awaitingLabel", () => {
       ],
     };
     const waiting = [
-      { questionId: "only", gradingStatus: AWAITING_MARKS_STATUS },
+      { questionId: "only", gradingStatus: AWAITING_GRADE_STATUS },
     ];
     expect(awaitingAnswers(waiting, practice).map(awaitingLabel)).toEqual([
       "Writing Task 2",
@@ -78,7 +78,7 @@ describe("awaitingLabel", () => {
 
   it("falls back to a plain word before the paper has loaded", () => {
     const waiting = [
-      { questionId: "w1", gradingStatus: AWAITING_MARKS_STATUS },
+      { questionId: "w1", gradingStatus: AWAITING_GRADE_STATUS },
     ];
     expect(awaitingAnswers(waiting, undefined).map(awaitingLabel)).toEqual([
       "Bài làm",

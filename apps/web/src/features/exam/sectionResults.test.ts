@@ -1,6 +1,6 @@
 import type { SectionAnswerResult } from "@englow3/api";
 import {
-  AWAITING_MARKS_STATUS,
+  AWAITING_GRADE_STATUS,
   GRADED_STATUS,
   awaitingAnswers,
   type PaperQuestions,
@@ -51,9 +51,9 @@ describe("awaitingAnswers", () => {
     expect(
       awaitingAnswers(
         [
-          answer("w1", AWAITING_MARKS_STATUS),
+          answer("w1", AWAITING_GRADE_STATUS),
           answer("w2", GRADED_STATUS),
-          answer("s3", AWAITING_MARKS_STATUS),
+          answer("s3", AWAITING_GRADE_STATUS),
         ],
         paper,
       ),
@@ -71,7 +71,7 @@ describe("awaitingAnswers", () => {
 
   it("still counts an answer before the paper has loaded", () => {
     expect(
-      awaitingAnswers([answer("w1", AWAITING_MARKS_STATUS)], undefined),
+      awaitingAnswers([answer("w1", AWAITING_GRADE_STATUS)], undefined),
     ).toEqual([{ questionId: "w1", place: null }]);
   });
 });
@@ -79,9 +79,9 @@ describe("awaitingAnswers", () => {
 describe("awaitingLabel", () => {
   const [task1, task2, speaking] = awaitingAnswers(
     [
-      answer("w1", AWAITING_MARKS_STATUS),
-      answer("w2", AWAITING_MARKS_STATUS),
-      answer("s3", AWAITING_MARKS_STATUS),
+      answer("w1", AWAITING_GRADE_STATUS),
+      answer("w2", AWAITING_GRADE_STATUS),
+      answer("s3", AWAITING_GRADE_STATUS),
     ],
     paper,
   );
@@ -91,7 +91,7 @@ describe("awaitingLabel", () => {
   });
   it("names a Writing answer by its task type, not by its number", () => {
     const [practice] = awaitingAnswers(
-      [answer("only", AWAITING_MARKS_STATUS)],
+      [answer("only", AWAITING_GRADE_STATUS)],
       {
         sections: [
           {
