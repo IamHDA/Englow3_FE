@@ -31,9 +31,11 @@ export type BlogBackendCode =
   | "BLOG_POST_NOT_AUTHOR"
   | "BLOG_POST_NOT_EDITABLE"
   | "BLOG_POST_NOT_OPEN"
+  | "BLOG_POST_MODERATED"
   | "BLOG_COMMENT_INVALID"
   | "BLOG_COMMENT_NOT_AUTHOR"
   | "BLOG_COMMENT_NOT_EDITABLE"
+  | "BLOG_COMMENT_MODERATED"
   | "BLOG_INTERACTION_NOT_ALLOWED"
   | "BLOG_REPORT_OWN_CONTENT"
   | "BLOG_REPORT_CLOSED"
@@ -410,9 +412,11 @@ export const blogVi: BlogTranslations = {
     BLOG_POST_NOT_AUTHOR: "Chỉ tác giả mới làm được điều này.",
     BLOG_POST_NOT_EDITABLE: "Bài đã bị ẩn hoặc gỡ nên không sửa được.",
     BLOG_POST_NOT_OPEN: "Bài này không còn nhận báo cáo.",
+    BLOG_POST_MODERATED: "Bài đã bị ẩn hoặc gỡ nên không xóa được.",
     BLOG_COMMENT_INVALID: "Bình luận cần từ 1 đến 2000 ký tự.",
     BLOG_COMMENT_NOT_AUTHOR: "Chỉ người viết mới sửa hoặc xóa được bình luận.",
     BLOG_COMMENT_NOT_EDITABLE: "Bình luận đã bị ẩn hoặc gỡ nên không sửa được.",
+    BLOG_COMMENT_MODERATED: "Bình luận đã bị ẩn hoặc gỡ nên không xóa được.",
     BLOG_INTERACTION_NOT_ALLOWED: "Bạn không thể bình luận ở bài này.",
     BLOG_REPORT_OWN_CONTENT: "Bạn không thể báo cáo nội dung của chính mình.",
     BLOG_REPORT_CLOSED: "Báo cáo này đã được xử lý.",

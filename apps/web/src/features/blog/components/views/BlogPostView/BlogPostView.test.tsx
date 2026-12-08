@@ -173,6 +173,42 @@ describe("BlogPostView: Report, Delete and whose they are", () => {
     expect(reports()).toHaveLength(1);
   });
 
+  it("offers no Delete on the viewer's own post or comment once a moderator hid it", () => {
+    client.setQueryData(blogKeys.postDetail("p1"), {
+      ...POST,
+      status: BlogPostStatus.HIDDEN,
+      canInteract: false,
+    });
+    client.setQueryData(
+      blogKeys.commentList({ postId: "p1", page: 0, size: 20 }),
+      {
+        ...COMMENTS,
+        items: [
+          {
+            ...comment("c1", WRITER, "Written by the post's author"),
+            status: BlogCommentStatus.HIDDEN,
+          },
+          comment("c2", COMMENTER, "Written by somebody else"),
+        ],
+      },
+    );
+    draw();
+
+    act(() =>
+      account.store!.set({ profile: { id: WRITER.userId }, loading: false }),
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Xóa bài" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(commentItem("Written by the post's author")).queryByRole(
+        "button",
+        { name: "Xóa" },
+      ),
+    ).not.toBeInTheDocument();
+  });
+
   it.each(["vi", "en"] as const)(
     "offers no Report and no Delete when the profile failed to load, says so with a retry, in %s",
     (language) => {

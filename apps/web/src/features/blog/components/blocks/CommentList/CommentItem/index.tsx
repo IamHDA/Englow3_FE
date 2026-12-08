@@ -33,7 +33,8 @@ type CommentItemProps = {
  * One comment. The viewer's own, when a moderator hid or removed it, stays in
  * the list - dimmed, with a line that says what happened and no Edit - so they
  * find out; nobody else is ever sent one. Edit comes from the backend's
- * `canEdit`, Delete is the author's in every state, Report is for other
+ * `canEdit`, Delete is the author's only while the comment is visible (a
+ * moderated one stays as evidence), Report is for other
  * people's visible comments.
  */
 export function CommentItem({
@@ -110,7 +111,7 @@ export function CommentItem({
                 {copy.edit}
               </Anchor>
             )}
-            {ownership === "own" && (
+            {ownership === "own" && visible && (
               <Anchor
                 component="button"
                 type="button"
