@@ -315,7 +315,7 @@ function Editor({
       const code = e instanceof ApiError ? e.code : "BACKEND_UNREACHABLE";
       setErrors(e instanceof ApiError ? e.fieldErrors : {});
       setFailure(
-        ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(code)
+        code === "CONTENT_CHANGED"
           ? t(
               "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ; tải bản mới trước khi lưu lại.",
               "This item changed in another session. Your draft is retained; reload before saving again.",

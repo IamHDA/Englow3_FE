@@ -3,7 +3,7 @@ import { ApiError } from "@englow3/api";
 /** What the learner was doing when a section call failed. */
 export type SectionFailureContext = "save" | "open";
 
-const DRAFT_CHANGED = "EXAM_DRAFT_CHANGED";
+const DRAFT_CHANGED = "CONTENT_CHANGED";
 const DAILY_LIMIT = "GRADING_DAILY_LIMIT_REACHED";
 
 /** The words for a failed section call: the backend's refusals by code, else a generic line for what was attempted. */

@@ -29,8 +29,6 @@ export const RESOURCE_STATUSES = [
 ] as const;
 
 export const TUTOR_ADMIN_ERRORS: Record<string, string> = {
-  TUTOR_RESOURCE_CONFLICT:
-    "Học liệu vừa được người khác thay đổi. Tải lại rồi nhập lại thay đổi của bạn.",
   TUTOR_RESOURCE_STATE:
     "Học liệu đã đổi trạng thái. Tải lại để xem trạng thái hiện tại.",
   TUTOR_RESOURCE_ACTION: "Không thể thực hiện thao tác này với học liệu.",
@@ -41,8 +39,8 @@ export const TUTOR_ADMIN_ERRORS: Record<string, string> = {
   NOT_FOUND:
     "Không còn học liệu hoặc báo cáo này, hoặc báo cáo đã được giao cho người khác.",
   TUTOR_ASSIGNEE_INVALID: "Người được chọn không thể nhận báo cáo này.",
-  TUTOR_POLICY_STALE:
-    "Admin khác vừa đổi cấu hình. Tải cấu hình hiện tại rồi nhập lại thay đổi.",
+  CONTENT_CHANGED:
+    "Học liệu hoặc cấu hình vừa được người khác thay đổi. Tải lại rồi nhập lại thay đổi của bạn.",
   TUTOR_POLICY_INVALID:
     "Cấu hình chưa hợp lệ: khi tiếp nhận, cần ít nhất một chế độ.",
   TUTOR_POLICY_CHANGE: "Ghi lý do thay đổi (ít nhất 5 ký tự).",

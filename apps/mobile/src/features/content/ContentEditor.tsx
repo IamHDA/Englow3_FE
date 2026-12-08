@@ -297,7 +297,7 @@ function Editor({
         cause instanceof ApiError ? cause.code : "BACKEND_UNREACHABLE";
       setErrors(cause instanceof ApiError ? cause.fieldErrors : {});
       setFailure(
-        ["CONTENT_CHANGED", "CONCURRENT_UPDATE"].includes(code)
+        code === "CONTENT_CHANGED"
           ? "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ trên máy; tải bản mới trước khi lưu lại."
           : kind === "EXAM" && EXAM_ADMIN_ERRORS[code]
             ? EXAM_ADMIN_ERRORS[code]!

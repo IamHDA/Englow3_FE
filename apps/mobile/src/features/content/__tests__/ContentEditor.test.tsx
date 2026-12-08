@@ -186,7 +186,7 @@ describe("ContentEditor: saving", () => {
     ],
     [
       "a concurrent update",
-      answer(409, { code: "CONCURRENT_UPDATE" }),
+      answer(409, { code: "CONTENT_CHANGED" }),
       "Nội dung đã thay đổi ở phiên khác. Nháp của bạn vẫn được giữ trên máy; tải bản mới trước khi lưu lại.",
     ],
     [

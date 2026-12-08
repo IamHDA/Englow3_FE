@@ -99,7 +99,7 @@ describe("exam draft synchronization", () => {
     });
   });
   it("blocks further writes after a competing tab changes the revision", async () => {
-    mocks.put.mockResolvedValue(answer(409, { code: "EXAM_DRAFT_CHANGED" }));
+    mocks.put.mockResolvedValue(answer(409, { code: "CONTENT_CHANGED" }));
     const hook = renderAutosave();
     act(() => hook.result.current.initialize("attempt", 7, {}, {}));
     await act(async () => {

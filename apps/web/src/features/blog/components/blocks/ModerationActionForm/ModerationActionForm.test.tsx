@@ -32,7 +32,7 @@ const TEXT = {
     back: "Quay lại",
     invalidTransition:
       "Nội dung đang ở trạng thái khác, không thực hiện được thao tác này. Hãy tải lại trang.",
-    own: "Bạn không thể tự kiểm duyệt nội dung của mình - cần một thành viên khác xử lý.",
+    own: "Bạn không có quyền làm điều này.",
     noActions: "Không có thao tác nào áp dụng cho nội dung ở trạng thái này.",
   },
   en: {
@@ -50,7 +50,7 @@ const TEXT = {
     back: "Go back",
     invalidTransition:
       "The content is in a different state, so that cannot be done. Reload the page.",
-    own: "You cannot moderate your own content - another member has to handle it.",
+    own: "You are not allowed to do that.",
     noActions: "No action applies to content in this state.",
   },
 } as const;
@@ -248,7 +248,7 @@ describe("ModerationActionForm", () => {
 
   it.each([
     ["BLOG_MODERATION_INVALID_TRANSITION", "CONFLICT", "invalidTransition"],
-    ["BLOG_MODERATION_OWN_CONTENT", "FORBIDDEN", "own"],
+    ["ACCESS_DENIED", "FORBIDDEN", "own"],
   ] as const)(
     "says clearly what %s means, above the form, and keeps what was typed",
     async (backendCode, code, key) => {

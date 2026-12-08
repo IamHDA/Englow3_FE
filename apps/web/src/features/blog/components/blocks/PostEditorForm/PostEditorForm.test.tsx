@@ -399,7 +399,7 @@ describe("PostEditorForm: what the backend refuses", () => {
     async (language) => {
       const onSave = vi
         .fn()
-        .mockRejectedValue(refusal("BLOG_POST_STALE", "CONFLICT"));
+        .mockRejectedValue(refusal("CONTENT_CHANGED", "CONFLICT"));
       const s = setup({ onSave, mode: "update" }, language);
       await fillValid(s);
       await s.user.click(screen.getByRole("button", { name: s.text.save }));
@@ -414,7 +414,7 @@ describe("PostEditorForm: what the backend refuses", () => {
     async function staleWithEdits(language: TestLanguage = "vi") {
       const onSave = vi
         .fn()
-        .mockRejectedValue(refusal("BLOG_POST_STALE", "CONFLICT"));
+        .mockRejectedValue(refusal("CONTENT_CHANGED", "CONFLICT"));
       const s = setup({ onSave, mode: "update" }, language);
       await fillValid(s);
       await s.user.click(screen.getByRole("button", { name: s.text.save }));
@@ -464,7 +464,7 @@ describe("PostEditorForm: what the backend refuses", () => {
     it("reloads at once when nothing was edited: there is nothing to throw away", async () => {
       const onSave = vi
         .fn()
-        .mockRejectedValue(refusal("BLOG_POST_STALE", "CONFLICT"));
+        .mockRejectedValue(refusal("CONTENT_CHANGED", "CONFLICT"));
       const s = setup({
         onSave,
         mode: "update",

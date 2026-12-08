@@ -154,12 +154,7 @@ export function useGradingReview({
       setAssignmentOpen(false);
     } catch (failure) {
       setAssignmentError(
-        failure instanceof ApiError &&
-          [
-            "GRADING_ASSIGNMENT_CHANGED",
-            "CONCURRENT_UPDATE",
-            "GRADE_CHANGED",
-          ].includes(failure.code)
+        failure instanceof ApiError && failure.code === "CONTENT_CHANGED"
           ? copy.assignmentChanged
           : copy.assignmentError,
       );
@@ -203,12 +198,7 @@ export function useGradingReview({
       onChanged(result);
     } catch (failure) {
       setError(
-        failure instanceof ApiError &&
-          [
-            "GRADE_CHANGED",
-            "GRADING_ASSIGNMENT_CHANGED",
-            "CONCURRENT_UPDATE",
-          ].includes(failure.code)
+        failure instanceof ApiError && failure.code === "CONTENT_CHANGED"
           ? copy.conflict
           : copy.saveError,
       );

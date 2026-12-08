@@ -22,15 +22,12 @@ export const blogEn: BlogTranslations = {
     BLOG_IMAGE_TYPE_NOT_ALLOWED: "Only JPEG, PNG or WebP images are accepted.",
     BLOG_IMAGE_TOO_LARGE:
       "That image is too large. Each image is 5 MB at most.",
-    BLOG_POST_STALE:
+    CONTENT_CHANGED:
       "The post changed since you opened it. Reload it to see the new version.",
-    BLOG_POST_NOT_AUTHOR: "Only the author can do that.",
     BLOG_POST_NOT_EDITABLE: "A hidden or removed post cannot be edited.",
     BLOG_POST_NOT_OPEN: "This post no longer takes reports.",
     BLOG_POST_MODERATED: "A hidden or removed post cannot be deleted.",
     BLOG_COMMENT_INVALID: "A comment needs 1 to 2,000 characters.",
-    BLOG_COMMENT_NOT_AUTHOR:
-      "Only the person who wrote a comment can edit or delete it.",
     BLOG_COMMENT_NOT_EDITABLE: "A hidden or removed comment cannot be edited.",
     BLOG_COMMENT_MODERATED: "A hidden or removed comment cannot be deleted.",
     BLOG_INTERACTION_NOT_ALLOWED: "You cannot comment on this post.",
@@ -41,8 +38,6 @@ export const blogEn: BlogTranslations = {
       "The content is in a different state, so that cannot be done. Reload the page.",
     BLOG_NO_OPEN_REPORTS:
       "There are no open reports left to dismiss. Reload the page.",
-    BLOG_MODERATION_OWN_CONTENT:
-      "You cannot moderate your own content - another member has to handle it.",
     BLOG_MODERATION_REASON_INVALID: "The reason needs 1 to 500 characters.",
     SEARCH_TERM_TOO_SHORT: "Type at least {min} characters to search.",
     RATE_LIMITED: "You are going a little fast. Try again in a few minutes.",

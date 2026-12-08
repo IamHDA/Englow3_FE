@@ -27,12 +27,12 @@ describe("sectionErrorMessage", () => {
 
   it("still explains a draft changed on another device", () => {
     expect(
-      sectionErrorMessage(conflict("EXAM_DRAFT_CHANGED"), false, "save"),
+      sectionErrorMessage(conflict("CONTENT_CHANGED"), false, "save"),
     ).toBe(
       "The draft changed on another device. Reload and choose which draft to restore.",
     );
     expect(
-      sectionErrorMessage(conflict("EXAM_DRAFT_CHANGED"), true, "save"),
+      sectionErrorMessage(conflict("CONTENT_CHANGED"), true, "save"),
     ).toMatch(/Bản nháp đã thay đổi/);
   });
 
