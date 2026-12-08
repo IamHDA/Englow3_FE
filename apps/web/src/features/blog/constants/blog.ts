@@ -98,8 +98,7 @@ export const TARGET_TYPE_SEGMENT = {
 // Every other code shows its sentence from the translations, or the general one.
 
 export const BACKEND_CODES = {
-  postNotFound: "BLOG_POST_NOT_FOUND",
-  targetNotFound: "BLOG_TARGET_NOT_FOUND",
+  notFound: "NOT_FOUND",
   postStale: "BLOG_POST_STALE",
   titleInvalid: "BLOG_TITLE_INVALID",
   bodyInvalid: "BLOG_BODY_INVALID",

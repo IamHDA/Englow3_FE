@@ -88,9 +88,7 @@ it("keeps the guide and placement test visible after setup was completed", () =>
   expect(state.load).not.toHaveBeenCalled();
 });
 it("shows missing published content explicitly instead of hiding the feature", async () => {
-  state.load.mockResolvedValue(
-    answer(404, { code: "PLACEMENT_EXAM_NOT_FOUND" }),
-  );
+  state.load.mockResolvedValue(answer(404, { code: "NOT_FOUND" }));
   show();
   fireEvent.click(screen.getByRole("button", { name: "Làm bài test đầu vào" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(

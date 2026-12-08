@@ -14,9 +14,7 @@
  * `genericError`.
  */
 export type BlogBackendCode =
-  | "BLOG_POST_NOT_FOUND"
-  | "BLOG_COMMENT_NOT_FOUND"
-  | "BLOG_TARGET_NOT_FOUND"
+  | "NOT_FOUND"
   | "BLOG_TARGET_TYPE_INVALID"
   | "BLOG_TITLE_INVALID"
   | "BLOG_BODY_INVALID"
@@ -393,9 +391,7 @@ export const blogVi: BlogTranslations = {
     "Bài viết này không tồn tại hoặc bạn không xem được. Hãy quay lại danh sách bài viết.",
   backToList: "Về danh sách bài viết",
   backendErrors: {
-    BLOG_POST_NOT_FOUND: "Không tìm thấy bài viết.",
-    BLOG_COMMENT_NOT_FOUND: "Không tìm thấy bình luận.",
-    BLOG_TARGET_NOT_FOUND: "Không tìm thấy nội dung này.",
+    NOT_FOUND: "Không tìm thấy nội dung này, có thể nó đã bị xóa.",
     BLOG_TARGET_TYPE_INVALID: "Loại nội dung không hợp lệ.",
     BLOG_TITLE_INVALID: "Tiêu đề cần từ 1 đến 200 ký tự.",
     BLOG_BODY_INVALID: "Nội dung cần từ 1 đến 20 000 ký tự.",

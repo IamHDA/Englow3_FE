@@ -47,14 +47,13 @@ const ADMIN_USERS_PAGE_SIZE = 20;
 
 /**
  * A rollout in which the backend does not have the bootstrap endpoint yet
- * answers 404 (not `USER_NOT_FOUND`) or 405; only then are the two reads it
- * replaced made instead. Authentication failures and outages are not retried.
+ * answers 404 or 405; only then are the two reads it replaced made instead.
+ * A missing account is also a 404 (`NOT_FOUND`), and the fallback reads then
+ * fail the same way. Authentication failures and outages are not retried.
  */
 function lacksBootstrap(error: unknown) {
   return (
-    error instanceof ApiError &&
-    ((error.status === 404 && error.code !== "USER_NOT_FOUND") ||
-      error.status === 405)
+    error instanceof ApiError && (error.status === 404 || error.status === 405)
   );
 }
 

@@ -349,7 +349,7 @@ it("deletes the set and goes back to the learner's own sets", async () => {
 it("says the set was not found, with a way back, when it is not the learner's", async () => {
   mocks.get.mockImplementation(async (path: string) =>
     path === "/api/flashcards/my-sets/{id}"
-      ? answer(404, { code: "FLASHCARD_SET_NOT_FOUND" })
+      ? answer(404, { code: "NOT_FOUND" })
       : answer(200, { topics: [], items: [], totalDueCount: 0 }),
   );
   renderEditor("s1");

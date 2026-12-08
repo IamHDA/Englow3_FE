@@ -106,7 +106,7 @@ describe("dictationQueries.lesson", () => {
 
   it("fails with the backend's own code when the lesson is not there", async () => {
     const { api, client } = setup(() =>
-      Response.json({ code: "DICTATION_LESSON_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     const failure = await client
@@ -117,7 +117,7 @@ describe("dictationQueries.lesson", () => {
     expect(failure).toMatchObject({
       status: 404,
       kind: "NOT_FOUND",
-      code: "DICTATION_LESSON_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });

@@ -52,12 +52,8 @@ export const PERSONAL_SET_REFUSALS: Record<string, { vi: string; en: string }> =
       vi: "Bộ thẻ vừa được sửa ở nơi khác. Tải lại trang để xem bản mới nhất.",
       en: "This set was just changed elsewhere. Reload to see the latest version.",
     },
-    FLASHCARD_SET_NOT_FOUND: {
-      vi: "Không tìm thấy bộ thẻ này, có thể nó đã bị xóa.",
-      en: "This set could not be found; it may have been deleted.",
-    },
-    FLASHCARD_NOT_FOUND: {
-      vi: "Không tìm thấy thẻ này, có thể nó đã bị xóa.",
-      en: "This card could not be found; it may have been deleted.",
+    NOT_FOUND: {
+      vi: "Không tìm thấy bộ thẻ hoặc thẻ này, có thể nó đã bị xóa.",
+      en: "This set or card could not be found; it may have been deleted.",
     },
   };

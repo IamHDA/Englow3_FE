@@ -44,7 +44,7 @@ export function StartCard() {
       router.push({ pathname: "/exams/[id]", params: { id: placement.id } });
     } catch (failure) {
       setError(
-        backendCodeOf(failure) === "PLACEMENT_EXAM_NOT_FOUND"
+        backendCodeOf(failure) === "NOT_FOUND"
           ? "Chưa có đề kiểm tra đầu vào được phát hành. Bạn vẫn có thể tự chọn trình độ khi thiết lập mục tiêu và quay lại làm bài sau."
           : "Chưa tải được bài kiểm tra. Hãy thử lại khi kết nối ổn định.",
       );

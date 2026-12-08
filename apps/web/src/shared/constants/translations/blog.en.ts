@@ -9,9 +9,7 @@ export const blogEn: BlogTranslations = {
     "This post does not exist, or you cannot view it. Go back to the posts.",
   backToList: "Back to posts",
   backendErrors: {
-    BLOG_POST_NOT_FOUND: "That post was not found.",
-    BLOG_COMMENT_NOT_FOUND: "That comment was not found.",
-    BLOG_TARGET_NOT_FOUND: "That content was not found.",
+    NOT_FOUND: "That content was not found; it may have been deleted.",
     BLOG_TARGET_TYPE_INVALID: "That type of content is not valid.",
     BLOG_TITLE_INVALID: "The title needs 1 to 200 characters.",
     BLOG_BODY_INVALID: "The text needs 1 to 20,000 characters.",

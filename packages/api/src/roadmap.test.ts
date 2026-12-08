@@ -125,13 +125,13 @@ describe("roadmapMutations", () => {
 
   it("refuses with the backend's code when the paper is missing", async () => {
     const { result } = await run(roadmapMutations.startLevelCheck, () =>
-      Response.json({ code: "LEVEL_CHECK_PAPER_NOT_FOUND" }, { status: 404 }),
+      Response.json({ code: "NOT_FOUND" }, { status: 404 }),
     );
 
     await expect(result).rejects.toMatchObject({
       status: 404,
       kind: "NOT_FOUND",
-      code: "LEVEL_CHECK_PAPER_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });

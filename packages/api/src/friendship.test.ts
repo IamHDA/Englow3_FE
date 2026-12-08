@@ -306,7 +306,7 @@ describe("friendshipQueries.wall", () => {
   });
 
   it("makes the id safe for the path", async () => {
-    const context = setup(() => refuse(404, "USER_NOT_FOUND"));
+    const context = setup(() => refuse(404, "NOT_FOUND"));
 
     await context.client
       .fetchQuery(friendshipQueries.wall(context.api, "a/b"))
@@ -317,12 +317,12 @@ describe("friendshipQueries.wall", () => {
     );
   });
 
-  it("fails as a whole with USER_NOT_FOUND for an id that names no account", async () => {
-    const context = setup(() => refuse(404, "USER_NOT_FOUND"));
+  it("fails as a whole with NOT_FOUND for an id that names no account", async () => {
+    const context = setup(() => refuse(404, "NOT_FOUND"));
 
     await expect(
       context.client.fetchQuery(friendshipQueries.wall(context.api, "u2")),
-    ).rejects.toMatchObject({ kind: "NOT_FOUND", code: "USER_NOT_FOUND" });
+    ).rejects.toMatchObject({ kind: "NOT_FOUND", code: "NOT_FOUND" });
 
     expect(context.paths()).toEqual(["/api/friends/users/u2/wall"]);
   });

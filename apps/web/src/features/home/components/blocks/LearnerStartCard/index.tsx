@@ -52,7 +52,7 @@ export function LearnerStartCard() {
       router.push(`/exams/${placement.id}`);
     } catch (error) {
       setError(
-        backendCodeOf(error) === "PLACEMENT_EXAM_NOT_FOUND"
+        backendCodeOf(error) === "NOT_FOUND"
           ? tr(
               "Chưa có đề kiểm tra đầu vào được phát hành. Bạn vẫn có thể tự chọn trình độ khi thiết lập mục tiêu và quay lại làm bài sau.",
               "No placement test has been published yet. You can choose your level during goal setup and take the test later.",

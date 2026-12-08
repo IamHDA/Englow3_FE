@@ -194,9 +194,7 @@ it("retries the retained audio with a fresh identity only after a terminal trans
 });
 
 it("treats an unknown question as not sent yet, then uploads the recording when asked to", async () => {
-  http.GET.mockResolvedValue(
-    answer(404, { code: "TUTOR_RECORDING_NOT_FOUND" }),
-  );
+  http.GET.mockResolvedValue(answer(404, { code: "NOT_FOUND" }));
   http.POST.mockResolvedValue(
     answer(200, { id: "recording", status: "READY", transcript: "Hello." }),
   );

@@ -109,7 +109,7 @@ describe("useStartLevelCheck", () => {
   });
 
   it("says why the backend refused to start it", async () => {
-    mocks.post.mockResolvedValue(refused(404, "LEVEL_CHECK_PAPER_NOT_FOUND"));
+    mocks.post.mockResolvedValue(refused(404, "NOT_FOUND"));
     const { result } = await renderStart();
 
     await act(async () => result.current.begin(true));
