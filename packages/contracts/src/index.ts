@@ -8,6 +8,12 @@ import type { Grading, GradingSkill } from "@englow3/api";
 export { createSectionDraftWriter, isSubmittedAnswers } from "./draftWriter";
 export * from "./gradingReport";
 export * from "./stableAudio";
+export * from "./copy/authErrorMessage";
+export * from "./copy/contentErrors";
+export * from "./copy/examAdminErrors";
+export * from "./copy/learnerGoals";
+export * from "./copy/tutorStatus";
+export * from "./copy/words";
 export const gradingCriteria = {
   WRITING: [
     "TASK_RESPONSE",

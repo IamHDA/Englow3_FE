@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { authErrorMessage } from "./authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 
 describe("authErrorMessage", () => {
   it("answers in Vietnamese by default", () => {

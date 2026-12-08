@@ -3,7 +3,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { fieldErrors, loginRequest } from "@/features/auth/validation";
 import {
   AppText,

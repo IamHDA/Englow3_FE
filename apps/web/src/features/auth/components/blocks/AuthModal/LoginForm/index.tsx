@@ -25,7 +25,7 @@ import { z } from "zod";
 
 import { signInWithPassword } from "@/features/auth/api/authClient";
 import { announceSessionChange } from "@/features/auth/api/sessionSync";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { postLoginPath } from "@/features/auth/postLoginPath";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { ResendConfirmation } from "../../ResendConfirmation";

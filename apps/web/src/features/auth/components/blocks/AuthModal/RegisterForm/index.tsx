@@ -25,7 +25,7 @@ import {
   getBirthMonthOptions,
   getGenderOptions,
 } from "@/features/auth/constants/authOptions";
-import { authErrorMessage } from "@/features/auth/authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { signUp } from "@/features/auth/api/authClient";
 import { announceSessionChange } from "@/features/auth/api/sessionSync";
 import { postLoginPath } from "@/features/auth/postLoginPath";

@@ -1,4 +1,4 @@
-type Words = { vi: string; en: string };
+import type { Words } from "./words";
 
 /**
  * Backend từ chối phát hành kèm mã miền ổn định ở `extensions.backendCode` -

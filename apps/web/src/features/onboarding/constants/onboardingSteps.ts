@@ -1,6 +1,5 @@
 import type {
   CefrLevel,
-  LearningSkill,
   OnboardingStep,
   TargetCertificate,
 } from "@englow3/api";
@@ -171,24 +170,10 @@ export const TARGET_CERTIFICATE_CHOICES: readonly {
   },
 ];
 
-export const LEARNING_SKILL_LABELS: Record<LearningSkill, Words> = {
-  LISTENING: { vi: "Nghe", en: "Listening" },
-  READING: { vi: "Đọc", en: "Reading" },
-  WRITING: { vi: "Viết", en: "Writing" },
-  SPEAKING: { vi: "Nói", en: "Speaking" },
-  GRAMMAR: { vi: "Ngữ pháp", en: "Grammar" },
-  VOCABULARY: { vi: "Từ vựng", en: "Vocabulary" },
-  PRONUNCIATION: { vi: "Phát âm", en: "Pronunciation" },
-};
-
-/** Thang điểm hợp lệ của từng chứng chỉ, để form mục tiêu tự kiểm trước khi gửi. */
-export const CERTIFICATE_SCORE_RANGE: Record<
-  TargetCertificate,
-  { min: number; max: number; step: number }
-> = {
-  IELTS: { min: 1, max: 9, step: 0.5 },
-  TOEIC: { min: 10, max: 990, step: 5 },
-};
+export {
+  CERTIFICATE_SCORE_RANGE,
+  LEARNING_SKILL_LABELS,
+} from "@englow3/contracts";
 
 /**
  * `ApiError.code` của backend là mã miền ổn định, không phải chữ tự do -

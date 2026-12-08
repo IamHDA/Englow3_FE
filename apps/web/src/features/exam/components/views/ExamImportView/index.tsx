@@ -29,7 +29,7 @@ import {
   type ImportProgress,
 } from "../../../import/importExamFolder";
 import { useExamImportSteps } from "../../../hooks/useExamImportSteps";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@/shared/constants/examAdminErrors";
+import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
 import { FolderPreview } from "./FolderPreview";
 
 export function ExamImportView() {

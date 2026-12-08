@@ -1,16 +1,11 @@
-/** Resource and report states, as the web's TutorManagementView names them. */
-export const TUTOR_STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Bản nháp",
-  SUBMITTED: "Chờ duyệt",
-  PUBLISHED: "Đã xuất bản",
-  REJECTED: "Cần sửa",
-  ARCHIVED: "Đã lưu trữ",
-  OPEN: "Mới nhận",
-  ASSIGNED: "Đã phân công",
-  PROPOSED: "Chờ kết luận",
-  RESOLVED: "Đã xử lý",
-  DISMISSED: "Đã đóng",
-};
+import {
+  TUTOR_STATUS_LABELS as TUTOR_STATUS_COPY,
+  inVietnamese,
+} from "@englow3/contracts";
+
+/** Resource and report states, in the web's words. */
+export const TUTOR_STATUS_LABELS: Record<string, string> =
+  inVietnamese(TUTOR_STATUS_COPY);
 
 export const REPORT_STATUSES = [
   "OPEN",

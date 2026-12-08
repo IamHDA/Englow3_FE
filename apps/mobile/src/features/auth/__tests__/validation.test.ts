@@ -1,4 +1,4 @@
-import { authErrorMessage } from "../authErrorMessage";
+import { authErrorMessage } from "@englow3/contracts";
 import { fieldErrors, registrationRequest } from "../validation";
 
 const valid = {
