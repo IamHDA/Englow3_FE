@@ -188,13 +188,13 @@ describe("flashcardQueries.setSummary", () => {
   });
 
   it("fails with the backend's code for a set that is not there", async () => {
-    const context = setup(() => refuse(404, "FLASHCARD_SET_NOT_FOUND"));
+    const context = setup(() => refuse(404, "NOT_FOUND"));
 
     await expect(
       context.client.fetchQuery(flashcardQueries.setSummary(context.api, "x")),
     ).rejects.toMatchObject({
       kind: "NOT_FOUND",
-      code: "FLASHCARD_SET_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });
@@ -324,7 +324,7 @@ describe("flashcardMutations.rate", () => {
   });
 
   it("fails with the backend's refusal", async () => {
-    const context = setup(() => refuse(404, "FLASHCARD_NOT_FOUND"));
+    const context = setup(() => refuse(404, "NOT_FOUND"));
 
     await expect(
       run(context, flashcardMutations.rate(context.api), {
@@ -332,7 +332,7 @@ describe("flashcardMutations.rate", () => {
         rating: "AGAIN",
         timeSpentSeconds: 0,
       }),
-    ).rejects.toMatchObject({ kind: "NOT_FOUND", code: "FLASHCARD_NOT_FOUND" });
+    ).rejects.toMatchObject({ kind: "NOT_FOUND", code: "NOT_FOUND" });
   });
 });
 

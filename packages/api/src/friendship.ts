@@ -61,7 +61,7 @@ export type WallProfile =
 /**
  * The wall of one account: how the viewer stands with it, how many friends it
  * has and its profile, in one read (see `friendshipQueries.wall`). An id that
- * names no account fails the whole wall with `USER_NOT_FOUND`.
+ * names no account fails the whole wall with `NOT_FOUND`.
  */
 export type Wall = Omit<
   Schemas["com.englow3.friendship.dto.response.UserWallResponse"],
@@ -235,7 +235,7 @@ export const friendshipQueries = {
   /**
    * The wall of one account, minus its posts (which the blog module owns):
    * relationship, friend count and profile in one read; see `Wall`. Fails with
-   * `USER_NOT_FOUND` for an id that names no account.
+   * `NOT_FOUND` for an id that names no account.
    */
   wall: (api: ApiClient, userId: string) =>
     queryOptions({

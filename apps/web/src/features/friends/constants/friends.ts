@@ -43,7 +43,7 @@ export const REQUEST_BADGE_MAX = 99;
 
 /** Backend codes the screens branch on. */
 export const BACKEND_CODES = {
-  friendRequestNotFound: "FRIEND_REQUEST_NOT_FOUND",
+  friendRequestNotFound: "NOT_FOUND",
 } as const;
 
 export const FRIENDS_ROUTES = {

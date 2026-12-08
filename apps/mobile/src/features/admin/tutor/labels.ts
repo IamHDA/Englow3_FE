@@ -34,13 +34,12 @@ export const TUTOR_ADMIN_ERRORS: Record<string, string> = {
   TUTOR_RESOURCE_STATE:
     "Học liệu đã đổi trạng thái. Tải lại để xem trạng thái hiện tại.",
   TUTOR_RESOURCE_ACTION: "Không thể thực hiện thao tác này với học liệu.",
-  TUTOR_RESOURCE_NOT_FOUND: "Không còn học liệu này.",
   TUTOR_REPORT_STATE:
     "Báo cáo đã đổi trạng thái. Tải lại để xem trạng thái hiện tại.",
   TUTOR_REPORT_CLOSED: "Báo cáo đã được đóng.",
   TUTOR_REPORT_ACTION: "Không thể thực hiện thao tác này với báo cáo.",
-  TUTOR_REPORT_NOT_FOUND:
-    "Không còn báo cáo này hoặc nó đã được giao cho người khác.",
+  NOT_FOUND:
+    "Không còn học liệu hoặc báo cáo này, hoặc báo cáo đã được giao cho người khác.",
   TUTOR_ASSIGNEE_INVALID: "Người được chọn không thể nhận báo cáo này.",
   TUTOR_POLICY_STALE:
     "Admin khác vừa đổi cấu hình. Tải cấu hình hiện tại rồi nhập lại thay đổi.",

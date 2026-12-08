@@ -224,7 +224,7 @@ describe("DictationPracticeView lesson loading", () => {
 
   it("says the lesson does not exist when the backend says so", async () => {
     mocks.get.mockImplementation(async () =>
-      answer(404, { code: "DICTATION_LESSON_NOT_FOUND" }),
+      answer(404, { code: "NOT_FOUND" }),
     );
     render(view());
 

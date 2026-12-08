@@ -129,7 +129,7 @@ describe("the learner's catalogue", () => {
   });
 
   it("surfaces a missing placement paper as a refusal the caller can read", async () => {
-    const context = setup(() => refuse(404, "EXAM_NOT_FOUND"));
+    const context = setup(() => refuse(404, "NOT_FOUND"));
 
     const failure = await context.client
       .fetchQuery(examQueries.placement(context.api))
@@ -138,7 +138,7 @@ describe("the learner's catalogue", () => {
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({
       kind: "NOT_FOUND",
-      code: "EXAM_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });

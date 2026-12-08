@@ -26,6 +26,7 @@ import { useOnboarding } from "@/features/onboarding/hooks/useOnboarding";
 import {
   ONBOARDING_ERROR_MESSAGES,
   NO_IELTS_PLACEMENT,
+  NO_PLACEMENT_EXAM,
   ONBOARDING_GENERIC_ERROR,
 } from "@/features/onboarding/constants/onboardingSteps";
 import { notifications } from "@mantine/notifications";
@@ -195,7 +196,13 @@ export function useOnboardingActions() {
       const placement = await readPlacementExam();
       leaveFor(`/exams/${placement.id}`);
     } catch (error) {
-      setErrorMessage(messageForError(error, isVi));
+      setErrorMessage(
+        backendCodeOf(error) === "NOT_FOUND"
+          ? isVi
+            ? NO_PLACEMENT_EXAM.vi
+            : NO_PLACEMENT_EXAM.en
+          : messageForError(error, isVi),
+      );
     } finally {
       setReading(false);
     }
@@ -272,7 +279,7 @@ export function useOnboardingActions() {
             leaveFor(`/exams/${placement.id}`);
           } catch (failure) {
             setErrorMessage(
-              backendCodeOf(failure) === "PLACEMENT_EXAM_NOT_FOUND"
+              backendCodeOf(failure) === "NOT_FOUND"
                 ? isVi
                   ? NO_IELTS_PLACEMENT.vi
                   : NO_IELTS_PLACEMENT.en

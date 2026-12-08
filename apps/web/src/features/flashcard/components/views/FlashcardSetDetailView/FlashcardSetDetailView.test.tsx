@@ -112,7 +112,7 @@ it("asks for the first page of 30 cards of the set in the address", async () => 
 });
 
 it("says the set was not found, with a way back, when the backend has none", async () => {
-  mocks.get.mockResolvedValue(answer(404, { code: "FLASHCARD_SET_NOT_FOUND" }));
+  mocks.get.mockResolvedValue(answer(404, { code: "NOT_FOUND" }));
   render(
     <QueryClientProvider client={client}>
       <MantineProvider theme={theme} env="test">

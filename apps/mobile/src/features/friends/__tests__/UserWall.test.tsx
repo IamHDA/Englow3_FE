@@ -163,7 +163,7 @@ describe("the wall of another learner", () => {
   });
 
   it("says the content is not found for an account that does not exist", async () => {
-    backend({ wall: () => answer(404, { code: "USER_NOT_FOUND" }) });
+    backend({ wall: () => answer(404, { code: "NOT_FOUND" }) });
     await renderScreen();
 
     expect(

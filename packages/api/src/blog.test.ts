@@ -207,14 +207,14 @@ describe("one post", () => {
     );
   });
 
-  it("fails with BLOG_POST_NOT_FOUND for a post that is not there or not the viewer's to see", async () => {
-    const context = setup(() => refuse(404, "BLOG_POST_NOT_FOUND"));
+  it("fails with NOT_FOUND for a post that is not there or not the viewer's to see", async () => {
+    const context = setup(() => refuse(404, "NOT_FOUND"));
 
     await expect(
       context.client.fetchQuery(blogQueries.postDetail(context.api, "p1")),
     ).rejects.toMatchObject({
       kind: "NOT_FOUND",
-      code: "BLOG_POST_NOT_FOUND",
+      code: "NOT_FOUND",
     });
   });
 });
