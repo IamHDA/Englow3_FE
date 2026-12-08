@@ -1,0 +1,53 @@
+import type { ExamSectionType, SectionSitting } from "@englow3/api";
+
+type Section = SectionSitting["sections"][number];
+
+/** Why a section of a full sitting cannot open yet; mirrors the backend's SECTION_OUT_OF_ORDER rule. */
+export type SectionLock =
+  "ANOTHER_RUNNING" | "EARLIER_FIRST" | "SPEAKING_BETWEEN";
+
+const running = (s: Section, now: number) =>
+  s.status === "IN_PROGRESS" && Date.parse(s.expiresAt ?? "") > now;
+const over = (s: Section, now: number) =>
+  s.status !== "NOT_STARTED" && !running(s, now);
+
+/**
+ * A full sitting runs as IELTS does: one clock at a time, the written skills
+ * in paper order back to back, and Speaking before or after them, never
+ * between. `sitting.sections` is already in paper order. A practice is never locked.
+ */
+export function sectionLock(
+  sitting: SectionSitting,
+  type: ExamSectionType,
+  now = Date.now(),
+): SectionLock | null {
+  const section = sitting.sections.find((s) => s.type === type);
+  if (
+    sitting.mode === "PRACTICE" ||
+    !section ||
+    section.status !== "NOT_STARTED"
+  )
+    return null;
+  if (sitting.sections.some((s) => s.type !== type && running(s, now)))
+    return "ANOTHER_RUNNING";
+  const written = sitting.sections.filter((s) => s.type !== "SPEAKING");
+  if (type === "SPEAKING")
+    return written.some((s) => s.status !== "NOT_STARTED") &&
+      !written.every((s) => over(s, now))
+      ? "SPEAKING_BETWEEN"
+      : null;
+  const earlier = written.slice(0, written.indexOf(section));
+  return earlier.every((s) => over(s, now)) ? null : "EARLIER_FIRST";
+}
+
+/** The written skill that follows `type` back to back in a full sitting, if it is still waiting. */
+export function nextWrittenSection(
+  sitting: SectionSitting,
+  type: ExamSectionType,
+): ExamSectionType | null {
+  if (sitting.mode === "PRACTICE" || type === "SPEAKING") return null;
+  const written = sitting.sections.filter((s) => s.type !== "SPEAKING");
+  const at = written.findIndex((s) => s.type === type);
+  const next = at < 0 ? undefined : written[at + 1];
+  return next?.status === "NOT_STARTED" ? next.type : null;
+}

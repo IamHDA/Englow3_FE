@@ -16,7 +16,10 @@ import {
   awaitingAnswers,
   createSectionDraftWriter,
   isSubmittedAnswers,
+  nextWrittenSection,
+  sectionLock,
   writingTaskOf,
+  type SectionLock,
 } from "@englow3/contracts";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useCountdown } from "@/features/shared/useCountdown";
@@ -53,6 +56,12 @@ import {
   TextField,
 } from "@/ui/components";
 import { spacing } from "@/ui/theme";
+const LOCK_REASONS: Record<SectionLock, string> = {
+  ANOTHER_RUNNING: "Nộp phần đang làm trước đã.",
+  EARLIER_FIRST: "Làm lần lượt theo thứ tự của đề.",
+  SPEAKING_BETWEEN:
+    "Speaking làm trước hoặc sau cả Listening, Reading, Writing.",
+};
 /**
  * The sections of an attempt, read from the server every time it is asked: a
  * sitting changes under the learner (a clock runs out, a marking arrives), so
@@ -212,6 +221,13 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           : await openSection({ attemptId, section: type });
       setData(result);
       setSelected(type);
+      // A written skill follows back to back, as in the real IELTS.
+      const next =
+        action === "submit" ? nextWrittenSection(result, type) : null;
+      if (next && !sectionLock(result, next)) {
+        setData(await openSection({ attemptId, section: next }));
+        setSelected(next);
+      }
     } catch (f) {
       setError(explain(f, action === "open" ? "open" : "save"));
     } finally {
@@ -240,7 +256,11 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         {data.deadlineAt
           ? new Date(data.deadlineAt).toLocaleString("vi-VN")
           : "—"}
-        . Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ hệ
+        .{" "}
+        {data.mode === "PRACTICE"
+          ? ""
+          : "Như IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. "}
+        Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ hệ
         thống nộp nháp đã lưu cuối cùng.
       </AppText>
       <SittingSummary
@@ -268,7 +288,10 @@ function Loaded({ initial }: { initial: SectionSitting }) {
             label={`${SECTION_LABELS[s.type]} · ${SECTION_STATUS_LABELS[s.status]}${awaiting.some((a) => a.place?.sectionType === s.type) ? " · đang chấm" : ""}${s.band != null ? ` · Band ${s.band.toFixed(1)}` : ""}`}
             selected={s.type === selected}
             onPress={() => {
-              if (!busy) void act(s.type, "open");
+              if (busy) return;
+              const lock = sectionLock(data, s.type);
+              if (lock) setError({ message: LOCK_REASONS[lock], save: false });
+              else void act(s.type, "open");
             }}
           />
         ))}
