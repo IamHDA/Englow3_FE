@@ -2,6 +2,7 @@ import {
   ExamAttemptStatus,
   examMutations,
   examQueries,
+  serverNow,
   type ExamAttempt,
 } from "@englow3/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -158,7 +159,7 @@ function Sitting({
     setSendFailure(null);
     try {
       if (
-        Date.now() < Date.parse(info.expiresAt) &&
+        serverNow() < Date.parse(info.expiresAt) &&
         !(await autosave.flush(answers))
       ) {
         setSendFailed(true);
@@ -361,7 +362,7 @@ function Sitting({
                         set={set}
                         answer={answers[question.id]}
                         onChange={(answer) => {
-                          if (Date.now() < Date.parse(info.expiresAt))
+                          if (serverNow() < Date.parse(info.expiresAt))
                             change(question.id, answer);
                         }}
                         disabled={secondsLeft === 0}

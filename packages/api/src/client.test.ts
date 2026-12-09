@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { createApiClient, unwrap, type ApiClientOptions } from "./client";
 import { ApiError } from "./error";
+import { serverNow } from "./serverClock";
 
 const fetchMock = vi.fn<(request: Request) => Promise<Response>>();
 
@@ -98,6 +99,21 @@ describe("createApiClient", () => {
     await api.GET("/api/user/me/tour");
 
     expect(sentRequest().headers.get("x-englow-request")).toBe("1");
+  });
+
+  it("sets the server clock from an answer's Date header", async () => {
+    const api = client();
+    const ahead = Date.now() + 120_000;
+    fetchMock.mockImplementation(async () =>
+      Response.json(
+        { completed: true },
+        { headers: { date: new Date(ahead).toUTCString() } },
+      ),
+    );
+
+    await api.GET("/api/user/me/tour");
+
+    expect(serverNow() - Date.now()).toBeGreaterThan(110_000);
   });
 });
 
