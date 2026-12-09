@@ -1,4 +1,8 @@
-import type { ExamSectionType, SectionSitting } from "@englow3/api";
+import {
+  serverNow,
+  type ExamSectionType,
+  type SectionSitting,
+} from "@englow3/api";
 
 type Section = SectionSitting["sections"][number];
 
@@ -23,7 +27,7 @@ const over = (s: Section, now: number) =>
 export function sectionLock(
   sitting: SectionSitting,
   type: ExamSectionType,
-  now = Date.now(),
+  now = serverNow(),
 ): SectionLock | null {
   const section = sitting.sections.find((s) => s.type === type);
   if (!section || section.status !== "NOT_STARTED") return null;

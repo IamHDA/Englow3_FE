@@ -42,7 +42,12 @@ import { fromDraftAnswers } from "../../../examAnswers";
 import { progressByPart } from "../../../examParts";
 import { ResumeProgress } from "./ResumeProgress";
 import { ResumeProgressSkeleton } from "./ResumeProgress/ResumeProgressSkeleton";
-import { ExamAttemptMode, OpenAttemptChoice, examQueries } from "@englow3/api";
+import {
+  ExamAttemptMode,
+  OpenAttemptChoice,
+  examQueries,
+  serverNow,
+} from "@englow3/api";
 
 export interface ExamOverviewProps {
   /**
@@ -252,7 +257,7 @@ export function ExamOverview({
                   }
                   hasActiveAttempt={!!active}
                   onResume={() => {
-                    setPreviewAt(Date.now());
+                    setPreviewAt(serverNow());
                     setResumeOpened(true);
                   }}
                   onRetry={onRetryOutline}
