@@ -118,7 +118,7 @@ jobs:
 
       # `vercel build` runs locally and so cannot reach Vercel's remote cache.
       - name: Restore Next.js build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: apps/web/.next/cache
           key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
