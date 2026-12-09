@@ -5,6 +5,7 @@ import {
   roadmapQueries,
 } from "@englow3/api";
 import { Ionicons } from "@expo/vector-icons";
+import { BACKEND_ERROR_MESSAGES } from "@englow3/contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { Alert, View } from "react-native";
@@ -53,6 +54,12 @@ export default function RoadmapScreen() {
   // `undefined` is "not answered yet"; `null` is "answered: no roadmap".
   const plan = roadmap.data ?? null;
   const generating = plan?.status === "GENERATING" || plan?.adjusting;
+  // Why the last plan or adjustment did not happen.
+  const failure = plan?.failureCode
+    ? (ROADMAP_ERRORS[plan.failureCode] ??
+      BACKEND_ERROR_MESSAGES[plan.failureCode]?.vi)
+    : undefined;
+  const datePassed = plan?.failureCode === "ROADMAP_TARGET_DATE_PASSED";
 
   const actionError = create.error ?? abandon.error ?? startPractice.error;
 
@@ -124,25 +131,29 @@ export default function RoadmapScreen() {
           }
           message={
             plan?.failureCode
-              ? (ROADMAP_ERRORS[plan.failureCode] ?? "Hãy thử tạo lại.")
+              ? (failure ?? "Hãy thử tạo lại.")
               : "Englow3 sẽ chia mục tiêu của bạn thành từng giai đoạn với bài học mỗi tuần."
           }
           action={
             <View style={{ gap: spacing.sm, alignSelf: "stretch" }}>
+              {datePassed ? null : (
+                <Button
+                  title="Tạo lộ trình"
+                  icon="sparkles"
+                  loading={create.isPending}
+                  onPress={() =>
+                    void create
+                      .mutateAsync()
+                      .then(() => roadmap.refetch({ throwOnError: true }))
+                      .catch(() => undefined)
+                  }
+                />
+              )}
               <Button
-                title="Tạo lộ trình"
-                icon="sparkles"
-                loading={create.isPending}
-                onPress={() =>
-                  void create
-                    .mutateAsync()
-                    .then(() => roadmap.refetch({ throwOnError: true }))
-                    .catch(() => undefined)
+                title={
+                  datePassed ? "Đặt ngày mục tiêu mới" : "Cập nhật mục tiêu"
                 }
-              />
-              <Button
-                title="Cập nhật mục tiêu"
-                variant="ghost"
+                variant={datePassed ? "primary" : "ghost"}
                 onPress={() => router.push("/onboarding")}
               />
             </View>
@@ -174,11 +185,33 @@ export default function RoadmapScreen() {
                 .join(" · ")}
             </AppText>
             {plan.status === "COMPLETED" ? (
-              <View style={{ marginTop: spacing.sm }}>
+              <View style={{ marginTop: spacing.sm, gap: spacing.sm }}>
                 <Badge label="Đã hoàn thành lộ trình 🎉" tone="success" />
+                <Button
+                  title="Tạo lộ trình mới"
+                  icon="sparkles"
+                  onPress={() => router.push("/onboarding")}
+                />
               </View>
             ) : null}
           </Card>
+
+          {plan.status === "ACTIVE" && plan.failureCode ? (
+            <Card style={{ marginBottom: spacing.lg }}>
+              <AppText>
+                {failure ??
+                  "Chưa điều chỉnh được lộ trình. Bạn vẫn học theo lộ trình hiện tại."}
+              </AppText>
+              {datePassed ? (
+                <Button
+                  title="Đặt ngày mục tiêu mới"
+                  size="sm"
+                  style={{ marginTop: spacing.sm }}
+                  onPress={() => router.push("/onboarding")}
+                />
+              ) : null}
+            </Card>
+          ) : null}
 
           {[...plan.stages]
             .sort((a, b) => a.orderNo - b.orderNo)
@@ -266,14 +299,17 @@ export default function RoadmapScreen() {
                       ) : null}
                       {current && !milestone.ready ? (
                         <AppText variant="caption" tone="muted">
-                          Mở khi bạn làm xong các bài bắt buộc.
+                          Nên làm xong các bài bắt buộc trước, nhưng bạn có thể
+                          thi sớm nếu đã đủ trình độ.
                         </AppText>
                       ) : null}
                       {current && milestone.status !== "PASSED" ? (
                         milestone.kind === "CERTIFICATE_MOCK" &&
                         milestone.examId ? (
                           <Button
-                            title="Làm đề thi thử"
+                            title={
+                              milestone.ready ? "Làm đề thi thử" : "Thi sớm"
+                            }
                             variant={milestone.ready ? "accent" : "secondary"}
                             size="sm"
                             style={{ marginTop: spacing.sm }}
@@ -286,7 +322,11 @@ export default function RoadmapScreen() {
                           />
                         ) : milestone.kind === "LEVEL_CHECK" ? (
                           <Button
-                            title="Làm bài đo trình độ"
+                            title={
+                              milestone.ready
+                                ? "Làm bài đo trình độ"
+                                : "Thi sớm"
+                            }
                             variant={milestone.ready ? "accent" : "secondary"}
                             size="sm"
                             style={{ marginTop: spacing.sm }}
