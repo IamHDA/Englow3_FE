@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { SectionSitting } from "@englow3/api";
-import { nextWrittenSection, sectionLock } from "@englow3/contracts";
+import { ApiError, type SectionSitting } from "@englow3/api";
+import {
+  closedBeforeHandIn,
+  createSectionDraftWriter,
+  nextWrittenSection,
+  sectionLock,
+} from "@englow3/contracts";
 
 const NOW = Date.parse("2026-12-09T10:00:00Z");
 const LATER = "2026-12-09T11:00:00Z";
@@ -69,5 +74,33 @@ describe("nextWrittenSection", () => {
     expect(nextWrittenSection(sitting({}), "WRITING")).toBeNull();
     expect(nextWrittenSection(sitting({}), "SPEAKING")).toBeNull();
     expect(nextWrittenSection(sitting({}, "PRACTICE"), "LISTENING")).toBeNull();
+  });
+});
+
+describe("a section handed in at expiry", () => {
+  it("drops its unsaved draft, even one whose save fails afterwards, so other sections still save", async () => {
+    const saved: string[] = [];
+    let refuse = true;
+    const writer = createSectionDraftWriter(1, async (type) => {
+      if (refuse) throw new Error("offline");
+      saved.push(type);
+      return { draftVersion: 2 } as SectionSitting;
+    });
+    writer.enqueue("LISTENING", []);
+    await expect(writer.flush()).rejects.toThrow("offline");
+    writer.close("LISTENING");
+    writer.enqueue("LISTENING", []);
+    writer.enqueue("READING", []);
+    refuse = false;
+    await writer.flush();
+    expect(saved).toEqual(["READING"]);
+  });
+
+  it("is refused quietly only when the server closed the section itself", () => {
+    const refusal = (code: string) => new ApiError({ status: 409, code });
+    expect(closedBeforeHandIn(refusal("SECTION_TIME_UP"))).toBe(true);
+    expect(closedBeforeHandIn(refusal("ATTEMPT_NOT_OPEN"))).toBe(true);
+    expect(closedBeforeHandIn(refusal("RECORDING_MISSING"))).toBe(false);
+    expect(closedBeforeHandIn(new Error("offline"))).toBe(false);
   });
 });

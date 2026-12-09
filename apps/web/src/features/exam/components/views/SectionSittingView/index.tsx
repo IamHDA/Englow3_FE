@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Button, Group } from "@mantine/core";
 import {
   awaitingAnswers,
+  closedBeforeHandIn,
   createSectionDraftWriter,
   nextWrittenSection,
   sectionLock,
@@ -127,13 +128,10 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     ...examQueries.paper(api, attemptId),
     gcTime: 0,
   });
-  const load = () => readSections().then(setData);
-  const current = data.sections.find((s) => s.type === selected);
-  const clock = useExamTimer({
-    expiresAt: current?.expiresAt ?? null,
-    isActive: current?.status === "IN_PROGRESS" && !untimed,
-    onExpire: () => {
-      void load().catch(() =>
+  const reload = () =>
+    void readSections()
+      .then(setData)
+      .catch(() =>
         setError({
           message: tr(
             "Chưa cập nhật được trạng thái hết giờ. Thử tải lại.",
@@ -142,6 +140,15 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           save: false,
         }),
       );
+  const current = data.sections.find((s) => s.type === selected);
+  // A sectioned paper holds only the sections already opened.
+  const section = paper.data?.sections.find((s) => s.sectionType === selected);
+  const clock = useExamTimer({
+    expiresAt: current?.expiresAt ?? null,
+    isActive: current?.status === "IN_PROGRESS" && !untimed,
+    // An open sheet hands its answers in itself (handInAtExpiry); without one there is only the state to refresh.
+    onExpire: () => {
+      if (!section) reload();
     },
   });
   useVisiblePolling(
@@ -173,11 +180,15 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     if (data.sections.find((s) => s.type === type)?.status !== "NOT_STARTED") {
       setError(null);
       setSelected(type);
+      // Opened on another device after the paper was read.
+      if (!paper.data?.sections.some((s) => s.sectionType === type))
+        void paper.refetch();
       return;
     }
     await run(async () => {
       setData(await openSection({ attemptId, section: type }));
       setSelected(type);
+      await paper.refetch();
     }, "open");
   }
   async function submit(type: ExamSectionType, answers: ExamAnswerInput[]) {
@@ -189,6 +200,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         section: type,
         answers,
       });
+      writer.close(type);
       setData(sitting);
       // Handed in: back to the sections, unless a written skill follows back to back, as in the real IELTS.
       setSelected(null);
@@ -196,8 +208,37 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       if (next && !sectionLock(sitting, next)) {
         setData(await openSection({ attemptId, section: next }));
         setSelected(next);
+        await paper.refetch();
       }
     }, "save");
+  }
+  const expiredHandIn = useRef<ExamSectionType | null>(null);
+  /** The clock ran out: hand in the answers on screen once, unsaved edits included, then show where the section stands. */
+  async function handInAtExpiry(
+    type: ExamSectionType,
+    answers: ExamAnswerInput[],
+  ) {
+    if (pending.current || expiredHandIn.current === type) return;
+    expiredHandIn.current = type;
+    if (timer.current) clearTimeout(timer.current);
+    writer.close(type);
+    pending.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await submitSection({ attemptId, section: type, answers });
+    } catch (failure) {
+      // Refused as closed: the server has already handed in its last draft.
+      if (!closedBeforeHandIn(failure))
+        setError({
+          message: sectionErrorMessage(failure, isVi, "save"),
+          save: false,
+        });
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+    reload();
   }
   async function run(action: () => Promise<void>, context: "save" | "open") {
     if (pending.current) return;
@@ -259,7 +300,6 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     }
   }
 
-  const section = paper.data?.sections.find((s) => s.sectionType === selected);
   const awaiting = awaitingAnswers(data.answers, paper.data);
   const alert = error ? (
     <Alert color="red" mb="md">
@@ -308,6 +348,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         uploadRecording={uploadRecording}
         onChange={(answers) => changed(current.type, answers)}
         onSubmit={(answers) => void submit(current.type, answers)}
+        onExpire={(answers) => void handInAtExpiry(current.type, answers)}
         onBusy={setBusy}
         onExit={() => void leave()}
       />
@@ -324,7 +365,10 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           ]),
         )}
         awaiting={awaiting}
-        busy={busy || (selected !== null && !paper.data)}
+        busy={
+          busy ||
+          (selected !== null && (!paper.data || (!section && paper.isFetching)))
+        }
         alert={alert}
         onOpen={(type) => void open(type)}
       />

@@ -14,6 +14,7 @@ import { Alert, View } from "react-native";
 import { File } from "expo-file-system";
 import {
   awaitingAnswers,
+  closedBeforeHandIn,
   createSectionDraftWriter,
   isSubmittedAnswers,
   nextWrittenSection,
@@ -160,18 +161,23 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     ...examQueries.paper(api, attemptId),
     gcTime: 0,
   });
+  const reload = () =>
+    void readSections()
+      .then(setData)
+      .catch(() =>
+        setError({
+          message: "Chưa cập nhật được trạng thái hết giờ. Thử tải lại.",
+          save: false,
+        }),
+      );
   const current = data.sections.find((s) => s.type === selected);
+  // A sectioned paper holds only the sections already opened.
+  const section = paper.data?.sections.find((s) => s.sectionType === selected);
   const seconds = useCountdown(
     current?.status === "IN_PROGRESS" ? current.expiresAt : null,
+    // An open Editor hands its answers in itself (handInAtExpiry); without one there is only the state to refresh.
     () => {
-      void readSections()
-        .then(setData)
-        .catch(() =>
-          setError({
-            message: "Chưa cập nhật được trạng thái hết giờ. Thử tải lại.",
-            save: false,
-          }),
-        );
+      if (!section) reload();
     },
   );
   useEffect(() => {
@@ -217,6 +223,9 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         data.sections.find((s) => s.type === type)?.status !== "NOT_STARTED"
       ) {
         setSelected(type);
+        // Opened on another device after the paper was read.
+        if (!paper.data?.sections.some((s) => s.sectionType === type))
+          void paper.refetch();
         return;
       }
       const result =
@@ -227,14 +236,17 @@ function Loaded({ initial }: { initial: SectionSitting }) {
               answers: answers ?? [],
             })
           : await openSection({ attemptId, section: type });
+      if (action === "submit") writer.close(type);
       setData(result);
       setSelected(type);
+      if (action === "open") await paper.refetch();
       // A written skill follows back to back, as in the real IELTS.
       const next =
         action === "submit" ? nextWrittenSection(result, type) : null;
       if (next && !sectionLock(result, next)) {
         setData(await openSection({ attemptId, section: next }));
         setSelected(next);
+        await paper.refetch();
       }
     } catch (f) {
       setError(explain(f, action === "open" ? "open" : "save"));
@@ -248,6 +260,31 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setBusy(false);
     }
   }
+  const expiredHandIn = useRef<ExamSectionType | null>(null);
+  /** The clock ran out: hand in the answers on screen once, unsaved edits included, then show where the section stands. */
+  async function handInAtExpiry(
+    type: ExamSectionType,
+    answers: ExamAnswerInput[],
+  ) {
+    if (pending.current || expiredHandIn.current === type) return;
+    expiredHandIn.current = type;
+    if (timer.current) clearTimeout(timer.current);
+    writer.close(type);
+    pending.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await submitSection({ attemptId, section: type, answers });
+    } catch (f) {
+      // Refused as closed: the server has already handed in its last draft.
+      if (!closedBeforeHandIn(f))
+        setError({ message: sectionErrorMessage(f, "save"), save: false });
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+    reload();
+  }
   function changed(type: ExamSectionType, answers: ExamAnswerInput[]) {
     writer.enqueue(type, answers);
     if (timer.current) clearTimeout(timer.current);
@@ -257,7 +294,6 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         .catch((f) => setError(explain(f)));
     }, 600);
   }
-  const section = paper.data?.sections.find((s) => s.sectionType === selected);
   const awaiting = awaitingAnswers(data.answers, paper.data);
   return (
     <Screen>
@@ -273,8 +309,9 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         {data.mode === "PRACTICE"
           ? ""
           : "Như IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. "}
-        Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ hệ
-        thống nộp nháp đã lưu cuối cùng.
+        Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ, phần
+        đang mở được nộp với các câu trả lời đang có; nếu đã rời trang, hệ thống
+        nộp nháp đã lưu cuối cùng.
       </AppText>
       <SittingSummary
         overallBand={data.overallBand}
@@ -328,6 +365,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
           seconds={seconds}
           onChange={(v) => changed(current.type, v)}
           onSubmit={(v) => void act(current.type, "submit", v)}
+          onExpire={(v) => void handInAtExpiry(current.type, v)}
           onBusy={setBusy}
         />
       ) : null}
@@ -345,6 +383,7 @@ function Editor({
   seconds,
   onChange,
   onSubmit,
+  onExpire,
   onBusy,
 }: {
   owner?: string;
@@ -357,6 +396,8 @@ function Editor({
   seconds: number | null;
   onChange: (v: ExamAnswerInput[]) => void;
   onSubmit: (v: ExamAnswerInput[]) => void;
+  /** The clock ran out: hand these answers in without asking. Called again on later renders; the screen sends it once. */
+  onExpire: (v: ExamAnswerInput[]) => void;
   onBusy: (v: boolean) => void;
 }) {
   const ids = new Set(
@@ -377,6 +418,11 @@ function Editor({
   }, [state.status, markSaved]);
   const answers = draft.value;
   const handedIn = state.status !== "IN_PROGRESS";
+  // Time up: the answers on screen go in, not only the last saved draft. A
+  // recording still in flight (busy) is waited for, as the submit button does.
+  useEffect(() => {
+    if (seconds === 0 && !handedIn && !busy && draft.ready) onExpire(answers);
+  }, [seconds, handedIn, busy, draft.ready, answers, onExpire]);
   const locked = busy || !draft.ready || handedIn || seconds === 0;
   function change(id: string, value: Partial<ExamAnswerInput>) {
     if (locked) return;
