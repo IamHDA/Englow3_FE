@@ -52,10 +52,21 @@ const POLL_INTERVAL_MS = 1500;
 const hasPending = (messages: readonly TutorMessage[]) =>
   messages.some((message) => message.status === TutorMessageStatus.PENDING);
 
+// The codes the backend refuses a question or an answer with, worded as on web.
 const TUTOR_ERRORS: Record<string, string> = {
-  TUTOR_DISABLED: "Gia sư AI đang tạm tắt.",
-  TUTOR_QUOTA_EXCEEDED: "Bạn đã dùng hết lượt hỏi hôm nay.",
-  TUTOR_MESSAGE_TOO_LONG: "Tin nhắn quá dài.",
+  TUTOR_DISABLED: "Gia sư đang tạm ngừng. Bản nháp của bạn vẫn được giữ.",
+  TUTOR_MODE_DISABLED: "Gia sư đang tạm ngừng. Bản nháp của bạn vẫn được giữ.",
+  TUTOR_DAILY_LIMIT_REACHED:
+    "Bạn đã dùng hết lượt AI hôm nay. Lượt dùng chung với Viết và Nói.",
+  TUTOR_RATE_LIMIT: "Bạn hỏi hơi nhanh. Vui lòng đợi một phút.",
+  AI_QUEUE_BUSY:
+    "Hàng đợi AI đang đầy. Nội dung được giữ, hãy thử lại sau ít phút.",
+  TUTOR_REPLY_PENDING:
+    "Câu trước vẫn đang xử lý. Mở lại để nhận kết quả hoặc dừng câu đó.",
+  TUTOR_CONVERSATION_ARCHIVED: "Khôi phục cuộc trò chuyện trước khi hỏi tiếp.",
+  TUTOR_RETRY_LIMIT: "Đã đạt giới hạn thử lại. Hãy bắt đầu một câu hỏi mới.",
+  TUTOR_REQUEST_REMOVED:
+    "Cuộc trò chuyện này đã được xóa. Hãy bắt đầu câu hỏi mới.",
 };
 
 export default function TutorChatScreen() {
