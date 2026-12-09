@@ -1,5 +1,6 @@
 "use client";
 
+import { serverNow } from "@englow3/api";
 import { useEffect, useRef, useState } from "react";
 import type { ListeningClip } from "../listeningSequence";
 
@@ -40,7 +41,7 @@ export function useListeningSequence(
       setAnswerPause({
         clipId: id,
         nextId,
-        expiresAt: new Date(Date.now() + wait).toISOString(),
+        expiresAt: new Date(serverNow() + wait).toISOString(),
       });
     } else {
       active.current = nextId
@@ -65,7 +66,7 @@ export function useListeningSequence(
         setAutoClip(answerPause.nextId);
         setAnswerPause(null);
       },
-      Math.max(0, Date.parse(answerPause.expiresAt) - Date.now()),
+      Math.max(0, Date.parse(answerPause.expiresAt) - serverNow()),
     );
     return () => clearTimeout(timer);
   }, [answerPause]);

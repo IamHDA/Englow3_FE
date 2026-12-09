@@ -1,5 +1,6 @@
 "use client";
 
+import { serverNow } from "@englow3/api";
 import { useEffect, useReducer, useRef } from "react";
 import {
   TIMER_WARNING_THRESHOLD_SECONDS,
@@ -21,7 +22,7 @@ interface UseExamTimerOptions {
 }
 
 function secondsUntil(deadlineMs: number): number {
-  return Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+  return Math.max(0, Math.ceil((deadlineMs - serverNow()) / 1000));
 }
 
 export function useExamTimer({

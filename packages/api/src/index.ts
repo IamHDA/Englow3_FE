@@ -6,6 +6,7 @@ export {
   type ApiClientOptions,
 } from "./client";
 export { ApiError, UNKNOWN_ERROR_CODE, type ApiErrorKind } from "./error";
+export { serverNow } from "./serverClock";
 export {
   dictationKeys,
   dictationMutations,

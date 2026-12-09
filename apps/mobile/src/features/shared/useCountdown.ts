@@ -1,3 +1,4 @@
+import { serverNow } from "@englow3/api";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -10,7 +11,7 @@ export function useCountdown(
   deadline: string | null | undefined,
   onExpire?: () => void,
 ) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => serverNow());
   const fired = useRef(false);
   const expireRef = useRef(onExpire);
   useEffect(() => {
@@ -29,7 +30,7 @@ export function useCountdown(
 
   useEffect(() => {
     if (end === null) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => setNow(serverNow()), 1000);
     return () => clearInterval(timer);
   }, [end]);
 
