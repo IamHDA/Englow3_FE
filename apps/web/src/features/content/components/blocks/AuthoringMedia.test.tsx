@@ -1,4 +1,4 @@
-import { createQueryClient } from "@englow3/api";
+import { ApiError, createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -94,9 +94,28 @@ it("does not open a request for a file exceeding the stated limit", async () => 
     target: { files: [file] },
   });
   await waitFor(() =>
-    expect(screen.getByText(/Không tải được file/)).toBeInTheDocument(),
+    expect(screen.getByText(/File quá lớn; tối đa 12 MiB/)).toBeInTheDocument(),
   );
   expect(mocks.post).not.toHaveBeenCalled();
+});
+it("says what the backend refused with instead of blaming the connection", async () => {
+  mocks.direct.mockRejectedValueOnce(
+    new ApiError({ status: 400, code: "MEDIA_CONTENT_MISMATCH" }),
+  );
+  render(
+    <Providers>
+      <AuthoringMedia kind="EXAM" id="exam" image onUploaded={vi.fn()} />
+    </Providers>,
+  );
+  fireEvent.change(document.querySelector('input[type="file"]')!, {
+    target: {
+      files: [
+        new File([new Uint8Array(20)], "photo.png", { type: "image/png" }),
+      ],
+    },
+  });
+  await screen.findByText(/không đúng định dạng của nó/);
+  expect(screen.queryByText(/kết nối/)).not.toBeInTheDocument();
 });
 it("sends a flashcard file to the backend as a form and passes the stored key and url back", async () => {
   mocks.post.mockResolvedValueOnce({

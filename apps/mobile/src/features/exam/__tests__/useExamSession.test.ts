@@ -3,6 +3,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react-native";
 import { createElement, type ReactNode } from "react";
 
+import { backendCodeOf } from "@/lib/errors";
+
 import type { Paper } from "../answers";
 import { useExamAutosave, useExamPresence } from "../useExamSession";
 
@@ -93,6 +95,7 @@ it("retries a failed network save and blocks only genuine cross-device conflicts
   });
   expect(result.current.blocked).toBe(false);
   expect(result.current.saveError).toBe(true);
+  expect(result.current.saveFailure).toEqual(new Error("offline"));
   await act(async () => {
     expect(await result.current.flush()).toBe(true);
   });
@@ -101,6 +104,7 @@ it("retries a failed network save and blocks only genuine cross-device conflicts
     expect(await result.current.flush({ q: "b" })).toBe(false);
   });
   expect(result.current.blocked).toBe(true);
+  expect(backendCodeOf(result.current.saveFailure)).toBe("CONTENT_CHANGED");
   await act(async () => {
     expect(await result.current.flush()).toBe(false);
   });

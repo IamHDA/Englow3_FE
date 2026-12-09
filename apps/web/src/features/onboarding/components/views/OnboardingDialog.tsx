@@ -16,6 +16,7 @@ import {
   type OnboardingStep,
   type TargetCertificate,
 } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -153,6 +154,15 @@ function LearningPurposeStepContent({
   }
 
   if (error) {
+    // Chỉ lỗi không có phản hồi mới đáng nhắc kiểm tra kết nối.
+    const words = requestErrorWords(
+      error,
+      {},
+      {
+        vi: "Kiểm tra lại kết nối rồi thử lần nữa. Bạn có thể để sau và thiết lập lại từ đầu.",
+        en: "Check the connection and try again. You can also come back to this later.",
+      },
+    );
     return (
       <Stack gap={16}>
         <Alert
@@ -162,12 +172,7 @@ function LearningPurposeStepContent({
             "Could not load the learning goals",
           )}
         >
-          <Text size="sm">
-            {tr(
-              "Kiểm tra lại kết nối rồi thử lần nữa. Bạn có thể để sau và thiết lập lại từ đầu.",
-              "Check the connection and try again. You can also come back to this later.",
-            )}
-          </Text>
+          <Text size="sm">{tr(words.vi, words.en)}</Text>
         </Alert>
         <Button variant="default" onClick={() => void refetch()}>
           {tr("Thử lại", "Try again")}

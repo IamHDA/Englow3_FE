@@ -98,9 +98,6 @@ export function ExamSittingView({
   const [result, setResult] = useState<ExamAttemptResult | null>(null);
   const pending = useRef(false);
   const [sendFailed, setSendFailed] = useState(false);
-  // Mã lỗi của backend khi nộp không được - hiện ra để biết nộp hỏng vì sao, thay
-  // vì một câu chung cho mọi nguyên nhân.
-  const [submitCode, setSubmitCode] = useState<string | null>(null);
   // Máy chủ đã kết thúc lượt thi (bỏ dở quá thời gian ân hạn, hoặc đã chốt): chỉ còn lấy kết quả.
   const [ended, setEnded] = useState(false);
   const [savingAndSubmitting, setSavingAndSubmitting] = useState(false);
@@ -209,6 +206,7 @@ export function ExamSittingView({
     pending.current = true;
     setSavingAndSubmitting(true);
     setSendFailed(false);
+    resetSubmit();
 
     setSubmitModalOpen(true);
 
@@ -242,11 +240,9 @@ export function ExamSittingView({
           setEnded(true);
           return;
         }
-        setSubmitCode(code);
         setSendFailed(true);
         return;
       }
-      setSubmitCode(null);
 
       setResult(submitted);
       clearProgress(attemptId);
@@ -268,6 +264,7 @@ export function ExamSittingView({
     attemptId,
     validAnswers,
     submitAttempt,
+    resetSubmit,
     isPlacement,
     refreshProfile,
     result,
@@ -456,7 +453,6 @@ export function ExamSittingView({
     if (pending.current) return;
     resetSubmit();
     setSendFailed(false);
-    setSubmitCode(null);
     // Lượt trước có thể đã bị máy chủ kết thúc; lượt mới không được thừa hưởng
     // trạng thái đó, nếu không nó mở ra đã thấy lớp phủ "đã kết thúc" và hỏi kết quả ngay.
     setEnded(false);
@@ -533,6 +529,7 @@ export function ExamSittingView({
           outline={outline?.sections ?? null}
           outlineLoading={outlineLoading}
           outlineFailed={!!outlineError && !outline}
+          outlineError={outlineError}
           onRetryOutline={() => void refetchOutline()}
           practicePartId={practicePartId}
           starting={starting || openingDraft}
@@ -611,10 +608,12 @@ export function ExamSittingView({
       <Page width="sitting">
         <SittingAlerts
           autosaveStatus={autosave.status}
+          autosaveFailure={autosave.failure}
           onRetrySave={() => void autosave.flush()}
           onReloadDraft={() => void reloadServerDraft()}
           submissionFailed={sendFailed || Boolean(submitError)}
-          submitCode={submitCode}
+          // A failed save that stopped the hand-in has its own words.
+          submitFailure={submitError ?? autosave.failure}
           submitting={submitting}
           onRetrySubmit={() => void handleFinalSubmit()}
           expired={expired}

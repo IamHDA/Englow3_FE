@@ -195,12 +195,12 @@ describe("saving", () => {
     [
       "a refusal with no known code",
       answer(400, { code: "VALIDATION_FAILED" }),
-      "Save failed. Check the fields and connection, then retry.",
+      "Some details are invalid. Please check them.",
     ],
     [
       "a server error",
       answer(500),
-      "Save failed. Check the fields and connection, then retry.",
+      "The server hit an error. Please try again later.",
     ],
   ])("explains %s", async (_name, refusal, message) => {
     const user = userEvent.setup();
@@ -223,7 +223,7 @@ describe("saving", () => {
     await user.click(await saveButton());
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Save failed. Check the fields and connection, then retry.",
+      "Save failed. Check the connection, then retry.",
     );
   });
 });

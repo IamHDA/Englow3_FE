@@ -10,12 +10,13 @@ import {
   Title,
 } from "@mantine/core";
 import { dictationMutations, dictationQueries } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { DictationPracticeSkeleton } from "../../blocks/DictationPracticeSkeleton";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAuth } from "@/features/auth";
 import { useDictationAudio } from "../../../hooks/useDictationAudio";
@@ -70,13 +71,21 @@ export function DictationPracticeView({
    * Ghi một lần trả lời lên server. Câu đã được chấm ngay trên trình duyệt;
    * đây chỉ là việc lưu, và server chấm lại từ transcript của nó rồi mới ghi.
    */
+  // Lỗi của lần ghi gần nhất, để lời báo chỉ nhắc kiểm tra kết nối khi máy chủ không trả lời.
+  const [saveFailure, setSaveFailure] = useState<{ failure: unknown } | null>(
+    null,
+  );
   const recordAttempt = useCallback(
     async (sentenceId: string, typed: string, submissionId: string) => {
       const submission = await submitDictation({
         sentenceId,
         response: typed,
         submissionId,
-      }).catch(() => null);
+      }).catch((failure: unknown) => {
+        setSaveFailure({ failure });
+        return null;
+      });
+      if (submission) setSaveFailure(null);
       return Boolean(submission);
     },
     [submitDictation],
@@ -110,6 +119,15 @@ export function DictationPracticeView({
     restartSession();
   }, [replayIdentity, resetAudioReplayCount, restartSession]);
 
+  const unsavedWords = requestErrorWords(
+    saveFailure?.failure,
+    {},
+    {
+      vi: "Kết quả vẫn hiện bình thường nhưng chưa được ghi vào lịch sử. Kiểm tra kết nối rồi thử lại.",
+      en: "Your results are shown as usual but are not in your history yet. Check your connection and try again.",
+    },
+  );
+
   const saveStatus = practice.unsavedCount > 0 && (
     <Alert
       color={practice.failedCount > 0 ? "yellow" : "blue"}
@@ -128,8 +146,8 @@ export function DictationPracticeView({
           ? "Đang ghi kết quả luyện tập vào lịch sử."
           : "Your practice results are being recorded in your history."
         : isVi
-          ? "Kết quả vẫn hiện bình thường nhưng chưa được ghi vào lịch sử. Kiểm tra kết nối rồi thử lại."
-          : "Your results are shown as usual but are not in your history yet. Check your connection and try again."}
+          ? unsavedWords.vi
+          : unsavedWords.en}
       {practice.failedCount > 0 && (
         <Button
           variant="subtle"

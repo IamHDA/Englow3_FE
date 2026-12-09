@@ -14,6 +14,7 @@ import {
   dictationMutations,
   dictationQueries,
 } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -53,12 +54,20 @@ export function DictationReviewView() {
   );
 
   const mistakes = data ?? [];
+  const loadWords = requestErrorWords(
+    error,
+    {},
+    {
+      vi: "Kiểm tra kết nối tới backend rồi tải lại trang.",
+      en: "Check the connection to the server, then reload the page.",
+    },
+  );
 
   /**
    * Chấm trên server, như màn luyện tập. Trước đây màn này chấm ngay trong
    * trình duyệt rồi thôi - không lượt làm nào được ghi, nên câu đã ôn xong vẫn
-   * quay lại ở lần mở sau. Trả về null khi gọi hỏng, để block nói thẳng là chưa
-   * chấm được thay vì tự bịa ra một kết quả.
+   * quay lại ở lần mở sau. Gọi hỏng thì ném lỗi, để block nói thẳng là chưa
+   * chấm được (đúng lý do) thay vì tự bịa ra một kết quả.
    */
   const checkSentence = useCallback(
     async (sentenceId: string, typed: string) => {
@@ -71,7 +80,7 @@ export function DictationReviewView() {
         sentenceId,
         response: typed,
         submissionId,
-      }).catch(() => null);
+      });
       if (submission) {
         submissionIds.current.delete(key);
         // Một câu vừa được ghi: danh sách câu sai, thống kê và các bài đang mở
@@ -120,10 +129,7 @@ export function DictationReviewView() {
               "Could not load your missed sentences",
             )}
           >
-            {tr(
-              "Kiểm tra kết nối tới backend rồi tải lại trang.",
-              "Check the connection to the server, then reload the page.",
-            )}
+            {tr(loadWords.vi, loadWords.en)}
           </Alert>
         ) : loading && mistakes.length === 0 ? (
           <Skeleton height={420} radius="md" />

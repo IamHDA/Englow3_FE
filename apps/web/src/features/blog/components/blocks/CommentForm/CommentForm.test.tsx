@@ -21,7 +21,7 @@ const TEXT = {
     required: "Hãy viết nội dung bình luận.",
     tooLong: "Bình luận tối đa 2000 ký tự.",
     invalid: "Bình luận cần từ 1 đến 2000 ký tự.",
-    closed: "Bạn không thể bình luận ở bài này.",
+    closed: "Bài này đã bị ẩn hoặc gỡ nên không thao tác thêm được.",
     save: "Lưu",
     cancel: "Hủy",
   },
@@ -31,7 +31,8 @@ const TEXT = {
     required: "Write something first.",
     tooLong: "A comment is 2000 characters at most.",
     invalid: "A comment needs 1 to 2,000 characters.",
-    closed: "You cannot comment on this post.",
+    closed:
+      "This post has been hidden or removed, so you can no longer interact with it.",
     save: "Save",
     cancel: "Cancel",
   },
@@ -138,7 +139,7 @@ describe("CommentForm", () => {
   it("says in a sentence above the box when the post closed to comments meanwhile", async () => {
     const onSubmit = vi
       .fn()
-      .mockRejectedValue(refusal("BLOG_INTERACTION_NOT_ALLOWED", "FORBIDDEN"));
+      .mockRejectedValue(refusal("BLOG_POST_NOT_OPEN", "CONFLICT"));
     const { user, box, text } = setup({ onSubmit });
 
     await user.type(box, "something");

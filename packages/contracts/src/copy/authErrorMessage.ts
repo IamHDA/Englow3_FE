@@ -75,12 +75,21 @@ const MESSAGES: Record<string, Words> = {
 };
 
 const FALLBACK: Words = {
+  vi: "Có lỗi xảy ra. Vui lòng thử lại.",
+  en: "Something went wrong. Please try again.",
+};
+
+/**
+ * Only a request that got no answer may be the connection: no HTTP status, or
+ * no error object at all (callers pass `null` from a `catch` around the call).
+ */
+const UNREACHABLE: Words = {
   vi: "Có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.",
   en: "Something went wrong. Check the connection and try again.",
 };
 
 function pickWords(error: AuthErrorLike): Words {
-  if (!error) return FALLBACK;
+  if (!error) return UNREACHABLE;
   if (error.code && MESSAGES[error.code]) return MESSAGES[error.code]!;
   // Thrown client-side, before any request, when there is no session at all -
   // the reset page opened without the link, or after it expired.
@@ -88,7 +97,9 @@ function pickWords(error: AuthErrorLike): Words {
     return MESSAGES.session_not_found!;
   }
   if (error.status === 429) return MESSAGES.over_request_rate_limit!;
-  return FALLBACK;
+  return !error.status || error.name === "AuthRetryableFetchError"
+    ? UNREACHABLE
+    : FALLBACK;
 }
 
 export function authErrorMessage(error: AuthErrorLike, isVi = true): string {

@@ -32,6 +32,7 @@ import { Alert, Pressable, View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EXAM_ADMIN_ERRORS } from "@/features/exam/adminErrors";
+import { errorMessage } from "@/lib/errors";
 import { api } from "@/lib/api/client";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { randomUUID } from "@/lib/uuid";
@@ -303,7 +304,11 @@ function Editor({
             ? EXAM_ADMIN_ERRORS[code]!
             : cause instanceof ApiError && cause.kind === "UNAUTHENTICATED"
               ? "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp."
-              : "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+              : errorMessage(
+                  cause,
+                  {},
+                  "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+                ),
       );
     } finally {
       lock.current = false;

@@ -153,9 +153,10 @@ describe("ScoreConversionsScreen", () => {
       "TOEIC_CONVERSION_INVALID",
       "Hai kỹ năng phải phủ đủ 0–100 câu đúng, không trùng dải; điểm tăng dần từ 5–495 theo bước 5.",
     ],
+    ["DATA_CONFLICT", "Thao tác trùng với dữ liệu đã có. Tải lại rồi thử lại."],
     [
       "SOMETHING_ELSE",
-      "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
+      "Thao tác không thực hiện được ở trạng thái hiện tại. Tải lại để xem trạng thái mới nhất.",
     ],
   ])("explains %s", async (code, message) => {
     mockPost.mockResolvedValue(answer(409, { code }));
@@ -165,6 +166,20 @@ describe("ScoreConversionsScreen", () => {
     await publish();
 
     expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it("keeps the connection sentence for a failure that got no answer", async () => {
+    mockPost.mockRejectedValue(new TypeError("Network request failed"));
+    await renderScreen();
+    await screen.findByText("ETS 2026");
+
+    await publish();
+
+    expect(
+      await screen.findByText(
+        "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
+      ),
+    ).toBeTruthy();
   });
 
   it("says so, and sends nothing, for ranges that are not JSON or not enough", async () => {

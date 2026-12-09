@@ -17,6 +17,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { api } from "@/lib/api/client";
+import { errorMessage } from "@/lib/errors";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { OptionPicker } from "@/ui/OptionPicker";
 import { ClipPlayer } from "@/ui/audio";
@@ -56,8 +57,14 @@ export default function GradingScreen() {
           staleTime: 0,
         })
         .then((queue) => setData(queue))
-        .catch(() =>
-          setError("Không tải được hàng chấm. Kiểm tra mạng rồi thử lại."),
+        .catch((failure) =>
+          setError(
+            errorMessage(
+              failure,
+              {},
+              "Không tải được hàng chấm. Kiểm tra mạng rồi thử lại.",
+            ),
+          ),
         ),
     [client, status, page],
   );
@@ -226,9 +233,13 @@ function ReviewEditor({
           note: draft.value.note.trim() || "Nhận bài để chấm",
         }),
       );
-    } catch {
+    } catch (failure) {
       setError(
-        "Phân công đã đổi hoặc chưa kết nối được máy chủ. Tải lại bài trước khi thử lại.",
+        errorMessage(
+          failure,
+          {},
+          "Chưa kết nối được máy chủ. Kiểm tra mạng, tải lại bài rồi thử lại.",
+        ),
       );
     } finally {
       pending.current = false;
@@ -254,10 +265,8 @@ function ReviewEditor({
       });
       draft.markSaved();
       onChanged(next);
-    } catch {
-      setError(
-        "Không lưu được đánh giá. Bài có thể đã thay đổi hoặc chưa kết nối được máy chủ. Nội dung bạn nhập vẫn được giữ.",
-      );
+    } catch (failure) {
+      setError(`${errorMessage(failure)} Nội dung bạn nhập vẫn được giữ.`);
     } finally {
       pending.current = false;
       setBusy(false);

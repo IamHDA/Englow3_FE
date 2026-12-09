@@ -46,7 +46,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
+import {
+  ADMIN_EXAM_ERROR_MESSAGES,
+  CONTENT_ERROR_MESSAGES,
+  requestErrorWords,
+} from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";
@@ -327,10 +331,10 @@ function Editor({
                   "Phiên đăng nhập đã hết. Đăng nhập lại rồi mở nháp.",
                   "Your session expired. Sign in and reopen the draft.",
                 )
-              : t(
-                  "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
-                  "Save failed. Check the fields and connection, then retry.",
-                ),
+              : requestErrorWords(e, CONTENT_ERROR_MESSAGES, {
+                  vi: "Chưa lưu được nội dung. Kiểm tra kết nối rồi thử lại.",
+                  en: "Save failed. Check the connection, then retry.",
+                })[isVi ? "vi" : "en"],
       );
     } finally {
       lock.current = false;

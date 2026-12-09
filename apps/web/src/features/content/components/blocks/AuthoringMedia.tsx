@@ -1,5 +1,10 @@
 "use client";
 import { authoringMutations, type AuthoringKind } from "@englow3/api";
+import {
+  CONTENT_ERROR_MESSAGES,
+  requestErrorWords,
+  type Words,
+} from "@englow3/contracts";
 import { Alert, FileButton, Button, Image, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -28,20 +33,24 @@ export function AuthoringMedia({
 }) {
   const { isVi } = useLanguage();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const limit = kind === "EXAM" ? (image ? 10 : 50) : 12;
+  const [error, setError] = useState<Words | null>(null);
   const uploadExam = useExamMediaUpload();
   const { mutateAsync: uploadMedia } = useMutation(
     authoringMutations.uploadMedia(api),
   );
   async function upload(file: File | null) {
     if (!file) return;
-    if (file.size > (kind === "EXAM" ? (image ? 10 : 50) : 12) * 1024 * 1024) {
-      setError(true);
+    if (file.size > limit * 1024 * 1024) {
+      setError({
+        vi: `File quá lớn; tối đa ${limit} MiB.`,
+        en: `The file is too large; the limit is ${limit} MiB.`,
+      });
       return;
     }
     setBusy(true);
     onBusyChange?.(true);
-    setError(false);
+    setError(null);
     try {
       let seconds: number | undefined;
       if (!image) {
@@ -80,8 +89,14 @@ export function AuthoringMedia({
         "mediaUrl" in result ? result.mediaUrl : result.url,
         seconds,
       );
-    } catch {
-      setError(true);
+    } catch (failure) {
+      // Chỉ khi máy chủ không trả lời (hoặc file âm thanh không đọc được) mới nhắc kiểm tra kết nối.
+      setError(
+        requestErrorWords(failure, CONTENT_ERROR_MESSAGES, {
+          vi: `Không tải được file. Kiểm tra kết nối và định dạng; tối đa ${limit} MiB.`,
+          en: `Upload failed. Check connection and format; limit ${limit} MiB.`,
+        }),
+      );
     } finally {
       setBusy(false);
       onBusyChange?.(false);
@@ -129,13 +144,7 @@ export function AuthoringMedia({
         ) : (
           <audio controls src={url} style={{ width: "100%" }} />
         ))}
-      {error && (
-        <Alert color="orange">
-          {isVi
-            ? `Không tải được file. Kiểm tra kết nối và định dạng; tối đa ${kind === "EXAM" ? (image ? 10 : 50) : 12} MiB.`
-            : `Upload failed. Check connection and format; limit ${kind === "EXAM" ? (image ? 10 : 50) : 12} MiB.`}
-        </Alert>
-      )}
+      {error && <Alert color="orange">{isVi ? error.vi : error.en}</Alert>}
     </Stack>
   );
 }

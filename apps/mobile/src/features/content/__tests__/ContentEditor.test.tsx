@@ -197,12 +197,12 @@ describe("ContentEditor: saving", () => {
     [
       "a refusal with no known code",
       answer(400, { code: "VALIDATION_FAILED" }),
-      "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+      "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.",
     ],
     [
       "a server error",
       answer(500),
-      "Chưa lưu được nội dung. Kiểm tra các trường và kết nối rồi thử lại.",
+      "Máy chủ gặp lỗi khi xử lý. Vui lòng thử lại sau.",
     ],
   ])("explains %s", async (_name, refusal, message) => {
     mockPut.mockImplementation(async () => refusal);

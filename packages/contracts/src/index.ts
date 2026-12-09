@@ -13,6 +13,7 @@ export * from "./copy/authErrorMessage";
 export * from "./copy/contentErrors";
 export * from "./copy/examAdminErrors";
 export * from "./copy/learnerGoals";
+export * from "./copy/requestErrors";
 export * from "./copy/tutorStatus";
 export * from "./copy/words";
 export const gradingCriteria = {
