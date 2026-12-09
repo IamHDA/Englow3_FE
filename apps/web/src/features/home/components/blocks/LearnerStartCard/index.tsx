@@ -12,6 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import { examQueries } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck, CircleHelp } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -21,7 +22,6 @@ import { useOnboarding } from "@/features/onboarding";
 import { useUserTour } from "@/features/tour";
 import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { backendCodeOf } from "@/shared/network/loadError";
 
 export function LearnerStartCard() {
   const { profile, loading, hasError, refresh } = useAccountProfile();
@@ -51,17 +51,20 @@ export function LearnerStartCard() {
       close();
       router.push(`/exams/${placement.id}`);
     } catch (error) {
-      setError(
-        backendCodeOf(error) === "NOT_FOUND"
-          ? tr(
-              "Chưa có đề kiểm tra đầu vào được phát hành. Bạn vẫn có thể tự chọn trình độ khi thiết lập mục tiêu và quay lại làm bài sau.",
-              "No placement test has been published yet. You can choose your level during goal setup and take the test later.",
-            )
-          : tr(
-              "Chưa tải được bài kiểm tra. Hãy thử lại khi kết nối ổn định.",
-              "Could not load the placement test. Please check your connection and try again.",
-            ),
+      const words = requestErrorWords(
+        error,
+        {
+          NOT_FOUND: {
+            vi: "Chưa có đề kiểm tra đầu vào được phát hành. Bạn vẫn có thể tự chọn trình độ khi thiết lập mục tiêu và quay lại làm bài sau.",
+            en: "No placement test has been published yet. You can choose your level during goal setup and take the test later.",
+          },
+        },
+        {
+          vi: "Chưa tải được bài kiểm tra. Hãy thử lại khi kết nối ổn định.",
+          en: "Could not load the placement test. Please check your connection and try again.",
+        },
       );
+      setError(tr(words.vi, words.en));
     } finally {
       busy.current = false;
       setPending(false);

@@ -262,7 +262,7 @@ describe("confirming what takes something away", () => {
 
 describe("a refusal", () => {
   it("shows the sentence for the backend's code and refreshes a screen that was out of date", async () => {
-    mocks.post.mockResolvedValue(refusal("FRIEND_REQUEST_NOT_ALLOWED"));
+    mocks.post.mockResolvedValue(refusal("NOT_FOUND", 404));
     const { result } = renderActions();
     const invalidate = vi.spyOn(client, "invalidateQueries");
 
@@ -272,7 +272,7 @@ describe("a refusal", () => {
       expect(toast.show).toHaveBeenCalledWith({
         color: "warn",
         title: "Không thực hiện được",
-        message: "Không thể gửi lời mời cho người này.",
+        message: "Lời mời, tình bạn hoặc học viên này không còn nữa.",
       }),
     );
     expect(invalidate).toHaveBeenCalledOnce();

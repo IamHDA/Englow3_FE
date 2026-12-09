@@ -1,5 +1,6 @@
 "use client";
-import { ApiError, examKeys, examMutations, examQueries } from "@englow3/api";
+import { examKeys, examMutations, examQueries } from "@englow3/api";
+import { requestErrorWords, type Words } from "@englow3/contracts";
 import {
   Alert,
   Button,
@@ -16,11 +17,31 @@ import { useState } from "react";
 import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+/** Lời riêng của màn này cho hai mã backend từ chối bảng quy đổi. */
+const SCORE_CONVERSION_ERRORS: Record<string, Words> = {
+  SCORE_TABLE_EXISTS: {
+    vi: "Ngày này đã có bảng. Chọn ngày hiệu lực mới hơn.",
+    en: "This date already has a table. Choose a later effective date.",
+  },
+  TOEIC_CONVERSION_INVALID: {
+    vi: "Hai kỹ năng phải phủ đủ 0–100 câu đúng, không trùng dải; điểm tăng dần từ 5–495 theo bước 5.",
+    en: "Both skills must cover 0–100 correct answers without overlap, with nondecreasing scores 5–495 in steps of five.",
+  },
+};
+
 export function AdminScoreConversionsView() {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const queryClient = useQueryClient();
   const table = useQuery(examQueries.scoreConversions(api));
+  const loadWords = requestErrorWords(
+    table.error,
+    {},
+    {
+      vi: "Kiểm tra kết nối rồi thử lại.",
+      en: "Check your connection and retry.",
+    },
+  );
   const { mutateAsync: configure } = useMutation(
     examMutations.configureToeicScores(api),
   );
@@ -59,23 +80,11 @@ export function AdminScoreConversionsView() {
       queryClient.setQueryData(examKeys.scoreConversions(), result);
       setJson("");
     } catch (failure) {
-      const code = failure instanceof ApiError ? failure.code : "UNKNOWN";
-      setError(
-        code === "SCORE_TABLE_EXISTS"
-          ? tr(
-              "Ngày này đã có bảng. Chọn ngày hiệu lực mới hơn.",
-              "This date already has a table. Choose a later effective date.",
-            )
-          : code === "TOEIC_CONVERSION_INVALID"
-            ? tr(
-                "Hai kỹ năng phải phủ đủ 0–100 câu đúng, không trùng dải; điểm tăng dần từ 5–495 theo bước 5.",
-                "Both skills must cover 0–100 correct answers without overlap, with nondecreasing scores 5–495 in steps of five.",
-              )
-            : tr(
-                "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
-                "Could not save. Check the reference, effective date and connection.",
-              ),
-      );
+      const words = requestErrorWords(failure, SCORE_CONVERSION_ERRORS, {
+        vi: "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
+        en: "Could not save. Check the reference, effective date and connection.",
+      });
+      setError(tr(words.vi, words.en));
     } finally {
       setBusy(false);
     }
@@ -136,8 +145,8 @@ export function AdminScoreConversionsView() {
           <Alert color="orange" role="alert">
             <Group justify="space-between">
               {tr(
-                "Không tải được cấu hình. Kiểm tra kết nối rồi thử lại.",
-                "Could not load configuration. Check your connection and retry.",
+                `Không tải được cấu hình. ${loadWords.vi}`,
+                `Could not load configuration. ${loadWords.en}`,
               )}
               <Button
                 size="xs"

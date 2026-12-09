@@ -75,5 +75,4 @@ export const personalErrors = {
     "Có người không còn là bạn bè của bạn. Tải lại danh sách và chọn lại.",
   FLASHCARD_SET_NO_FRIENDS_SELECTED: "Chọn ít nhất một người bạn.",
   NOT_FOUND: "Bộ thẻ không còn tồn tại hoặc bạn không có quyền sửa.",
-  FLASHCARD_LIMIT_REACHED: "Mỗi bộ tối đa 500 thẻ.",
 };

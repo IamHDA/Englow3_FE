@@ -16,6 +16,7 @@ import {
   type OnboardingStep,
   type TargetCertificate,
 } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
@@ -50,17 +51,13 @@ const IELTS_MOCK_PAPERS = {
   size: 20,
 } as const;
 
-/**
- * Mã miền của backend (`ApiError.code`). Thông báo gốc của Spring không bao giờ
- * tới giao diện nên đây là thứ duy nhất đủ ổn định để bắt lỗi theo trường hợp
- * cụ thể.
- */
+/** Chỉ request không có phản hồi mới bị nói là lỗi kết nối. */
 function messageForError(error: unknown, isVi: boolean): string {
-  const backendCode = backendCodeOf(error);
-  const words =
-    backendCode === null
-      ? ONBOARDING_GENERIC_ERROR
-      : (ONBOARDING_ERROR_MESSAGES[backendCode] ?? ONBOARDING_GENERIC_ERROR);
+  const words = requestErrorWords(
+    error,
+    ONBOARDING_ERROR_MESSAGES,
+    ONBOARDING_GENERIC_ERROR,
+  );
   return isVi ? words.vi : words.en;
 }
 

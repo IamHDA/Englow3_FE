@@ -31,6 +31,7 @@ import {
 } from "@/features/admin/constants/contentKinds";
 import { api } from "@/lib/api/client";
 import { progressQueries } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -112,6 +113,15 @@ export function AdminOverviewView() {
     error,
   } = useQuery(progressQueries.adminOverview(api));
 
+  const loadWords = requestErrorWords(
+    error,
+    {},
+    {
+      vi: "Kiểm tra kết nối rồi tải lại trang.",
+      en: "Check the connection and reload the page.",
+    },
+  );
+
   if (!overview) {
     return (
       <Page>
@@ -122,10 +132,7 @@ export function AdminOverviewView() {
               color="warn"
               title={tr("Không tải được số liệu", "Could not load the figures")}
             >
-              {tr(
-                "Kiểm tra kết nối rồi tải lại trang.",
-                "Check the connection and reload the page.",
-              )}
+              {tr(loadWords.vi, loadWords.en)}
             </Alert>
           ) : (
             <>

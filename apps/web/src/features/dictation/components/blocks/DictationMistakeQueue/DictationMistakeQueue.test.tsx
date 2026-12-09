@@ -1,3 +1,4 @@
+import { ApiError } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -173,6 +174,27 @@ describe("DictationMistakeQueue", () => {
 
     expect(await screen.findByText(/Chính xác|Correct!/)).toBeTruthy();
     expect(onCheck).toHaveBeenCalledTimes(2);
+  });
+
+  it("says what the server refused with instead of blaming the connection", async () => {
+    renderQueue(
+      vi
+        .fn()
+        .mockRejectedValue(
+          new ApiError({ status: 409, code: "DICTATION_SUBMISSION_ID_REUSED" }),
+        ),
+    );
+
+    await typeAndCheck("anything");
+
+    expect(
+      await screen.findByText(
+        /đã được gửi với nội dung khác|already sent with different content/,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(/Kiểm tra kết nối|Check your connection/),
+    ).toBeNull();
   });
 
   it("keeps the current sentence selected while a check is pending", async () => {

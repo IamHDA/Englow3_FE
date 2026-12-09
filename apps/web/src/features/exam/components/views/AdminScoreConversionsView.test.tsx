@@ -151,7 +151,7 @@ describe("publishing a table", () => {
     ],
     [
       "SOMETHING_ELSE",
-      "Could not save. Check the reference, effective date and connection.",
+      "This cannot be done right now. Reload to see where things stand.",
     ],
   ])("explains %s", async (code, message) => {
     const user = userEvent.setup();
@@ -163,6 +163,21 @@ describe("publishing a table", () => {
 
     expect(await screen.findByText(message)).toBeVisible();
     expect(screen.getByText("ETS 2026")).toBeVisible();
+  });
+
+  it("asks to check the connection only when the server never answered", async () => {
+    const user = userEvent.setup();
+    mocks.post.mockRejectedValue(new TypeError("Failed to fetch"));
+    renderView();
+    await screen.findByText("ETS 2026");
+
+    await publish(user);
+
+    expect(
+      await screen.findByText(
+        "Could not save. Check the reference, effective date and connection.",
+      ),
+    ).toBeVisible();
   });
 
   it("says so, and sends nothing, for ranges that are not JSON or not enough", async () => {

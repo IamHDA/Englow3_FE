@@ -55,6 +55,8 @@ export interface ExamOverviewProps {
   outline: ExamOutlineSection[] | null;
   outlineLoading: boolean;
   outlineFailed: boolean;
+  /** Why the outline failed to load, when the server answered. */
+  outlineError?: unknown;
   onRetryOutline: () => void;
   starting: boolean;
   onStart: (choice: ExamStartChoice, onOpen?: OpenAttemptChoice) => void;
@@ -67,6 +69,7 @@ export function ExamOverview({
   outline,
   outlineLoading,
   outlineFailed,
+  outlineError,
   onRetryOutline,
   starting,
   onStart,
@@ -243,6 +246,7 @@ export function ExamOverview({
                   initialPartId={practicePartId}
                   loading={outlineLoading}
                   failed={outlineFailed}
+                  error={outlineError}
                   starting={
                     starting || activeQuery.isFetching || !!activeQuery.error
                   }

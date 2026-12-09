@@ -34,6 +34,8 @@ export function useStudySession<T extends { id: string }>(
   });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  // The last failed save, so the screen can word it by what the server said.
+  const [saveFailure, setSaveFailure] = useState<unknown>(null);
   // When the card was first flipped, tied to the card so a new queue never inherits a stale time.
   const shownAt = useRef<{ cardId: string; at: number } | null>(null);
   const pending = useRef(false);
@@ -78,9 +80,10 @@ export function useStudySession<T extends { id: string }>(
         }));
         setFlipped(false);
         setIndex((value) => value + 1);
-      } catch {
+      } catch (failure) {
         // The card stays put; the learner can rate it again.
         setSaveError(true);
+        setSaveFailure(failure);
       } finally {
         pending.current = false;
         setSaving(false);
@@ -108,6 +111,7 @@ export function useStudySession<T extends { id: string }>(
     done,
     saving,
     saveError,
+    saveFailure,
     accuracy,
   };
 }

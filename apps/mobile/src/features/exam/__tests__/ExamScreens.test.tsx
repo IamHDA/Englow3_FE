@@ -151,12 +151,14 @@ describe("exam detail", () => {
 
   it("says why an unpublished paper cannot be started", async () => {
     mockParams = { id: "e1" };
-    mockPost.mockResolvedValue(answer(409, { code: "EXAM_NOT_PUBLISHED" }));
+    mockPost.mockResolvedValue(answer(404, { code: "NOT_FOUND" }));
     await renderScreen(<ExamDetailScreen />);
 
     await fireEvent.press(await screen.findByText("Bắt đầu làm bài"));
 
-    expect(await screen.findByText("Đề này chưa được xuất bản.")).toBeTruthy();
+    expect(
+      await screen.findByText("Đề này chưa được xuất bản hoặc không còn nữa."),
+    ).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
   });
 });
@@ -264,10 +266,11 @@ describe("exam sitting", () => {
   function serve(
     draft: () => Promise<unknown> = async () =>
       answer(200, { version: 3, savedAt: "now", answers: [] }),
+    attempt: unknown = inProgress,
   ) {
     mockGet.mockImplementation(async (path: string) =>
       path === "/api/exam-attempts/{id}/result"
-        ? answer(200, inProgress)
+        ? answer(200, attempt)
         : path === "/api/exam-attempts/{id}/paper"
           ? answer(200, paper)
           : draft(),
@@ -324,6 +327,50 @@ describe("exam sitting", () => {
         params: { attemptId: "att-1" },
       }),
     );
+  });
+
+  describe("when the time is up and the paper is sent", () => {
+    // An attempt past its deadline is handed in as soon as the screen opens.
+    const overdue = { ...inProgress, expiresAt: "2000-01-01T00:00:00Z" };
+    const readyToSend = async () => {
+      serve(undefined, overdue);
+      await renderScreen(<ExamSittingScreen />);
+    };
+
+    it("goes to the result when the server says the attempt is already closed", async () => {
+      mockPost.mockResolvedValue(
+        answer(409, { code: "ATTEMPT_ALREADY_FINALIZED" }),
+      );
+      await readyToSend();
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith({
+          pathname: "/exams/result/[attemptId]",
+          params: { attemptId: "att-1" },
+        }),
+      );
+      expect(screen.queryByText(/Chưa nộp được bài/)).toBeNull();
+    });
+
+    it("says what the server answered instead of blaming the network", async () => {
+      mockPost.mockResolvedValue(answer(500, {}));
+      await readyToSend();
+
+      expect(await screen.findByText(/Máy chủ gặp lỗi/)).toBeTruthy();
+      expect(mockReplace).not.toHaveBeenCalled();
+      expect(screen.queryByText(/Kiểm tra mạng/)).toBeNull();
+    });
+
+    it("keeps the network sentence when the server never answered", async () => {
+      mockPost.mockRejectedValue(new TypeError("Network request failed"));
+      await readyToSend();
+
+      expect(
+        await screen.findByText(
+          "Chưa nộp được bài. Kiểm tra mạng rồi thử lại.",
+        ),
+      ).toBeTruthy();
+    });
   });
 
   it("reads the attempt and its draft again each time it is opened, and does not sit on an earlier draft meanwhile", async () => {

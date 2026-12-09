@@ -27,7 +27,7 @@ const TEXT = {
     cancel: "Hủy",
     reasonRequired: "Hãy chọn một lý do.",
     tooLong: "Ghi chú tối đa 500 ký tự.",
-    closed: "Bài này không còn nhận báo cáo.",
+    closed: "Bài này đã bị ẩn hoặc gỡ nên không thao tác thêm được.",
   },
   en: {
     postTitle: "Report this post",
@@ -39,7 +39,8 @@ const TEXT = {
     cancel: "Cancel",
     reasonRequired: "Choose a reason.",
     tooLong: "The note is 500 characters at most.",
-    closed: "This post no longer takes reports.",
+    closed:
+      "This post has been hidden or removed, so you can no longer interact with it.",
   },
 } as const;
 

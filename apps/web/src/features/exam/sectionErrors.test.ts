@@ -26,9 +26,12 @@ describe("sectionErrorMessage", () => {
   });
 
   it("says a sitting past its deadline is closed, not that the network failed", () => {
-    for (const code of ["ATTEMPT_DEADLINE_PASSED", "ATTEMPT_NOT_OPEN"]) {
+    for (const [code, words] of [
+      ["ATTEMPT_DEADLINE_PASSED", /quá hạn nộp bài/],
+      ["ATTEMPT_NOT_OPEN", /đã đóng/],
+    ] as const) {
       const message = sectionErrorMessage(conflict(code), true, "open");
-      expect(message).toMatch(/quá hạn nộp bài/);
+      expect(message).toMatch(words);
       expect(message).not.toMatch(/Kiểm tra mạng/);
     }
   });
@@ -50,16 +53,33 @@ describe("sectionErrorMessage", () => {
     ).toMatch(/Bản nháp đã thay đổi/);
   });
 
-  it("words an unknown failure by what was attempted", () => {
+  it("words a request that got no answer by what was attempted", () => {
     expect(sectionErrorMessage(new Error("offline"), false, "save")).toMatch(
       /could not be saved/,
     );
     expect(sectionErrorMessage(new Error("offline"), false, "open")).toMatch(
       /could not be opened/,
     );
-    expect(
-      sectionErrorMessage(new ApiError({ status: 400 }), true, "open"),
-    ).toMatch(/Chưa mở được/);
+    expect(sectionErrorMessage(new Error("offline"), true, "open")).toMatch(
+      /Chưa mở được/,
+    );
+  });
+
+  it("does not blame the network when the server answered", () => {
+    const recordingMissing = sectionErrorMessage(
+      conflict("RECORDING_MISSING"),
+      true,
+      "save",
+    );
+    expect(recordingMissing).toMatch(/bản ghi/);
+    expect(recordingMissing).not.toMatch(/Kiểm tra mạng/);
+    for (const failure of [
+      new ApiError({ status: 400 }),
+      new ApiError({ status: 409, code: "SOMETHING_NEW" }),
+      new ApiError({ status: 500 }),
+    ])
+      for (const context of ["save", "open"] as const)
+        expect(sectionErrorMessage(failure, true, context)).not.toMatch(/mạng/);
   });
 
   it("defaults to the save wording", () => {

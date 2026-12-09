@@ -30,18 +30,38 @@ describe("errors from a call through @englow3/api", () => {
     expect(errorMessage(failure(403))).toMatch(/không có quyền/);
     expect(errorMessage(failure(429))).toMatch(/quá nhanh/);
     expect(errorMessage(failure(503))).toMatch(/khởi động hoặc bận/);
-    expect(errorMessage(failure(500))).toMatch(/Không kết nối được/);
+    expect(errorMessage(failure(500))).toMatch(/Máy chủ gặp lỗi/);
+  });
+
+  it("words a business rule by its code, not by the status", () => {
+    expect(errorMessage(failure(409, "ATTEMPT_EXPIRED"))).toMatch(/hết giờ/);
+    expect(errorMessage(failure(409, "CONTENT_CHANGED"))).toMatch(/thay đổi/);
+    expect(errorMessage(failure(409))).toMatch(/Tải lại/);
+    expect(errorMessage(failure(413))).not.toMatch(/mạng|kết nối/);
   });
 
   it("prefers a message the screen wrote for the backend's own code", () => {
     expect(
       errorMessage(failure(409, "ATTEMPT_LIMIT"), { ATTEMPT_LIMIT: "Đủ rồi." }),
     ).toBe("Đủ rồi.");
+    expect(
+      errorMessage(failure(409, "ATTEMPT_EXPIRED"), {
+        ATTEMPT_EXPIRED: "Riêng.",
+      }),
+    ).toBe("Riêng.");
   });
 
-  it("falls back to the generic line for a network failure", () => {
-    expect(errorMessage(new TypeError("Network request failed"))).toMatch(
-      /Không kết nối được/,
+  it("uses a screen's message for the status kind when the code has none", () => {
+    expect(errorMessage(failure(404), { NOT_FOUND: "Không có." })).toBe(
+      "Không có.",
     );
+  });
+
+  it("talks about the network only when the server never answered", () => {
+    expect(errorMessage(new TypeError("Network request failed"))).toMatch(
+      /Kiểm tra mạng/,
+    );
+    expect(errorMessage(new TypeError("x"), {}, "Giữ nháp.")).toBe("Giữ nháp.");
+    expect(errorMessage(failure(500), {}, "Giữ nháp.")).not.toMatch(/mạng/);
   });
 });

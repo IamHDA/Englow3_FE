@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   Trophy,
 } from "lucide-react";
+import { reachedServer, requestErrorWords } from "@englow3/contracts";
 import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -31,7 +32,7 @@ interface DictationMistakeQueueProps {
   mistakes: MistakeSentence[];
   /**
    * Chấm một câu trên server. Block không tự gọi - view giữ ranh giới dữ liệu.
-   * Null nghĩa là gọi hỏng.
+   * Gọi hỏng thì ném lỗi (hoặc trả null khi không có lỗi nào để kể).
    */
   onCheck: (
     sentenceId: string,
@@ -51,9 +52,17 @@ export function DictationMistakeQueue({
   const [isCorrect, setIsCorrect] = useState(false);
   const [result, setResult] = useState<DictationSubmission | null>(null);
   const [checking, setChecking] = useState(false);
-  const [checkFailed, setCheckFailed] = useState(false);
+  // Giữ cả lỗi để chọn lời: chỉ lỗi không có phản hồi mới nhắc kiểm tra kết nối.
+  const [checkFailed, setCheckFailed] = useState<{ failure: unknown } | null>(
+    null,
+  );
 
   const currentItem = queue[currentIndex];
+  // Máy chủ đã trả lời thì nói theo mã; không thì dùng câu "kiểm tra kết nối" của màn.
+  const failureWords =
+    checkFailed && reachedServer(checkFailed.failure)
+      ? requestErrorWords(checkFailed.failure)
+      : null;
 
   // Phát đúng bản ghi của câu đó. Trước đây chỗ này truyền null vì chưa có
   // endpoint trả URL - giờ có rồi, nên không còn phải đọc transcript bằng giọng
@@ -69,13 +78,13 @@ export function DictationMistakeQueue({
   const handleCheck = async () => {
     if (!currentItem || checking) return;
     setChecking(true);
-    setCheckFailed(false);
+    setCheckFailed(null);
     try {
       const submitted = await onCheck(currentItem.sentenceId, inputVal);
 
       if (!submitted) {
         // Không chấm được thì nói thế, không đoán. Người học gõ lại được ngay.
-        setCheckFailed(true);
+        setCheckFailed({ failure: null });
         return;
       }
       setResult(submitted);
@@ -83,8 +92,8 @@ export function DictationMistakeQueue({
       // trong khi mọi màn khác tính 80% là xong.
       setIsCorrect(submitted.cleared);
       setIsChecked(true);
-    } catch {
-      setCheckFailed(true);
+    } catch (failure) {
+      setCheckFailed({ failure });
     } finally {
       setChecking(false);
     }
@@ -116,7 +125,7 @@ export function DictationMistakeQueue({
     setIsChecked(false);
     setIsCorrect(false);
     setResult(null);
-    setCheckFailed(false);
+    setCheckFailed(null);
   }
 
   if (queue.length === 0) {
@@ -241,7 +250,13 @@ export function DictationMistakeQueue({
 
       {checkFailed && (
         <Alert color="warn" radius="md">
-          <Text size="sm">{t.dictation.checkFailedMessage}</Text>
+          <Text size="sm">
+            {failureWords
+              ? isVi
+                ? failureWords.vi
+                : failureWords.en
+              : t.dictation.checkFailedMessage}
+          </Text>
         </Alert>
       )}
 

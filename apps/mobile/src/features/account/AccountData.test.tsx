@@ -85,6 +85,6 @@ it("says the export failed when the backend refuses", async () => {
   mockFetch.mockResolvedValue(answer(503));
   await renderScreen();
   await fireEvent.press(screen.getByText("Xuất và lưu tệp JSON"));
-  expect(await screen.findByText(/Chưa xuất được dữ liệu/)).toBeTruthy();
+  expect(await screen.findByText(/khởi động hoặc bận/)).toBeTruthy();
   expect(mockShare).not.toHaveBeenCalled();
 });

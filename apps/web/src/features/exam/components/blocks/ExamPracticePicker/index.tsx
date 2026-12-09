@@ -14,6 +14,7 @@ import {
 } from "@mantine/core";
 import { Play } from "lucide-react";
 import { useState } from "react";
+import { requestErrorWords } from "@englow3/contracts";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -39,6 +40,8 @@ export interface ExamPracticePickerProps {
   initialPartId?: string | null;
   loading: boolean;
   failed: boolean;
+  /** Why loading failed, when the server answered; absent means no answer. */
+  error?: unknown;
   starting: boolean;
   onRetry: () => void;
   onStart: (partIds: string[], timeLimitMinutes: number | null) => void;
@@ -56,6 +59,7 @@ export function ExamPracticePicker({
   initialPartId = null,
   loading,
   failed,
+  error,
   starting,
   onRetry,
   onStart,
@@ -78,18 +82,21 @@ export function ExamPracticePicker({
     return <Skeleton height={180} radius="md" />;
   }
   if (failed || !sections) {
+    const words = requestErrorWords(
+      error,
+      {},
+      {
+        vi: "Kiểm tra kết nối rồi thử lại.",
+        en: "Check the connection and try again.",
+      },
+    );
     return (
       <Alert
         color="warn"
         title={tr("Không tải được danh sách part", "Could not load the parts")}
       >
         <Group gap="xs">
-          <Text size="sm">
-            {tr(
-              "Kiểm tra kết nối rồi thử lại.",
-              "Check the connection and try again.",
-            )}
-          </Text>
+          <Text size="sm">{tr(words.vi, words.en)}</Text>
           <Button size="xs" variant="subtle" onClick={onRetry}>
             {tr("Thử lại", "Try again")}
           </Button>

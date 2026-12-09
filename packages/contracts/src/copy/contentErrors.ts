@@ -68,9 +68,46 @@ export const CONTENT_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Chỉ khôi phục được bài đã lưu trữ.",
     en: "Only an archived lesson can be restored.",
   },
-};
 
-export const CONTENT_GENERIC_ERROR: Words = {
-  vi: "Thao tác không thành công. Thử lại hoặc kiểm tra quyền truy cập.",
-  en: "That did not work. Try again or check your access.",
+  // Tải media lên khi soạn nội dung
+  MEDIA_REQUIRED: {
+    vi: "Chưa chọn file nào để tải lên.",
+    en: "No file was chosen to upload.",
+  },
+  MEDIA_UNREADABLE: {
+    vi: "Không đọc được file này. Chọn file khác.",
+    en: "The file could not be read. Choose another.",
+  },
+  MEDIA_TYPE_NOT_SUPPORTED: {
+    vi: "Chỉ nhận MP3, WAV, JPEG hoặc PNG.",
+    en: "Only MP3, WAV, JPEG and PNG files are accepted.",
+  },
+  MEDIA_CONTENT_MISMATCH: {
+    vi: "Nội dung file không đúng định dạng của nó. Chọn file khác.",
+    en: "The file is not the format it claims to be. Choose another.",
+  },
+  MEDIA_SIZE_INVALID: {
+    vi: "File quá lớn: âm thanh tối đa 50 MiB, ảnh tối đa 10 MiB.",
+    en: "The file is too large: 50 MiB for audio, 10 MiB for images.",
+  },
+  MEDIA_KEY_NOT_IN_EXAM: {
+    vi: "File này không thuộc đề đang soạn. Tải file lên lại.",
+    en: "This file does not belong to the exam being edited. Upload it again.",
+  },
+  FLASHCARD_MEDIA_INVALID: {
+    vi: "Chọn file WAV hoặc MP3 đúng định dạng, tối đa 12 MiB.",
+    en: "Choose a valid WAV or MP3 file of at most 12 MiB.",
+  },
+  FLASHCARD_MEDIA_UNREADABLE: {
+    vi: "Không đọc được file âm thanh này. Chọn file khác.",
+    en: "The audio file could not be read. Choose another.",
+  },
+  DICTATION_MEDIA_INVALID: {
+    vi: "Chọn file WAV hoặc MP3 đúng định dạng, tối đa 12 MiB.",
+    en: "Choose a valid WAV or MP3 file of at most 12 MiB.",
+  },
+  DICTATION_MEDIA_UNREADABLE: {
+    vi: "Không đọc được file âm thanh này. Chọn file khác.",
+    en: "The audio file could not be read. Choose another.",
+  },
 };

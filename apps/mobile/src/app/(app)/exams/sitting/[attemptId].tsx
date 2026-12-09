@@ -26,6 +26,7 @@ import {
 import { formatDuration } from "@/features/shared/labels";
 import { useCountdown } from "@/features/shared/useCountdown";
 import { api } from "@/lib/api/client";
+import { backendCodeOf, errorMessage } from "@/lib/errors";
 import {
   AppText,
   Badge,
@@ -142,6 +143,7 @@ function Sitting({
   const [answers, setAnswers] = useState<ExamAnswers>(initialAnswers);
   const [partIndex, setPartIndex] = useState(0);
   const [sendFailed, setSendFailed] = useState(false);
+  const [sendFailure, setSendFailure] = useState<unknown>(null);
   const [preparingSubmit, setPreparingSubmit] = useState(false);
   const sending = useRef(false);
 
@@ -153,6 +155,7 @@ function Sitting({
     sending.current = true;
     setPreparingSubmit(true);
     setSendFailed(false);
+    setSendFailure(null);
     try {
       if (
         Date.now() < Date.parse(info.expiresAt) &&
@@ -169,7 +172,17 @@ function Sitting({
         pathname: "/exams/result/[attemptId]",
         params: { attemptId },
       });
-    } catch {
+    } catch (failure) {
+      // Đã chốt ở máy chủ (hết giờ hoặc đã nộp): không còn gì để nộp, xem kết quả.
+      const code = backendCodeOf(failure);
+      if (code === "ATTEMPT_ALREADY_FINALIZED" || code === "ATTEMPT_EXPIRED") {
+        router.replace({
+          pathname: "/exams/result/[attemptId]",
+          params: { attemptId },
+        });
+        return;
+      }
+      setSendFailure(failure);
       setSendFailed(true);
     } finally {
       sending.current = false;
@@ -272,9 +285,17 @@ function Sitting({
                 : autosave.blocked
                   ? "Bài này vừa được lưu từ thiết bị khác. Hãy mở lại để tiếp tục từ bản mới nhất."
                   : autosave.saveError
-                    ? "Chưa lưu được bản mới nhất. Kiểm tra mạng rồi bấm Lưu lại."
+                    ? errorMessage(
+                        autosave.saveFailure,
+                        {},
+                        "Chưa lưu được bản mới nhất. Kiểm tra mạng rồi bấm Lưu lại.",
+                      )
                     : sendFailed
-                      ? "Chưa nộp được bài. Kiểm tra mạng rồi thử lại."
+                      ? errorMessage(
+                          sendFailure,
+                          {},
+                          "Chưa nộp được bài. Kiểm tra mạng rồi thử lại.",
+                        )
                       : null
             }
           />

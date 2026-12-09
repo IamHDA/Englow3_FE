@@ -1,11 +1,20 @@
 "use client";
 
 import { Button, Group, Stack, Text, ThemeIcon } from "@mantine/core";
-import { ArrowLeft, RotateCw, SearchX, WifiOff } from "lucide-react";
+import { ApiError } from "@englow3/api";
+import { BACKEND_ERROR_MESSAGES, requestErrorWords } from "@englow3/contracts";
+import {
+  ArrowLeft,
+  RotateCw,
+  SearchX,
+  TriangleAlert,
+  WifiOff,
+} from "lucide-react";
 import Link from "next/link";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import {
+  backendCodeOf,
   errorCodeOf,
   loadErrorKind,
   type LoadErrorKind,
@@ -49,13 +58,22 @@ export function LoadErrorState({
   onRetry,
 }: LoadErrorStateProps) {
   const { isVi, t } = useLanguage();
-  const notFound = (kind ?? loadErrorKind(error)) === "not-found";
+  const backendCode = backendCodeOf(error);
+  // A business-rule refusal (a 400 for an exam that cannot be practised by part)
+  // is not "not found": the server answered and has words for it.
+  const hasOwnWords =
+    backendCode !== null && backendCode in BACKEND_ERROR_MESSAGES;
+  const notFound =
+    !hasOwnWords && (kind ?? loadErrorKind(error)) === "not-found";
   const name = typeof thing === "string" ? thing : isVi ? thing.vi : thing.en;
   const capitalizedName = name.charAt(0).toUpperCase() + name.slice(1);
 
   const code = errorCodeOf(error);
   const unauthorized = code === "UNAUTHENTICATED";
   const forbidden = code === "FORBIDDEN";
+  // Only a server that did not answer (or is down) reads as a connection problem.
+  const unreachable =
+    !(error instanceof ApiError) || code === "BACKEND_UNAVAILABLE";
   const title = unauthorized
     ? isVi
       ? "Phiên đăng nhập đã hết hạn"
@@ -79,7 +97,9 @@ export function LoadErrorState({
       : notFound
         ? (notFoundDescription ??
           t.common.notFoundDescription.replace("{Thing}", capitalizedName))
-        : t.common.loadErrorDescription;
+        : unreachable
+          ? t.common.loadErrorDescription
+          : requestErrorWords(error)[isVi ? "vi" : "en"];
 
   return (
     <Stack align="center" gap="md" py={60} role="alert">
@@ -89,7 +109,13 @@ export function LoadErrorState({
         variant="light"
         color={notFound ? "ink" : "warn"}
       >
-        {notFound ? <SearchX size={28} /> : <WifiOff size={28} />}
+        {notFound ? (
+          <SearchX size={28} />
+        ) : unreachable ? (
+          <WifiOff size={28} />
+        ) : (
+          <TriangleAlert size={28} />
+        )}
       </ThemeIcon>
       <Text size="lg" fw={700} c="navy.9" ta="center">
         {title}

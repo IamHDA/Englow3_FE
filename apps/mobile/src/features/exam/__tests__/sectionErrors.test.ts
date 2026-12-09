@@ -21,7 +21,26 @@ describe("sectionErrorMessage", () => {
     ).toMatch(/Bản nháp đã đổi/);
   });
 
-  it("words an unknown failure by what was attempted", () => {
+  it("words the other section refusals by their code, never as a network failure", () => {
+    for (const code of ["ATTEMPT_DEADLINE_PASSED", "ATTEMPT_NOT_OPEN"]) {
+      const message = sectionErrorMessage(
+        new ApiError({ status: 409, code }),
+        "open",
+      );
+      expect(message).not.toMatch(/mạng/);
+    }
+    expect(
+      sectionErrorMessage(
+        new ApiError({ status: 409, code: "SECTION_EXPIRED" }),
+        "save",
+      ),
+    ).toMatch(/hết giờ/);
+    expect(
+      sectionErrorMessage(new ApiError({ status: 500 }), "open"),
+    ).not.toMatch(/mạng/);
+  });
+
+  it("words a failure with no answer by what was attempted", () => {
     expect(sectionErrorMessage(new Error("offline"), "open")).toMatch(
       /Chưa mở được phần này/,
     );

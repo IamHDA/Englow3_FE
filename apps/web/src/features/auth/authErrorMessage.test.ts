@@ -24,12 +24,24 @@ describe("authErrorMessage", () => {
     );
   });
 
-  it("falls back to a generic sentence for anything unknown", () => {
+  it("falls back to a neutral sentence when the service answered with something unknown", () => {
+    expect(authErrorMessage({ code: "something_new", status: 500 })).toBe(
+      "Có lỗi xảy ra. Vui lòng thử lại.",
+    );
+    expect(authErrorMessage({ status: 500 }, false)).toBe(
+      "Something went wrong. Please try again.",
+    );
+  });
+
+  it("mentions the connection only when no answer came", () => {
+    const connection = "Có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.";
     expect(authErrorMessage(null, false)).toBe(
       "Something went wrong. Check the connection and try again.",
     );
-    expect(authErrorMessage({ code: "something_new" })).toBe(
-      "Có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.",
-    );
+    expect(authErrorMessage({ code: "something_new" })).toBe(connection);
+    expect(authErrorMessage({ status: 0 })).toBe(connection);
+    expect(
+      authErrorMessage({ name: "AuthRetryableFetchError", status: 502 }),
+    ).toBe(connection);
   });
 });

@@ -6,7 +6,7 @@ import { View } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { api } from "@/lib/api/client";
-import { backendCodeOf } from "@/lib/errors";
+import { backendCodeOf, errorMessage } from "@/lib/errors";
 import { AppText, Button, Card, Notice } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
@@ -46,7 +46,11 @@ export function StartCard() {
       setError(
         backendCodeOf(failure) === "NOT_FOUND"
           ? "Chưa có đề kiểm tra đầu vào được phát hành. Bạn vẫn có thể tự chọn trình độ khi thiết lập mục tiêu và quay lại làm bài sau."
-          : "Chưa tải được bài kiểm tra. Hãy thử lại khi kết nối ổn định.",
+          : errorMessage(
+              failure,
+              {},
+              "Chưa tải được bài kiểm tra. Hãy thử lại khi kết nối ổn định.",
+            ),
       );
     } finally {
       busy.current = false;

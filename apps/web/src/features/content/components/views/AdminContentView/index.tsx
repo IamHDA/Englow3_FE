@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  CONTENT_ERROR_MESSAGES,
-  CONTENT_GENERIC_ERROR,
-} from "@englow3/contracts";
+import { CONTENT_ERROR_MESSAGES, requestErrorWords } from "@englow3/contracts";
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -46,7 +43,7 @@ import { ContentReviewTable } from "../../blocks/ContentReviewTable";
 import { FlashcardImportPanel } from "../../blocks/FlashcardImportPanel";
 import { ContentReviewTableSkeleton } from "../../blocks/ContentReviewTable/ContentReviewTableSkeleton";
 import { RejectContentModal } from "../../blocks/RejectContentModal";
-import { backendCodeOf, errorCodeOf } from "@/shared/network/loadError";
+import { errorCodeOf } from "@/shared/network/loadError";
 import { Page, PageHeader } from "@/shared/components/Page";
 
 /** Loại lỗi của một lời đáp 403 từ backend. */
@@ -147,10 +144,7 @@ export function AdminContentView({
       );
       return true;
     } catch (actionError) {
-      const code = backendCodeOf(actionError);
-      const words =
-        (code ? CONTENT_ERROR_MESSAGES[code] : undefined) ??
-        CONTENT_GENERIC_ERROR;
+      const words = requestErrorWords(actionError, CONTENT_ERROR_MESSAGES);
       notifications.show({
         color: "warn",
         title: tr("Không thực hiện được", "That did not work"),
@@ -163,6 +157,14 @@ export function AdminContentView({
     }
   }
 
+  const loadWords = requestErrorWords(
+    error,
+    {},
+    {
+      vi: "Kiểm tra kết nối rồi thử lại.",
+      en: "Check the connection and try again.",
+    },
+  );
   const items = data?.items ?? [];
   const draftSets = items.filter((item) => item.status === ContentStatus.DRAFT);
   const totalPages = data?.totalPages ?? 0;
@@ -298,10 +300,7 @@ export function AdminContentView({
               m="md"
             >
               <Text size="sm">
-                {tr(
-                  "Kiểm tra kết nối rồi thử lại.",
-                  "Check the connection and try again.",
-                )}{" "}
+                {tr(loadWords.vi, loadWords.en)}{" "}
                 <Button variant="light" onClick={() => void refetch()}>
                   Thử lại
                 </Button>

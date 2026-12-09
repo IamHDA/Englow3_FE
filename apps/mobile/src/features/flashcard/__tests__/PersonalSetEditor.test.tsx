@@ -123,7 +123,9 @@ it("retains edits after a refused update and sends the originally loaded version
     "My new title",
   );
   expect(
-    await screen.findByText("Không kết nối được máy chủ. Vui lòng thử lại."),
+    await screen.findByText(
+      "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+    ),
   ).toBeTruthy();
 });
 

@@ -1,7 +1,13 @@
 import { createQueryClient } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { theme } from "@/lib/mantine/theme";
@@ -283,6 +289,34 @@ describe("DictationPracticeView recording an attempt", () => {
 
     await expect(record("s1", "good morning", "submission-1")).resolves.toBe(
       false,
+    );
+  });
+
+  it("tells why the save failed when the server answered, not to check the connection", async () => {
+    const record = await recordAttempt();
+    mocks.post.mockImplementation(async () =>
+      answer(409, { code: "DICTATION_SUBMISSION_ID_REUSED" }),
+    );
+
+    await act(async () => {
+      await record("s1", "good morning", "submission-1");
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("already sent with different content");
+    expect(alert).not.toHaveTextContent("connection");
+  });
+
+  it("asks to check the connection when no answer came", async () => {
+    const record = await recordAttempt();
+    mocks.post.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await act(async () => {
+      await record("s1", "good morning", "submission-1");
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Check your connection",
     );
   });
 

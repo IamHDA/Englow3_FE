@@ -29,6 +29,8 @@ export function useGradingQueue(status: GradingStatus, page: number) {
     data: loading ? undefined : query.data,
     loading,
     error: !loading && query.isError,
+    /** Lỗi của lần đọc hỏng, để màn chọn lời: chỉ lỗi không có phản hồi mới nhắc kiểm tra kết nối. */
+    failure: !loading && query.isError ? query.error : null,
     refresh: () => void query.refetch(),
   };
 }
