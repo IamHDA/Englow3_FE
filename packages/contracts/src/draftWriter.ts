@@ -14,11 +14,18 @@ export function createSectionDraftWriter(
 ) {
   let revision = initialRevision;
   const pending = new Map<ExamSectionType, ExamAnswerInput[]>();
+  // Handed in: the hand-in carried their answers, and a later save would only be refused.
+  const closed = new Set<ExamSectionType>();
   let flight: Promise<SectionSitting | undefined> | null = null;
   let last: SectionSitting | undefined;
   return {
     enqueue(type: ExamSectionType, answers: ExamAnswerInput[]) {
-      pending.set(type, answers);
+      if (!closed.has(type)) pending.set(type, answers);
+    },
+    /** The section is handed in: drop its unsaved draft so it never blocks another section's saves. */
+    close(type: ExamSectionType) {
+      closed.add(type);
+      pending.delete(type);
     },
     get revision() {
       return revision;
@@ -36,7 +43,8 @@ export function createSectionDraftWriter(
             last = await persist(type, revision, answers);
             revision = last.draftVersion;
           } catch (failure) {
-            if (!pending.has(type)) pending.set(type, answers);
+            if (!pending.has(type) && !closed.has(type))
+              pending.set(type, answers);
             throw failure;
           }
         }
