@@ -63,7 +63,8 @@ export function useFlashcardStudy({
   const [pronunciationMode, setPronunciationMode] =
     useState<PronunciationMode | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  // Giữ cả lỗi để màn chọn lời: chỉ lỗi không có phản hồi mới nhắc kiểm tra kết nối.
+  const [saveError, setSaveError] = useState<{ failure: unknown } | null>(null);
   const ratingPending = useRef(false);
   const cardShownAtRef = useRef<number | null>(null);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -219,7 +220,7 @@ export function useFlashcardStudy({
       if (ratingPending.current || isCompleted || !cards[currentIndex]) return;
       ratingPending.current = true;
       setSaving(true);
-      setSaveError(false);
+      setSaveError(null);
       try {
         const answeredAt = Date.now();
         const shownAt = cardShownAtRef.current;
@@ -274,8 +275,8 @@ export function useFlashcardStudy({
             setCurrentIndex((prev) => prev + 1);
           }
         }
-      } catch {
-        setSaveError(true);
+      } catch (failure) {
+        setSaveError({ failure });
       } finally {
         ratingPending.current = false;
         setSaving(false);
@@ -298,7 +299,7 @@ export function useFlashcardStudy({
     if (ratingPending.current) return;
     cancelPronunciation();
     cardShownAtRef.current = null;
-    setSaveError(false);
+    setSaveError(null);
     setCurrentIndex(0);
     setIsFlipped(false);
     setRatingCounts({ again: 0, hard: 0, good: 0, easy: 0 });

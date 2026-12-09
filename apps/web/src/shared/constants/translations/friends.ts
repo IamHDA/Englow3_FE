@@ -12,7 +12,6 @@
  * (`extensions.backendCode`). A code that is not here gets `genericError`.
  */
 export type FriendsBackendCode =
-  | "FRIEND_REQUEST_NOT_ALLOWED"
   | "ALREADY_FRIENDS"
   | "SEARCH_TERM_TOO_SHORT"
   | "ACCESS_DENIED"
@@ -165,7 +164,6 @@ export const friendsVi: FriendsTranslations = {
     },
   },
   backendErrors: {
-    FRIEND_REQUEST_NOT_ALLOWED: "Không thể gửi lời mời cho người này.",
     ALREADY_FRIENDS: "Hai bạn đã là bạn bè.",
     SEARCH_TERM_TOO_SHORT: "Nhập ít nhất {min} ký tự.",
     ACCESS_DENIED:

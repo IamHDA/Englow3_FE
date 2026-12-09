@@ -163,7 +163,7 @@ describe("writing a post", () => {
   });
 
   it("says why a post was refused and stays on the form", async () => {
-    mockPost.mockResolvedValue(answer(429, { code: "BLOG_RATE_LIMITED" }));
+    mockPost.mockResolvedValue(answer(429, { code: "RATE_LIMITED" }));
     await renderInClient(<PostEditor />);
 
     await fireEvent.changeText(screen.getByLabelText("Tiêu đề"), "Hello");
@@ -172,7 +172,7 @@ describe("writing a post", () => {
 
     expect(
       await screen.findByText(
-        "Bạn đăng bài hơi nhanh. Đợi một lát rồi thử lại.",
+        "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
       ),
     ).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
@@ -276,9 +276,7 @@ describe("editing a post", () => {
   });
 
   it("tells the person when the post was changed elsewhere and does not go back", async () => {
-    mockPut.mockResolvedValue(
-      answer(409, { code: "BLOG_POST_VERSION_CONFLICT" }),
-    );
+    mockPut.mockResolvedValue(answer(409, { code: "CONTENT_CHANGED" }));
     await renderInClient(<PostEditor initial={initial} />);
 
     await fireEvent.press(screen.getByText("Lưu thay đổi"));

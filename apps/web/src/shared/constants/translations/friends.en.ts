@@ -39,7 +39,6 @@ export const friendsEn: FriendsTranslations = {
     },
   },
   backendErrors: {
-    FRIEND_REQUEST_NOT_ALLOWED: "A request cannot be sent to this person.",
     ALREADY_FRIENDS: "You are already friends.",
     SEARCH_TERM_TOO_SHORT: "Type at least {min} characters.",
     ACCESS_DENIED: "You are not allowed to do that. Friends are for learners.",

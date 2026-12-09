@@ -32,6 +32,8 @@ export function useExamAutosave(
   const [blocked, setBlocked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  // The last save failure, so the screen can word it by its code.
+  const [saveFailure, setSaveFailure] = useState<unknown>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -81,6 +83,7 @@ export function useExamAutosave(
               if (context === active.current) {
                 setBlocked(context.blocked);
                 setSaveError(true);
+                setSaveFailure(failure);
               }
               return false;
             }
@@ -118,7 +121,15 @@ export function useExamAutosave(
     [],
   );
 
-  return { schedule, flush, blocked, saving, saveError, lastSavedAt };
+  return {
+    schedule,
+    flush,
+    blocked,
+    saving,
+    saveError,
+    saveFailure,
+    lastSavedAt,
+  };
 }
 
 /**

@@ -15,6 +15,7 @@ import {
 import { Check, Flag, Lock } from "lucide-react";
 import Link from "next/link";
 import { roadmapMutations, roadmapQueries } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAccountProfile } from "@/features/account";
@@ -24,12 +25,10 @@ import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { LEVEL_CHECK_START_HREF } from "@/shared/constants/levelCheck";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { backendCodeOf } from "@/shared/network/loadError";
 
 import {
   ADJUSTMENT_LABELS,
   CONTENT_KIND_LABELS,
-  GENERIC_ROADMAP_ERROR,
   ROADMAP_ERROR_MESSAGES,
 } from "../../../constants/roadmap";
 import type { Roadmap, RoadmapStage } from "../../../types";
@@ -100,9 +99,7 @@ export function RoadmapView() {
   const roadmap = data ?? null;
 
   function explain(failure: unknown) {
-    const code = backendCodeOf(failure);
-    const words =
-      (code && ROADMAP_ERROR_MESSAGES[code]) || GENERIC_ROADMAP_ERROR;
+    const words = requestErrorWords(failure, ROADMAP_ERROR_MESSAGES);
     setErrorMessage(isVi ? words.vi : words.en);
   }
 

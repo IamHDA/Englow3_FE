@@ -91,8 +91,3 @@ export const EXAM_ACTIONS_BY_STATUS: Record<
     restore: true,
   },
 };
-
-export const ADMIN_EXAM_GENERIC_ERROR: Words = {
-  vi: "Thao tác không thành công. Thử lại hoặc kiểm tra quyền truy cập.",
-  en: "That did not work. Try again or check your access.",
-};

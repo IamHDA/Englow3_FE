@@ -6,6 +6,7 @@ import * as Sharing from "expo-sharing";
 import { useRef, useState } from "react";
 
 import { api } from "@/lib/api/client";
+import { errorMessage } from "@/lib/errors";
 import { AppText, Button, Card, Notice, Screen } from "@/ui/components";
 
 export default function AccountDataScreen() {
@@ -39,9 +40,14 @@ export default function AccountDataScreen() {
         dialogTitle: "Lưu dữ liệu Englow3",
       });
       setDone(true);
-    } catch {
+    } catch (failure) {
+      // Cả việc ghi tệp và chia sẻ cũng có thể lỗi: câu nhắc dung lượng chỉ dành cho lỗi không do máy chủ.
       setError(
-        "Chưa xuất được dữ liệu. Kiểm tra kết nối, dung lượng thiết bị rồi thử lại.",
+        errorMessage(
+          failure,
+          {},
+          "Chưa xuất được dữ liệu. Kiểm tra kết nối, dung lượng thiết bị rồi thử lại.",
+        ),
       );
     } finally {
       try {

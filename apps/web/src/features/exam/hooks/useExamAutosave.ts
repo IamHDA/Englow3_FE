@@ -21,6 +21,8 @@ export function useExamAutosave(id: string | null, answers: Answers) {
   const { mutateAsync: save } = useMutation(examMutations.saveDraft(api));
   const active = useRef<Active | null>(null);
   const [status, setStatus] = useState<ExamAutosaveStatus>("idle");
+  // Why the last save failed, so the alert can say what the server answered.
+  const [failure, setFailure] = useState<unknown>(null);
   useEffect(
     () => () => {
       active.current = null;
@@ -34,6 +36,7 @@ export function useExamAutosave(id: string | null, answers: Answers) {
       serverAnswers: Answers,
       localAnswers: Answers,
     ) => {
+      setFailure(null);
       active.current = {
         id: attemptId,
         version,
@@ -75,11 +78,15 @@ export function useExamAutosave(id: string | null, answers: Answers) {
             context.version = draft.version;
             context.saved = snapshot;
           }
-          if (context === active.current) setStatus("saved");
+          if (context === active.current) {
+            setStatus("saved");
+            setFailure(null);
+          }
           return context === active.current;
-        } catch (failure) {
+        } catch (error) {
           if (context !== active.current) return false;
-          context.blocked = backendCodeOf(failure) === "CONTENT_CHANGED";
+          context.blocked = backendCodeOf(error) === "CONTENT_CHANGED";
+          setFailure(error);
           setStatus(context.blocked ? "conflict" : "error");
           return false;
         }
@@ -104,5 +111,5 @@ export function useExamAutosave(id: string | null, answers: Answers) {
     const timer = setTimeout(() => void flush(), 600);
     return () => clearTimeout(timer);
   }, [id, answers, flush]);
-  return { initialize, flush, status };
+  return { initialize, flush, status, failure };
 }

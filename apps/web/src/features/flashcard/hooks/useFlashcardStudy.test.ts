@@ -123,13 +123,13 @@ describe("useFlashcardStudy", () => {
       await result.current.rateCard("GOOD");
     });
     expect(result.current.currentIndex).toBe(0);
-    expect(result.current.saveError).toBe(true);
+    expect(result.current.saveError).not.toBeNull();
     expect(result.current.summaryData.breakdown.good).toBe(0);
     await act(async () => {
       await result.current.rateCard("GOOD");
     });
     expect(result.current.currentIndex).toBe(1);
-    expect(result.current.saveError).toBe(false);
+    expect(result.current.saveError).toBeNull();
   });
 
   it("ignores duplicate ratings while the request is pending", async () => {
@@ -265,7 +265,7 @@ describe("useFlashcardStudy", () => {
     });
 
     expect(result.current.currentIndex).toBe(0);
-    expect(result.current.saveError).toBe(true);
+    expect(result.current.saveError).not.toBeNull();
     expect(result.current.isCompleted).toBe(false);
     expect(result.current.summaryData.totalXpAwarded).toBe(0);
     expect(result.current.summaryData.breakdown.good).toBe(0);

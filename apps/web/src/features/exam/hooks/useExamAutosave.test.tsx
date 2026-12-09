@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { backendCodeOf } from "@/shared/network/loadError";
 import { useExamAutosave } from "./useExamAutosave";
 
 const mocks = vi.hoisted(() => ({ put: vi.fn() }));
@@ -125,10 +126,12 @@ describe("exam draft synchronization", () => {
       );
     });
     expect(hook.result.current.status).toBe("error");
+    expect(backendCodeOf(hook.result.current.failure)).toBe("ATTEMPT_EXPIRED");
     mocks.put.mockResolvedValue(saved(8));
     await act(async () => {
       expect(await hook.result.current.flush()).toBe(true);
     });
+    expect(hook.result.current.failure).toBeNull();
   });
   it("retries a network failure without discarding the current answers", async () => {
     mocks.put

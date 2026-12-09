@@ -69,10 +69,6 @@ export const ADMIN_EXAM_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Tổng điểm các phần không khớp thang điểm tối đa của đề. Sửa lại rồi phát hành.",
     en: "The section scores do not add up to the exam maximum. Fix them, then publish.",
   },
-  EXAM_EMPTY: {
-    vi: "Đề chưa có phần hoặc câu hỏi nào.",
-    en: "The exam has no sections or questions yet.",
-  },
   EXAM_HAS_NO_SECTION: {
     vi: "Đề chưa có phần nào.",
     en: "The exam has no sections yet.",
@@ -80,10 +76,6 @@ export const ADMIN_EXAM_ERROR_MESSAGES: Record<string, Words> = {
   EXAM_HAS_NO_QUESTION: {
     vi: "Đề chưa có câu hỏi nào.",
     en: "The exam has no questions yet.",
-  },
-  EXAM_UNGRADEABLE_QUESTION: {
-    vi: "Có câu hỏi chưa chấm được (thiếu đáp án đúng hoặc thiếu điểm).",
-    en: "A question cannot be scored yet (no correct answer or no points).",
   },
   ALREADY_ARCHIVED: {
     vi: "Đề này đã được lưu trữ từ trước.",

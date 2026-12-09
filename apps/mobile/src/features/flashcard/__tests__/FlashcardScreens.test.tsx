@@ -270,7 +270,7 @@ describe("studying a set", () => {
     await fireEvent.press(screen.getAllByLabelText("Lật thẻ")[0]!);
     await fireEvent.press(screen.getByLabelText("Nhớ: Nghĩ một chút"));
 
-    expect(await screen.findByText(/Chưa lưu được đánh giá/)).toBeTruthy();
+    expect(await screen.findByText(/khởi động hoặc bận/)).toBeTruthy();
     expect(screen.getByText("airport")).toBeTruthy();
   });
 

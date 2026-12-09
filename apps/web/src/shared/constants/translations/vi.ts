@@ -151,7 +151,7 @@ export const vi: AppTranslations = {
       'Chưa chọn kỹ năng cụ thể. Bấm "Cập nhật mục tiêu học" để chọn.',
     profileLoadErrorTitle: "Không thể tải hồ sơ",
     profileLoadErrorDescription:
-      "Đã có lỗi xảy ra khi tải thông tin hồ sơ. Vui lòng kiểm tra lại kết nối mạng hoặc đăng nhập lại.",
+      "Đã có lỗi xảy ra khi tải thông tin hồ sơ. Vui lòng thử lại sau ít phút hoặc đăng nhập lại.",
     notSignedInTitle: "Chưa đăng nhập",
     notSignedInDescription:
       "Vui lòng đăng nhập để xem và chỉnh sửa thông tin hồ sơ cá nhân của bạn.",

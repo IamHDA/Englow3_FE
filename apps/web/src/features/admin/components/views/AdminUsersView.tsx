@@ -1,12 +1,12 @@
 "use client";
 import {
-  ApiError,
   userKeys,
   userMutations,
   userQueries,
   type AdminUser,
   type Role,
 } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import {
   Alert,
   Badge,
@@ -51,6 +51,14 @@ export function AdminUsersView() {
     gcTime: 0,
   });
   const loading = loaded.isFetching;
+  const loadWords = requestErrorWords(
+    loaded.error,
+    {},
+    {
+      vi: "Kiểm tra kết nối rồi thử lại.",
+      en: "Check your connection and retry.",
+    },
+  );
   const { mutateAsync: changeRole, isPending: busy } = useMutation(
     userMutations.changeRole(api),
   );
@@ -66,23 +74,15 @@ export function AdminUsersView() {
       setSelected(null);
       await queryClient.invalidateQueries({ queryKey: userKeys.anyAdminUsers });
     } catch (failure) {
-      const code = failure instanceof ApiError ? failure.code : "UNKNOWN";
-      setError(
-        code === "SELF_ROLE_CHANGE_NOT_ALLOWED"
-          ? tr(
-              "Nhờ một Admin khác đổi quyền của bạn.",
-              "Ask another administrator to change your role.",
-            )
-          : code === "USER_ROLE_CHANGED"
-            ? tr(
-                "Quyền đã được thay đổi. Đóng hộp thoại và tải lại danh sách.",
-                "This role changed. Close the dialog and reload the list.",
-              )
-            : tr(
-                "Không lưu được. Kiểm tra kết nối hoặc đăng nhập lại nếu quyền đã thay đổi.",
-                "Could not save. Check your connection or sign in again if your access changed.",
-              ),
+      const words = requestErrorWords(
+        failure,
+        {},
+        {
+          vi: "Không lưu được. Kiểm tra kết nối hoặc đăng nhập lại nếu quyền đã thay đổi.",
+          en: "Could not save. Check your connection or sign in again if your access changed.",
+        },
       );
+      setError(tr(words.vi, words.en));
     }
   }
   return (
@@ -124,8 +124,8 @@ export function AdminUsersView() {
           <Alert color="orange" role="alert">
             <Group justify="space-between">
               {tr(
-                "Không tải được danh sách. Kiểm tra kết nối rồi thử lại.",
-                "Could not load users. Check your connection and retry.",
+                `Không tải được danh sách. ${loadWords.vi}`,
+                `Could not load users. ${loadWords.en}`,
               )}
               <Button
                 size="xs"

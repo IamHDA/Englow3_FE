@@ -8,6 +8,7 @@ import {
   type PersonalFlashcard,
   type PersonalFlashcardSet,
 } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { Alert, Button, Group, Modal, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,7 +20,6 @@ import { api } from "@/lib/api/client";
 import { LoadErrorState } from "@/shared/components/LoadErrorState";
 import { Page } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { backendCodeOf } from "@/shared/network/loadError";
 import {
   FRIEND_PICKER_PAGE_SIZE,
   PERSONAL_SET_REFUSALS,
@@ -133,18 +133,11 @@ export function PersonalSetEditorView({ setId }: { setId?: string }) {
   const [refreshCardsFailed, setRefreshCardsFailed] = useState(false);
 
   const refuse = (failure: unknown) => {
-    const copy = PERSONAL_SET_REFUSALS[backendCodeOf(failure) ?? ""];
-    notifications.show({
-      color: "red",
-      message: copy
-        ? isVi
-          ? copy.vi
-          : copy.en
-        : tr(
-            "Chưa lưu được. Kiểm tra kết nối rồi thử lại.",
-            "Could not save. Check the connection and try again.",
-          ),
+    const words = requestErrorWords(failure, PERSONAL_SET_REFUSALS, {
+      vi: "Chưa lưu được. Kiểm tra kết nối rồi thử lại.",
+      en: "Could not save. Check the connection and try again.",
     });
+    notifications.show({ color: "red", message: tr(words.vi, words.en) });
   };
 
   const friends = (friendsQuery.data?.items ?? []).map((friend) => ({

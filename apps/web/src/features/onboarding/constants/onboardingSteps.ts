@@ -176,69 +176,13 @@ export {
 } from "@englow3/contracts";
 
 /**
- * `ApiError.code` của backend là mã miền ổn định, không phải chữ tự do -
- * dịch sang lời người đọc được ở đây thay vì hiện thẳng thông báo của server.
+ * Lời riêng của màn onboarding cho mã nhóm NOT_FOUND; các mã miền khác dùng
+ * `BACKEND_ERROR_MESSAGES` chung.
  */
 export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
-  ONBOARDING_TARGET_SCORE_REQUIRED: {
-    vi: "Chọn điểm mục tiêu để hệ thống lập lộ trình học.",
-    en: "Choose a target score so we can plan your roadmap.",
-  },
-  ONBOARDING_TARGET_LEVEL_REQUIRED: {
-    vi: "Chọn trình độ muốn đạt để hệ thống lập lộ trình học.",
-    en: "Choose a target level so we can plan your roadmap.",
-  },
-  TARGET_SCORE_NOT_ABOVE_CURRENT: {
-    vi: "Điểm mục tiêu phải cao hơn điểm hiện tại. Bạn có thể tiếp tục tự luyện nếu đã đạt mục tiêu.",
-    en: "The target must be above your current score. You can keep practising if your goal is already reached.",
-  },
-  TARGET_LEVEL_NOT_ABOVE_CURRENT: {
-    vi: "Trình độ muốn đạt phải cao hơn trình độ hiện tại.",
-    en: "The target level must be above your current level.",
-  },
-  DAILY_MINUTES_OUT_OF_RANGE: {
-    vi: "Thời gian học mỗi ngày nằm trong khoảng 10 - 240 phút.",
-    en: "Daily study time is between 10 and 240 minutes.",
-  },
   NOT_FOUND: {
     vi: "Lựa chọn vừa gửi không còn tồn tại. Tải lại trang rồi thử lại.",
     en: "That choice no longer exists. Reload the page and try again.",
-  },
-  CERTIFICATE_TARGET_NOT_APPLICABLE: {
-    vi: "Bước này chỉ dành cho người học luyện chứng chỉ.",
-    en: "This step is only for learners preparing for a certificate.",
-  },
-  PLACEMENT_NOT_AVAILABLE: {
-    vi: "Bài kiểm tra xếp trình độ chưa mở. Hãy tự chọn một mức cho tới khi có.",
-    en: "The placement test is not open yet. Pick a level yourself until it is.",
-  },
-  LEVEL_CHECK_NOT_AVAILABLE: {
-    vi: "Bài kiểm tra xếp trình độ chưa mở. Hãy tự chọn một mức cho tới khi có.",
-    en: "The level check is not open yet. Pick a level yourself until it is.",
-  },
-  TARGET_SCORE_NOT_APPLICABLE: {
-    vi: "Chỉ người học luyện chứng chỉ mới đặt được mốc điểm.",
-    en: "Only learners preparing for a certificate can set a target score.",
-  },
-  TARGET_SCORE_OUT_OF_RANGE: {
-    vi: "Điểm mục tiêu không đúng thang điểm: IELTS từ 0 đến 9 (bước 0.5), TOEIC từ 10 đến 990 (bước 5).",
-    en: "The target score is off the scale: IELTS 0 to 9 (steps of 0.5), TOEIC 10 to 990 (steps of 5).",
-  },
-  CURRENT_SCORE_OUT_OF_RANGE: {
-    vi: "Điểm hiện tại không đúng thang điểm: IELTS từ 0 đến 9 (bước 0.5), TOEIC từ 10 đến 990 (bước 5).",
-    en: "The current score is off the scale: IELTS 0 to 9 (steps of 0.5), TOEIC 10 to 990 (steps of 5).",
-  },
-  ONBOARDING_LEVEL_REQUIRED: {
-    vi: "Cần chọn trình độ hiện tại trước đã.",
-    en: "Pick your current level first.",
-  },
-  ONBOARDING_PURPOSE_REQUIRED: {
-    vi: "Cần chọn ít nhất một mục đích học.",
-    en: "Pick at least one learning goal.",
-  },
-  ONBOARDING_CERTIFICATE_TARGET_REQUIRED: {
-    vi: "Cần chọn chứng chỉ bạn đang nhắm tới.",
-    en: "Pick the certificate you are aiming for.",
   },
 };
 

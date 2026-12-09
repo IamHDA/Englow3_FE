@@ -6,6 +6,7 @@ import { Modal, StyleSheet, View } from "react-native";
 
 import { isBackOfficeRole, useAuth } from "@/features/auth/AuthProvider";
 import { api } from "@/lib/api/client";
+import { errorMessage } from "@/lib/errors";
 import { AppText, Button, Notice, Row } from "@/ui/components";
 import { colors, radius, spacing } from "@/ui/theme";
 
@@ -48,7 +49,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [replaying, setReplaying] = useState<string | null>(null);
   const [run, setRun] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
   const steps = stepsFor(
     role,
@@ -69,14 +70,20 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   async function finish() {
     if (!identity) return;
-    setFailed(false);
+    setFailure(null);
     if (!completed) {
       try {
         const result = await completing.mutateAsync();
         if (!result.completed) throw new Error("Not saved");
         await status.refetch().catch(() => undefined);
-      } catch {
-        setFailed(true);
+      } catch (error) {
+        setFailure(
+          errorMessage(
+            error,
+            {},
+            "Chưa lưu được trạng thái hướng dẫn. Kiểm tra kết nối rồi thử lại.",
+          ),
+        );
         return;
       }
     }
@@ -105,7 +112,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
           key={`${identity}:${run}`}
           steps={steps}
           busy={completing.isPending}
-          failed={failed}
+          failure={failure}
           onFinish={() => void finish()}
           onOpen={(href) => {
             pause();
@@ -120,13 +127,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
 function TourModal({
   steps,
   busy,
-  failed,
+  failure,
   onFinish,
   onOpen,
 }: {
   steps: ReturnType<typeof stepsFor>;
   busy: boolean;
-  failed: boolean;
+  failure: string | null;
   onFinish: () => void;
   onOpen: (
     href: NonNullable<ReturnType<typeof stepsFor>[number]["href"]>,
@@ -158,13 +165,7 @@ function TourModal({
               style={{ alignSelf: "flex-start", marginTop: spacing.sm }}
             />
           ) : null}
-          <Notice
-            message={
-              failed
-                ? "Chưa lưu được trạng thái hướng dẫn. Kiểm tra kết nối rồi thử lại."
-                : null
-            }
-          />
+          <Notice message={failure} />
           <Row
             style={{ justifyContent: "space-between", marginTop: spacing.md }}
           >

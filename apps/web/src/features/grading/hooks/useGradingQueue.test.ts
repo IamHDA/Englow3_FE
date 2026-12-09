@@ -1,4 +1,4 @@
-import { createQueryClient, type GradingPage } from "@englow3/api";
+import { ApiError, createQueryClient, type GradingPage } from "@englow3/api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
@@ -45,6 +45,7 @@ describe("grading queue loading", () => {
       wrapper,
     });
     await waitFor(() => expect(result.current.error).toBe(true));
+    expect(result.current.failure).toBeInstanceOf(ApiError);
     expect(result.current.loading).toBe(false);
     expect(result.current.data).toBeUndefined();
     act(() => result.current.refresh());

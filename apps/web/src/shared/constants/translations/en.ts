@@ -155,7 +155,7 @@ export const en: AppTranslations = {
       'No specific skills selected yet. Click "Update Learning Goals" to configure.',
     profileLoadErrorTitle: "Could not load profile",
     profileLoadErrorDescription:
-      "An error occurred while loading profile details. Please verify your connection or sign in again.",
+      "An error occurred while loading profile details. Please try again in a few minutes or sign in again.",
     notSignedInTitle: "Not Signed In",
     notSignedInDescription:
       "Please sign in to view and edit your profile settings.",

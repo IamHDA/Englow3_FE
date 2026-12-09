@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStudySession } from "@/features/flashcard/useStudySession";
 import { api } from "@/lib/api/client";
+import { errorMessage } from "@/lib/errors";
 import { useAudio, PlayButton } from "@/ui/audio";
 import {
   AppText,
@@ -222,7 +223,11 @@ export default function FlashcardStudyScreen() {
               <Notice
                 message={
                   session.saveError
-                    ? "Chưa lưu được đánh giá. Kiểm tra mạng rồi chọn lại."
+                    ? errorMessage(
+                        session.saveFailure,
+                        {},
+                        "Chưa lưu được đánh giá. Kiểm tra mạng rồi chọn lại.",
+                      )
                     : null
                 }
               />
