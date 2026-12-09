@@ -25,6 +25,14 @@ describe("sectionErrorMessage", () => {
     expect(message).not.toMatch(/could not be saved/i);
   });
 
+  it("says a sitting past its deadline is closed, not that the network failed", () => {
+    for (const code of ["ATTEMPT_DEADLINE_PASSED", "ATTEMPT_NOT_OPEN"]) {
+      const message = sectionErrorMessage(conflict(code), true, "open");
+      expect(message).toMatch(/quá hạn nộp bài/);
+      expect(message).not.toMatch(/Kiểm tra mạng/);
+    }
+  });
+
   it("explains a section opened out of turn", () => {
     expect(
       sectionErrorMessage(conflict("SECTION_OUT_OF_ORDER"), false, "open"),

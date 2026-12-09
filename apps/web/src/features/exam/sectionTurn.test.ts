@@ -15,6 +15,8 @@ function sitting(
   const types = ["LISTENING", "READING", "WRITING", "SPEAKING"] as const;
   return {
     mode,
+    status: "IN_PROGRESS",
+    deadlineAt: LATER,
     sections: types.map((type) => {
       const [status, expiresAt] = statuses[type] ?? ["NOT_STARTED"];
       return { type, status, expiresAt: expiresAt ?? null } as Section;
@@ -46,6 +48,13 @@ describe("sectionLock", () => {
       WRITING: ["IN_PROGRESS", EARLIER],
     });
     expect(sectionLock(done, "SPEAKING", NOW)).toBeNull();
+  });
+
+  it("locks every waiting section once the sitting is past its deadline or over", () => {
+    const late = { ...sitting({}), deadlineAt: EARLIER };
+    expect(sectionLock(late, "LISTENING", NOW)).toBe("CLOSED");
+    const over = { ...sitting({}, "PRACTICE"), status: "EXPIRED" as const };
+    expect(sectionLock(over, "LISTENING", NOW)).toBe("CLOSED");
   });
 
   it("never locks a practice", () => {
