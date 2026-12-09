@@ -341,6 +341,22 @@ export const BACKEND_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Trình độ mục tiêu phải cao hơn trình độ bắt đầu.",
     en: "The target level must be above the starting level.",
   },
+  GOAL_TARGET_DATE_NOT_FUTURE: {
+    vi: "Ngày mục tiêu phải sau hôm nay.",
+    en: "The target date must be after today.",
+  },
+  ROADMAP_TARGET_DATE_PASSED: {
+    vi: "Ngày mục tiêu đã qua. Hãy đặt ngày mới cho mục tiêu để lập lại lộ trình.",
+    en: "Your goal's target date has passed. Set a new date to plan the roadmap again.",
+  },
+  ROADMAP_AI_DISABLED: {
+    vi: "Tính năng lập lộ trình đang tạm tắt. Bạn vẫn có thể tự luyện trong thư viện.",
+    en: "Roadmap planning is turned off for now. You can keep practising in the library.",
+  },
+  ROADMAP_TARGET_ALREADY_REACHED: {
+    vi: "Mục tiêu mới phải cao hơn trình độ bạn đã vượt qua.",
+    en: "The new target must be above a level you have already passed.",
+  },
   MILESTONE_NOT_CURRENT: {
     vi: "Chỉ làm được mốc của chặng hiện tại.",
     en: "Only the current stage's milestone can be taken.",
