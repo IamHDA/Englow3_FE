@@ -42,12 +42,25 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   put: vi.fn(),
+  autosaveGet: vi.fn(),
+  autosavePut: vi.fn(),
   show: vi.fn(),
   replace: vi.fn(),
 }));
 
+/** The autosave has its own path for each method: the mocks tell it from the content. */
 vi.mock("@/lib/api/client", () => ({
-  api: { GET: mocks.get, POST: mocks.post, PUT: mocks.put },
+  api: {
+    GET: (path: string, options: unknown) =>
+      path === "/api/admin/authoring-drafts/{type}/{contentId}"
+        ? mocks.autosaveGet(options)
+        : mocks.get(path, options),
+    POST: mocks.post,
+    PUT: (path: string, options: unknown) =>
+      path === "/api/admin/authoring-drafts/{type}/{contentId}"
+        ? mocks.autosavePut(options)
+        : mocks.put(path, options),
+  },
 }));
 vi.mock("@/features/account", () => ({
   useAccountProfile: () => ({ profile: { role: "ADMIN" } }),
@@ -128,6 +141,11 @@ beforeEach(() => {
   localStorage.setItem("englow3_lang", "en");
   client = createQueryClient();
   for (const mock of Object.values(mocks)) mock.mockReset();
+  // Nothing was autosaved before; what the editor autosaves on the way is none of these tests' business.
+  mocks.autosaveGet.mockResolvedValue(answer(204));
+  mocks.autosavePut.mockResolvedValue(
+    answer(200, { version: 1, savedAt: "2026-12-09T10:00:00Z" }),
+  );
   vi.spyOn(crypto, "randomUUID").mockReturnValue(
     "00000000-0000-4000-8000-000000000000",
   );
@@ -202,6 +220,24 @@ describe("what saving a piece of content sends", () => {
       expect(wire(mocks.put.mock.calls[0][1].body)).toBe(
         wire(asRequest(edited, drop)),
       );
+    },
+  );
+
+  // An exam's save puts its tree in order and sums its scores first; the autosave sends it as the author has it.
+  it.each(saved.filter(({ kind }) => kind !== "EXAM"))(
+    "autosaves a $kind as the body a save would send, version included",
+    async ({ kind, document, label, edited, drop }) => {
+      const user = userEvent.setup();
+      mocks.get.mockResolvedValue(answer(200, document));
+      renderEditor({ kind, id: document.id });
+      const [field] = await screen.findAllByLabelText(label);
+      await user.type(field!, " edited");
+
+      await waitFor(() => expect(mocks.autosavePut).toHaveBeenCalledTimes(1));
+      const { body, params } = mocks.autosavePut.mock.calls[0][0];
+      expect(params).toEqual({ path: { type: kind, contentId: document.id } });
+      expect(body.version).toBeUndefined();
+      expect(wire(body.document)).toBe(wire(asRequest(edited, drop)));
     },
   );
 

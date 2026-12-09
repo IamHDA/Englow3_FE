@@ -99,6 +99,15 @@ export {
   type UploadMediaVariables,
 } from "./authoring";
 export {
+  authoringAutosaveKeys,
+  authoringAutosaveMutations,
+  authoringAutosaveQueries,
+  type AuthoringAutosave,
+  type AuthoringAutosaveVariables,
+  type SaveAuthoringAutosaveVariables,
+  type SavedAuthoringAutosave,
+} from "./authoringAutosave";
+export {
   ExamDifficultyLevel,
   ExamLearningPurpose,
   ExamTaskType,
