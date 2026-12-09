@@ -341,6 +341,10 @@ export const BACKEND_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Trình độ mục tiêu phải cao hơn trình độ bắt đầu.",
     en: "The target level must be above the starting level.",
   },
+  GOAL_TARGET_DATE_NOT_FUTURE: {
+    vi: "Ngày mục tiêu phải sau hôm nay.",
+    en: "The target date must be after today.",
+  },
   ROADMAP_TARGET_DATE_PASSED: {
     vi: "Ngày mục tiêu đã qua. Hãy đặt ngày mới cho mục tiêu để lập lại lộ trình.",
     en: "Your goal's target date has passed. Set a new date to plan the roadmap again.",
