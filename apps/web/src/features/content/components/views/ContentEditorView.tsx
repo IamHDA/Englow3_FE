@@ -130,9 +130,25 @@ export function ContentEditorView({
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
   const queryClient = useQueryClient();
-  const { mutateAsync: discardAutosave } = useMutation(
+  const { mutateAsync: deleteAutosave } = useMutation(
     authoringAutosaveMutations.discard(api),
   );
+  /** Throws the author's autosave away, here and on the server. Says so and settles to `false` when the server could not be reached. */
+  async function discardAutosave() {
+    try {
+      await deleteAutosave({ kind, contentId: id ?? null });
+    } catch {
+      notifications.show({
+        color: "orange",
+        message: isVi
+          ? "Chưa bỏ được bản tự lưu. Kiểm tra kết nối rồi thử lại."
+          : "Could not discard the autosave. Check the connection, then retry.",
+      });
+      return false;
+    }
+    removeDeviceCopy(deviceCopyKey(owner, kind, id ?? null));
+    return true;
+  }
   useEffect(() => {
     let active = true;
     // Read once and kept here: a document being edited is not refreshed under
@@ -210,19 +226,8 @@ export function ContentEditorView({
           })
         }
         onDiscard={async () => {
-          try {
-            await discardAutosave({ kind, contentId: id ?? null });
-          } catch {
-            notifications.show({
-              color: "orange",
-              message: isVi
-                ? "Chưa bỏ được bản tự lưu. Kiểm tra kết nối rồi thử lại."
-                : "Could not discard the autosave. Check the connection, then retry.",
-            });
-            return;
-          }
-          removeDeviceCopy(deviceCopyKey(owner, kind, id ?? null));
-          setOpening(openingOf(content, null, null));
+          if (await discardAutosave())
+            setOpening(openingOf(content, null, null));
         }}
         onDownload={() =>
           downloadJson(
@@ -242,6 +247,7 @@ export function ContentEditorView({
         setOpening(null);
         setReload((v) => v + 1);
       }}
+      discardAutosave={discardAutosave}
     />
   );
 }
@@ -250,12 +256,15 @@ function Editor({
   opening,
   saved,
   onReload,
+  discardAutosave,
 }: {
   kind: AuthoringKind;
   opening: EditorOpening;
   saved: (d: Authoring) => void;
   /** Open the editor again on what the server has now. */
   onReload: () => void;
+  /** Throws the autosave away; `false` when it could not. */
+  discardAutosave: () => Promise<boolean>;
 }) {
   const { content: initial, restore, server } = opening;
   const { isVi } = useLanguage();
@@ -593,6 +602,34 @@ function Editor({
             {t(
               `Đã khôi phục bản tự lưu lúc ${restore.savedAt.toLocaleString("vi-VN")}. Chưa lưu nháp.`,
               `Restored the autosave from ${restore.savedAt.toLocaleString("en-US")}. Not saved as a draft yet.`,
+            )}
+            {!readonly && (
+              <Group mt="sm">
+                <Button
+                  variant="light"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (
+                      !(await confirm({
+                        title: t("Bỏ bản tự lưu?", "Discard the autosave?"),
+                        body: t(
+                          "Những gì chưa lưu nháp sẽ mất, trình soạn mở lại nội dung đã lưu (hoặc trang trắng nếu đang tạo mới).",
+                          "What was not saved as a draft is lost; the editor reopens the saved content (or a blank one when creating).",
+                        ),
+                        confirmLabel: t("Bỏ bản tự lưu", "Discard autosave"),
+                        danger: true,
+                      }))
+                    )
+                      return;
+                    // ---------------- [1]. Let an autosave on its way land first, so it cannot bring the draft back after the delete ----------------
+                    await draft.flush();
+                    // ---------------- [2]. Delete it, then open again on what the server has ----------------
+                    if (await discardAutosave()) onReload();
+                  }}
+                >
+                  {t("Bỏ bản tự lưu", "Discard autosave")}
+                </Button>
+              </Group>
             )}
           </Alert>
         )}
