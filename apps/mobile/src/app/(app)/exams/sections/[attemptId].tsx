@@ -57,6 +57,7 @@ import {
 } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 const LOCK_REASONS: Record<SectionLock, string> = {
+  CLOSED: "Lượt thi đã quá hạn nộp bài.",
   ANOTHER_RUNNING: "Nộp phần đang làm trước đã.",
   EARLIER_FIRST: "Làm lần lượt theo thứ tự của đề.",
   SPEAKING_BETWEEN:
@@ -230,6 +231,11 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       }
     } catch (f) {
       setError(explain(f, action === "open" ? "open" : "save"));
+      // A refused open usually means the sitting moved on (a deadline passed): show where it stands.
+      if (action === "open")
+        void readSections()
+          .then(setData)
+          .catch(() => undefined);
     } finally {
       pending.current = false;
       setBusy(false);

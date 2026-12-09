@@ -6,6 +6,9 @@ export type SectionFailureContext = "save" | "open";
 const DRAFT_CHANGED = "CONTENT_CHANGED";
 const DAILY_LIMIT = "GRADING_DAILY_LIMIT_REACHED";
 const OUT_OF_ORDER = "SECTION_OUT_OF_ORDER";
+const CLOSED = ["ATTEMPT_DEADLINE_PASSED", "ATTEMPT_NOT_OPEN"];
+const TIME_UP = ["SECTION_TIME_UP", "SECTION_EXPIRED"];
+const ALREADY_MOVED = ["SECTION_NOT_OPENABLE", "SECTION_NOT_OPEN"];
 
 /** The words for a failed section call: the backend's refusals by code, else a generic line for what was attempted. */
 export function sectionErrorMessage(
@@ -29,6 +32,21 @@ export function sectionErrorMessage(
     return tr(
       "Chưa tới lượt phần này: Listening, Reading, Writing làm lần lượt, Speaking làm trước hoặc sau cả ba.",
       "This section is not up yet: Listening, Reading and Writing go in order, Speaking before or after all three.",
+    );
+  if (code && CLOSED.includes(code))
+    return tr(
+      "Lượt thi đã quá hạn nộp bài nên không mở thêm phần nào được nữa.",
+      "This attempt is past its hand-in deadline, so no more sections can be opened.",
+    );
+  if (code && TIME_UP.includes(code))
+    return tr(
+      "Phần này đã hết giờ. Hệ thống tự nộp bản nháp đã lưu gần nhất.",
+      "Time is up for this section. The last saved draft is handed in for you.",
+    );
+  if (code && ALREADY_MOVED.includes(code))
+    return tr(
+      "Phần này đã được mở hoặc nộp ở nơi khác. Tải lại để xem trạng thái mới nhất.",
+      "This section was already opened or handed in elsewhere. Reload to see where it stands.",
     );
   return context === "open"
     ? tr(
