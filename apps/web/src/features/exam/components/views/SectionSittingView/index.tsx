@@ -208,6 +208,11 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       await action();
     } catch (failure) {
       setError(explain(failure, context));
+      // A refused open usually means the sitting moved on (a deadline passed): show where it stands.
+      if (context === "open")
+        void readSections()
+          .then(setData)
+          .catch(() => undefined);
     } finally {
       pending.current = false;
       setBusy(false);
