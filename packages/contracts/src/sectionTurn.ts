@@ -1,4 +1,8 @@
-import type { ExamSectionType, SectionSitting } from "@englow3/api";
+import {
+  ApiError,
+  type ExamSectionType,
+  type SectionSitting,
+} from "@englow3/api";
 
 type Section = SectionSitting["sections"][number];
 
@@ -55,4 +59,16 @@ export function nextWrittenSection(
   const at = written.findIndex((s) => s.type === type);
   const next = at < 0 ? undefined : written[at + 1];
   return next?.status === "NOT_STARTED" ? next.type : null;
+}
+
+/** The refusals of a hand-in sent after the section or the sitting closed. */
+const CLOSED_CODES = [
+  "SECTION_TIME_UP",
+  "SECTION_NOT_OPEN",
+  "ATTEMPT_NOT_OPEN",
+];
+
+/** A hand-in refused because the section already closed: the server handed in its last saved draft itself. */
+export function closedBeforeHandIn(failure: unknown): boolean {
+  return failure instanceof ApiError && CLOSED_CODES.includes(failure.code);
 }
