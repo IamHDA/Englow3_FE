@@ -73,6 +73,8 @@ export interface SectionWorkspaceProps {
   uploadRecording: (questionId: string, recording: Blob) => Promise<string>;
   onChange: (answers: ExamAnswerInput[]) => void;
   onSubmit: (answers: ExamAnswerInput[]) => void;
+  /** The clock ran out: hand these answers in without asking. Called again on later renders; the sitting sends it once. */
+  onExpire: (answers: ExamAnswerInput[]) => void;
   onBusy: (busy: boolean) => void;
   onExit: () => void;
 }
@@ -100,6 +102,7 @@ export function SectionWorkspace({
   uploadRecording,
   onChange,
   onSubmit,
+  onExpire,
   onBusy,
   onExit,
 }: SectionWorkspaceProps) {
@@ -197,6 +200,12 @@ export function SectionWorkspace({
     // Reported after the write, as the recovery read above reports its own.
     queueMicrotask(() => setStorageError(!stored));
   }, [answers, slots, key, onChange]);
+
+  // Time up: the answers on screen go in, not only the last saved draft. A
+  // recording still in flight (busy) is waited for, as the submit button does.
+  useEffect(() => {
+    if (timeUp && !handedIn && !busy) onExpire(toAnswerInputs(valid));
+  }, [timeUp, handedIn, busy, valid, onExpire]);
 
   const recorded = useCallback(
     (questionId: string, uploadId: string) => {
@@ -329,8 +338,8 @@ export function SectionWorkspace({
         {timeUp && !handedIn ? (
           <Alert mb="md" color="blue">
             {tr(
-              "Đã hết giờ phần này. Hệ thống đang nộp bản nháp đã lưu.",
-              "Time is up for this section. The last saved draft is being handed in.",
+              "Đã hết giờ phần này. Hệ thống đang nộp các câu trả lời đang có.",
+              "Time is up for this section. Your answers so far are being handed in.",
             )}
           </Alert>
         ) : null}
