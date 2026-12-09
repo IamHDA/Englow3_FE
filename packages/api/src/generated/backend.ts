@@ -2692,22 +2692,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/authoring-drafts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAuthoringDrafts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/tutor/recordings/{id}": {
         parameters: {
             query?: never;
@@ -5322,14 +5306,6 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
-        };
-        "com.englow3.authoringdraft.dto.response.AuthoringDraftSummaryResponse": {
-            /** @enum {string} */
-            type: "EXAM" | "FLASHCARD_SET" | "DICTATION_LESSON";
-            /** Format: uuid */
-            contentId: string | null;
-            /** Format: date-time */
-            savedAt: string;
         };
         "com.englow3.authoringdraft.dto.response.AuthoringDraftResponse": {
             /** Format: int64 */
@@ -20537,80 +20513,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["com.englow3.shared.page.PageResponseCom.englow3.blog.dto.response.ModerationQueueItemResponse"];
-                };
-            };
-            /** @description Invalid request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Authenticated user is not allowed to perform this action */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Requested resource was not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Operation conflicts with the current resource state */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-            /** @description Unexpected server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    listAuthoringDrafts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["com.englow3.authoringdraft.dto.response.AuthoringDraftSummaryResponse"][];
                 };
             };
             /** @description Invalid request */
