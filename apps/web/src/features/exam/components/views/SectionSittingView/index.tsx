@@ -141,8 +141,10 @@ function Loaded({ initial }: { initial: SectionSitting }) {
         }),
       );
   const current = data.sections.find((s) => s.type === selected);
-  // A sectioned paper holds only the sections already opened.
-  const section = paper.data?.sections.find((s) => s.sectionType === selected);
+  // A sectioned paper carries the parts of opened sections only; the rest are bare outlines.
+  const section = paper.data?.sections.find(
+    (s) => s.sectionType === selected && s.parts.length > 0,
+  );
   const clock = useExamTimer({
     expiresAt: current?.expiresAt ?? null,
     isActive: current?.status === "IN_PROGRESS" && !untimed,
@@ -181,7 +183,11 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setError(null);
       setSelected(type);
       // Opened on another device after the paper was read.
-      if (!paper.data?.sections.some((s) => s.sectionType === type))
+      if (
+        !paper.data?.sections.some(
+          (s) => s.sectionType === type && s.parts.length > 0,
+        )
+      )
         void paper.refetch();
       return;
     }
