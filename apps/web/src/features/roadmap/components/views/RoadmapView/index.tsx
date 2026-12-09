@@ -15,7 +15,7 @@ import {
 import { Check, Flag, Lock } from "lucide-react";
 import Link from "next/link";
 import { roadmapMutations, roadmapQueries } from "@englow3/api";
-import { requestErrorWords } from "@englow3/contracts";
+import { BACKEND_ERROR_MESSAGES, requestErrorWords } from "@englow3/contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAccountProfile } from "@/features/account";
@@ -97,6 +97,11 @@ export function RoadmapView() {
 
   // `undefined` is "not answered yet"; `null` is "answered: no roadmap".
   const roadmap = data ?? null;
+  // Why the last plan or adjustment did not happen; a past target date needs a new goal date.
+  const failure = roadmap?.failureCode
+    ? BACKEND_ERROR_MESSAGES[roadmap.failureCode]
+    : undefined;
+  const datePassed = roadmap?.failureCode === "ROADMAP_TARGET_DATE_PASSED";
 
   function explain(failure: unknown) {
     const words = requestErrorWords(failure, ROADMAP_ERROR_MESSAGES);
@@ -203,15 +208,17 @@ export function RoadmapView() {
                   )}
             </Title>
             <Text c="dimmed">
-              {failed
-                ? tr(
-                    "Hệ thống chưa lập được kế hoạch hợp lệ cho mục tiêu này. Bạn có thể thử lại.",
-                    "The system could not make a valid plan for this goal. You can try again.",
-                  )
-                : tr(
-                    "Hệ thống chia đường tới mục tiêu thành các giai đoạn, chọn bài học vừa với thời gian bạn có mỗi ngày, và đặt một bài kiểm tra cuối mỗi giai đoạn.",
-                    "The system splits the way to your goal into stages, picks lessons that fit your daily time, and closes each stage with a test.",
-                  )}
+              {failed && failure
+                ? tr(failure.vi, failure.en)
+                : failed
+                  ? tr(
+                      "Hệ thống chưa lập được kế hoạch hợp lệ cho mục tiêu này. Bạn có thể thử lại.",
+                      "The system could not make a valid plan for this goal. You can try again.",
+                    )
+                  : tr(
+                      "Hệ thống chia đường tới mục tiêu thành các giai đoạn, chọn bài học vừa với thời gian bạn có mỗi ngày, và đặt một bài kiểm tra cuối mỗi giai đoạn.",
+                      "The system splits the way to your goal into stages, picks lessons that fit your daily time, and closes each stage with a test.",
+                    )}
             </Text>
             {errorAlert}
             {!noHigherGoal && (
@@ -219,14 +226,18 @@ export function RoadmapView() {
                 color="orange"
                 loading={creating}
                 onClick={() =>
-                  needsGoal ? onboarding.open() : void handleCreate()
+                  needsGoal || (failed && datePassed)
+                    ? onboarding.open()
+                    : void handleCreate()
                 }
               >
                 {needsGoal
                   ? tr("Hoàn tất mục tiêu", "Complete your goal")
-                  : failed
-                    ? tr("Thử tạo lại", "Try again")
-                    : tr("Tạo lộ trình", "Make my roadmap")}
+                  : failed && datePassed
+                    ? tr("Đặt ngày mục tiêu mới", "Set a new target date")
+                    : failed
+                      ? tr("Thử tạo lại", "Try again")
+                      : tr("Tạo lộ trình", "Make my roadmap")}
               </Button>
             )}
             {noHigherGoal && (
@@ -325,6 +336,40 @@ export function RoadmapView() {
               "Adjusting the remaining stages. Keep going with the current plan meanwhile.",
             )}
           </Alert>
+        )}
+        {roadmap.status === "ACTIVE" && roadmap.failureCode && (
+          <Alert color="warn" radius="md">
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">
+                {failure
+                  ? tr(failure.vi, failure.en)
+                  : tr(
+                      "Chưa điều chỉnh được lộ trình. Bạn vẫn học theo lộ trình hiện tại.",
+                      "The roadmap could not be adjusted. Keep going with the current plan.",
+                    )}
+              </Text>
+              {datePassed && (
+                <Button variant="light" onClick={() => onboarding.open()}>
+                  {tr("Đặt ngày mục tiêu mới", "Set a new target date")}
+                </Button>
+              )}
+            </Stack>
+          </Alert>
+        )}
+        {roadmap.status === "COMPLETED" && (
+          <Card withBorder radius="lg">
+            <Group justify="space-between">
+              <Text>
+                {tr(
+                  "Bạn đã đạt mục tiêu này. Đặt mục tiêu mới để có lộ trình tiếp theo.",
+                  "You reached this goal. Set a new goal for your next roadmap.",
+                )}
+              </Text>
+              <Button color="orange" onClick={() => onboarding.open()}>
+                {tr("Tạo lộ trình mới", "Make a new roadmap")}
+              </Button>
+            </Group>
+          </Card>
         )}
         {errorAlert}
 
@@ -491,8 +536,8 @@ function StageCard({ stage, isCurrent }: StageCardProps) {
                   {isCurrent && !milestone.ready && (
                     <Text size="xs" c="dimmed">
                       {tr(
-                        "Mở khi bạn làm xong các bài bắt buộc.",
-                        "Opens once the required lessons are done.",
+                        "Nên làm xong các bài bắt buộc trước, nhưng bạn có thể thi sớm nếu đã đủ trình độ.",
+                        "Finish the required lessons first, or take it early if you feel ready.",
                       )}
                     </Text>
                   )}
@@ -504,19 +549,23 @@ function StageCard({ stage, isCurrent }: StageCardProps) {
                   <Button
                     component={Link}
                     href={`/exams/${milestone.examId}`}
-                    color={milestone.ready ? "orange" : undefined}
-                    variant={milestone.ready ? "filled" : "light"}
+                    color="orange"
+                    variant={milestone.ready ? "filled" : "outline"}
                   >
-                    {tr("Làm đề thi thử", "Take the mock test")}
+                    {milestone.ready
+                      ? tr("Làm đề thi thử", "Take the mock test")
+                      : tr("Thi sớm", "Take it early")}
                   </Button>
                 ) : milestone.kind === "LEVEL_CHECK" ? (
                   <Button
                     component={Link}
                     href={LEVEL_CHECK_START_HREF}
-                    color={milestone.ready ? "orange" : undefined}
-                    variant={milestone.ready ? "filled" : "light"}
+                    color="orange"
+                    variant={milestone.ready ? "filled" : "outline"}
                   >
-                    {tr("Làm bài đo trình độ", "Take the level test")}
+                    {milestone.ready
+                      ? tr("Làm bài đo trình độ", "Take the level test")
+                      : tr("Thi sớm", "Take it early")}
                   </Button>
                 ) : null)}
             </Group>
