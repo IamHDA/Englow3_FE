@@ -2,6 +2,7 @@ import createClient, { type Client, type ClientOptions } from "openapi-fetch";
 
 import { ApiError } from "./error";
 import type { paths } from "./generated/backend";
+import { noteServerDate } from "./serverClock";
 
 /** The typed client: `api.GET("/api/...")`, checked against the backend's spec. */
 export type ApiClient = Client<paths>;
@@ -22,7 +23,17 @@ export function createApiClient({
   getToken,
   ...options
 }: ApiClientOptions): ApiClient {
-  const client = createClient<paths>(options);
+  const baseFetch = options.fetch ?? globalThis.fetch;
+  const client = createClient<paths>({
+    ...options,
+    // Every answer's `Date` header keeps the estimate of the server's clock current; see `serverNow`.
+    fetch: async (request: Request) => {
+      const sentAt = Date.now();
+      const response = await baseFetch(request);
+      noteServerDate(response.headers.get("date"), sentAt, Date.now());
+      return response;
+    },
+  });
   if (getToken) {
     client.use({
       async onRequest({ request }) {
