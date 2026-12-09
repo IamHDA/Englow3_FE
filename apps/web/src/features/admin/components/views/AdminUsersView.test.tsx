@@ -74,7 +74,12 @@ describe("AdminUsersView", () => {
     mocks.get.mockImplementationOnce(async () => answer(503));
     renderView();
 
-    expect(await screen.findByText(/Could not load users/)).toBeInTheDocument();
+    // The server answered (503): it is not the learner's connection.
+    expect(
+      await screen.findByText(
+        /Could not load users\. The server is starting or busy/,
+      ),
+    ).toBeInTheDocument();
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Retry" }));
@@ -107,7 +112,7 @@ describe("AdminUsersView", () => {
 
     expect(
       await screen.findByText(
-        "This role changed. Close the dialog and reload the list.",
+        "This role just changed. Reload the list and try again.",
       ),
     ).toBeInTheDocument();
     expect(mocks.get).toHaveBeenCalledOnce();

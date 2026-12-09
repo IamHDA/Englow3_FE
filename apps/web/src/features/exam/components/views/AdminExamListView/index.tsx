@@ -11,11 +11,11 @@ import { notifications } from "@mantine/notifications";
 import { ShieldAlert } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { ADMIN_EXAMS_PAGE_SIZE } from "../../../constants/adminExams";
 import {
-  ADMIN_EXAMS_PAGE_SIZE,
-  ADMIN_EXAM_GENERIC_ERROR,
-} from "../../../constants/adminExams";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
+  ADMIN_EXAM_ERROR_MESSAGES,
+  requestErrorWords,
+} from "@englow3/contracts";
 import {
   AdminExamFilters,
   type AdminExamFiltersState,
@@ -32,7 +32,7 @@ import {
 } from "@englow3/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import { backendCodeOf, errorCodeOf } from "@/shared/network/loadError";
+import { errorCodeOf } from "@/shared/network/loadError";
 import { Page, PageHeader } from "@/shared/components/Page";
 
 const INITIAL_FILTERS: AdminExamFiltersState = {
@@ -117,10 +117,7 @@ export function AdminExamListView() {
       );
       return true;
     } catch (actionError) {
-      const code = backendCodeOf(actionError);
-      const words =
-        (code ? ADMIN_EXAM_ERROR_MESSAGES[code] : undefined) ??
-        ADMIN_EXAM_GENERIC_ERROR;
+      const words = requestErrorWords(actionError, ADMIN_EXAM_ERROR_MESSAGES);
       notifications.show({
         color: "warn",
         title: tr("Không thực hiện được", "That did not work"),
@@ -133,6 +130,14 @@ export function AdminExamListView() {
     }
   }
 
+  const loadWords = requestErrorWords(
+    error,
+    {},
+    {
+      vi: "Kiểm tra kết nối rồi thử lại.",
+      en: "Check the connection and try again.",
+    },
+  );
   const exams = data?.items ?? [];
   const totalPages = data?.totalPages ?? 0;
 
@@ -183,10 +188,7 @@ export function AdminExamListView() {
               m="md"
             >
               <Text size="sm">
-                {tr(
-                  "Kiểm tra kết nối rồi thử lại.",
-                  "Check the connection and try again.",
-                )}{" "}
+                {tr(loadWords.vi, loadWords.en)}{" "}
                 <Button variant="light" onClick={() => void refetch()}>
                   {tr("Thử lại", "Try again")}
                 </Button>

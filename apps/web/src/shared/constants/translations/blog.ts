@@ -32,7 +32,6 @@ export type BlogBackendCode =
   | "BLOG_COMMENT_INVALID"
   | "BLOG_COMMENT_NOT_EDITABLE"
   | "BLOG_COMMENT_MODERATED"
-  | "BLOG_INTERACTION_NOT_ALLOWED"
   | "BLOG_REPORT_OWN_CONTENT"
   | "BLOG_REPORT_CLOSED"
   | "BLOG_REPORT_DETAIL_TOO_LONG"
@@ -403,12 +402,12 @@ export const blogVi: BlogTranslations = {
     CONTENT_CHANGED:
       "Bài đã thay đổi từ lúc bạn mở. Hãy tải lại để xem bản mới.",
     BLOG_POST_NOT_EDITABLE: "Bài đã bị ẩn hoặc gỡ nên không sửa được.",
-    BLOG_POST_NOT_OPEN: "Bài này không còn nhận báo cáo.",
+    BLOG_POST_NOT_OPEN:
+      "Bài này đã bị ẩn hoặc gỡ nên không thao tác thêm được.",
     BLOG_POST_MODERATED: "Bài đã bị ẩn hoặc gỡ nên không xóa được.",
     BLOG_COMMENT_INVALID: "Bình luận cần từ 1 đến 2000 ký tự.",
     BLOG_COMMENT_NOT_EDITABLE: "Bình luận đã bị ẩn hoặc gỡ nên không sửa được.",
     BLOG_COMMENT_MODERATED: "Bình luận đã bị ẩn hoặc gỡ nên không xóa được.",
-    BLOG_INTERACTION_NOT_ALLOWED: "Bạn không thể bình luận ở bài này.",
     BLOG_REPORT_OWN_CONTENT: "Bạn không thể báo cáo nội dung của chính mình.",
     BLOG_REPORT_CLOSED: "Báo cáo này đã được xử lý.",
     BLOG_REPORT_DETAIL_TOO_LONG: "Ghi chú tối đa 500 ký tự.",

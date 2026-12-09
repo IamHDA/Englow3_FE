@@ -1,5 +1,4 @@
 import {
-  ApiError,
   examKeys,
   examMutations,
   examQueries,
@@ -12,6 +11,7 @@ import { View } from "react-native";
 
 import { AdminOnly } from "@/features/admin/AdminOnly";
 import { api } from "@/lib/api/client";
+import { errorMessage } from "@/lib/errors";
 import {
   AppText,
   Button,
@@ -96,8 +96,11 @@ function ScoreConversions() {
       setPublished(true);
     } catch (failure) {
       setError(
-        (failure instanceof ApiError && PUBLISH_ERRORS[failure.code]) ||
+        errorMessage(
+          failure,
+          PUBLISH_ERRORS,
           "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
+        ),
       );
     } finally {
       setBusy(false);

@@ -13,6 +13,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { userMutations, userQueries } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
@@ -55,13 +56,22 @@ export function AvatarPicker({
     userMutations.chooseAvatar(api),
   );
   const [picked, setPicked] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  // Giữ cả lỗi: chỉ lỗi không có phản hồi mới nhắc kiểm tra kết nối.
+  const [failed, setFailed] = useState<{ failure: unknown } | null>(null);
 
   const selected = picked ?? presetIdOf(currentUrl);
+  const failedWords = requestErrorWords(
+    failed?.failure,
+    {},
+    {
+      vi: "Không đổi được ảnh. Kiểm tra kết nối rồi thử lại.",
+      en: "Could not change the picture. Check your connection and try again.",
+    },
+  );
 
   async function save() {
     if (!picked) return;
-    setFailed(false);
+    setFailed(null);
     try {
       await choose({ preset: picked });
       // The header and every other avatar read the profile; reload it once.
@@ -72,8 +82,8 @@ export function AvatarPicker({
       });
       setPicked(null);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (failure) {
+      setFailed({ failure });
     }
   }
 
@@ -82,7 +92,7 @@ export function AvatarPicker({
       opened={opened}
       onClose={() => {
         setPicked(null);
-        setFailed(false);
+        setFailed(null);
         onClose();
       }}
       title={t("Chọn ảnh đại diện", "Choose a profile picture")}
@@ -133,12 +143,7 @@ export function AvatarPicker({
         )}
 
         {failed && (
-          <Alert color="red">
-            {t(
-              "Không đổi được ảnh. Kiểm tra kết nối rồi thử lại.",
-              "Could not change the picture. Check your connection and try again.",
-            )}
-          </Alert>
+          <Alert color="red">{t(failedWords.vi, failedWords.en)}</Alert>
         )}
 
         <Text size="xs" c="ink.6">

@@ -25,6 +25,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { useCountdown } from "@/features/shared/useCountdown";
 import { formatDuration } from "@/features/shared/labels";
 import { api } from "@/lib/api/client";
+import { errorMessage } from "@/lib/errors";
 import { uploadToSignedUrl } from "@/lib/upload";
 import { useDeviceDraft } from "@/lib/useDeviceDraft";
 import { ExamQuestion, Stimulus } from "@/features/exam/ExamQuestion";
@@ -83,15 +84,15 @@ export default function SectionSittingScreen() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const readSections = useSectionsReader(attemptId);
   const [initial, setInitial] = useState<SectionSitting | null>(null),
-    [error, setError] = useState(false);
+    [error, setError] = useState<{ failure: unknown } | null>(null);
   useEffect(() => {
     let active = true;
     readSections()
       .then((v) => {
         if (active) setInitial(v);
       })
-      .catch(() => {
-        if (active) setError(true);
+      .catch((failure) => {
+        if (active) setError({ failure });
       });
     return () => {
       active = false;
@@ -104,14 +105,20 @@ export default function SectionSittingScreen() {
       <Stack.Screen options={{ title: "Lượt thi" }} />
       {error ? (
         <>
-          <Notice message="Không mở được lượt thi. Kiểm tra mạng rồi thử lại." />
+          <Notice
+            message={errorMessage(
+              error.failure,
+              {},
+              "Không mở được lượt thi. Kiểm tra mạng rồi thử lại.",
+            )}
+          />
           <Button
             title="Thử lại"
             onPress={() => {
-              setError(false);
+              setError(null);
               void readSections()
                 .then(setInitial)
-                .catch(() => setError(true));
+                .catch((failure) => setError({ failure }));
             }}
           />
         </>
@@ -602,9 +609,14 @@ function RecordingInput({
       } catch {
         /* Cache cleanup can be retried by the OS. */
       }
-    } catch {
+    } catch (failure) {
+      // A refusal from storage (the signed address ran out) is no ApiError: keep the sentence.
       setError(
-        "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
+        errorMessage(
+          failure,
+          {},
+          "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
+        ),
       );
     } finally {
       flight.current = false;

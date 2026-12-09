@@ -133,7 +133,7 @@ it("saves a rating against the card and finishes the session after the last card
 
 it("keeps the card and says so when the rating cannot be saved", async () => {
   const user = userEvent.setup();
-  mocks.post.mockResolvedValue(answer(500, { code: "INTERNAL" }));
+  mocks.post.mockRejectedValue(new TypeError("Failed to fetch"));
   renderStudy();
   await cardOf("airport");
 
@@ -143,6 +143,21 @@ it("keeps the card and says so when the rating cannot be saved", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Chưa lưu được đánh giá",
   );
+  expect(screen.getByRole("group", { name: "airport" })).toBeInTheDocument();
+});
+
+it("tells what went wrong, not to check the connection, when the server answered", async () => {
+  const user = userEvent.setup();
+  mocks.post.mockResolvedValue(answer(500, { code: "INTERNAL" }));
+  renderStudy();
+  await cardOf("airport");
+
+  await user.click(screen.getByRole("button", { name: /Lật thẻ xem đáp án/ }));
+  await user.click(screen.getByRole("button", { name: /Nhớ được/ }));
+
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("Máy chủ gặp lỗi khi xử lý");
+  expect(alert).not.toHaveTextContent("kết nối");
   expect(screen.getByRole("group", { name: "airport" })).toBeInTheDocument();
 });
 

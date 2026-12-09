@@ -85,8 +85,9 @@ export default function ExamDetailScreen() {
         return;
       }
       setError(
+        // Đề chưa xuất bản được backend trả như đề không tồn tại.
         errorMessage(failure, {
-          EXAM_NOT_PUBLISHED: "Đề này chưa được xuất bản.",
+          NOT_FOUND: "Đề này chưa được xuất bản hoặc không còn nữa.",
         }),
       );
     }

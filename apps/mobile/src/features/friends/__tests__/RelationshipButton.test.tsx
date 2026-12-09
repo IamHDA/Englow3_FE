@@ -149,7 +149,7 @@ describe("RelationshipButton", () => {
 
   it("says why when the backend refuses, and does not ask the screen to read again", async () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-    mockPost.mockResolvedValue(answer(429, { code: "FRIEND_REQUEST_LIMIT" }));
+    mockPost.mockResolvedValue(answer(409, { code: "ALREADY_FRIENDS" }));
     const { onChanged } = await renderButton();
 
     await fireEvent.press(screen.getByText("Kết bạn"));
@@ -157,7 +157,7 @@ describe("RelationshipButton", () => {
     await waitFor(() =>
       expect(alert).toHaveBeenCalledWith(
         "Chưa thực hiện được",
-        "Bạn đã gửi quá nhiều lời mời. Hãy thử lại sau.",
+        "Hai bạn đã là bạn bè.",
       ),
     );
     expect(onChanged).not.toHaveBeenCalled();

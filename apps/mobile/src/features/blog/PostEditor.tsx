@@ -10,7 +10,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { api } from "@/lib/api/client";
-import { backendCodeOf, errorMessage } from "@/lib/errors";
+import { errorMessage } from "@/lib/errors";
 import { pickImage } from "@/lib/pickImage";
 import { uploadToSignedUrl } from "@/lib/upload";
 import {
@@ -36,11 +36,10 @@ import {
 } from "./markdown";
 
 const BLOG_ERRORS: Record<string, string> = {
-  BLOG_POST_VERSION_CONFLICT:
+  CONTENT_CHANGED:
     "Bài viết vừa được sửa ở nơi khác. Hãy mở lại để sửa trên bản mới nhất.",
   BLOG_TOO_MANY_IMAGES: `Mỗi bài tối đa ${MAX_IMAGES} ảnh.`,
   BLOG_IMAGE_TOO_LARGE: "Ảnh quá lớn (tối đa 5 MB).",
-  BLOG_RATE_LIMITED: "Bạn đăng bài hơi nhanh. Đợi một lát rồi thử lại.",
 };
 
 type Initial = {
@@ -137,9 +136,7 @@ export function PostEditor({ initial }: { initial?: Initial }) {
         });
       }
     } catch (failure) {
-      setError(
-        BLOG_ERRORS[backendCodeOf(failure) ?? ""] ?? errorMessage(failure),
-      );
+      setError(errorMessage(failure, BLOG_ERRORS));
     }
   }
 

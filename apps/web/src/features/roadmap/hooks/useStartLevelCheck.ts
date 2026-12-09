@@ -1,18 +1,15 @@
 "use client";
 
 import { examMutations, ExamSectionType, roadmapMutations } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 
 import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { backendCodeOf } from "@/shared/network/loadError";
 
-import {
-  GENERIC_ROADMAP_ERROR,
-  ROADMAP_ERROR_MESSAGES,
-} from "../constants/roadmap";
+import { ROADMAP_ERROR_MESSAGES } from "../constants/roadmap";
 
 /** Where the attempt is sat, section by section. */
 const sectionSittingHref = (attemptId: string) =>
@@ -43,9 +40,7 @@ export function useStartLevelCheck() {
     async (includeSpeaking: boolean) => {
       setErrorMessage(null);
       const explain = (failure: unknown) => {
-        const code = backendCodeOf(failure);
-        const words =
-          (code && ROADMAP_ERROR_MESSAGES[code]) || GENERIC_ROADMAP_ERROR;
+        const words = requestErrorWords(failure, ROADMAP_ERROR_MESSAGES);
         setErrorMessage(isVi ? words.vi : words.en);
       };
 

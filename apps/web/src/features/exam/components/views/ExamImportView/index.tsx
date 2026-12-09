@@ -29,7 +29,10 @@ import {
   type ImportProgress,
 } from "../../../import/importExamFolder";
 import { useExamImportSteps } from "../../../hooks/useExamImportSteps";
-import { ADMIN_EXAM_ERROR_MESSAGES } from "@englow3/contracts";
+import {
+  ADMIN_EXAM_ERROR_MESSAGES,
+  requestErrorWords,
+} from "@englow3/contracts";
 import { FolderPreview } from "./FolderPreview";
 
 export function ExamImportView() {
@@ -95,6 +98,7 @@ export function ExamImportView() {
     } catch (error) {
       const expired =
         error instanceof ApiError && error.kind === "UNAUTHENTICATED";
+      const refusal = requestErrorWords(error, ADMIN_EXAM_ERROR_MESSAGES);
       showErrors([
         expired
           ? t(
@@ -106,15 +110,20 @@ export function ExamImportView() {
                 "Chưa xác nhận được kết quả lưu. Mở nháp hoặc kiểm tra danh sách đề trước khi nhập lại để tránh tạo trùng hoặc ghi đè thay đổi.",
                 "The save result is uncertain. Check the draft or exam list before importing again to avoid duplicates or overwriting changes.",
               )
-            : t(
-                "Chưa nhập xong. Các file đã tải và nháp hiện tại được giữ để bạn tiếp tục. Kiểm tra kết nối hoặc mở nháp để sửa.",
-                "Import is incomplete. Uploaded files and the current draft are retained so you can continue. Check the connection or open the draft to edit.",
-              ),
+            : error instanceof ApiError
+              ? t(
+                  "Chưa nhập xong. Các file đã tải và nháp hiện tại được giữ để bạn tiếp tục. Mở nháp để sửa.",
+                  "Import is incomplete. Uploaded files and the current draft are retained so you can continue. Open the draft to edit.",
+                )
+              : t(
+                  "Chưa nhập xong. Các file đã tải và nháp hiện tại được giữ để bạn tiếp tục. Kiểm tra kết nối hoặc mở nháp để sửa.",
+                  "Import is incomplete. Uploaded files and the current draft are retained so you can continue. Check the connection or open the draft to edit.",
+                ),
         // The backend's own refusal (a missing submission window, a question
         // without its task type...), in words the author can act on.
-        ...(error instanceof ApiError && ADMIN_EXAM_ERROR_MESSAGES[error.code]
+        ...(error instanceof ApiError && !expired
           ? [
-              `${error.code}: ${ADMIN_EXAM_ERROR_MESSAGES[error.code][isVi ? "vi" : "en"]}`,
+              `${ADMIN_EXAM_ERROR_MESSAGES[error.code] ? `${error.code}: ` : ""}${t(refusal.vi, refusal.en)}`,
             ]
           : []),
         ...(error instanceof ApiError

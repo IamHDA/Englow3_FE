@@ -3,10 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, Group, Stack, Text } from "@mantine/core";
 import { Mic, Square, Upload } from "lucide-react";
+import { requestErrorWords, type Words } from "@englow3/contracts";
 
 import { useAudioRecorder } from "@/shared/audio/useAudioRecorder";
 import { StableAudio } from "@/shared/components/StableAudio";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+
+/** No answer from the server: the connection, or the time left, may be why. */
+const OFFLINE_WORDS: Words = {
+  vi: "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
+  en: "The recording could not be saved. Check the connection and the time left, then retry.",
+};
 
 export interface ResponseRecorderProps {
   /** Where the recording in progress is kept on this device. */
@@ -58,13 +65,9 @@ export function ResponseRecorder({
     setError(null);
     try {
       onUploaded(await upload(audio.blob));
-    } catch {
-      setError(
-        tr(
-          "Chưa lưu được bản ghi. Kiểm tra mạng và thời gian còn lại rồi thử lại.",
-          "The recording could not be saved. Check the connection and the time left, then retry.",
-        ),
-      );
+    } catch (failure) {
+      const words = requestErrorWords(failure, {}, OFFLINE_WORDS);
+      setError(isVi ? words.vi : words.en);
     } finally {
       flight.current = false;
       setSending(false);

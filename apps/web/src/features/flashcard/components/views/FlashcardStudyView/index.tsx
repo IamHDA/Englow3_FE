@@ -1,6 +1,7 @@
 "use client";
 
 import { flashcardMutations, flashcardQueries } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import {
   Alert,
   Box,
@@ -82,6 +83,15 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     onRate: (flashcardId, rating, timeSpentSeconds) =>
       rateFlashcard({ flashcardId, rating, timeSpentSeconds }),
   });
+
+  const saveWords = requestErrorWords(
+    saveError?.failure,
+    {},
+    {
+      vi: "Chưa lưu được đánh giá. Thẻ vẫn được giữ lại; kiểm tra kết nối rồi chọn đánh giá để thử lại.",
+      en: "Your rating could not be saved. This card is still here; check your connection and rate it again.",
+    },
+  );
 
   const pronunciationMessage =
     pronunciationMode === "recorded"
@@ -242,9 +252,7 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
         {/* Study SRS Controls */}
         {saveError && (
           <Alert color="red" role="alert">
-            {isVi
-              ? "Chưa lưu được đánh giá. Thẻ vẫn được giữ lại; kiểm tra kết nối rồi chọn đánh giá để thử lại."
-              : "Your rating could not be saved. This card is still here; check your connection and rate it again."}
+            {isVi ? saveWords.vi : saveWords.en}
           </Alert>
         )}
         {saving && (

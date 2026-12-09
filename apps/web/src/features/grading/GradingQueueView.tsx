@@ -19,6 +19,7 @@ import {
 } from "@mantine/core";
 import { ClipboardCheck, Mic, PenLine, RefreshCw } from "lucide-react";
 import type { Grading } from "@englow3/api";
+import { reachedServer, requestErrorWords } from "@englow3/contracts";
 import { useAccountProfile } from "@/features/account";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
@@ -51,7 +52,14 @@ export function GradingQueueView() {
   const [selected, setSelected] = useState<Grading | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState(false);
-  const { data, loading, error, refresh } = useGradingQueue(status, page);
+  const { data, loading, error, failure, refresh } = useGradingQueue(
+    status,
+    page,
+  );
+  // Máy chủ đã trả lời thì nói theo mã; không thì dùng câu "kiểm tra kết nối" của màn.
+  const failureWords = reachedServer(failure)
+    ? requestErrorWords(failure)
+    : null;
   const client = useQueryClient();
 
   async function open(id: string) {
@@ -132,7 +140,9 @@ export function GradingQueueView() {
           ) : error ? (
             <Alert color="warn" title={copy.queueErrorTitle} role="alert">
               <Stack gap="sm" align="flex-start">
-                <Text size="sm">{copy.queueError}</Text>
+                <Text size="sm">
+                  {failureWords ? failureWords[language] : copy.queueError}
+                </Text>
                 <Button variant="light" onClick={refresh}>
                   {copy.refresh}
                 </Button>

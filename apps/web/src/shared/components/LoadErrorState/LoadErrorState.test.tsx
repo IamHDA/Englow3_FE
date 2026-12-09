@@ -1,4 +1,5 @@
 import { ApiError } from "@englow3/api";
+import { BACKEND_ERROR_MESSAGES } from "@englow3/contracts";
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -45,6 +46,39 @@ describe("LoadErrorState", () => {
     expect(screen.getByText("Không tải được bộ thẻ")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Thử lại/ }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("blames the connection only when the server did not answer or is down", () => {
+    for (const error of [new TypeError("Failed to fetch"), unavailable()]) {
+      const { unmount } = render(
+        <MantineProvider theme={theme}>
+          <LoadErrorState thing={THING} back={BACK} error={error} />
+        </MantineProvider>,
+      );
+      expect(
+        screen.getByText(viCopy.common.loadErrorDescription),
+      ).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("says what the server answered instead of blaming the connection", () => {
+    renderState({ error: new ApiError({ status: 500 }), onRetry: vi.fn() });
+
+    expect(screen.getByText(/Máy chủ gặp lỗi khi xử lý/)).toBeInTheDocument();
+    expect(screen.queryByText(viCopy.common.loadErrorDescription)).toBeNull();
+  });
+
+  /** A 400 business rule is a refusal with its own words, not a missing page. */
+  it("uses the shared words for a backend code, not 'not found'", () => {
+    renderState({
+      error: new ApiError({ status: 400, code: "PRACTICE_NOT_AVAILABLE" }),
+    });
+
+    expect(
+      screen.getByText(BACKEND_ERROR_MESSAGES.PRACTICE_NOT_AVAILABLE!.vi),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Không tìm thấy/)).toBeNull();
   });
 
   /** "Pick one from the library" is nonsense for a person: such a page words its own. */

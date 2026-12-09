@@ -86,11 +86,8 @@ it("saves the chosen preset, reloads the profile and closes", async () => {
   expect(state.refresh).toHaveBeenCalled();
 });
 
-it("stays open and says so when saving fails", async () => {
-  state.choose.mockResolvedValue({
-    error: {},
-    response: new Response(null, { status: 503 }),
-  });
+it("says to check the connection only when no answer came", async () => {
+  state.choose.mockRejectedValue(new TypeError("Failed to fetch"));
   const user = userEvent.setup();
   await renderPicker(null);
 
@@ -98,5 +95,23 @@ it("stays open and says so when saving fails", async () => {
   await user.click(screen.getByRole("button", { name: "Lưu ảnh" }));
 
   expect(await screen.findByText(/Không đổi được ảnh/)).toBeInTheDocument();
+  expect(state.onClose).not.toHaveBeenCalled();
+});
+
+it("says what the backend refused with, not that the network failed", async () => {
+  state.choose.mockResolvedValue({
+    error: { code: "AVATAR_PRESET_UNKNOWN" },
+    response: new Response(null, { status: 400 }),
+  });
+  const user = userEvent.setup();
+  await renderPicker(null);
+
+  await user.click(screen.getByRole("radio", { name: "fox" }));
+  await user.click(screen.getByRole("button", { name: "Lưu ảnh" }));
+
+  expect(
+    await screen.findByText(/không còn trong danh sách/),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/kết nối/)).not.toBeInTheDocument();
   expect(state.onClose).not.toHaveBeenCalled();
 });

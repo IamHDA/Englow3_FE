@@ -1,6 +1,7 @@
 "use client";
 
 import { ExamAttemptMode, examMutations } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -10,10 +11,7 @@ import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
-import {
-  GENERIC_ROADMAP_ERROR,
-  ROADMAP_ERROR_MESSAGES,
-} from "../constants/roadmap";
+import { ROADMAP_ERROR_MESSAGES } from "../constants/roadmap";
 
 /** Another attempt at the paper is open: the paper's page offers to resume it. */
 const ATTEMPT_IN_PROGRESS = "ATTEMPT_IN_PROGRESS";
@@ -59,8 +57,7 @@ export function useStartExamPartPractice() {
           startNavigation(() => router.push(paperHref(examId)));
           return;
         }
-        const words =
-          (code && ROADMAP_ERROR_MESSAGES[code]) || GENERIC_ROADMAP_ERROR;
+        const words = requestErrorWords(failure, ROADMAP_ERROR_MESSAGES);
         notifications.show({
           color: "orange",
           message: isVi ? words.vi : words.en,

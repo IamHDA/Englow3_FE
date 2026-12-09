@@ -1,4 +1,4 @@
-import { createQueryClient, dictationKeys } from "@englow3/api";
+import { ApiError, createQueryClient, dictationKeys } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -144,12 +144,12 @@ describe("DictationReviewView checking a sentence", () => {
     expect(isInvalidated(dictationKeys.catalogue())).toBe(false);
   });
 
-  it("answers null and refreshes nothing when the attempt was not recorded", async () => {
+  it("rejects with the failure and refreshes nothing when the attempt was not recorded", async () => {
     client.setQueryData(dictationKeys.stats(), {});
     const onCheck = await renderReview();
     mocks.post.mockImplementation(async () => answer(503));
 
-    await expect(onCheck("s1", "the cat")).resolves.toBeNull();
+    await expect(onCheck("s1", "the cat")).rejects.toBeInstanceOf(ApiError);
 
     expect(mocks.get).toHaveBeenCalledOnce();
     expect(isInvalidated(dictationKeys.stats())).toBe(false);
@@ -159,7 +159,7 @@ describe("DictationReviewView checking a sentence", () => {
     const onCheck = await renderReview();
     mocks.post.mockImplementationOnce(async () => answer(503));
 
-    await onCheck("s1", "the cat");
+    await onCheck("s1", "the cat").catch(() => undefined);
     await onCheck("s1", "the cat");
     await onCheck("s1", "the dog");
 

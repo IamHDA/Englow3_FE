@@ -52,12 +52,6 @@ const POLL_INTERVAL_MS = 1500;
 const hasPending = (messages: readonly TutorMessage[]) =>
   messages.some((message) => message.status === TutorMessageStatus.PENDING);
 
-const TUTOR_ERRORS: Record<string, string> = {
-  TUTOR_DISABLED: "Gia sư AI đang tạm tắt.",
-  TUTOR_QUOTA_EXCEEDED: "Bạn đã dùng hết lượt hỏi hôm nay.",
-  TUTOR_MESSAGE_TOO_LONG: "Tin nhắn quá dài.",
-};
-
 export default function TutorChatScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const [conversationId, setConversationId] = useState<string | null>(
@@ -134,7 +128,7 @@ export default function TutorChatScreen() {
         void usage.refetch();
       }
     } catch (failure) {
-      setError(errorMessage(failure, TUTOR_ERRORS));
+      setError(errorMessage(failure));
     }
   }
 
@@ -149,9 +143,13 @@ export default function TutorChatScreen() {
         setText((current) =>
           current ? `${current} ${transcript}` : transcript,
         );
-      } catch {
+      } catch (failure) {
         setError(
-          "Chưa nhận dạng được giọng nói. Hãy thử lại hoặc gõ tin nhắn.",
+          errorMessage(
+            failure,
+            {},
+            "Chưa nhận dạng được giọng nói. Hãy thử lại hoặc gõ tin nhắn.",
+          ),
         );
       } finally {
         setTranscribing(false);
@@ -178,7 +176,7 @@ export default function TutorChatScreen() {
             clientMessageId: randomUUID(),
           })
             .then(() => conversation.refetch())
-            .catch((failure) => setError(errorMessage(failure, TUTOR_ERRORS))),
+            .catch((failure) => setError(errorMessage(failure))),
       });
       if (!message.reported) {
         options.push({
@@ -299,9 +297,7 @@ export default function TutorChatScreen() {
                     clientMessageId: randomUUID(),
                   })
                     .then(() => conversation.refetch())
-                    .catch((failure) =>
-                      setError(errorMessage(failure, TUTOR_ERRORS)),
-                    )
+                    .catch((failure) => setError(errorMessage(failure)))
                 }
               />
             )}

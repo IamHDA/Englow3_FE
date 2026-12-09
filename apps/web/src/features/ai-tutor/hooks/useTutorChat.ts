@@ -11,6 +11,7 @@ import {
   tutorQueries,
   tutorStreams,
 } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { useLanguage } from "@/shared/hooks/useLanguage";
@@ -23,6 +24,15 @@ import {
 } from "../constants/tutorChat";
 
 export type { TutorMode };
+
+/** Lời riêng của gia sư cho NOT_FOUND; các mã TUTOR_* dùng bảng chung. */
+const TUTOR_ERROR_MESSAGES = {
+  NOT_FOUND: {
+    vi: "Không còn tìm thấy cuộc trò chuyện hoặc bài đã chấm này. Hãy mở lại từ màn hình trước.",
+    en: "This conversation or completed work is no longer available. Open it again from the previous screen.",
+  },
+};
+
 type Delivery = {
   key: string;
   conversationId?: string;
@@ -203,85 +213,11 @@ export function useTutorChat(
 
   const explain = useCallback(
     (failure: unknown) => {
-      switch (backendCodeOf(failure)) {
-        case "TUTOR_MEMORY_DISABLED":
-        case "TUTOR_MEMORY_ACTION":
-          return tr(
-            "Dùng phần Ghi nhớ cuộc trò chuyện để tạo bản tổng kết mới khi tính năng khả dụng.",
-            "Use the conversation memory controls to create a new summary when available.",
-          );
-        case "TUTOR_MEMORY_CURRENT":
-          return tr(
-            "Chưa có thêm tin nhắn hoàn tất để tổng kết.",
-            "There are no new completed messages to summarize.",
-          );
-        case "TUTOR_CONTEXT_NOT_READY":
-          return tr(
-            "Bài này chưa có kết quả chấm. Hãy hoàn tất và chấm bài trước khi nhờ Tutor giải thích.",
-            "This work has not been assessed. Finish and grade it before asking Tutor for feedback.",
-          );
-        case "NOT_FOUND":
-          return tr(
-            "Không còn tìm thấy cuộc trò chuyện hoặc bài đã chấm này. Hãy mở lại từ màn hình trước.",
-            "This conversation or completed work is no longer available. Open it again from the previous screen.",
-          );
-        case "TUTOR_CONTEXT_CHANGE":
-          return tr(
-            "Hãy mở cuộc trò chuyện mới khi đổi bài hoặc câu hỏi ngữ cảnh.",
-            "Start a new conversation for a different submission or question.",
-          );
-        case "TUTOR_REQUEST_REMOVED":
-          return tr(
-            "Cuộc trò chuyện này đã được xóa. Hãy bắt đầu câu hỏi mới.",
-            "This conversation was deleted. Start a new question.",
-          );
-        case "AI_QUEUE_BUSY":
-          return tr(
-            "Hàng đợi AI đang đầy. Nội dung được giữ, hãy thử lại sau ít phút.",
-            "The AI queue is full. Your draft is kept; please retry in a few minutes.",
-          );
-        case "TUTOR_DAILY_LIMIT_REACHED":
-          return tr(
-            "Bạn đã dùng hết lượt AI hôm nay. Lượt dùng chung với Viết và Nói.",
-            "Today's shared AI allowance has been reached.",
-          );
-        case "TUTOR_RATE_LIMIT":
-          return tr(
-            "Bạn hỏi hơi nhanh. Vui lòng đợi một phút.",
-            "Please wait a minute before asking again.",
-          );
-        case "TUTOR_REPLY_PENDING":
-          return tr(
-            "Câu trước vẫn đang xử lý. Mở lại để nhận kết quả hoặc dừng câu đó.",
-            "The previous reply is still being processed. Reopen it or stop it first.",
-          );
-        case "TUTOR_CONVERSATION_ARCHIVED":
-          return tr(
-            "Khôi phục cuộc trò chuyện trước khi hỏi tiếp.",
-            "Restore this conversation before continuing.",
-          );
-        case "TUTOR_MODE_DISABLED":
-        case "TUTOR_DISABLED":
-          return tr(
-            "Gia sư đang tạm ngừng. Bản nháp của bạn vẫn được giữ.",
-            "The tutor is temporarily unavailable. Your draft is kept.",
-          );
-        case "TUTOR_RETRY_LIMIT":
-          return tr(
-            "Đã đạt giới hạn thử lại. Hãy bắt đầu một câu hỏi mới.",
-            "The retry limit has been reached. Start a new question.",
-          );
-        case "TUTOR_REPLY_HAS_FOLLOWUPS":
-          return tr(
-            "Câu trả lời này đã có lượt tiếp theo. Hãy mở cuộc mới để giữ đúng ngữ cảnh.",
-            "This reply already has follow-ups. Start a new conversation to preserve context.",
-          );
-        default:
-          return tr(
-            "Không thể hoàn tất thao tác. Nội dung của bạn vẫn được giữ.",
-            "Could not finish this action. Your content has been kept.",
-          );
-      }
+      const words = requestErrorWords(failure, TUTOR_ERROR_MESSAGES, {
+        vi: "Không thể hoàn tất thao tác. Nội dung của bạn vẫn được giữ.",
+        en: "Could not finish this action. Your content has been kept.",
+      });
+      return tr(words.vi, words.en);
     },
     [tr],
   );

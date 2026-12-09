@@ -1,4 +1,5 @@
 import { ApiError, UNKNOWN_ERROR_CODE, type ApiErrorKind } from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
 
 /**
  * Reading what went wrong with a call through `@englow3/api`. Mirrors
@@ -26,33 +27,23 @@ export function errorCodeOf(error: unknown): ApiErrorKind | null {
 }
 
 /**
- * A sentence a learner can act on. Screens pass their own messages for the
- * backend codes they know; anything else gets a generic line by kind.
+ * A sentence a learner can act on: the screen's own message for the backend's
+ * code (or the HTTP kind) first, then the shared words for that code, then
+ * words by kind. Only a request that got no answer at all is worded as a
+ * network failure (`offline` when the screen has a sentence with more to say).
  */
 export function errorMessage(
   error: unknown,
   known: Record<string, string> = {},
+  offline?: string,
 ): string {
-  const backend = backendCodeOf(error);
-  if (backend && known[backend]) return known[backend];
-  const code = errorCodeOf(error);
-  if (code && known[code]) return known[code];
-  switch (code) {
-    case "FORBIDDEN":
-      return "Bạn không có quyền thực hiện thao tác này.";
-    case "UNAUTHENTICATED":
-      return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
-    case "NOT_FOUND":
-      return "Không tìm thấy nội dung bạn cần.";
-    case "BAD_USER_INPUT":
-      return "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.";
-    case "CONFLICT":
-      return "Dữ liệu vừa thay đổi ở nơi khác. Vui lòng tải lại rồi thử lại.";
-    case "TOO_MANY_REQUESTS":
-      return "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.";
-    case "BACKEND_UNAVAILABLE":
-      return "Máy chủ đang khởi động hoặc bận. Vui lòng thử lại sau giây lát.";
-    default:
-      return "Không kết nối được máy chủ. Vui lòng thử lại.";
+  if (!(error instanceof ApiError)) {
+    return offline ?? requestErrorWords(error).vi;
   }
+  const backend = backendCodeOf(error);
+  return (
+    (backend && known[backend]) ||
+    known[error.kind] ||
+    requestErrorWords(error).vi
+  );
 }

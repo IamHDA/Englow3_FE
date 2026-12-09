@@ -70,16 +70,6 @@ const STEP_ORDER: readonly OnboardingStep[] = [
 const NO_PLACEMENT_EXAM =
   "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.";
 
-const ONBOARDING_ERRORS: Record<string, string> = {
-  ONBOARDING_PURPOSE_REQUIRED: "Hãy chọn ít nhất một mục tiêu học.",
-  TARGET_LEVEL_NOT_ABOVE_CURRENT:
-    "Trình độ mục tiêu phải cao hơn trình độ hiện tại.",
-  PLACEMENT_NOT_AVAILABLE:
-    "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
-  LEVEL_CHECK_NOT_AVAILABLE:
-    "Chưa có bài kiểm tra xếp trình độ. Hãy tự chọn trình độ của bạn.",
-};
-
 /**
  * The five set-up questions. The backend decides which step comes next and
  * returns it with every answer; the profile is re-read so the whole app sees
@@ -139,7 +129,7 @@ export default function OnboardingScreen() {
       await mutate();
       await refetchMe();
     } catch (failure) {
-      setError(errorMessage(failure, ONBOARDING_ERRORS));
+      setError(errorMessage(failure));
     }
   }
 
@@ -198,8 +188,7 @@ export default function OnboardingScreen() {
           setError(
             backendCodeOf(failure) === "NOT_FOUND"
               ? NO_PLACEMENT_EXAM
-              : (ONBOARDING_ERRORS[backendCodeOf(failure) ?? ""] ??
-                  errorMessage(failure)),
+              : errorMessage(failure),
           );
         }
         return;
@@ -208,7 +197,7 @@ export default function OnboardingScreen() {
       // attempt on the section screen.
       leaveFor({ pathname: "/study/level-check", params: { start: "1" } });
     } catch (failure) {
-      setError(errorMessage(failure, ONBOARDING_ERRORS));
+      setError(errorMessage(failure));
     } finally {
       setReading(false);
     }

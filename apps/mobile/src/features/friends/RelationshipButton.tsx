@@ -7,11 +7,6 @@ import { errorMessage } from "@/lib/errors";
 import { Button, Row } from "@/ui/components";
 import { spacing } from "@/ui/theme";
 
-const FRIEND_ERRORS: Record<string, string> = {
-  FRIEND_REQUEST_LIMIT: "Bạn đã gửi quá nhiều lời mời. Hãy thử lại sau.",
-  FRIEND_LIMIT: "Danh sách bạn bè đã đầy.",
-};
-
 /**
  * Every action between two learners, from the status the backend reports:
  * add, cancel, accept, decline, unfriend. `onChanged` re-reads whatever the
@@ -40,10 +35,7 @@ export function RelationshipButton({
     void operation
       .then(onChanged)
       .catch((failure) =>
-        Alert.alert(
-          "Chưa thực hiện được",
-          errorMessage(failure, FRIEND_ERRORS),
-        ),
+        Alert.alert("Chưa thực hiện được", errorMessage(failure)),
       );
 
   function confirmUnfriend() {
