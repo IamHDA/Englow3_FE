@@ -14,6 +14,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   get,
   useFormContext,
+  type FieldError,
   type FieldValues,
   type Path,
 } from "react-hook-form";
@@ -44,7 +45,7 @@ export function PersonalCardFields({
     ...register(`${prefix}${name}` as Path<FieldValues>),
     maxLength: PERSONAL_CARD_LIMITS[name],
     disabled,
-    error: get(errors, `${prefix}${name}`)?.message as string | undefined,
+    error: (get(errors, `${prefix}${name}`) as FieldError | undefined)?.message,
   });
 
   return (
