@@ -1,0 +1,31 @@
+.container {
+  width: 100%;
+  min-width: 0;
+}
+
+.headerPaper {
+  overflow: hidden;
+  background-color: var(--mantine-color-white);
+}
+
+.banner {
+  height: 80px;
+}
+
+.avatarOverlap {
+  flex-shrink: 0;
+  margin-top: -32px;
+  width: 104px;
+  height: 104px;
+  border: 5px solid var(--mantine-color-white);
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .banner {
+    height: 64px;
+  }
+  .avatarOverlap {
+    width: 88px;
+    height: 88px;
+  }
+}

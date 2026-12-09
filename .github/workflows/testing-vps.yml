@@ -1,0 +1,74 @@
+name: Testing VPS
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate public web configuration
+        env:
+          SUPABASE_URL: ${{ vars.TESTING_SUPABASE_URL || secrets.TESTING_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.TESTING_SUPABASE_PUBLISHABLE_KEY || secrets.TESTING_SUPABASE_PUBLISHABLE_KEY }}
+          SITE_URL: ${{ vars.TESTING_SITE_URL || 'https://englow3.duckdns.org' }}
+        run: |
+          set -euo pipefail
+          : "${SUPABASE_URL:?Configure TESTING_SUPABASE_URL}"
+          : "${SUPABASE_KEY:?Configure TESTING_SUPABASE_PUBLISHABLE_KEY}"
+          : "${SITE_URL:?Configure TESTING_SITE_URL}"
+          [[ "$SITE_URL" == https://* ]]
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image repository
+        id: image
+        run: echo "repository=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: web
+          push: true
+          tags: ghcr.io/${{ steps.image.outputs.repository }}-web:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.TESTING_SUPABASE_URL || secrets.TESTING_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.TESTING_SUPABASE_PUBLISHABLE_KEY || secrets.TESTING_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.TESTING_SITE_URL || 'https://englow3.duckdns.org' }}
+            NEXT_PUBLIC_OPERATOR_NAME=${{ vars.TESTING_OPERATOR_NAME || 'Englow3' }}
+            NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.TESTING_CONTACT_EMAIL }}
+          cache-from: type=gha,scope=testing-web
+          cache-to: type=gha,mode=max,scope=testing-web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy web
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT || '26266' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash deploy/vps/upload.sh frontend "$GITHUB_SHA" "${GITHUB_REPOSITORY,,}"
+      - name: Summary
+        env:
+          SITE_URL: ${{ vars.TESTING_SITE_URL || 'https://englow3.duckdns.org' }}
+        run: echo "Testing VPS deployed at $GITHUB_SHA — $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

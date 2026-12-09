@@ -1,18 +1,24 @@
 import {
   Bot,
   ClipboardCheck,
+  Newspaper,
   GraduationCap,
   Headphones,
   Layers,
-  Mic,
+  Flag,
   Route,
+  Users,
   type LucideIcon,
 } from "lucide-react";
+import type { AppTranslations } from "./translations";
+import { vi } from "./translations/vi";
 
 export type NavLink = {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Marks the link that carries a count of what is waiting behind it. */
+  badge?: "friendRequests";
 };
 
 export type StudyLink = NavLink & {
@@ -22,34 +28,61 @@ export type StudyLink = NavLink & {
 /** Icon on the Study trigger, kept in step with the other two nav items. */
 export const studyIcon: LucideIcon = GraduationCap;
 
-export const studyLinks: StudyLink[] = [
-  {
-    label: "Phát âm",
-    description: "Chấm điểm phát âm AI theo thời gian thực",
-    href: "/study/pronunciation",
-    icon: Mic,
-  },
-  {
-    label: "Thẻ ghi nhớ",
-    description: "Bộ thẻ 3D tối ưu theo khả năng ghi nhớ của bạn",
-    href: "/study/flashcards",
-    icon: Layers,
-  },
-  {
-    label: "Chính tả",
-    description: "Thử thách nghe và gõ lại",
-    href: "/study/dictation",
-    icon: Headphones,
-  },
-  {
-    label: "Lộ trình hàng ngày",
-    description: "Bài học thích ứng dành riêng cho bạn",
-    href: "/study/daily-path",
-    icon: Route,
-  },
-];
+export function getStudyLinks(t?: AppTranslations["nav"]): StudyLink[] {
+  const nav = t || vi.nav;
+  return [
+    {
+      label: nav.flashcards,
+      description: nav.flashcardsDesc,
+      href: "/study/flashcards",
+      icon: Layers,
+    },
+    {
+      label: nav.dictation,
+      description: nav.dictationDesc,
+      href: "/study/dictation",
+      icon: Headphones,
+    },
+    {
+      label: nav.roadmap,
+      description: nav.roadmapDesc,
+      href: "/study/roadmap",
+      icon: Flag,
+    },
+    {
+      label: nav.dailyPath,
+      description: nav.dailyPathDesc,
+      href: "/study/daily-path",
+      icon: Route,
+    },
+  ];
+}
 
-export const primaryLinks: NavLink[] = [
-  { label: "Thi thử", href: "/mock-test", icon: ClipboardCheck },
-  { label: "Gia sư AI", href: "/ai-tutor", icon: Bot },
-];
+export function getPrimaryLinks(t?: AppTranslations["nav"]): NavLink[] {
+  const nav = t || vi.nav;
+  return [
+    { label: nav.exams, href: "/exams", icon: ClipboardCheck },
+    { label: nav.aiTutor, href: "/ai-tutor", icon: Bot },
+    // The blog is for every account: staff and admin read and write posts too.
+    { label: nav.blog, href: "/blog", icon: Newspaper },
+  ];
+}
+
+/**
+ * Friends belong to learners: staff and admin have no friend list, so the
+ * header leaves this link to them out. Hiding it is not what keeps them out -
+ * the backend refuses every friend action for them.
+ */
+export function getFriendsLink(t?: AppTranslations["nav"]): NavLink {
+  const nav = t || vi.nav;
+  return {
+    label: nav.friends,
+    href: "/friends",
+    icon: Users,
+    badge: "friendRequests",
+  };
+}
+
+// Backwards compatibility for existing imports
+export const studyLinks: StudyLink[] = getStudyLinks();
+export const primaryLinks: NavLink[] = getPrimaryLinks();

@@ -1,0 +1,8 @@
+# Add this site to the existing /etc/caddy/Caddyfile; keep the other sites.
+englow3.duckdns.org {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:3200 {
+        flush_interval -1
+    }
+}

@@ -1,8 +1,0 @@
-query CurrentUser {
-  me {
-    id
-    displayName
-    avatarUrl
-    onboardingStep
-  }
-}

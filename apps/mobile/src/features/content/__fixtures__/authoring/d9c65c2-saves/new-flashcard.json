@@ -1,0 +1,35 @@
+{
+  "version": 0,
+  "metadata": {
+    "slug": "lesson-00000000-0000-4000-8000-000000000000",
+    "title": "",
+    "name": "Fresh set",
+    "description": "About food",
+    "topic": "Food",
+    "targetLevel": null,
+    "examType": "MOCK",
+    "certificateType": null,
+    "certificateVariant": null,
+    "durationSeconds": 1800,
+    "maxRawScore": 1,
+    "passScore": null,
+    "submissionWindowSeconds": null,
+    "learningPurpose": null
+  },
+  "content": {
+    "cards": [
+      {
+        "lemma": "pear",
+        "partOfSpeech": "noun",
+        "senseLabel": "fruit",
+        "ipaUs": "/per/",
+        "definitionEn": "A fruit.",
+        "definitionVi": "Quả lê.",
+        "exampleSentence": "A pear.",
+        "ipaUk": "/peə/",
+        "exampleTranslationVi": "Một quả lê.",
+        "mnemonicTipVi": "Lê = pear"
+      }
+    ]
+  }
+}

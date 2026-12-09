@@ -9,3 +9,8 @@ build/
 .env.local
 .vercel
 .env*
+deploy/vps/*.env
+scratch/
+
+# Python bytecode from skill scripts
+__pycache__/

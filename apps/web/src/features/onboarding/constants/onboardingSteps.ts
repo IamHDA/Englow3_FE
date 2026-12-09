@@ -1,16 +1,20 @@
-import { OnboardingStep } from "@/lib/graphql/generated";
+import type {
+  CefrLevel,
+  OnboardingStep,
+  TargetCertificate,
+} from "@englow3/api";
 
 /**
- * Thứ tự hiển thị thật của các bước onboarding. Codegen xếp enum theo chữ cái
- * (`CERTIFICATE_TARGET` trước `LEARNING_PURPOSES`) nên thứ tự khai báo trong
- * enum không mang nghĩa gì - thứ tự đúng chỉ có ở đây, lấy từ thiết kế.
+ * Thứ tự hiển thị thật của các bước onboarding. Thứ tự khai báo của enum phía
+ * backend không phải thứ tự hiển thị nên không được dựa vào - thứ tự đúng chỉ
+ * có ở đây, lấy từ thiết kế.
  */
 export const ONBOARDING_STEP_ORDER: readonly OnboardingStep[] = [
-  OnboardingStep.LEARNING_PURPOSES,
-  OnboardingStep.CERTIFICATE_TARGET,
-  OnboardingStep.CURRENT_LEVEL,
-  OnboardingStep.LEARNING_GOAL,
-  OnboardingStep.TARGET_SKILLS,
+  "LEARNING_PURPOSES",
+  "CERTIFICATE_TARGET",
+  "CURRENT_LEVEL",
+  "LEARNING_GOAL",
+  "TARGET_SKILLS",
 ];
 
 export const ONBOARDING_TOTAL_STEPS = ONBOARDING_STEP_ORDER.length;
@@ -21,20 +25,187 @@ export function getOnboardingStepNumber(step: OnboardingStep): number {
 }
 
 /**
- * Bước nào đã có giao diện dựng xong. Chỉ `LEARNING_PURPOSES` có component -
- * bốn bước còn lại của `ONBOARDING_STEP_ORDER` chưa có, nên popup không mở cho
- * chúng và guard cũng không chặn nếu người dùng đang kẹt ở một bước rỗng.
+ * Bước nào đã có giao diện dựng xong. Cả năm bước đều có rồi; `COMPLETED`
+ * không phải một bước để hiện nên vẫn là false.
  */
 export function hasOnboardingStepUi(step: OnboardingStep): boolean {
-  return step === OnboardingStep.LEARNING_PURPOSES;
+  return ONBOARDING_STEP_ORDER.includes(step);
 }
 
+type StepCopy = {
+  title: string;
+  subtitle: string;
+};
+
+export type Words = { vi: string; en: string };
+
+/** Each step's heading in both languages; a step picks one with `isVi`. */
+type BilingualStepCopy = { vi: StepCopy; en: StepCopy };
+
 /** Dùng chung cho bước thật và skeleton nên chỉ sửa một chỗ khi đổi lời. */
-export const LEARNING_PURPOSE_COPY = {
-  title: "Mục tiêu học tiếng Anh của bạn là gì?",
-  subtitle:
-    "Điều này giúp chúng tôi cá nhân hoá lộ trình học hằng ngày cho bạn.",
-} as const;
+export const LEARNING_PURPOSE_COPY: BilingualStepCopy = {
+  vi: {
+    title: "Mục tiêu học tiếng Anh của bạn là gì?",
+    subtitle:
+      "Điều này giúp chúng tôi cá nhân hoá lộ trình học hằng ngày cho bạn.",
+  },
+  en: {
+    title: "What is your goal for learning English?",
+    subtitle: "This helps us shape a daily learning path for you.",
+  },
+};
+
+export const CERTIFICATE_TARGET_COPY: BilingualStepCopy = {
+  vi: {
+    title: "Bạn đang nhắm tới chứng chỉ nào?",
+    subtitle: "Đề thi thử và lộ trình luyện sẽ bám theo định dạng bạn chọn.",
+  },
+  en: {
+    title: "Which certificate are you aiming for?",
+    subtitle: "Mock tests and practice follow the format you pick.",
+  },
+};
+
+export const CURRENT_LEVEL_COPY: BilingualStepCopy = {
+  vi: {
+    title: "Trình độ tiếng Anh hiện tại của bạn?",
+    subtitle: "Chọn mức gần đúng nhất - bạn có thể điều chỉnh lại sau.",
+  },
+  en: {
+    title: "What is your English level right now?",
+    subtitle: "Pick the closest level - you can change it later.",
+  },
+};
+
+export const LEARNING_GOAL_COPY: BilingualStepCopy = {
+  vi: {
+    title: "Mục tiêu cụ thể của bạn là gì?",
+    subtitle: "Đặt mốc điểm và hạn hoàn thành để chúng tôi chia nhỏ lộ trình.",
+  },
+  en: {
+    title: "What exactly is your goal?",
+    subtitle:
+      "Set a target score and a deadline so we can break the path down.",
+  },
+};
+
+export const TARGET_SKILLS_COPY: BilingualStepCopy = {
+  vi: {
+    title: "Bạn muốn tập trung vào kỹ năng nào?",
+    subtitle: "Chọn bao nhiêu cũng được, hoặc bỏ qua nếu bạn chưa chắc.",
+  },
+  en: {
+    title: "Which skills do you want to focus on?",
+    subtitle: "Pick as many as you like, or skip if you are not sure.",
+  },
+};
+
+/**
+ * Nhãn và mô tả của từng bậc CEFR. Backend nhận đúng sáu giá trị này; mô tả
+ * lấy từ thang tự đánh giá của CEFR để người học tự xếp mình mà không cần thi.
+ */
+export const CEFR_LEVEL_CHOICES: readonly {
+  level: CefrLevel;
+  label: Words;
+  description: Words;
+}[] = [
+  {
+    level: "A1",
+    label: { vi: "A1 - Mới bắt đầu", en: "A1 - Beginner" },
+    description: {
+      vi: "Chào hỏi, câu đơn giản",
+      en: "Greetings, simple sentences",
+    },
+  },
+  {
+    level: "A2",
+    label: { vi: "A2 - Sơ cấp", en: "A2 - Elementary" },
+    description: { vi: "Giao tiếp nhu cầu hằng ngày", en: "Everyday needs" },
+  },
+  {
+    level: "B1",
+    label: { vi: "B1 - Trung cấp", en: "B1 - Intermediate" },
+    description: {
+      vi: "Xử lý tình huống quen thuộc",
+      en: "Familiar situations",
+    },
+  },
+  {
+    level: "B2",
+    label: { vi: "B2 - Trung cao cấp", en: "B2 - Upper intermediate" },
+    description: { vi: "Thảo luận chủ đề trừu tượng", en: "Abstract topics" },
+  },
+  {
+    level: "C1",
+    label: { vi: "C1 - Cao cấp", en: "C1 - Advanced" },
+    description: {
+      vi: "Dùng tiếng Anh linh hoạt, học thuật",
+      en: "Flexible, academic English",
+    },
+  },
+  {
+    level: "C2",
+    label: { vi: "C2 - Thành thạo", en: "C2 - Proficient" },
+    description: {
+      vi: "Gần như người bản xứ",
+      en: "Close to a native speaker",
+    },
+  },
+];
+
+export const TARGET_CERTIFICATE_CHOICES: readonly {
+  certificate: TargetCertificate;
+  label: string;
+  description: Words;
+}[] = [
+  {
+    certificate: "IELTS",
+    label: "IELTS",
+    description: { vi: "Thang điểm 0 - 9.0", en: "Scored 0 - 9.0" },
+  },
+  {
+    certificate: "TOEIC",
+    label: "TOEIC",
+    description: { vi: "Thang điểm 10 - 990", en: "Scored 10 - 990" },
+  },
+];
+
+export {
+  CERTIFICATE_SCORE_RANGE,
+  LEARNING_SKILL_LABELS,
+} from "@englow3/contracts";
+
+/**
+ * Lời riêng của màn onboarding cho mã nhóm NOT_FOUND; các mã miền khác dùng
+ * `BACKEND_ERROR_MESSAGES` chung.
+ */
+export const ONBOARDING_ERROR_MESSAGES: Record<string, Words> = {
+  NOT_FOUND: {
+    vi: "Lựa chọn vừa gửi không còn tồn tại. Tải lại trang rồi thử lại.",
+    en: "That choice no longer exists. Reload the page and try again.",
+  },
+};
+
+/** Reading the placement test answered 404: none is published yet. */
+export const NO_PLACEMENT_EXAM = {
+  vi: "Chưa có đề kiểm tra đầu vào nào được phát hành. Hãy tự chọn một mức bên dưới.",
+  en: "No placement test has been published yet. Pick a level below yourself.",
+};
+
+/**
+ * An IELTS learner chose the IELTS mock test, none is published, and the
+ * general placement test that stands in is not published either. Said as it
+ * is, rather than reporting only the missing placement test they never chose.
+ */
+export const NO_IELTS_PLACEMENT: Words = {
+  vi: "Chưa có đề thi thử IELTS nào được phát hành (và cũng chưa có bài kiểm tra đầu vào chung). Hãy tự chọn một mức bên dưới, hoặc quay lại sau.",
+  en: "No IELTS mock test has been published yet (nor a general placement test). Pick a level below yourself, or come back later.",
+};
+
+export const ONBOARDING_GENERIC_ERROR: Words = {
+  vi: "Không lưu được lựa chọn. Kiểm tra kết nối rồi thử lại.",
+  en: "Could not save your choice. Check the connection and try again.",
+};
 
 /** Id cố định cho toast "cần onboarding" - bấm nhiều link liền không xếp chồng. */
 export const ONBOARDING_REQUIRED_NOTIFICATION_ID = "onboarding-required";

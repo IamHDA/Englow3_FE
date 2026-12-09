@@ -1,0 +1,8 @@
+.paper {
+  background-color: var(--mantine-color-white);
+}
+
+.link {
+  color: var(--mantine-color-navy-8);
+  font-weight: 600;
+}

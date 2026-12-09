@@ -1,6 +1,10 @@
 "use client";
 
+import { readStoredLanguage } from "@/shared/context/LanguageContext";
+
+import { userKeys, userQueries, type OnboardingState } from "@englow3/api";
 import { notifications } from "@mantine/notifications";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
@@ -12,20 +16,25 @@ import {
 } from "react";
 
 import { useAuth } from "@/features/auth";
-// Import thẳng từ "hooks" chứ không qua barrel: barrel cố ý không re-export
-// hooks để Server Component không kéo theo "@apollo/client/react".
-import { useCurrentUserLazyQuery } from "@/lib/graphql/generated/hooks";
+import { api } from "@/lib/api/client";
 
 import type { AccountProfileResult } from "@/features/account/types";
+import { onBackendRecovered } from "@/shared/network/serviceAvailability";
 
 type AccountContextValue = AccountProfileResult & {
-  /** Đang gọi BFF lấy hồ sơ (sau khi đăng nhập, hoặc thử lại sau lỗi). */
+  /** Đang gọi backend lấy hồ sơ (sau khi đăng nhập, hoặc thử lại sau lỗi). */
   loading: boolean;
   /**
-   * Đọc lại hồ sơ từ BFF theo yêu cầu - dùng khi một hành động ở nơi khác (ví
+   * Đọc lại hồ sơ từ backend theo yêu cầu - dùng khi một hành động ở nơi khác (ví
    * dụ đóng popup onboarding) có thể đã đổi `onboardingStep` phía server.
    */
   refresh: () => Promise<void>;
+  /**
+   * Ghi kết quả của một mutation onboarding vào hồ sơ đang có. Mỗi mutation đã
+   * trả về bước kế tiếp, nên không cần gọi lại cả `CurrentUser` (hai lượt tới
+   * backend) chỉ để biết đang ở bước nào.
+   */
+  applyOnboardingState: (state: OnboardingState) => void;
 };
 
 export const AccountContext = createContext<AccountContextValue | null>(null);
@@ -33,7 +42,7 @@ export const AccountContext = createContext<AccountContextValue | null>(null);
 const NO_PROFILE: AccountProfileResult = { profile: null, hasError: false };
 
 type AccountProviderProps = {
-  /** Tính sẵn từ server (root layout) nên tên và avatar có ngay trong HTML. */
+  /** Optional preloaded data; the root shell does not wait for the backend. */
   initialProfile: AccountProfileResult;
   children: ReactNode;
 };
@@ -43,79 +52,133 @@ export function AccountProvider({
   children,
 }: AccountProviderProps) {
   const { session } = useAuth();
-  const [fetched, setFetched] = useState(initialProfile);
-  const [loadProfile, { loading }] = useCurrentUserLazyQuery({
-    fetchPolicy: "network-only",
-  });
+  const authUserId = session?.userId ?? null;
+  const [fetched, setFetched] = useState(() => ({
+    ...initialProfile,
+    authUserId,
+  }));
+  // Always asks the server (what `network-only` was): the profile is read again
+  // on demand, after an onboarding step or a recovered connection, and an
+  // answer an earlier read left in the cache must not stand in for it.
+  const queryClient = useQueryClient();
+  const loading = useIsFetching({ queryKey: userKeys.me() }) > 0;
+  const loadProfile = useCallback(
+    () => queryClient.fetchQuery({ ...userQueries.me(api), staleTime: 0 }),
+    [queryClient],
+  );
 
   /**
-   * Id của người mà `fetched` đang mô tả. Server đã lấy hồ sơ rồi nên lần mount
-   * đầu id trùng nhau và effect dưới không gọi BFF lần nữa - bỏ so sánh này thì
+   * Id Supabase của phiên đã tải hồ sơ. Khi server đã lấy hồ sơ, lần mount
+   * đầu effect dưới không gọi backend lần nữa - bỏ so sánh này thì
    * mỗi lần tải trang sẽ gọi `CurrentUser` hai lượt (một server, một client).
    *
-   * Khi server gọi BFF hỏng, `profile` là null nên id không trùng session và
+   * Khi server gọi backend hỏng, `profile` là null nên id không trùng session và
    * client thử lại một lần - đúng ý đồ, lỗi tạm thời tự phục hồi.
    */
-  const loadedUserId = useRef(initialProfile.profile?.id ?? null);
+  const loadedUserId = useRef(
+    initialProfile.profile ? (session?.userId ?? null) : null,
+  );
+  const requestVersion = useRef(0);
+  const needsRecovery = useRef(false);
 
   // Dùng chung một nhánh lỗi với effect dưới: gọi lại `loadProfile()` rồi ghi
   // kết quả vào state, không phân biệt "lần đầu" hay "gọi lại theo yêu cầu".
   const refresh = useCallback(async () => {
-    const { data, error } = await loadProfile();
-
-    if (error) {
-      console.error("Không lấy được hồ sơ người dùng từ BFF", error);
-      setFetched({ profile: null, hasError: true });
-      return;
+    if (!authUserId) return;
+    const version = ++requestVersion.current;
+    try {
+      const me = await loadProfile();
+      if (version !== requestVersion.current) return;
+      needsRecovery.current = false;
+      setFetched({ authUserId, profile: me, hasError: false });
+    } catch {
+      if (version !== requestVersion.current) return;
+      needsRecovery.current = true;
+      setFetched({ authUserId, profile: null, hasError: true });
     }
+  }, [loadProfile, authUserId]);
 
-    setFetched({ profile: data?.me ?? null, hasError: false });
-  }, [loadProfile]);
+  useEffect(
+    () =>
+      onBackendRecovered(() => {
+        if (needsRecovery.current && session?.userId) void refresh();
+      }),
+    [refresh, session?.userId],
+  );
 
   useEffect(() => {
     const userId = session?.userId ?? null;
-    if (userId === loadedUserId.current) return;
-
-    loadedUserId.current = userId;
-
-    // Đăng xuất không cần làm gì ở đây: giá trị hồ sơ được suy ra từ `session`
-    // ngay lúc render bên dưới, nên tên người cũ biến mất tức thì.
-    if (!userId) return;
-
     let active = true;
-
-    loadProfile().then(({ data, error }) => {
-      if (!active) return;
-
-      if (error) {
-        console.error("Không lấy được hồ sơ người dùng từ BFF", error);
-        setFetched({ profile: null, hasError: true });
-        return;
+    if (userId !== loadedUserId.current) {
+      // Đăng xuất được xử lý bởi giá trị context bên dưới.
+      if (userId) {
+        void Promise.resolve().then(() => {
+          if (!active) return;
+          loadedUserId.current = userId;
+          return refresh();
+        });
+      } else {
+        loadedUserId.current = null;
       }
-
-      setFetched({ profile: data?.me ?? null, hasError: false });
-    });
+    }
 
     return () => {
       // Đổi tài khoản giữa chừng: bỏ kết quả của lượt fetch cũ.
       active = false;
+      requestVersion.current += 1;
     };
-  }, [session?.userId, loadProfile]);
+  }, [session?.userId, refresh]);
+
+  const applyOnboardingState = useCallback(
+    (state: OnboardingState) => {
+      setFetched((current) =>
+        current.profile == null || current.authUserId !== authUserId
+          ? current
+          : {
+              ...current,
+              profile: {
+                ...current.profile,
+                onboardingStep: state.step,
+                onboardingState: state,
+              },
+            },
+      );
+    },
+    [authUserId],
+  );
 
   // Chưa đăng nhập thì không có hồ sơ - suy ra chứ không lưu, nên không bao giờ
   // sót lại tên của người vừa đăng xuất.
+  const current =
+    session && fetched.authUserId === session.userId ? fetched : NO_PROFILE;
   const value = useMemo<AccountContextValue>(
-    () => ({ ...(session ? fetched : NO_PROFILE), loading, refresh }),
-    [session, fetched, loading, refresh],
+    () => ({
+      profile: current.profile,
+      hasError: current.hasError,
+      loading:
+        loading || Boolean(session && !current.profile && !current.hasError),
+      refresh,
+      applyOnboardingState,
+    }),
+    [session, current, loading, refresh, applyOnboardingState],
   );
 
   useEffect(() => {
     if (!value.hasError) return;
+    // This provider sits above LanguageProvider, so it reads the stored choice.
+    const isVi = readStoredLanguage() === "vi";
 
     notifications.show({
+      id: "account-profile-unavailable",
       color: "warn",
-      title: "Lỗi lấy thông tin người dùng",
-      message: "Vui lòng đăng nhập lại",
+      // Not "please sign in again": the session is fine, it is the server
+      // that did not answer, and signing in again would not help.
+      title: isVi
+        ? "Không tải được thông tin tài khoản"
+        : "Could not load your account",
+      message: isVi
+        ? "Máy chủ chưa phản hồi. Thông tin sẽ tự cập nhật khi kết nối trở lại."
+        : "The server did not answer. Your information will update when the connection recovers.",
     });
   }, [value.hasError]);
 

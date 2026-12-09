@@ -15,28 +15,36 @@ import { useDisclosure } from "@mantine/hooks";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type MouseEvent, type ReactNode } from "react";
 
 import { useAccountProfile } from "@/features/account";
-import { useAuth } from "@/features/auth";
-import { useOnboarding, useOnboardingGuard } from "@/features/onboarding";
+import { AuthModal, isBackOfficeRole, useAuth } from "@/features/auth";
+// Through the feature's header entry, not its barrel: this component is on every
+// page, and a barrel would pull the friends screens with it.
+import { IncomingRequestsBadge } from "@/features/friends/header";
+import { useOnboarding } from "@/features/onboarding";
+import { LanguageSwitcher } from "@/shared/components/LanguageSwitcher";
+import { cancelNavigationProgress } from "@/shared/components/NavigationProgress";
 import {
-  primaryLinks,
+  getFriendsLink,
+  getPrimaryLinks,
+  getStudyLinks,
   studyIcon as StudyIcon,
-  studyLinks,
 } from "@/shared/constants/navigation";
+import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { SiteHeaderLoginButton } from "./SiteHeaderLoginButton";
 import classes from "./SiteHeaderNav.module.css";
 import { SiteHeaderOnboardingButton } from "./SiteHeaderOnboardingButton";
 import { SiteHeaderUserMenu } from "./SiteHeaderUserMenu";
+import { SiteHeaderGuestNav } from "./SiteHeaderGuestNav";
 
 /** Active tab matches the link itself or any of its sub-routes. */
 function isLinkActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Đang đăng nhập nhưng BFF không trả về tên, và tài khoản cũng không có email. */
+/** Đang đăng nhập nhưng backend không trả về tên, và tài khoản cũng không có email. */
 const ACCOUNT_FALLBACK_NAME = "Tài khoản";
 
 type SiteHeaderNavProps = {
@@ -48,19 +56,70 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
   const [drawerOpened, drawer] = useDisclosure(false);
   const pathname = usePathname();
   const isStudyActive = isLinkActive(pathname, "/study");
+  const { t } = useLanguage();
 
   // Hai nguồn tách biệt: `session` quyết định hiện nút đăng nhập hay menu tài
-  // khoản, `profile` chỉ lo tên và avatar. BFF hỏng thì mất tên chứ không đá
+  // khoản, `profile` chỉ lo tên và avatar. backend hỏng thì mất tên chứ không đá
   // người dùng về trạng thái khách.
   const { session } = useAuth();
+
+  const studyLinks = getStudyLinks(t.nav);
+  // Bạn bè chỉ dành cho học viên; khách vẫn thấy mục này như các mục khác và
+  // bấm vào thì được mời đăng nhập.
+  const primaryLinks = [
+    ...getPrimaryLinks(t.nav),
+    ...(isBackOfficeRole(session?.role) ? [] : [getFriendsLink(t.nav)]),
+  ];
   const { profile } = useAccountProfile();
   const accountName =
-    profile?.displayName ?? session?.email ?? ACCOUNT_FALLBACK_NAME;
+    profile?.displayName ??
+    session?.email ??
+    (t.nav.account || ACCOUNT_FALLBACK_NAME);
 
-  // Chặn điều hướng tới các trang chức năng khi chưa onboarding xong; nút nhắc
-  // ở header dùng `requiresOnboarding` trực tiếp để quyết định có hiện không.
+  // Self-directed practice remains available while the learner finishes their goals.
   const { requiresOnboarding } = useOnboarding();
-  const guardNavigation = useOnboardingGuard();
+
+  // Khách chưa đăng nhập: mọi mục chức năng đều cần tài khoản, nên bấm vào thì
+  // mở form đăng nhập tại chỗ thay vì đưa tới một trang không dùng được.
+  // Một modal duy nhất, đặt ngoài Drawer, dùng chung cho cả nút "Đăng nhập".
+  const [loginOpened, login] = useDisclosure(false);
+  const [loginNext, setLoginNext] = useState<string | null>(null);
+  const closeLogin = () => {
+    login.close();
+    setLoginNext(null);
+  };
+
+  function guardNavigation(event: MouseEvent) {
+    if (!session) {
+      event.preventDefault();
+      cancelNavigationProgress();
+      setLoginNext(
+        event.currentTarget.closest("a")?.getAttribute("href") ?? null,
+      );
+      login.open();
+      return;
+    }
+  }
+
+  if (pathname === "/welcome" || (!session && pathname === "/")) {
+    return (
+      <>
+        <SiteHeaderGuestNav
+          onLogin={login.open}
+          accountHref={
+            session
+              ? isBackOfficeRole(session.role)
+                ? "/admin"
+                : "/"
+              : undefined
+          }
+        >
+          {children}
+        </SiteHeaderGuestNav>
+        <AuthModal opened={loginOpened} onClose={closeLogin} next={loginNext} />
+      </>
+    );
+  }
 
   return (
     <Fragment>
@@ -73,7 +132,7 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
         <Group gap={16} wrap="nowrap">
           {children}
 
-          <Group gap={4} visibleFrom="md" wrap="nowrap">
+          <Group gap={4} visibleFrom="lg" wrap="nowrap">
             <Menu
               position="bottom-start"
               // The dropdown pads its items by 18px (8px dropdown + 10px item)
@@ -89,7 +148,7 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
                   data-active={isStudyActive || undefined}
                 >
                   <StudyIcon aria-hidden="true" size={16} strokeWidth={2.5} />
-                  Học tập
+                  {t.nav.study}
                   <ChevronDown
                     aria-hidden="true"
                     size={16}
@@ -130,7 +189,7 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
               </Menu.Dropdown>
             </Menu>
 
-            {primaryLinks.map(({ icon: Icon, ...link }) => (
+            {primaryLinks.map(({ icon: Icon, badge, ...link }) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -140,13 +199,17 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
               >
                 <Icon aria-hidden="true" size={16} strokeWidth={2.5} />
                 {link.label}
+                {badge === "friendRequests" && session ? (
+                  <IncomingRequestsBadge />
+                ) : null}
               </Link>
             ))}
           </Group>
         </Group>
 
-        <Group gap={4} wrap="nowrap">
-          <Group visibleFrom="md" gap={12}>
+        <Group gap={8} wrap="nowrap">
+          <Group visibleFrom="lg" gap={12}>
+            <LanguageSwitcher />
             {session ? (
               <>
                 {requiresOnboarding ? <SiteHeaderOnboardingButton /> : null}
@@ -156,14 +219,14 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
                 />
               </>
             ) : (
-              <SiteHeaderLoginButton />
+              <SiteHeaderLoginButton onClick={login.open} />
             )}
           </Group>
 
           <Burger
             opened={drawerOpened}
             onClick={drawer.toggle}
-            hiddenFrom="md"
+            hiddenFrom="lg"
             aria-label="Chuyển đổi menu điều hướng"
           />
         </Group>
@@ -175,15 +238,17 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
         position="right"
         size="xs"
         title="Menu"
-        hiddenFrom="md"
+        hiddenFrom="lg"
       >
-        <Stack gap={2}>
+        <Stack gap={10}>
+          <LanguageSwitcher fullWidth />
+
           {studyLinks.map(({ icon: Icon, ...link }) => (
             <Link
               key={link.href}
               href={link.href}
               className={classes.drawerLink}
-              onClick={(event) => {
+              onClick={(event: MouseEvent<HTMLAnchorElement>) => {
                 guardNavigation(event);
                 drawer.close();
               }}
@@ -200,12 +265,12 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
             </Link>
           ))}
 
-          {primaryLinks.map(({ icon: Icon, ...link }) => (
+          {primaryLinks.map(({ icon: Icon, badge, ...link }) => (
             <Link
               key={link.href}
               href={link.href}
               className={classes.drawerLink}
-              onClick={(event) => {
+              onClick={(event: MouseEvent<HTMLAnchorElement>) => {
                 guardNavigation(event);
                 drawer.close();
               }}
@@ -214,6 +279,9 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
                 <Icon aria-hidden="true" size={18} />
               </Center>
               <span className={classes.drawerLinkLabel}>{link.label}</span>
+              {badge === "friendRequests" && session ? (
+                <IncomingRequestsBadge />
+              ) : null}
             </Link>
           ))}
 
@@ -227,10 +295,18 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
               avatarUrl={profile?.avatarUrl ?? null}
             />
           ) : (
-            <SiteHeaderLoginButton onNavigate={drawer.close} fullWidth />
+            <SiteHeaderLoginButton
+              onClick={() => {
+                drawer.close();
+                login.open();
+              }}
+              fullWidth
+            />
           )}
         </Stack>
       </Drawer>
+
+      <AuthModal opened={loginOpened} onClose={closeLogin} next={loginNext} />
     </Fragment>
   );
 }

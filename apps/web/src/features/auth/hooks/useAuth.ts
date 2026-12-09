@@ -9,7 +9,7 @@ import { AuthContext } from "@/features/auth/provider";
  *
  * Chỉ trả về danh tính từ Supabase. Tên hiển thị và avatar nằm ở
  * `useAccountProfile()` của feature `account` - hai nguồn khác nhau, hai kiểu
- * lỗi khác nhau, nên BFF sập không kéo theo trạng thái đăng nhập.
+ * lỗi khác nhau, nên backend sập không kéo theo trạng thái đăng nhập.
  */
 export function useAuth() {
   const value = useContext(AuthContext);

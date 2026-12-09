@@ -2,7 +2,55 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
-  "@apollo/protobufjs": true
   esbuild: true
   sharp: true
   unrs-resolver: true
+  # Pulled in by jest-haste-map for watch mode only, and it ships prebuilt
+  # binaries; nothing here needs it compiled from source.
+  "@parcel/watcher": false
+
+minimumReleaseAgeExclude:
+  - node-forge@1.4.1
+
+# Patch-level fixes for advisories in transitive dependencies (pnpm audit),
+# each kept within the major version that was already resolved.
+overrides:
+  "cross-spawn@7": "^7.1.0"
+  "shell-quote": "^1.11.0"
+  "nanoid@3": "^3.3.18"
+  "js-yaml@4": "^4.3.2"
+  "compression": "^1.8.2"
+  "source-map-js": "^1.2.2"
+  "brace-expansion@1": "^1.1.22"
+  "brace-expansion@5": "^5.0.12"
+  "postcss-selector-parser@7": "^7.2.1"
+  "vite@8": "^8.2.6"
+  "@xmldom/xmldom@0.8": "^0.8.15"
+  "@xmldom/xmldom@0.9": "^0.9.12"
+  "node-forge@1": "^1.4.3"
+  # metro 0.84.5 parses image headers itself; 0.84.4 still pulled in the
+  # vulnerable image-size@1, which has no fixed 1.x release.
+  "metro@0.84": "^0.84.5"
+  "metro-config@0.84": "^0.84.5"
+  "metro-core@0.84": "^0.84.5"
+
+  # These two cross a major version because the advisory has no fix in the old
+  # one. Both sit only in Expo's dev tooling, and the call sites were checked
+  # against the new API: @expo/cli uses zod's object/enum/safeParse/issues,
+  # xcode only calls require("uuid").v4().
+  "zod@3": "^4.6.6"
+  "uuid@7": "^11.1.1"
+  # Jest's coverage/test discovery (jest-config, jest-runtime, @jest/reporters,
+  # test-exclude) and @expo/fingerprint. The glob and minimatch fixes exist
+  # only in the next major; both keep the same named exports (glob/globSync,
+  # minimatch/Minimatch) the callers use.
+  "glob@10": "^14.0.6"
+  "glob@13": "^14.0.6"
+  "minimatch@9": "^11.0.9"
+  "minimatch@10": "^11.0.9"
+  # react-native-markdown-display's last release pins markdown-it 10, which
+  # renders user-written blog posts on the phone. 14.x keeps the
+  # parser/token API the renderer reads and brings a patched linkify-it;
+  # apps/mobile/src/features/blog/__tests__/MarkdownBody.test.tsx renders
+  # through it.
+  "react-native-markdown-display>markdown-it": "^14.3.3"

@@ -1,12 +1,12 @@
 "use client";
 
+import { useLanguage } from "@/shared/hooks/useLanguage";
+
 import { SimpleGrid, Skeleton } from "@mantine/core";
 
 import { LEARNING_PURPOSE_COPY } from "@/features/onboarding/constants/onboardingSteps";
 
-import { OnboardingStepShell } from "./OnboardingStepShell";
-
-import { OnboardingStep } from "@/lib/graphql/generated";
+import { OnboardingStepShell } from "../../parts/OnboardingStepShell";
 
 /** Số ô giả trong lúc chờ - khớp số mục đích backend đang trả về. */
 const PLACEHOLDER_COUNT = 6;
@@ -19,11 +19,13 @@ const PLACEHOLDER_COUNT = 6;
  * Chưa có nút "Tiếp tục": chưa có gì để chọn thì cũng chưa có gì để tiếp tục.
  */
 export function LearningPurposeStepSkeleton() {
+  const { isVi } = useLanguage();
+  const copy = isVi ? LEARNING_PURPOSE_COPY.vi : LEARNING_PURPOSE_COPY.en;
   return (
     <OnboardingStepShell
-      step={OnboardingStep.LEARNING_PURPOSES}
-      title={LEARNING_PURPOSE_COPY.title}
-      subtitle={LEARNING_PURPOSE_COPY.subtitle}
+      step={"LEARNING_PURPOSES"}
+      title={copy.title}
+      subtitle={copy.subtitle}
     >
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={20}>
         {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (

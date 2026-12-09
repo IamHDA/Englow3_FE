@@ -15,10 +15,13 @@ name: CI
 # forever on "Expected — Waiting for status to be reported". Skipping docs pays
 # off for deploys, not for a two-minute validation run.
 on:
-  push:
-    branches: [main, dev]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, testing]
+  # A push is validated by `deploy.yml`, which calls this workflow first and
+  # deploys only if it passes. A push trigger here as well would run everything
+  # twice, and the two runs share a concurrency group - one would cancel the
+  # other.
+  workflow_call:
 
 concurrency:
   # Keyed on the branch name, not on the PR number: `head_ref` is set only on
@@ -34,28 +37,63 @@ permissions:
   contents: read
 
 jobs:
+  deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check deployment scripts and failure handling
+        run: |
+          for script in deploy/vps/*.sh; do bash -n "$script"; done
+          bash deploy/vps/deploy.test.sh
+      - name: Validate VPS Compose with placeholder configuration
+        run: |
+          export ENGLOW_ENV_DIR="$RUNNER_TEMP/englow-env"
+          mkdir -p "$ENGLOW_ENV_DIR"
+          cp deploy/vps/web.env.example "$ENGLOW_ENV_DIR/web.env"
+          WEB_IMAGE=ghcr.io/example/web:test \
+            docker compose -f deploy/vps/compose.yaml config --quiet
+
   format:
     # Prettier covers the whole repo in one pass, unlike quality-gate which is
     # scoped per app - running it inside the matrix below would just repeat
     # the same whole-repo check three times.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm format:check
 
   quality:
+    # Spelled out so the check names stay "quality (web)" and so on, which
+    # branch protection requires by name, whatever extra keys a matrix entry has.
+    name: quality (${{ matrix.app }})
     runs-on: ubuntu-latest
+    # The web build refuses to start without these, and CI has no Vercel
+    # project to pull them from. Placeholders are enough: nothing is contacted
+    # during the build, and a real key in a workflow file would be a real key
+    # in the repository.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-anon-key
     strategy:
-      # A broken mobile typecheck should not hide the state of web and bff.
+      # A broken mobile typecheck should not hide the state of web and api.
       # Each app is a separate check, so branch protection can require them
       # individually.
       fail-fast: false
       matrix:
-        app: [web, bff, mobile]
+        app: [web, mobile]
+        include:
+          # The REST client web and mobile share. A package, not an app, so
+          # it is found by its workspace name and directory, and has no lint
+          # or build script: the gate runs its typecheck and its tests.
+          - app: api
+            filter: "@englow3/api"
+            dir: packages/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/quality-gate
         with:
           app: ${{ matrix.app }}
+          filter: ${{ matrix.filter }}
+          dir: ${{ matrix.dir }}

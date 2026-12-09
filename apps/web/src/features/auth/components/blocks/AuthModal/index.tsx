@@ -15,16 +15,18 @@ import Image from "next/image";
 import { useState } from "react";
 
 import {
-  AUTH_MODE_COPY,
+  getAuthModeCopy,
   AuthMode,
 } from "@/features/auth/constants/authOptions";
+import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import classes from "./AuthModal.module.css";
 import { AuthSocialButtons } from "./AuthSocialButtons";
 import { LoginForm } from "./LoginForm";
 import { RegisterForm } from "./RegisterForm";
 
-type AuthModalProps = {
+export type AuthModalProps = {
+  next?: string | null;
   opened: boolean;
   onClose: () => void;
   initialMode?: AuthMode;
@@ -34,10 +36,12 @@ export function AuthModal({
   opened,
   onClose,
   initialMode = AuthMode.LOGIN,
+  next,
 }: AuthModalProps) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const isLogin = mode === AuthMode.LOGIN;
-  const copy = AUTH_MODE_COPY[mode];
+  const copy = getAuthModeCopy(mode, t);
 
   function handleClose() {
     onClose();
@@ -57,12 +61,12 @@ export function AuthModal({
       centered
       padding={0}
       withCloseButton={false}
-      overlayProps={{ color: "#0F1B3A", backgroundOpacity: 0.5 }}
+      overlayProps={{ color: "#0F172A", backgroundOpacity: 0.5 }}
       classNames={{ content: classes.content }}
     >
       <CloseButton
         onClick={handleClose}
-        aria-label="Đóng"
+        aria-label={t.auth.closeAria}
         radius={10}
         size={36}
         className={classes.closeButton}
@@ -78,9 +82,13 @@ export function AuthModal({
 
       <Box pt={26} px={40}>
         {isLogin ? (
-          <LoginForm onSuccess={handleClose} />
+          <LoginForm
+            onSuccess={handleClose}
+            onLeave={handleClose}
+            next={next}
+          />
         ) : (
-          <RegisterForm onSuccess={handleClose} />
+          <RegisterForm onSuccess={handleClose} next={next} />
         )}
       </Box>
 
@@ -91,7 +99,7 @@ export function AuthModal({
       </Group>
 
       <Box pt={16} px={40}>
-        <AuthSocialButtons />
+        <AuthSocialButtons next={next} />
       </Box>
 
       <Group

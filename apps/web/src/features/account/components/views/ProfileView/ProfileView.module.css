@@ -1,0 +1,55 @@
+.viewContainer {
+  width: 100%;
+  min-width: 0;
+}
+
+.tabsList {
+  flex-wrap: nowrap;
+  background-color: var(--mantine-color-white);
+  border-radius: var(--mantine-radius-lg);
+  padding: 6px;
+  border: 1px solid var(--mantine-color-ink-2);
+}
+
+.tabItem {
+  min-width: 0;
+  min-height: 44px;
+  font-weight: 600;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-ink-6);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tabItem[data-active] {
+  background-color: var(--mantine-color-navy-9);
+  color: var(--mantine-color-white);
+}
+
+@media (max-width: $mantine-breakpoint-xs) {
+  .tabItem {
+    flex-direction: column;
+    padding: 8px 4px;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: center;
+  }
+  .tabItem :global(.mantine-Tabs-tabSection) {
+    margin: 0;
+  }
+  .tabItem :global(.mantine-Tabs-tabLabel) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.errorPaper,
+.unauthPaper {
+  background-color: var(--mantine-color-white);
+}
+
+.unauthIcon {
+  color: var(--mantine-color-ink-4);
+}

@@ -1,0 +1,726 @@
+"use client";
+
+import type { TutorStudyContext } from "./tutorStudyContext";
+import type { TutorMode } from "../constants/tutorModes";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  TutorMessageStatus,
+  TutorStreamEventType,
+  tutorMutations,
+  tutorQueries,
+  tutorStreams,
+} from "@englow3/api";
+import { requestErrorWords } from "@englow3/contracts";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
+import { useLanguage } from "@/shared/hooks/useLanguage";
+import { backendCodeOf } from "@/shared/network/loadError";
+import type { TutorConversationSummary, TutorMessage } from "../types";
+import {
+  FAST_POLL_WINDOW_MS,
+  POLL_INTERVAL_MS,
+  POLL_TIMEOUT_MS,
+} from "../constants/tutorChat";
+
+export type { TutorMode };
+
+/** Lời riêng của gia sư cho NOT_FOUND; các mã TUTOR_* dùng bảng chung. */
+const TUTOR_ERROR_MESSAGES = {
+  NOT_FOUND: {
+    vi: "Không còn tìm thấy cuộc trò chuyện hoặc bài đã chấm này. Hãy mở lại từ màn hình trước.",
+    en: "This conversation or completed work is no longer available. Open it again from the previous screen.",
+  },
+};
+
+type Delivery = {
+  key: string;
+  conversationId?: string;
+  message: string;
+  mode: TutorMode;
+  personalized: boolean;
+  kind: "send" | "retry" | "regenerate" | "branch" | "summary";
+  messageId?: string;
+  created: number;
+  examAttemptId?: string;
+  examQuestionId?: string;
+};
+type Accepted = {
+  conversation: TutorConversationSummary;
+  messages: TutorMessage[];
+};
+const MAX_AGE = 24 * 60 * 60 * 1000;
+
+function merge(previous: TutorMessage[], next: TutorMessage[]) {
+  const map = new Map(previous.map((message) => [message.id, message]));
+  for (const message of next) {
+    const existing = map.get(message.id);
+    if (!existing || (message.revision ?? 0) >= (existing.revision ?? 0))
+      map.set(message.id, message);
+  }
+  return [...map.values()].sort((a, b) => a.orderNo - b.orderNo);
+}
+
+/** A failed delivery keeps its UUID until the server confirms whether it accepted it. */
+export function useTutorChat(
+  initialConversationId?: string,
+  accountScope?: string,
+  streaming = false,
+) {
+  const { isVi } = useLanguage();
+  const language = useRef(isVi);
+  useEffect(() => {
+    language.current = isVi;
+  }, [isVi]);
+  const tr = useCallback(
+    (vi: string, en: string) => (language.current ? vi : en),
+    [],
+  );
+  const [conversationId, setConversationId] = useState(initialConversationId);
+  const [conversation, setConversation] =
+    useState<TutorConversationSummary | null>(null);
+  const [messages, setMessages] = useState<TutorMessage[]>([]);
+  const [sending, setSending] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [updated, setUpdated] = useState(0);
+  const [acceptedDelivery, setAcceptedDelivery] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
+  const streamAbort = useRef<AbortController | null>(null);
+  const streamEnabled = useRef(streaming);
+  useEffect(() => {
+    streamEnabled.current = streaming;
+  }, [streaming]);
+  useEffect(() => {
+    const pause = () => {
+      if (document.visibilityState === "hidden") streamAbort.current?.abort();
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, []);
+  const generation = useRef(0);
+  const busy = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const delivery = useRef<Delivery | null>(null);
+  const storageKey = accountScope
+    ? `englow:tutor:outbox:${accountScope}`
+    : null;
+  const client = useQueryClient();
+  const { mutateAsync: summarizeConversation } = useMutation(
+    tutorMutations.summarize(api),
+  );
+  const { mutateAsync: sendMessage } = useMutation(tutorMutations.send(api));
+  const { mutateAsync: branchConversation } = useMutation(
+    tutorMutations.branch(api),
+  );
+  const { mutateAsync: retryReply } = useMutation(tutorMutations.retry(api));
+  const { mutateAsync: regenerateReply } = useMutation(
+    tutorMutations.regenerate(api),
+  );
+  const { mutateAsync: cancelReply } = useMutation(tutorMutations.cancel(api));
+  /** What the conversation reads ask of the network every time, never of what was read before: a reply is only worth reading while it is changing. */
+  const fetchMessages = useCallback(
+    (id: string, page: number) =>
+      client.fetchQuery({
+        ...tutorQueries.messages(api, id, { page, size: 30 }),
+        staleTime: 0,
+      }),
+    [client],
+  );
+  const fetchReply = useCallback(
+    (conversationId: string, messageId: string) =>
+      client.fetchQuery({
+        ...tutorQueries.reply(api, conversationId, messageId),
+        staleTime: 0,
+      }),
+    [client],
+  );
+  const fetchReceipt = useCallback(
+    (clientMessageId: string) =>
+      client.fetchQuery({
+        ...tutorQueries.receipt(api, clientMessageId),
+        staleTime: 0,
+      }),
+    [client],
+  );
+
+  const stopPolling = useCallback(() => {
+    generation.current++;
+    streamAbort.current?.abort();
+    streamAbort.current = null;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  useEffect(() => stopPolling, [stopPolling]);
+
+  const remember = useCallback(
+    (value: Delivery | null) => {
+      delivery.current = value;
+      setUnconfirmed(value !== null);
+      if (!storageKey) return;
+      try {
+        if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
+        else sessionStorage.removeItem(storageKey);
+      } catch {
+        /* In-memory recovery still works when storage is unavailable. */
+      }
+    },
+    [storageKey],
+  );
+
+  useEffect(() => {
+    stopPolling();
+    delivery.current = null;
+    // Clear private state immediately when the authenticated account changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setConversationId(initialConversationId);
+    setConversation(null);
+    setMessages([]);
+    setAcceptedDelivery(null);
+    setError(null);
+    setUnconfirmed(false);
+    setPage(0);
+    setTotalPages(0);
+    if (!storageKey) return;
+    try {
+      const saved = JSON.parse(
+        sessionStorage.getItem(storageKey) ?? "null",
+      ) as Delivery | null;
+      if (
+        saved &&
+        typeof saved.key === "string" &&
+        typeof saved.created === "number" &&
+        Date.now() - saved.created < MAX_AGE
+      ) {
+        delivery.current = saved;
+        setUnconfirmed(true);
+        setError(
+          tr(
+            "Có câu hỏi chưa xác nhận giao nhận. Kiểm tra trước khi gửi tiếp.",
+            "A previous request needs delivery confirmation. Check it before sending again.",
+          ),
+        );
+      } else sessionStorage.removeItem(storageKey);
+    } catch {
+      sessionStorage.removeItem(storageKey);
+    }
+  }, [initialConversationId, storageKey, stopPolling, tr]);
+
+  const explain = useCallback(
+    (failure: unknown) => {
+      const words = requestErrorWords(failure, TUTOR_ERROR_MESSAGES, {
+        vi: "Không thể hoàn tất thao tác. Nội dung của bạn vẫn được giữ.",
+        en: "Could not finish this action. Your content has been kept.",
+      });
+      return tr(words.vi, words.en);
+    },
+    [tr],
+  );
+
+  const poll = useCallback(
+    (id: string, messageId: string) => {
+      stopPolling();
+      const version = generation.current;
+      const started = Date.now();
+      let delay = POLL_INTERVAL_MS;
+      let cursor = "";
+      let tryStream = streamEnabled.current;
+      const step = async () => {
+        let responsive = false;
+        if (version !== generation.current) return;
+        if (Date.now() - started >= POLL_TIMEOUT_MS) {
+          setError(
+            tr(
+              "Đã lưu câu hỏi, nhưng gia sư đang xử lý lâu. Bạn có thể kiểm tra lại hoặc dừng lượt này.",
+              "Your question is saved, but the reply is taking longer. Check again or stop this reply.",
+            ),
+          );
+          return;
+        }
+        if (navigator.onLine && document.visibilityState !== "hidden") {
+          try {
+            if (tryStream) {
+              const controller = new AbortController();
+              streamAbort.current = controller;
+              try {
+                let terminal = false;
+                for await (const event of tutorStreams.replyEvents(
+                  api,
+                  { conversationId: id, messageId, cursor },
+                  {
+                    // Gives up under the 60 seconds the client allows a request
+                    // and the 58 of the proxy, which cover the stream as well.
+                    signal: AbortSignal.any([
+                      controller.signal,
+                      AbortSignal.timeout(
+                        Math.max(
+                          1,
+                          Math.min(
+                            50000,
+                            POLL_TIMEOUT_MS - (Date.now() - started),
+                          ),
+                        ),
+                      ),
+                    ]),
+                  },
+                )) {
+                  if (event.type === TutorStreamEventType.DONE) terminal = true;
+                  if (version !== generation.current) continue;
+                  if (event.id) cursor = event.id;
+                  if (event.type === TutorStreamEventType.GONE) {
+                    tryStream = false;
+                    continue;
+                  }
+                  if (
+                    event.type === TutorStreamEventType.DONE &&
+                    event.message
+                  ) {
+                    setMessages((current) => merge(current, [event.message!]));
+                    setUpdated((value) => value + 1);
+                    setError(null);
+                  }
+                  if (
+                    event.type === TutorStreamEventType.RESET ||
+                    event.type === TutorStreamEventType.DELTA
+                  )
+                    setMessages((current) =>
+                      current.map((message) =>
+                        message.id === messageId
+                          ? {
+                              ...message,
+                              content:
+                                event.type === TutorStreamEventType.RESET
+                                  ? ""
+                                  : (message.content ?? "") +
+                                    (event.delta ?? ""),
+                            }
+                          : message,
+                      ),
+                    );
+                }
+                if (version !== generation.current || terminal) return;
+              } catch {
+                if (version !== generation.current) return;
+                if (!controller.signal.aborted) tryStream = false;
+              } finally {
+                if (streamAbort.current === controller)
+                  streamAbort.current = null;
+              }
+              if (tryStream) {
+                timer.current = setTimeout(() => void step(), delay);
+                delay = Math.min(Math.round(delay * 1.5), 10000);
+                return;
+              }
+            }
+            const reply = await fetchReply(id, messageId);
+            if (version !== generation.current) return;
+            if (!reply) throw new Error("Reply unavailable");
+            setMessages((current) => merge(current, [reply]));
+            setError(null);
+            if (reply.status !== TutorMessageStatus.PENDING) {
+              setUpdated((value) => value + 1);
+              return;
+            }
+            responsive = true;
+          } catch {
+            if (version !== generation.current) return;
+            setError(
+              tr(
+                "Kết nối gián đoạn. Câu hỏi đã lưu; đang tự kiểm tra lại.",
+                "Connection interrupted. Your question is saved; checking again automatically.",
+              ),
+            );
+          }
+        }
+        if (version !== generation.current) return;
+        // Healthy, short replies should not sit ready behind a ten-second polling gap.
+        delay =
+          responsive && Date.now() - started < FAST_POLL_WINDOW_MS
+            ? POLL_INTERVAL_MS
+            : Math.min(Math.round(delay * 1.5), 10000);
+        timer.current = setTimeout(() => void step(), delay);
+      };
+      void step();
+    },
+    [fetchReply, stopPolling, tr],
+  );
+
+  const open = useCallback(
+    async (id: string) => {
+      stopPolling();
+      const version = generation.current;
+      setConversationId(id);
+      setConversation(null);
+      setMessages([]);
+      setError(null);
+      setLoading(true);
+      setPage(0);
+      setTotalPages(0);
+      try {
+        const thread = await fetchMessages(id, 0);
+        if (version !== generation.current) return;
+        if (!thread) throw new Error("Conversation unavailable");
+        setConversation(thread.conversation);
+        setMessages(thread.messages);
+        setTotalPages(thread.totalPages);
+        setLoading(false);
+        const pending = thread.messages.find(
+          (message) => message.status === TutorMessageStatus.PENDING,
+        );
+        if (pending) poll(id, pending.id);
+      } catch (failure) {
+        if (version === generation.current) setError(explain(failure));
+      } finally {
+        if (version === generation.current) setLoading(false);
+      }
+    },
+    [explain, fetchMessages, poll, stopPolling],
+  );
+
+  const loadOlder = useCallback(async () => {
+    if (!conversationId || loading || page + 1 >= totalPages) return;
+    const id = conversationId,
+      version = generation.current;
+    setLoading(true);
+    try {
+      const older = await fetchMessages(id, page + 1);
+      if (version !== generation.current || !older) return;
+      setMessages((current) => merge(current, older.messages));
+      setPage(page + 1);
+      setTotalPages(older.totalPages);
+    } catch (failure) {
+      if (version === generation.current) setError(explain(failure));
+    } finally {
+      if (version === generation.current) setLoading(false);
+    }
+  }, [conversationId, explain, fetchMessages, loading, page, totalPages]);
+
+  const accept = useCallback(
+    (result: Accepted, version: number) => {
+      if (version !== generation.current) return;
+      const confirmed = delivery.current;
+      remember(null);
+      if (
+        confirmed &&
+        (confirmed.kind === "send" || confirmed.kind === "branch")
+      )
+        setAcceptedDelivery({ key: confirmed.key, message: confirmed.message });
+      setConversationId(result.conversation.id);
+      setConversation(result.conversation);
+      if (result.conversation.id !== conversationId) {
+        setPage(0);
+        setTotalPages(Math.ceil(result.conversation.messageCount / 30));
+      }
+      setMessages((current) =>
+        merge(
+          result.conversation.id === conversationId ? current : [],
+          result.messages,
+        ),
+      );
+      setUpdated((value) => value + 1);
+      setError(null);
+      const pending = result.messages.find(
+        (message) => message.status === TutorMessageStatus.PENDING,
+      );
+      if (pending) poll(result.conversation.id, pending.id);
+    },
+    [conversationId, poll, remember],
+  );
+
+  const deliver = useCallback(
+    async (action: Delivery) => {
+      if (busy.current) return false;
+      busy.current = true;
+      setSending(true);
+      setError(null);
+      const version = generation.current;
+      remember(action);
+      try {
+        let result: Accepted | undefined;
+        if (action.kind === "summary") {
+          result = await summarizeConversation({
+            conversationId: action.conversationId!,
+            clientMessageId: action.key,
+          });
+        } else if (action.kind === "branch") {
+          result = await branchConversation({
+            conversationId: action.conversationId!,
+            messageId: action.messageId!,
+            message: action.message,
+            clientMessageId: action.key,
+            personalized: action.personalized,
+          });
+        } else if (action.kind === "send") {
+          result = await sendMessage({
+            conversationId: action.conversationId,
+            message: action.message,
+            clientMessageId: action.key,
+            mode: action.mode,
+            personalized: action.personalized,
+            examAttemptId: action.examAttemptId,
+            examQuestionId: action.examQuestionId,
+          });
+        } else {
+          const variables = {
+            conversationId: action.conversationId!,
+            messageId: action.messageId!,
+            clientMessageId: action.key,
+          };
+          result =
+            action.kind === "retry"
+              ? await retryReply(variables)
+              : await regenerateReply(variables);
+        }
+        if (!result) throw new Error("Request unconfirmed");
+        accept(result, version);
+        return true;
+      } catch (failure) {
+        const code = backendCodeOf(failure);
+        const rejected =
+          code !== null &&
+          [
+            "TUTOR_DAILY_LIMIT_REACHED",
+            "TUTOR_MEMORY_DISABLED",
+            "TUTOR_MEMORY_CURRENT",
+            "TUTOR_MEMORY_ACTION",
+            "TUTOR_CONTEXT_TOO_LARGE",
+            "TUTOR_CONTEXT_INVALID",
+            "TUTOR_CONTEXT_CHANGE",
+            "TUTOR_CONTEXT_NOT_READY",
+            "NOT_FOUND",
+            "TUTOR_HISTORY_LIMIT",
+            "TUTOR_BRANCH_QUESTION",
+            "TUTOR_REQUEST_REMOVED",
+            "AI_QUEUE_BUSY",
+            "TUTOR_RATE_LIMIT",
+            "TUTOR_REPLY_PENDING",
+            "TUTOR_CONVERSATION_ARCHIVED",
+            "TUTOR_DISABLED",
+            "TUTOR_RETRY_LIMIT",
+            "TUTOR_REPLY_HAS_FOLLOWUPS",
+            "TUTOR_REPLY_NOT_RETRYABLE",
+            "TUTOR_REQUEST_CONFLICT",
+            "TUTOR_MODE_INVALID",
+            "TUTOR_MODE_DISABLED",
+            "VALIDATION_FAILED",
+            "BAD_USER_INPUT",
+            "ACCESS_DENIED",
+            "UNAUTHENTICATED",
+          ].includes(code);
+        if (rejected) remember(null);
+        if (version === generation.current)
+          setError(
+            rejected
+              ? explain(failure)
+              : tr(
+                  "Chưa xác nhận được câu hỏi đã gửi. Bấm kiểm tra giao nhận; hệ thống sẽ dùng lại đúng mã gửi, không tạo câu hỏi trùng.",
+                  "Delivery is not confirmed. Check delivery to reuse the same request ID without creating a duplicate question.",
+                ),
+          );
+        return false;
+      } finally {
+        busy.current = false;
+        setSending(false);
+      }
+    },
+    [
+      accept,
+      explain,
+      regenerateReply,
+      remember,
+      retryReply,
+      sendMessage,
+      branchConversation,
+      summarizeConversation,
+      tr,
+    ],
+  );
+
+  const send = useCallback(
+    async (
+      message: string,
+      mode: TutorMode = "GENERAL",
+      personalized = true,
+      study?: TutorStudyContext,
+    ) => {
+      if (
+        !message.trim() ||
+        messages.some((m) => m.status === TutorMessageStatus.PENDING)
+      )
+        return false;
+      if (delivery.current) {
+        setUnconfirmed(true);
+        return false;
+      }
+      return deliver({
+        key: crypto.randomUUID(),
+        kind: "send",
+        ...study,
+        conversationId,
+        message: message.trim(),
+        mode,
+        personalized,
+        created: Date.now(),
+      });
+    },
+    [conversationId, deliver, messages],
+  );
+
+  const branch = useCallback(
+    async (messageId: string, message: string, personalized = true) => {
+      if (
+        !conversationId ||
+        !message.trim() ||
+        delivery.current ||
+        busy.current ||
+        messages.some((m) => m.status === TutorMessageStatus.PENDING)
+      )
+        return false;
+      return deliver({
+        key: crypto.randomUUID(),
+        kind: "branch",
+        conversationId,
+        messageId,
+        message: message.trim(),
+        mode: "GENERAL",
+        personalized,
+        created: Date.now(),
+      });
+    },
+    [conversationId, deliver, messages],
+  );
+  const recover = useCallback(async () => {
+    const action = delivery.current;
+    if (!action || busy.current) return;
+    const version = generation.current;
+    setSending(true);
+    busy.current = true;
+    try {
+      const receipt = await fetchReceipt(action.key);
+      if (!receipt) throw new Error("Receipt unavailable");
+      if (version === generation.current) {
+        accept(receipt, version);
+        await open(receipt.conversation.id);
+      }
+    } catch (failure) {
+      if (backendCodeOf(failure) === "NOT_FOUND") {
+        busy.current = false;
+        await deliver(action);
+      } else if (version === generation.current)
+        setError(
+          tr(
+            "Chưa kiểm tra được giao nhận. Vui lòng thử lại khi có mạng.",
+            "Could not check delivery. Try again when connected.",
+          ),
+        );
+    } finally {
+      busy.current = false;
+      setSending(false);
+    }
+  }, [accept, deliver, fetchReceipt, open, tr]);
+
+  const restart = useCallback(
+    async (messageId: string, regenerate = false) => {
+      if (!conversationId || delivery.current) return false;
+      return deliver({
+        key: crypto.randomUUID(),
+        kind: regenerate ? "regenerate" : "retry",
+        conversationId,
+        messageId,
+        message: "",
+        mode: "GENERAL",
+        personalized: true,
+        created: Date.now(),
+      });
+    },
+    [conversationId, deliver],
+  );
+
+  const cancel = useCallback(
+    async (messageId: string) => {
+      if (!conversationId || busy.current) return;
+      const version = generation.current;
+      setSending(true);
+      busy.current = true;
+      try {
+        const cancelled = await cancelReply({ conversationId, messageId });
+        if (version !== generation.current) return;
+        if (cancelled) {
+          stopPolling();
+          setMessages((current) => merge(current, [cancelled]));
+          setError(null);
+          setUpdated((value) => value + 1);
+        }
+      } catch (failure) {
+        if (version === generation.current) setError(explain(failure));
+      } finally {
+        busy.current = false;
+        setSending(false);
+      }
+    },
+    [cancelReply, conversationId, explain, stopPolling],
+  );
+
+  const summarize = useCallback(async () => {
+    if (
+      !conversationId ||
+      delivery.current ||
+      messages.some((m) => m.status === TutorMessageStatus.PENDING)
+    )
+      return false;
+    return deliver({
+      key: crypto.randomUUID(),
+      kind: "summary",
+      conversationId,
+      message: "Update conversation memory",
+      mode: "GENERAL",
+      personalized: false,
+      created: Date.now(),
+    });
+  }, [conversationId, deliver, messages]);
+
+  const reset = useCallback(() => {
+    stopPolling();
+    setConversationId(undefined);
+    setConversation(null);
+    setMessages([]);
+    setError(null);
+    setPage(0);
+    setTotalPages(0);
+    setLoading(false);
+  }, [stopPolling]);
+
+  const forget = useCallback(() => {
+    reset();
+    remember(null);
+    setAcceptedDelivery(null);
+  }, [reset, remember]);
+  return {
+    acceptedDelivery,
+    summarize,
+    forget,
+    conversationId,
+    conversation,
+    messages,
+    sending,
+    loading,
+    error,
+    unconfirmed,
+    updated,
+    waiting: messages.some((m) => m.status === TutorMessageStatus.PENDING),
+    hasOlder: page + 1 < totalPages,
+    send,
+    branch,
+    open,
+    reset,
+    loadOlder,
+    recover,
+    restart,
+    cancel,
+  };
+}
