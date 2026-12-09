@@ -2,9 +2,13 @@ import type { ExamSectionType, SectionSitting } from "@englow3/api";
 
 type Section = SectionSitting["sections"][number];
 
-/** Why a section of a full sitting cannot open yet; mirrors the backend's SECTION_OUT_OF_ORDER rule. */
+/**
+ * Why a section cannot open: the sitting is over or past its deadline
+ * (ATTEMPT_NOT_OPEN, ATTEMPT_DEADLINE_PASSED), or, in a full sitting, it is not
+ * its turn yet (SECTION_OUT_OF_ORDER).
+ */
 export type SectionLock =
-  "ANOTHER_RUNNING" | "EARLIER_FIRST" | "SPEAKING_BETWEEN";
+  "CLOSED" | "ANOTHER_RUNNING" | "EARLIER_FIRST" | "SPEAKING_BETWEEN";
 
 const running = (s: Section, now: number) =>
   s.status === "IN_PROGRESS" && Date.parse(s.expiresAt ?? "") > now;
@@ -22,12 +26,13 @@ export function sectionLock(
   now = Date.now(),
 ): SectionLock | null {
   const section = sitting.sections.find((s) => s.type === type);
+  if (!section || section.status !== "NOT_STARTED") return null;
   if (
-    sitting.mode === "PRACTICE" ||
-    !section ||
-    section.status !== "NOT_STARTED"
+    sitting.status !== "IN_PROGRESS" ||
+    (sitting.deadlineAt != null && Date.parse(sitting.deadlineAt) <= now)
   )
-    return null;
+    return "CLOSED";
+  if (sitting.mode === "PRACTICE") return null;
   if (sitting.sections.some((s) => s.type !== type && running(s, now)))
     return "ANOTHER_RUNNING";
   const written = sitting.sections.filter((s) => s.type !== "SPEAKING");

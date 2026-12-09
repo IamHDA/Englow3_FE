@@ -48,6 +48,10 @@ const SECTION_ICONS: Record<ExamSectionType, LucideIcon> = {
 const SECONDS_PER_MINUTE = 60;
 
 const LOCK_REASONS: Record<SectionLock, { vi: string; en: string }> = {
+  CLOSED: {
+    vi: "Đã quá hạn nộp bài.",
+    en: "Past the hand-in deadline.",
+  },
   ANOTHER_RUNNING: {
     vi: "Nộp phần đang làm trước đã.",
     en: "Hand in the section in progress first.",
