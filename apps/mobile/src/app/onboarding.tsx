@@ -7,6 +7,8 @@ import {
   examQueries,
   onboardingMutations,
   onboardingQueries,
+  progressKeys,
+  roadmapKeys,
   roadmapMutations,
   type CefrLevel,
   type LearningGoalVariables,
@@ -88,10 +90,16 @@ export default function OnboardingScreen() {
   const goalState = useMutation(onboardingMutations.setLearningGoal(api));
   const skillsState = useMutation(onboardingMutations.selectTargetSkills(api));
   const completeState = useMutation(onboardingMutations.complete(api));
-  const { mutateAsync: createRoadmap } = useMutation(
-    roadmapMutations.create(api),
-  );
   const client = useQueryClient();
+  const { mutateAsync: createRoadmap } = useMutation({
+    ...roadmapMutations.create(api),
+    // A new goal replaces the old plan; screens must not keep showing it.
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: roadmapKeys.current() }),
+        client.invalidateQueries({ queryKey: progressKeys.dailyPath() }),
+      ]),
+  });
   // One of the "take a test" reads is on its way. They are made one after the
   // other, so one flag covers them all.
   const [reading, setReading] = useState(false);

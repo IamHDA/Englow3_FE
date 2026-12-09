@@ -8,6 +8,8 @@ import {
   examMutations,
   examQueries,
   onboardingMutations,
+  progressKeys,
+  roadmapKeys,
   roadmapMutations,
   type CefrLevel,
   type LearningGoalVariables,
@@ -119,9 +121,15 @@ export function useOnboardingActions() {
       }),
     [client],
   );
-  const { mutateAsync: createRoadmap } = useMutation(
-    roadmapMutations.create(api),
-  );
+  const { mutateAsync: createRoadmap } = useMutation({
+    ...roadmapMutations.create(api),
+    // A new goal replaces the old plan; screens must not keep showing it.
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: roadmapKeys.current() }),
+        client.invalidateQueries({ queryKey: progressKeys.dailyPath() }),
+      ]),
+  });
 
   /**
    * Leaving onboarding for a test page. The popup stays open, its button

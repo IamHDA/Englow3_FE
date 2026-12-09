@@ -51,7 +51,11 @@ export { CERTIFICATE_SCORE_RANGE };
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "";
-  const date = new Date(value);
+  // A date-only string is a calendar day, not UTC midnight: read it as local.
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const date = day
+    ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]))
+    : new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString("vi-VN");
 }
