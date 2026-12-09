@@ -19,6 +19,7 @@ import {
   OpenAttemptChoice,
   examMutations,
   examQueries,
+  serverNow,
   type StartExamAttemptInput,
 } from "@englow3/api";
 import { api } from "@/lib/api/client";
@@ -211,7 +212,7 @@ export function ExamSittingView({
     setSubmitModalOpen(true);
 
     try {
-      if (!expiresAt || Date.now() < Date.parse(expiresAt)) {
+      if (!expiresAt || serverNow() < Date.parse(expiresAt)) {
         if (!(await autosave.flush(validAnswers))) {
           setSendFailed(true);
           return;
