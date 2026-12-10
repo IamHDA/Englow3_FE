@@ -3,16 +3,14 @@
 import {
   Alert,
   Button,
-  Checkbox,
-  Group,
   Pagination,
-  ScrollArea,
   Stack,
+  Switch,
   Text,
   TextInput,
   UnstyledButton,
 } from "@mantine/core";
-import { IconMessage, IconSearch } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -42,7 +40,11 @@ type TutorHistoryPanelProps = {
   onRetry: () => void;
 };
 
-/** The learner's conversations: search, the archived switch, the page of threads and its pager. */
+/**
+ * The learner's conversations: search, the archived switch, the page of
+ * threads and its pager. Fills the height it is given and scrolls the list
+ * inside it, so it can sit in a sidebar or a drawer.
+ */
 export function TutorHistoryPanel({
   threads,
   totalPages,
@@ -62,78 +64,86 @@ export function TutorHistoryPanel({
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   return (
-    <Stack gap="sm">
-      <TextInput
-        label={tr("Tìm cuộc trò chuyện", "Find a conversation")}
-        placeholder={tr("Tìm theo tiêu đề", "Search by title")}
-        leftSection={<IconSearch size={16} />}
-        value={search}
-        maxLength={MAX_SEARCH_LENGTH}
-        onChange={(event) => {
-          onSearchChange(event.currentTarget.value);
-          onPageChange(1);
-        }}
-      />
-      <Checkbox
-        checked={archived}
-        label={tr("Xem mục đã lưu trữ", "Show archived")}
-        onChange={(event) => {
-          onArchivedChange(event.currentTarget.checked);
-          onPageChange(1);
-        }}
-      />
+    <div className={classes.panel}>
+      <Stack gap="xs" className={classes.filters}>
+        <TextInput
+          aria-label={tr("Tìm cuộc trò chuyện", "Find a conversation")}
+          placeholder={tr("Tìm cuộc trò chuyện", "Find a conversation")}
+          leftSection={<IconSearch size={16} />}
+          radius="xl"
+          value={search}
+          maxLength={MAX_SEARCH_LENGTH}
+          onChange={(event) => {
+            onSearchChange(event.currentTarget.value);
+            onPageChange(1);
+          }}
+        />
+        <Switch
+          size="sm"
+          checked={archived}
+          label={tr("Xem mục đã lưu trữ", "Show archived")}
+          classNames={{ label: classes.switchLabel }}
+          onChange={(event) => {
+            onArchivedChange(event.currentTarget.checked);
+            onPageChange(1);
+          }}
+        />
+      </Stack>
       {failed && (
-        <Alert color="orange">
+        <Alert color="orange" radius="md" p="sm">
           <Text size="sm">
             {tr("Không tải được lịch sử.", "Could not load history.")}
           </Text>
-          <Button variant="subtle" onClick={onRetry}>
+          <Button variant="subtle" size="compact-sm" onClick={onRetry}>
             {tr("Thử lại", "Try again")}
           </Button>
         </Alert>
       )}
-      <ScrollArea.Autosize mah={460}>
-        <Stack gap={4} aria-busy={loading}>
-          {loading && !threads && <TutorHistoryListSkeleton />}
-          {!loading && threads?.length === 0 && (
-            <Text size="sm" c="dimmed" py="lg">
-              {searched
-                ? tr(
-                    "Không có cuộc trò chuyện phù hợp.",
-                    "No matching conversations.",
-                  )
-                : tr(
-                    "Chưa có cuộc trò chuyện ở mục này.",
-                    "No conversations in this view yet.",
-                  )}
-            </Text>
-          )}
-          {threads?.map((thread) => (
+      <Text size="xs" fw={700} c="dimmed" className={classes.heading}>
+        {archived
+          ? tr("Đã lưu trữ", "Archived")
+          : tr("Cuộc trò chuyện của bạn", "Your conversations")}
+      </Text>
+      <div className={classes.list} aria-busy={loading}>
+        {loading && !threads && <TutorHistoryListSkeleton />}
+        {!loading && threads?.length === 0 && (
+          <Text size="sm" c="dimmed" px="sm" py="md">
+            {searched
+              ? tr(
+                  "Không có cuộc trò chuyện phù hợp.",
+                  "No matching conversations.",
+                )
+              : tr(
+                  "Chưa có cuộc trò chuyện ở mục này.",
+                  "No conversations in this view yet.",
+                )}
+          </Text>
+        )}
+        {threads?.map((thread) => {
+          const active = activeId === thread.id;
+          return (
             <UnstyledButton
               key={thread.id}
               className={classes.thread}
-              data-active={activeId === thread.id || undefined}
+              data-active={active || undefined}
+              aria-current={active ? "true" : undefined}
               onClick={() => onChoose(thread.id)}
             >
-              <Group wrap="nowrap" align="flex-start">
-                <IconMessage size={18} aria-hidden />
-                <Stack gap={3} style={{ minWidth: 0 }}>
-                  <Text
-                    size="sm"
-                    fw={activeId === thread.id ? 700 : 500}
-                    lineClamp={2}
-                  >
-                    {thread.title}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {thread.messageCount} {tr("tin nhắn", "messages")}
-                  </Text>
-                </Stack>
-              </Group>
+              <Text
+                size="sm"
+                fw={active ? 600 : 500}
+                lineClamp={1}
+                className={classes.title}
+              >
+                {thread.title}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {thread.messageCount} {tr("tin nhắn", "messages")}
+              </Text>
             </UnstyledButton>
-          ))}
-        </Stack>
-      </ScrollArea.Autosize>
+          );
+        })}
+      </div>
       {threads && totalPages > 1 && (
         <Pagination
           total={totalPages}
@@ -142,8 +152,9 @@ export function TutorHistoryPanel({
           size="sm"
           siblings={0}
           boundaries={1}
+          className={classes.pager}
         />
       )}
-    </Stack>
+    </div>
   );
 }
