@@ -6,6 +6,8 @@ import {
   ExamLearningPurpose,
   ExamType,
   TargetLevel,
+  authoringAutosaveMutations,
+  authoringAutosaveQueries,
   authoringMutations,
   authoringQueries,
   blankCard,
@@ -43,8 +45,16 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
+import { AuthContext } from "@/features/auth/context";
 import { api } from "@/lib/api/client";
 import {
   ADMIN_EXAM_ERROR_MESSAGES,
@@ -52,13 +62,20 @@ import {
   requestErrorWords,
 } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
 import { EditorFrame } from "@/shared/components/EditorFrame";
-import { isAuthoringDraft } from "../../types/authoringDraft";
 import { validateAuthoring } from "../../api/authoringValidation";
+import {
+  deviceCopyKey,
+  openingOf,
+  removeDeviceCopy,
+  type EditorOpening,
+} from "../../autosaveRecovery";
+import { useServerDraft } from "../../hooks/useServerDraft";
+import { AutosaveConflictModal } from "../blocks/AutosaveConflictModal";
 import { Fields, cardFields, sentenceFields } from "../blocks/AuthoringFields";
 import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
+import { StaleAutosaveModal } from "../blocks/StaleAutosaveModal";
 import { ExamTreeEditor } from "../blocks/ExamTreeEditor";
 import { SubmissionWindowInput } from "../blocks/SubmissionWindowInput";
 import {
@@ -88,6 +105,18 @@ const names: Record<AuthoringKind, [string, string]> = {
   EXAM: ["Đề thi", "Exam"],
 };
 
+/** Hands a document to the browser as a JSON file. */
+function downloadJson(filename: string, value: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 export function ContentEditorView({
   kind,
   id,
@@ -96,28 +125,57 @@ export function ContentEditorView({
   id?: string;
 }) {
   const { isVi } = useLanguage();
-  const [data, setData] = useState<AuthoringDocument | null>(() =>
-    id ? null : newAuthoringDocument(kind),
-  );
+  const owner = useContext(AuthContext)?.session?.userId;
+  const [opening, setOpening] = useState<EditorOpening | null>(null);
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
   const queryClient = useQueryClient();
+  const { mutateAsync: deleteAutosave } = useMutation(
+    authoringAutosaveMutations.discard(api),
+  );
+  /** Throws the author's autosave away, here and on the server. Says so and settles to `false` when the server could not be reached. */
+  async function discardAutosave() {
+    try {
+      await deleteAutosave({ kind, contentId: id ?? null });
+    } catch {
+      notifications.show({
+        color: "orange",
+        message: isVi
+          ? "Chưa bỏ được bản tự lưu. Kiểm tra kết nối rồi thử lại."
+          : "Could not discard the autosave. Check the connection, then retry.",
+      });
+      return false;
+    }
+    removeDeviceCopy(deviceCopyKey(owner, kind, id ?? null));
+    return true;
+  }
   useEffect(() => {
-    if (!id) return;
     let active = true;
     // Read once and kept here: a document being edited is not refreshed under
-    // the author, so it is not left in the query cache either.
-    queryClient
-      .fetchQuery({
-        ...authoringQueries.document(api, kind, id),
-        staleTime: 0,
-        gcTime: 0,
-      })
-      .then((d) => {
-        if (active) {
-          setData(toAuthoringDocument(d));
-          setError(false);
-        }
+    // the author, so neither it nor its autosave is left in the query cache.
+    const once = { staleTime: 0, gcTime: 0 };
+    // ---------------- [1]. Load the content and the autosave together ----------------
+    Promise.all([
+      id
+        ? queryClient
+            .fetchQuery({
+              ...authoringQueries.document(api, kind, id),
+              ...once,
+            })
+            .then((d) => toAuthoringDocument(d))
+        : newAuthoringDocument(kind),
+      queryClient.fetchQuery({
+        ...authoringAutosaveQueries.get(api, kind, id ?? null),
+        ...once,
+      }),
+    ])
+      .then(([content, autosave]) => {
+        // ---------------- [2]. Decide what to open on: the autosave, a newer copy on this device, or the content ----------------
+        if (!active) return;
+        setOpening(
+          openingOf(content, autosave, deviceCopyKey(owner, kind, id ?? null)),
+        );
+        setError(false);
       })
       .catch(() => {
         if (active) setError(true);
@@ -125,7 +183,7 @@ export function ContentEditorView({
     return () => {
       active = false;
     };
-  }, [queryClient, kind, id, reload]);
+  }, [queryClient, kind, id, owner, reload]);
   if (error)
     return (
       <Alert
@@ -144,46 +202,104 @@ export function ContentEditorView({
         </Button>
       </Alert>
     );
-  if (!data)
+  if (!opening)
     return (
       <Group p="xl">
         <Loader />
         <Text>{isVi ? "Đang tải nội dung…" : "Loading content…"}</Text>
       </Group>
     );
+  const { content, restore } = opening;
+  if (restore && opening.stale)
+    return (
+      <StaleAutosaveModal
+        savedAt={restore.savedAt}
+        // Saving the draft would be refused as stale: it is made to quote the version the content has now.
+        onUse={() =>
+          setOpening({
+            ...opening,
+            stale: false,
+            restore: {
+              ...restore,
+              document: { ...restore.document, version: content.version },
+            },
+          })
+        }
+        onDiscard={async () => {
+          if (await discardAutosave())
+            setOpening(openingOf(content, null, null));
+        }}
+        onDownload={() =>
+          downloadJson(
+            `englow-autosave-${kind}-${id ?? "new"}.json`,
+            toSaveAuthoring(restore.document),
+          )
+        }
+      />
+    );
   return (
     <Editor
-      key={`${id ?? "new"}:${data.version}`}
+      key={`${id ?? "new"}:${content.version}`}
       kind={kind}
-      initial={data}
-      saved={(d) => setData(toAuthoringDocument(d))}
+      opening={opening}
+      saved={(d) => setOpening(openingOf(toAuthoringDocument(d), null, null))}
+      onReload={() => {
+        setOpening(null);
+        setReload((v) => v + 1);
+      }}
+      discardAutosave={discardAutosave}
     />
   );
 }
 function Editor({
   kind,
-  initial,
+  opening,
   saved,
+  onReload,
+  discardAutosave,
 }: {
   kind: AuthoringKind;
-  initial: AuthoringDocument;
+  opening: EditorOpening;
   saved: (d: Authoring) => void;
+  /** Open the editor again on what the server has now. */
+  onReload: () => void;
+  /** Throws the autosave away; `false` when it could not. */
+  discardAutosave: () => Promise<boolean>;
 }) {
+  const { content: initial, restore, server } = opening;
   const { isVi } = useLanguage();
   const { confirm, confirmModal } = useConfirm();
   const t = (vi: string, en: string) => (isVi ? vi : en);
   const router = useRouter();
-  const formInitial: AuthoringDocument = { ...initial, media: undefined };
   const queryClient = useQueryClient();
   const { mutateAsync: saveDocument } = useMutation(
     authoringMutations.save(api),
   );
-  const draft = useRecoverableForm(
-    `content:${kind}:${initial.id ?? "new"}:${initial.version}`,
-    formInitial,
-    isAuthoringDraft,
+  const readonly =
+    !!initial.status && !["DRAFT", "REJECTED"].includes(initial.status);
+  // The document as the author has it, from the autosave when there is one to pick up.
+  const [value, setValue] = useState<AuthoringDocument>(() => ({
+    ...(restore?.document ?? initial),
+    media: undefined,
+  }));
+  const doc: AuthoringDocument = { ...value, media: initial.media };
+  const draft = useServerDraft({
+    kind,
+    contentId: initial.id ?? null,
+    value,
+    server,
+    enabled: !readonly,
+    onReload,
+  });
+  // Whether the document differs from the content saved on the server: what "Submit for review" needs to wait for.
+  const savedJson = useMemo(
+    () => JSON.stringify(toSaveAuthoring(initial)),
+    [initial],
   );
-  const doc: AuthoringDocument = { ...draft.value, media: initial.media };
+  const dirty = useMemo(
+    () => JSON.stringify(toSaveAuthoring(value)) !== savedJson,
+    [value, savedJson],
+  );
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -227,14 +343,12 @@ function Editor({
       document.removeEventListener("click", navigate, true);
     };
   }, [mediaPending, isVi]);
-  const readonly =
-    !!initial.status && !["DRAFT", "REJECTED"].includes(initial.status);
   /** Changes the document if it is of the kind `is` tells; a document of another kind is left as it is. */
   function update<Kind extends AuthoringDocument>(
     is: (document: AuthoringDocument) => document is Kind,
     change: (document: Kind) => Kind,
   ) {
-    draft.setValue((v) => (is(v) ? change(v) : v));
+    setValue((v) => (is(v) ? change(v) : v));
   }
   const patchFlashcard = (patch: Partial<FlashcardMetadataDraft>) =>
     update(isFlashcardDocument, (d) => ({
@@ -287,6 +401,9 @@ function Editor({
     setBusy(true);
     setFailure(null);
     try {
+      // ---------------- [1]. Let the autosave on its way land first, so it cannot reach the server after the save and leave a stale one ----------------
+      await draft.flush();
+      // ---------------- [2]. Save the draft ----------------
       const body = structuredClone(doc);
       // A zero-question exam can be saved as a draft; publication validates completeness.
       if (isExamDocument(body)) {
@@ -306,7 +423,8 @@ function Editor({
         id: initial.id,
         body: toSaveAuthoring(body),
       });
-      draft.markSaved();
+      // ---------------- [3]. The backend dropped the autosave with the save: forget it ----------------
+      draft.reset();
       notifications.show({
         color: "teal",
         message: t("Đã lưu nháp trên máy chủ.", "Draft saved to the server."),
@@ -341,18 +459,27 @@ function Editor({
       setBusy(false);
     }
   }
-  function downloadDraft() {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ ...doc, media: undefined }, null, 2)], {
-        type: "application/json",
-      }),
+  const downloadDraft = () =>
+    downloadJson(
+      `englow-draft-${kind}-${initial.id ?? "new"}-v${initial.version}.json`,
+      { ...doc, media: undefined },
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `englow-draft-${kind}-${initial.id ?? "new"}-v${initial.version}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
-  }
+  const savedTime = draft.savedAt?.toLocaleTimeString(
+    isVi ? "vi-VN" : "en-US",
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+    },
+  );
+  const autosaveText = {
+    idle: null,
+    saving: t("Đang lưu…", "Saving…"),
+    saved: savedTime
+      ? t(`Đã tự lưu lúc ${savedTime}`, `Autosaved at ${savedTime}`)
+      : null,
+    error: t("Lỗi tự lưu", "Autosave error"),
+    conflict: t("Xung đột bản tự lưu", "Autosave conflict"),
+  }[draft.status];
   const name = names[kind][isVi ? 0 : 1];
   const disabled = busy || readonly || mediaPending > 0;
   /** The text inputs at the top of the form, each one reading and writing its own field of the metadata. */
@@ -470,21 +597,44 @@ function Editor({
             {initial.reviewNote}
           </Alert>
         )}
-        {draft.restored && (
+        {restore && (
           <Alert color="blue">
             {t(
-              "Đã khôi phục nháp trên thiết bị. Chưa lưu lên máy chủ.",
-              "Local draft restored. Changes are not saved to the server.",
+              `Đã khôi phục bản tự lưu lúc ${restore.savedAt.toLocaleString("vi-VN")}. Chưa lưu nháp.`,
+              `Restored the autosave from ${restore.savedAt.toLocaleString("en-US")}. Not saved as a draft yet.`,
+            )}
+            {!readonly && (
+              <Group mt="sm">
+                <Button
+                  variant="light"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (
+                      !(await confirm({
+                        title: t("Bỏ bản tự lưu?", "Discard the autosave?"),
+                        body: t(
+                          "Những gì chưa lưu nháp sẽ mất, trình soạn mở lại nội dung đã lưu (hoặc trang trắng nếu đang tạo mới).",
+                          "What was not saved as a draft is lost; the editor reopens the saved content (or a blank one when creating).",
+                        ),
+                        confirmLabel: t("Bỏ bản tự lưu", "Discard autosave"),
+                        danger: true,
+                      }))
+                    )
+                      return;
+                    // ---------------- [1]. Let an autosave on its way land first, so it cannot bring the draft back after the delete ----------------
+                    await draft.flush();
+                    // ---------------- [2]. Delete it, then open again on what the server has ----------------
+                    if (await discardAutosave()) onReload();
+                  }}
+                >
+                  {t("Bỏ bản tự lưu", "Discard autosave")}
+                </Button>
+              </Group>
             )}
           </Alert>
         )}
-        {draft.storageError && (
-          <Alert color="orange">
-            {t(
-              "Không lưu được nháp trên thiết bị. Giữ trang mở cho đến khi lưu thành công.",
-              "Local storage is unavailable. Keep this page open until saving succeeds.",
-            )}
-          </Alert>
+        {draft.status === "conflict" && (
+          <AutosaveConflictModal onChoose={draft.resolveConflict} />
         )}
         {readonly && (
           <Alert color="blue">
@@ -955,7 +1105,7 @@ function Editor({
                   kind={kind}
                   id={initial.id}
                   status={initial.status}
-                  dirty={draft.dirty}
+                  dirty={dirty}
                   refresh={async () => {
                     const updated = await queryClient.fetchQuery({
                       ...authoringQueries.document(api, kind, initial.id!),
@@ -983,11 +1133,16 @@ function Editor({
               zIndex: 3,
             }}
           >
-            <Text size="sm" aria-live="polite">
-              {draft.dirty
-                ? t("Có thay đổi chưa lưu lên máy chủ", "Unsaved changes")
-                : t("Không có thay đổi chưa lưu", "No unsaved changes")}
-            </Text>
+            <Stack gap={0} aria-live="polite">
+              <Text size="sm">
+                {dirty
+                  ? t("Có thay đổi chưa lưu nháp", "Unsaved changes")
+                  : t("Không có thay đổi chưa lưu", "No unsaved changes")}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {autosaveText}
+              </Text>
+            </Stack>
             <Button loading={busy} disabled={mediaPending > 0} onClick={save}>
               {t("Lưu nháp", "Save draft")}
             </Button>

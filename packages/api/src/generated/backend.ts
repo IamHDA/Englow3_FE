@@ -404,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/authoring-drafts/{type}/{contentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAuthoringDraft"];
+        put: operations["saveAuthoringDraft"];
+        post?: never;
+        delete: operations["discardAuthoringDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/user/me/erase": {
         parameters: {
             query?: never;
@@ -1924,22 +1940,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/friends/users/{userId}/count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["friendCount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/friends/users/{userId}/wall": {
         parameters: {
             query?: never;
@@ -1948,6 +1948,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["wall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/friends/users/{userId}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["friendCount"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3518,6 +3534,18 @@ export interface components {
                 [key: string]: string;
             };
         };
+        "com.englow3.authoringdraft.dto.request.SaveAuthoringDraftRequest": {
+            /** Format: int64 */
+            version?: number | null;
+            document: components["schemas"]["com.fasterxml.jackson.databind.JsonNode"];
+        };
+        "com.fasterxml.jackson.databind.JsonNode": unknown;
+        "com.englow3.authoringdraft.dto.response.SavedAuthoringDraftResponse": {
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            savedAt: string;
+        };
         "com.englow3.user.controller.AccountController.EraseRequest": {
             confirmEmail: string;
         };
@@ -4254,7 +4282,6 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
-        "com.fasterxml.jackson.databind.JsonNode": unknown;
         "com.englow3.user.dto.response.UserBootstrapResponse": {
             user: components["schemas"]["com.englow3.user.dto.response.UserInformationResponse"];
             onboardingState: components["schemas"]["com.englow3.user.dto.response.OnboardingStateResponse"];
@@ -4396,6 +4423,31 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        "com.englow3.friendship.dto.response.RelationshipResponse": {
+            /** Format: uuid */
+            userId: string;
+            relationship: string;
+            /** Format: uuid */
+            requestId: string | null;
+        };
+        "com.englow3.friendship.dto.response.UserWallResponse": {
+            /** Format: uuid */
+            userId: string;
+            relationship: components["schemas"]["com.englow3.friendship.dto.response.RelationshipResponse"];
+            /** Format: int64 */
+            friendCount: number | null;
+            profile: components["schemas"]["com.englow3.friendship.dto.response.WallProfileResponse"];
+        };
+        "com.englow3.friendship.dto.response.WallProfileResponse": {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            avatarUrl: string | null;
+            bannerUrl: string | null;
+            staff: boolean;
+            /** Format: date-time */
+            joinedAt: string;
+        };
         "com.englow3.friendship.dto.response.CountResponse": {
             /** Format: int64 */
             count: number;
@@ -4440,31 +4492,6 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
-        };
-        "com.englow3.friendship.dto.response.RelationshipResponse": {
-            /** Format: uuid */
-            userId: string;
-            relationship: string;
-            /** Format: uuid */
-            requestId: string | null;
-        };
-        "com.englow3.friendship.dto.response.UserWallResponse": {
-            /** Format: uuid */
-            userId: string;
-            relationship: components["schemas"]["com.englow3.friendship.dto.response.RelationshipResponse"];
-            /** Format: int64 */
-            friendCount: number | null;
-            profile: components["schemas"]["com.englow3.friendship.dto.response.WallProfileResponse"];
-        };
-        "com.englow3.friendship.dto.response.WallProfileResponse": {
-            /** Format: uuid */
-            userId: string;
-            displayName: string;
-            avatarUrl: string | null;
-            bannerUrl: string | null;
-            staff: boolean;
-            /** Format: date-time */
-            joinedAt: string;
         };
         "com.englow3.flashcard.dto.response.FlashcardStatsResponse": {
             /** Format: int32 */
@@ -5279,6 +5306,13 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        "com.englow3.authoringdraft.dto.response.AuthoringDraftResponse": {
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            savedAt: string;
+            document: components["schemas"]["com.fasterxml.jackson.databind.JsonNode"];
         };
         "com.englow3.shared.error.ApiErrorResponse": {
             code?: string;
@@ -8418,6 +8452,248 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["com.englow3.dictation.dto.response.AuthoringResponse"];
                 };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    getAuthoringDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "EXAM" | "FLASHCARD_SET" | "DICTATION_LESSON";
+                contentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's draft of this content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.authoringdraft.dto.response.AuthoringDraftResponse"];
+                };
+            };
+            /** @description The caller has no draft of this content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.authoringdraft.dto.response.AuthoringDraftResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    saveAuthoringDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "EXAM" | "FLASHCARD_SET" | "DICTATION_LESSON";
+                contentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["com.englow3.authoringdraft.dto.request.SaveAuthoringDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.authoringdraft.dto.response.SavedAuthoringDraftResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Authenticated user is not allowed to perform this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Requested resource was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Operation conflicts with the current resource state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["com.englow3.shared.error.ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    discardAuthoringDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "EXAM" | "FLASHCARD_SET" | "DICTATION_LESSON";
+                contentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded, or there was nothing to discard */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Invalid request */
             400: {
@@ -16622,7 +16898,7 @@ export interface operations {
             };
         };
     };
-    friendCount: {
+    wall: {
         parameters: {
             query?: never;
             header?: never;
@@ -16639,7 +16915,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.friendship.dto.response.CountResponse"];
+                    "application/json": components["schemas"]["com.englow3.friendship.dto.response.UserWallResponse"];
                 };
             };
             /** @description Invalid request */
@@ -16698,7 +16974,7 @@ export interface operations {
             };
         };
     };
-    wall: {
+    friendCount: {
         parameters: {
             query?: never;
             header?: never;
@@ -16715,7 +16991,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["com.englow3.friendship.dto.response.UserWallResponse"];
+                    "application/json": components["schemas"]["com.englow3.friendship.dto.response.CountResponse"];
                 };
             };
             /** @description Invalid request */
