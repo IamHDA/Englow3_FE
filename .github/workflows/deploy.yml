@@ -2,8 +2,7 @@ name: Deploy
 
 # Deploys, but only after `ci.yml` has passed on the same commit (`verify`
 # below). Before that the two ran side by side, so a push whose checks failed
-# still went out. A manual run (workflow_dispatch) is checked too: it can send
-# any branch to production, and a hotfix is worth the few minutes CI takes.
+# still went out. A manual run (workflow_dispatch) is checked too.
 #
 # `ci.yml` deliberately has no paths-ignore — a skipped workflow reports no
 # check, which would hang a required check. The list below is this workflow's
@@ -11,9 +10,9 @@ name: Deploy
 #
 # No `pull_request` trigger: every run here is a `push` (or manual dispatch),
 # so a PR only ever runs `ci.yml` — no more random-domain previews that can't
-# reach each other. `main` and `dev` deploy to Vercel; `testing` deploys Docker
-# images to its own VPS Compose project. `testing` has no branch protection — push or
-# merge straight into it to get a stable domain to test against, without
+# reach each other. Only `testing` deploys: Docker images to its own VPS
+# Compose project; `main` and `dev` are only verified. `testing` has no branch
+# protection — push or merge straight into it to get a stable domain to test against, without
 # touching `dev`.
 on:
   push:
@@ -24,28 +23,14 @@ on:
       - ".claude/**"
       - ".gitignore"
   workflow_dispatch:
-    inputs:
-      target:
-        description: Deployment target
-        type: choice
-        options: [preview, production]
-        default: preview
 
 concurrency:
-  # One group per branch. Superseded production deploys are a race, so this
+  # One group per branch. Superseded deploys are a race, so this
   # never cancels an in-flight run (default `cancel-in-progress: false`).
   group: deploy-${{ github.ref_name }}
 
 permissions:
   contents: read
-
-env:
-  # Vercel team slug, needed by `vercel alias set`.
-  VERCEL_SCOPE: englow3
-  # Pushes to `dev` are preview deploys, so they land on a random
-  # URL. This alias gives the staging environment a fixed hostname. `main`
-  # needs none: --prod claims the production domain by itself.
-  DEV_ALIAS_WEB: englow3-web-dev.vercel.app
 
 jobs:
   testing-vps:
@@ -57,94 +42,8 @@ jobs:
       packages: write
     secrets: inherit
 
-  # Every deploy is checked first, a manual one included: a manual run can
-  # target production from any branch, so it needs the gate most.
+  # Every deploy is checked first, a manual one included.
   verify:
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
-
-  # Secrets are not readable from a job-level `if:`, and a step-level `env:` is
-  # not readable from that same step's `if:` either. So presence checks happen
-  # here, once, and the rest of the workflow gates on these outputs.
-  setup:
-    needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' && github.ref_name != 'testing' }}
-    runs-on: ubuntu-latest
-    outputs:
-      target: ${{ steps.resolve.outputs.target }}
-      has_web: ${{ steps.resolve.outputs.has_web }}
-    steps:
-      - name: Resolve target and available projects
-        id: resolve
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          REF_NAME: ${{ github.ref_name }}
-          DISPATCH_TARGET: ${{ inputs.target }}
-          WEB_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB || secrets.VERCEL_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            target="$DISPATCH_TARGET"
-          elif [ "$EVENT_NAME" = "push" ] && [ "$REF_NAME" = "main" ]; then
-            target="production"
-          else
-            target="preview"
-          fi
-
-          # Emit only whether an id exists, never the id itself.
-          has_web=false; [ -n "$WEB_PROJECT_ID" ] && has_web=true
-
-          {
-            echo "target=$target"
-            echo "has_web=$has_web"
-          } >> "$GITHUB_OUTPUT"
-
-          echo "### Target: \`$target\` (web: $has_web)" >> "$GITHUB_STEP_SUMMARY"
-
-  deploy-web:
-    needs: [setup]
-    if: needs.setup.outputs.has_web == 'true'
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ needs.setup.outputs.target }}
-      url: ${{ steps.deploy.outputs.url }}
-    outputs:
-      url: ${{ steps.deploy.outputs.url }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      # `vercel build` runs locally and so cannot reach Vercel's remote cache.
-      - name: Restore Next.js build cache
-        uses: actions/cache@v4
-        with:
-          path: apps/web/.next/cache
-          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: |
-            next-${{ hashFiles('pnpm-lock.yaml') }}-
-            next-
-
-      - id: deploy
-        uses: ./.github/actions/vercel-deploy
-        with:
-          project-id: ${{ secrets.VERCEL_PROJECT_ID_WEB || secrets.VERCEL_PROJECT_ID }}
-          org-id: ${{ secrets.VERCEL_ORG_ID }}
-          token: ${{ secrets.VERCEL_TOKEN }}
-          target: ${{ needs.setup.outputs.target }}
-          scope: ${{ env.VERCEL_SCOPE }}
-          alias: >-
-            ${{ (github.event_name == 'push' && github.ref_name == 'dev' && env.DEV_ALIAS_WEB) ||
-                '' }}
-
-      - name: Summary
-        env:
-          URL: ${{ steps.deploy.outputs.url }}
-          ALIAS_URL: ${{ steps.deploy.outputs.alias-url }}
-          TARGET: ${{ needs.setup.outputs.target }}
-        run: |
-          echo "### Web ($TARGET): $URL" >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$ALIAS_URL" ]; then
-            echo "Aliased to: $ALIAS_URL" >> "$GITHUB_STEP_SUMMARY"
-          fi
