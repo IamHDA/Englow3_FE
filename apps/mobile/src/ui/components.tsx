@@ -185,7 +185,11 @@ export function Button({
 
 const buttonPalette = {
   primary: { bg: colors.primary, fg: colors.white, border: colors.primary },
-  accent: { bg: colors.accent, fg: colors.white, border: colors.accent },
+  accent: {
+    bg: colors.accentStrong,
+    fg: colors.white,
+    border: colors.accentStrong,
+  },
   secondary: { bg: colors.surface, fg: colors.primary, border: colors.primary },
   ghost: { bg: "transparent", fg: colors.primary, border: "transparent" },
   danger: { bg: colors.danger, fg: colors.white, border: colors.danger },
@@ -361,7 +365,7 @@ export function Badge({
 }) {
   const palette = {
     primary: [colors.primarySoft, colors.primary],
-    accent: [colors.accentSoft, colors.accent],
+    accent: [colors.accentSoft, colors.accentStrong],
     success: [colors.successSoft, colors.success],
     danger: [colors.dangerSoft, colors.danger],
     neutral: [colors.background, colors.textMuted],

@@ -26,6 +26,7 @@ export const vi: AppTranslations = {
     completeOnboarding: "Hoàn thiện thông tin",
     friends: "Bạn bè",
     blog: "Blog",
+    examHistory: "Lịch sử làm đề",
   },
   common: {
     save: "Lưu thay đổi",

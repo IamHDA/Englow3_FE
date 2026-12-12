@@ -20,3 +20,14 @@ export const paperPartPracticePath = (examId: string, partId: string) =>
 /** The paper's own page, for a node that carries no part. */
 export const paperPath = (examId: string) =>
   `/exams/${encodeURIComponent(examId)}`;
+
+/** The learner's own attempts, newest first. */
+export const EXAM_HISTORY_PATH = "/exams/history";
+
+/** A finished attempt of a paper sat in one go, with its answer review. */
+export const attemptResultPath = (attemptId: string) =>
+  `/exams/result/${encodeURIComponent(attemptId)}`;
+
+/** A sectioned attempt (IELTS): its sections, their marks and the written and spoken answers. */
+export const sectionSittingPath = (attemptId: string) =>
+  `/exams/sections/${encodeURIComponent(attemptId)}`;

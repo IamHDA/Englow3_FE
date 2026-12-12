@@ -7,7 +7,7 @@ import {
 } from "@englow3/contracts";
 import { describe, expect, it } from "vitest";
 
-import { awaitingLabel } from "./sectionResults";
+import { awaitingLabel, sittingStillChanging } from "./sectionResults";
 
 const paper: PaperQuestions = {
   sections: [
@@ -121,5 +121,33 @@ describe("awaitingLabel", () => {
     const unplaced = { questionId: "x", place: null };
     expect(awaitingLabel(unplaced, true)).toBe("Bài làm");
     expect(awaitingLabel(unplaced, false)).toBe("Answer");
+  });
+});
+
+describe("sittingStillChanging", () => {
+  const awaiting = { gradingStatus: AWAITING_GRADE_STATUS };
+  const graded = { gradingStatus: GRADED_STATUS };
+  const sitting = (
+    status: "IN_PROGRESS" | "AWAITING_GRADES" | "SCORED" | "EXPIRED",
+    answers: Pick<SectionAnswerResult, "gradingStatus">[],
+  ) => ({ status, answers: answers as SectionAnswerResult[] });
+
+  it("keeps reading an open sitting or one waiting for marks", () => {
+    expect(sittingStillChanging(sitting("IN_PROGRESS", []))).toBe(true);
+    expect(sittingStillChanging(sitting("AWAITING_GRADES", [graded]))).toBe(
+      true,
+    );
+  });
+
+  it("keeps reading a closed sitting while an answer still waits for its mark", () => {
+    expect(sittingStillChanging(sitting("SCORED", [graded, awaiting]))).toBe(
+      true,
+    );
+    expect(sittingStillChanging(sitting("EXPIRED", [awaiting]))).toBe(true);
+  });
+
+  it("stops once every answer is marked", () => {
+    expect(sittingStillChanging(sitting("SCORED", [graded]))).toBe(false);
+    expect(sittingStillChanging(sitting("EXPIRED", []))).toBe(false);
   });
 });

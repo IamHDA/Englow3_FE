@@ -44,7 +44,7 @@ const RATINGS: {
     rating: "HARD",
     label: "Khó",
     hint: "Nhớ mang máng",
-    color: colors.accent,
+    color: colors.accentStrong,
   },
   {
     rating: "GOOD",
