@@ -165,8 +165,9 @@ describe("exam detail", () => {
 
 describe("exam history", () => {
   it("lists the sittings, an open one back into the sitting and a finished one to its result", async () => {
-    const attempt = (id: string, status: string) => ({
+    const attempt = (id: string, status: string, deadlineAt?: string) => ({
       id,
+      deadlineAt: deadlineAt ?? null,
       examId: "e1",
       examTitle: `Đề ${id}`,
       status,
@@ -178,10 +179,14 @@ describe("exam history", () => {
     });
     mockGet.mockResolvedValue(
       answer(200, {
-        items: [attempt("open", "IN_PROGRESS"), attempt("done", "SCORED")],
+        items: [
+          attempt("open", "IN_PROGRESS"),
+          attempt("done", "SCORED"),
+          attempt("ielts", "AWAITING_GRADES", "2026-12-02T10:00:00Z"),
+        ],
         page: 0,
         size: 20,
-        totalItems: 2,
+        totalItems: 3,
         totalPages: 1,
       }),
     );
@@ -196,6 +201,12 @@ describe("exam history", () => {
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/exams/result/[attemptId]",
       params: { attemptId: "done" },
+    });
+    // A sectioned sitting is read back on its sections, not bounced there from the result.
+    await fireEvent.press(screen.getByText("Đề ielts"));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: "/exams/sections/[attemptId]",
+      params: { attemptId: "ielts" },
     });
     expect(mockGet).toHaveBeenCalledWith(
       "/api/exam-attempts",
