@@ -1,0 +1,49 @@
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 1px solid var(--mantine-color-ink-2);
+  border-radius: 16px;
+  background: var(--mantine-color-white);
+  text-align: left;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.card:hover:not([data-disabled]) {
+  border-color: var(--mantine-color-brand-3);
+  background: var(--mantine-color-brand-0);
+}
+
+.card[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--mantine-color-brand-0);
+  color: var(--mantine-color-brand-7);
+}
+
+.text {
+  color: var(--mantine-color-ink-8);
+  line-height: 1.45;
+  padding-top: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

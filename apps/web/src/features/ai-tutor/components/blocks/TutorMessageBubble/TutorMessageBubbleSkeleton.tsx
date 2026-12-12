@@ -1,6 +1,6 @@
 "use client";
 
-import { Group, Paper, Skeleton, Stack, VisuallyHidden } from "@mantine/core";
+import { Group, Skeleton, Stack, VisuallyHidden } from "@mantine/core";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -8,23 +8,22 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
 export function TutorMessageBubbleSkeleton() {
   const { isVi } = useLanguage();
   return (
-    <Stack gap="lg" py="xl" role="status" aria-busy="true">
+    <Stack gap="xl" py="xl" role="status" aria-busy="true">
       <VisuallyHidden>
         {isVi ? "Đang mở cuộc trò chuyện…" : "Opening conversation…"}
       </VisuallyHidden>
       <Group justify="flex-end" aria-hidden="true">
-        <Skeleton height={54} width="45%" radius="lg" />
+        <Skeleton height={46} width="45%" radius={20} />
       </Group>
-      <Paper withBorder p="md" radius="lg" maw="90%" aria-hidden="true">
-        <Stack gap="sm">
+      <Group align="flex-start" wrap="nowrap" gap="md" aria-hidden="true">
+        <Skeleton height={32} width={32} circle />
+        <Stack gap={10} style={{ flex: 1 }}>
           <Skeleton height={12} width={110} radius="sm" />
-          <Stack gap={8}>
-            <Skeleton height={14} radius="sm" />
-            <Skeleton height={14} radius="sm" />
-            <Skeleton height={14} width="70%" radius="sm" />
-          </Stack>
+          <Skeleton height={14} radius="sm" />
+          <Skeleton height={14} radius="sm" />
+          <Skeleton height={14} width="70%" radius="sm" />
         </Stack>
-      </Paper>
+      </Group>
     </Stack>
   );
 }

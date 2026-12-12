@@ -3,15 +3,18 @@
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { ActionIcon, Group, Stack, Text, Textarea } from "@mantine/core";
-import { IconSend } from "@tabler/icons-react";
-import React, { useEffect, useRef, useState } from "react";
+import { IconArrowUp } from "@tabler/icons-react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MAX_MESSAGE_LENGTH } from "../../../constants/tutorChat";
+import classes from "./TutorComposer.module.css";
 
 interface TutorComposerProps {
   onSend: (message: string) => Promise<boolean>;
   disabled: boolean;
   draftKey?: string;
+  /** Controls that shape the next question (mode, personalisation), on the box's bottom row. */
+  toolbar?: ReactNode;
 }
 
 /** Ô soạn câu hỏi. Enter gửi, Shift+Enter xuống dòng - như mọi ô chat khác. */
@@ -19,6 +22,7 @@ export function TutorComposer({
   onSend,
   disabled,
   draftKey,
+  toolbar,
 }: TutorComposerProps) {
   const { isVi } = useLanguage();
   const [value, setValue] = useState("");
@@ -87,15 +91,14 @@ export function TutorComposer({
   }
 
   return (
-    <Stack gap={4}>
-      <Group align="flex-end" gap="xs" wrap="nowrap">
+    <Stack gap={6}>
+      <div className={classes.box} data-error={tooLong || undefined}>
         <Textarea
-          flex={1}
+          variant="unstyled"
           autosize
           minRows={1}
-          maxRows={6}
-          radius="md"
-          label={isVi ? "Câu hỏi của bạn" : "Your question"}
+          maxRows={8}
+          classNames={{ input: classes.input }}
           placeholder={
             isVi
               ? "Hỏi gia sư về từ vựng, ngữ pháp, phát âm…"
@@ -104,7 +107,8 @@ export function TutorComposer({
           value={value}
           disabled={submitting}
           aria-label={isVi ? "Câu hỏi cho gia sư" : "Question for the tutor"}
-          error={tooLong}
+          aria-invalid={tooLong || undefined}
+          aria-describedby="tutor-composer-hint"
           onChange={(event) => change(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (
@@ -117,24 +121,51 @@ export function TutorComposer({
             }
           }}
         />
-        <ActionIcon
-          size={44}
-          radius="md"
-          disabled={!canSend}
-          onClick={submit}
-          aria-label={isVi ? "Gửi câu hỏi" : "Send question"}
+        <Group
+          justify="space-between"
+          align="center"
+          gap="xs"
+          wrap="nowrap"
+          className={classes.toolbar}
         >
-          <IconSend size={18} />
-        </ActionIcon>
+          <Group gap="xs" className={classes.tools}>
+            {toolbar}
+          </Group>
+          <ActionIcon
+            size={40}
+            radius="xl"
+            disabled={!canSend}
+            loading={submitting}
+            onClick={submit}
+            aria-label={isVi ? "Gửi câu hỏi" : "Send question"}
+            className={classes.send}
+          >
+            <IconArrowUp size={20} stroke={2.2} />
+          </ActionIcon>
+        </Group>
+      </div>
+      <Group
+        justify="space-between"
+        gap="xs"
+        px="sm"
+        wrap="nowrap"
+        id="tutor-composer-hint"
+      >
+        <Text size="xs" c="dimmed">
+          {isVi
+            ? "Enter để gửi · Shift+Enter xuống dòng"
+            : "Enter to send · Shift+Enter for a new line"}
+        </Text>
+        <Text
+          size="xs"
+          c={tooLong ? "red" : "dimmed"}
+          className={classes.counter}
+        >
+          {value.length}/{MAX_MESSAGE_LENGTH}
+        </Text>
       </Group>
-      <Text size="xs" c="dimmed">
-        {value.length}/{MAX_MESSAGE_LENGTH} ·{" "}
-        {isVi
-          ? "Enter để gửi · Shift+Enter xuống dòng"
-          : "Enter to send · Shift+Enter for a new line"}
-      </Text>
       {tooLong && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="red" px="sm" role="alert">
           {isVi
             ? `Câu hỏi dài quá ${MAX_MESSAGE_LENGTH} ký tự. Rút ngắn giúp mình nhé.`
             : `Questions can be at most ${MAX_MESSAGE_LENGTH} characters. Please shorten it.`}
