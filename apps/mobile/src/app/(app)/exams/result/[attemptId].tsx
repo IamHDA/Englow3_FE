@@ -15,10 +15,10 @@ import { View } from "react-native";
 
 import { flattenPaper } from "@/features/exam/answers";
 import {
-  QuestionReviewCard,
   isProductive,
   type ProductiveAnswers,
 } from "@/features/exam/QuestionReview";
+import { ReviewGroups } from "@/features/exam/ReviewGroups";
 import {
   SECTION_LABELS,
   SECTION_STATUS_LABELS,
@@ -85,7 +85,6 @@ export default function ExamResultScreen() {
   const waiting =
     !scored &&
     (notReady || attempt?.status === ExamAttemptStatus.AWAITING_GRADES);
-  const finished = !!scored || waiting;
 
   // An open attempt belongs to its sitting. Only a read that has finished says
   // so: one still running may be answering from before the hand-in.
@@ -113,7 +112,9 @@ export default function ExamResultScreen() {
   // is not ready is asked for them whatever it says about itself.
   const sections = useQuery({
     ...examQueries.sections(api, attemptId),
-    enabled: finished && (waiting || !!attempt?.deadlineAt),
+    // Read beside the result rather than after it: one after the other, the
+    // three reads made the screen wait for the sum of their times.
+    enabled: !resume,
     refetchInterval: (query) =>
       stillChanging(query.state.data) ? SITTING_POLL_INTERVAL_MS : false,
   });
@@ -122,7 +123,7 @@ export default function ExamResultScreen() {
   const paper = useQuery({
     ...examQueries.paper(api, attemptId),
     gcTime: 0,
-    enabled: finished,
+    enabled: !resume,
   });
 
   // The last mark arrived: the result that was refused is there to read now.
@@ -310,14 +311,12 @@ function ScoredReview({
             <Button title="Thử lại" onPress={() => void sections.refetch()} />
           </>
         ) : null}
-        {shown.map((entry) => (
-          <QuestionReviewCard
-            key={entry.question.id}
-            entry={entry}
-            review={reviews.get(entry.question.id)}
-            answers={answers}
-          />
-        ))}
+        <ReviewGroups
+          entries={shown}
+          reviews={reviews}
+          answers={answers}
+          withSkill={skills.length > 1}
+        />
       </Section>
 
       {attempt.timeLimitSeconds != null ? (
@@ -348,6 +347,9 @@ function WaitingReview({
 }) {
   const entries = usePaperEntries(paper);
   const awaiting = awaitingAnswers(sitting.answers, paper.data);
+  // Named by the paper's skills, not by the Writing and Speaking that are shown.
+  const withSkill =
+    new Set(entries.map((entry) => entry.section.sectionType)).size > 1;
   return (
     <>
       <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
@@ -388,16 +390,11 @@ function WaitingReview({
       />
       <Section title="Bài viết và bài nói của bạn">
         <PaperGate paper={paper} />
-        {entries
-          .filter((entry) => isProductive(entry.question))
-          .map((entry) => (
-            <QuestionReviewCard
-              key={entry.question.id}
-              entry={entry}
-              review={undefined}
-              answers={sitting.answers}
-            />
-          ))}
+        <ReviewGroups
+          entries={entries.filter((entry) => isProductive(entry.question))}
+          answers={sitting.answers}
+          withSkill={withSkill}
+        />
       </Section>
       <ResultActions examId={sitting.examId} />
     </>

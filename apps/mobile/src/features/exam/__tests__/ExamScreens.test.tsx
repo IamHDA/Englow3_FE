@@ -734,10 +734,11 @@ describe("exam result", () => {
 
     it("does not call a Writing answer right or wrong, and shows it with its band", async () => {
       await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
 
-      expect(
-        await screen.findByText("Summarise the chart below."),
-      ).toBeTruthy();
+      // The Writing part is folded until its header is opened.
+      await fireEvent.press(screen.getByRole("button", { name: /Writing/ }));
+      expect(screen.getByText("Summarise the chart below.")).toBeTruthy();
       expect(screen.getByText("The chart shows a steady rise.")).toBeTruthy();
       expect(screen.getByText("Band 6.0")).toBeTruthy();
       expect(screen.getByText("Writing Task 1")).toBeTruthy();
@@ -759,7 +760,164 @@ describe("exam result", () => {
       expect(screen.queryByText("Summarise the chart below.")).toBeNull();
 
       await fireEvent.press(screen.getByRole("button", { name: "Tất cả" }));
+      // Back among all of them, Writing is there but still folded.
+      expect(screen.queryByText("Summarise the chart below.")).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: /Writing/ }));
       expect(screen.getByText("Summarise the chart below.")).toBeTruthy();
+    });
+
+    it("groups the questions by part, the first one open and the rest folded", async () => {
+      await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
+
+      // Two skills in the paper, so each part is named with its skill, and
+      // only the keyed questions are counted as right.
+      expect(screen.getByText("Đọc · Passage 1")).toBeTruthy();
+      expect(screen.getByText("1/3 đúng")).toBeTruthy();
+      expect(screen.getByText("Viết · Writing")).toBeTruthy();
+      expect(screen.getByText("1 câu")).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: /Passage 1/, expanded: true }),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: /Writing/, expanded: false }),
+      ).toBeTruthy();
+      expect(screen.queryByText("Summarise the chart below.")).toBeNull();
+    });
+
+    it("folds and opens a part from its header", async () => {
+      await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
+
+      await fireEvent.press(screen.getByRole("button", { name: /Passage 1/ }));
+      expect(screen.queryByText("Where is the library?")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: /Passage 1/, expanded: false }),
+      ).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole("button", { name: /Passage 1/ }));
+      expect(screen.getByText("Where is the library?")).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: /Passage 1/, expanded: true }),
+      ).toBeTruthy();
+    });
+
+    it("opens every part at once, and folds them all again", async () => {
+      await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
+
+      await fireEvent.press(screen.getByRole("button", { name: "Mở tất cả" }));
+      expect(screen.getByText("Where is the library?")).toBeTruthy();
+      expect(screen.getByText("Summarise the chart below.")).toBeTruthy();
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Thu gọn tất cả" }),
+      );
+      expect(screen.queryByText("Where is the library?")).toBeNull();
+      expect(screen.queryByText("Summarise the chart below.")).toBeNull();
+      // The headers stay to open them from.
+      expect(screen.getByText("Đọc · Passage 1")).toBeTruthy();
+      expect(screen.getByText("Viết · Writing")).toBeTruthy();
+    });
+
+    it("opens the first part of the skill chosen, until the learner has chosen otherwise", async () => {
+      await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
+
+      // Nothing opened or folded yet: Writing is the first part under its skill.
+      await fireEvent.press(screen.getByRole("button", { name: "Viết" }));
+      expect(screen.getByText("Summarise the chart below.")).toBeTruthy();
+
+      // Having folded it, it stays folded when the filter moves on and back.
+      await fireEvent.press(screen.getByRole("button", { name: /Writing/ }));
+      await fireEvent.press(screen.getByRole("button", { name: "Đọc" }));
+      expect(screen.queryByText("Where is the library?")).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Viết" }));
+      expect(screen.queryByText("Summarise the chart below.")).toBeNull();
+    });
+
+    describe("with one skill in the paper", () => {
+      const reading = reviewPaper.sections[0]!;
+      const passage1 = reading.parts[0]!;
+      /** A second Reading part with a single gap, so a skill has two parts to fold. */
+      const passage2 = {
+        ...passage1,
+        id: "p1b",
+        orderNo: 2,
+        title: "Passage 2",
+        questionSets: [
+          {
+            ...passage1.questionSets[0]!,
+            id: "set4",
+            questions: [
+              {
+                ...passage1.questionSets[0]!.questions[1]!,
+                id: "q4",
+                orderNo: 1,
+                numberFrom: 4,
+                numberTo: 4,
+                content: "Which year was it built?",
+              },
+            ],
+          },
+        ],
+      };
+      const readingOnly = (parts: unknown[]) => ({
+        ...reviewPaper,
+        sections: [{ ...reading, parts }],
+      });
+      const withQ4 = {
+        ...SCORED_RESULT,
+        questions: [
+          ...SCORED_RESULT.questions,
+          reviewOf("q4", {
+            correct: true,
+            textAnswer: "1999",
+            acceptedAnswers: ["1999"],
+            numberFrom: 4,
+            numberTo: 4,
+          }),
+        ],
+      };
+
+      it("names a part by its title alone, and offers no fold-all for a single part", async () => {
+        serve({
+          [RESULT]: () => answer(200, SCORED_RESULT),
+          [PAPER]: () => answer(200, readingOnly([passage1])),
+          [SECTIONS]: () =>
+            answer(200, sitting({ status: "SCORED", answers: [] })),
+        });
+        await renderScreen(<ExamResultScreen />);
+
+        expect(await screen.findByText("Where is the library?")).toBeTruthy();
+        expect(screen.getByText("Passage 1")).toBeTruthy();
+        expect(screen.queryByText("Mở tất cả")).toBeNull();
+        expect(screen.queryByText("Thu gọn tất cả")).toBeNull();
+      });
+
+      it("keeps the parts of a skill apart: the first open, each counted by itself", async () => {
+        serve({
+          [RESULT]: () => answer(200, withQ4),
+          [PAPER]: () => answer(200, readingOnly([passage1, passage2])),
+          [SECTIONS]: () =>
+            answer(200, sitting({ status: "SCORED", answers: [] })),
+        });
+        await renderScreen(<ExamResultScreen />);
+
+        expect(await screen.findByText("Where is the library?")).toBeTruthy();
+        expect(screen.getByText("Passage 1")).toBeTruthy();
+        expect(screen.getByText("1/3 đúng")).toBeTruthy();
+        expect(screen.getByText("Passage 2")).toBeTruthy();
+        expect(screen.getByText("1/1 đúng")).toBeTruthy();
+        expect(screen.queryByText("Which year was it built?")).toBeNull();
+
+        await fireEvent.press(
+          screen.getByRole("button", { name: /Passage 2/ }),
+        );
+        expect(screen.getByText("Which year was it built?")).toBeTruthy();
+        // Opening one part leaves the other as it was.
+        expect(screen.getByText("Where is the library?")).toBeTruthy();
+      });
     });
 
     it("leaves through the two buttons", async () => {
@@ -795,7 +953,6 @@ describe("exam result", () => {
     await renderScreen(<ExamResultScreen />);
 
     expect(await screen.findByText("Bạn chọn: B. There")).toBeTruthy();
-    expect(readsOf(SECTIONS)).toBe(0);
   });
 
   it("says when the paper cannot be read, and tries again", async () => {
@@ -861,6 +1018,30 @@ describe("exam result", () => {
         ),
       ).toBeTruthy();
       expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it("groups the Writing answer under its part, open to begin with and folded from its header", async () => {
+      serve({
+        [RESULT]: notReady,
+        [SECTIONS]: () => answer(200, waiting()),
+        [PAPER]: () => answer(200, reviewPaper),
+      });
+      await renderScreen(<ExamResultScreen />);
+
+      expect(
+        await screen.findByText("Summarise the chart below."),
+      ).toBeTruthy();
+      // Nothing is keyed while marks are awaited: the part is counted, not scored.
+      expect(screen.getByText("Viết · Writing")).toBeTruthy();
+      expect(screen.getByText("1 câu")).toBeTruthy();
+      // A single part has nothing to fold all of.
+      expect(screen.queryByText("Mở tất cả")).toBeNull();
+
+      await fireEvent.press(screen.getByRole("button", { name: /Writing/ }));
+      expect(screen.queryByText("Summarise the chart below.")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: /Writing/, expanded: false }),
+      ).toBeTruthy();
     });
 
     it("reads a timed-out sitting that was never marked the same way", async () => {
@@ -947,9 +1128,6 @@ describe("exam result", () => {
           params: { attemptId: "att-1" },
         }),
       );
-      // It is not read as a result: no paper, no sections.
-      expect(readsOf(PAPER)).toBe(0);
-      expect(readsOf(SECTIONS)).toBe(0);
     });
 
     it("goes back to its sitting when it is a single sitting", async () => {
@@ -976,8 +1154,8 @@ describe("exam result", () => {
           ? answer(500, { code: "INTERNAL" })
           : answer(200, SCORED_RESULT),
       [PAPER]: () => answer(200, reviewPaper),
-      [SECTIONS]: () =>
-        answer(200, sitting({ status: "SCORED", answers: [essay] })),
+      // A scored sitting would make the screen read the result again on its own.
+      [SECTIONS]: () => answer(500, { code: "INTERNAL" }),
     });
     await renderScreen(<ExamResultScreen />);
 

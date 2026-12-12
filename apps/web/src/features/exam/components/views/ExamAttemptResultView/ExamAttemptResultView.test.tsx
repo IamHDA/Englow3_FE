@@ -2,13 +2,16 @@ import { createQueryClient, examKeys } from "@englow3/api";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 import {
   REVIEW_IDS,
   WRITING_PROMPT,
+  WRITING_TASK_2_PROMPT,
   listeningAndWritingPaper,
+  partedPaper,
   scoredAttempt,
   sectionSitting,
   writingAnswer,
@@ -43,6 +46,14 @@ function serve(routes: Record<string, () => unknown>) {
 }
 const reads = (path: string) =>
   mocks.get.mock.calls.filter(([called]) => called === path);
+
+/** The Writing task's row in the full review: its part is shut beside the Listening one, so it is opened first. */
+async function openWritingRow() {
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: /^Writing · Writing Task 1/ }));
+  return screen.findByRole("button", { name: new RegExp(WRITING_PROMPT) });
+}
 
 let client = createQueryClient();
 function renderView() {
@@ -98,6 +109,41 @@ describe("an attempt that is not scored yet", () => {
     expect(mocks.router.replace).not.toHaveBeenCalled();
   });
 
+  it("groups the Writing answers by task, the first open and the other shut", async () => {
+    serve({
+      [RESULT]: notReady,
+      [SECTIONS]: () => answer(200, sectionSitting()),
+      [PAPER]: () => answer(200, partedPaper()),
+    });
+    renderView();
+
+    const first = await screen.findByRole("button", {
+      name: /^Writing · Writing Task 1/,
+    });
+    const second = screen.getByRole("button", {
+      name: /^Writing · Writing Task 2/,
+    });
+    expect(first).toHaveAttribute("aria-expanded", "true");
+    expect(second).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByRole("button", { name: new RegExp(WRITING_PROMPT) }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: new RegExp(WRITING_TASK_2_PROMPT) }),
+    ).not.toBeInTheDocument();
+    // Listening has no answer to show here, so it is no group.
+    expect(
+      screen.queryByRole("button", { name: /^Listening · / }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.setup().click(second);
+    expect(
+      await screen.findByRole("button", {
+        name: new RegExp(WRITING_TASK_2_PROMPT),
+      }),
+    ).toBeVisible();
+  });
+
   it("names each section with its state and the band it has", async () => {
     renderView();
 
@@ -138,14 +184,13 @@ describe("an attempt that is scored", () => {
     renderView();
 
     expect(await screen.findByText("Correct Answers")).toBeVisible();
-    const writing = screen.getByRole("button", {
-      name: new RegExp(WRITING_PROMPT),
-    });
+    const writing = await openWritingRow();
     expect(within(writing).getByText("Band 7.0")).toBeVisible();
     expect(screen.getByRole("tab", { name: "Incorrect (1)" })).toBeVisible();
   });
 
-  it("does not read the sections of an attempt sat in one go", async () => {
+  // The sections are read beside the result to save a round trip, but an attempt sat in one go never needs them.
+  it("shows an attempt sat in one go even when its sections cannot be read", async () => {
     serve({
       [RESULT]: () => answer(200, scoredAttempt({ deadlineAt: null })),
       [SECTIONS]: () => answer(500),
@@ -154,7 +199,6 @@ describe("an attempt that is scored", () => {
     renderView();
 
     expect(await screen.findByText("Correct Answers")).toBeVisible();
-    expect(reads(SECTIONS)).toHaveLength(0);
   });
 });
 
@@ -195,7 +239,7 @@ describe("a sitting an earlier visit left in the cache", () => {
 });
 
 describe("an attempt that cannot be read", () => {
-  it("says so and offers the way back, rather than falling back on the sections", async () => {
+  it("says so and offers the way back, even though the sections answered", async () => {
     serve({
       [RESULT]: () => answer(404, { code: "EXAM_ATTEMPT_NOT_FOUND" }),
       [SECTIONS]: () => answer(200, sectionSitting()),
@@ -206,7 +250,6 @@ describe("an attempt that cannot be read", () => {
     expect(
       await screen.findByRole("link", { name: "Back to exam history" }),
     ).toHaveAttribute("href", "/exams/history");
-    expect(reads(SECTIONS)).toHaveLength(0);
   });
 });
 
@@ -243,9 +286,7 @@ describe("while marking is going on", () => {
 
     expect(await screen.findByText("Correct Answers")).toBeVisible();
     expect(reads(RESULT)).toHaveLength(2);
-    const writing = screen.getByRole("button", {
-      name: new RegExp(WRITING_PROMPT),
-    });
+    const writing = await openWritingRow();
     expect(within(writing).getByText("Band 6.0")).toBeVisible();
   });
 });
