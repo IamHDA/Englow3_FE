@@ -15,10 +15,10 @@ import { View } from "react-native";
 
 import { flattenPaper } from "@/features/exam/answers";
 import {
-  QuestionReviewCard,
   isProductive,
   type ProductiveAnswers,
 } from "@/features/exam/QuestionReview";
+import { ReviewGroups } from "@/features/exam/ReviewGroups";
 import {
   SECTION_LABELS,
   SECTION_STATUS_LABELS,
@@ -311,14 +311,12 @@ function ScoredReview({
             <Button title="Thử lại" onPress={() => void sections.refetch()} />
           </>
         ) : null}
-        {shown.map((entry) => (
-          <QuestionReviewCard
-            key={entry.question.id}
-            entry={entry}
-            review={reviews.get(entry.question.id)}
-            answers={answers}
-          />
-        ))}
+        <ReviewGroups
+          entries={shown}
+          reviews={reviews}
+          answers={answers}
+          withSkill={skills.length > 1}
+        />
       </Section>
 
       {attempt.timeLimitSeconds != null ? (
@@ -349,6 +347,9 @@ function WaitingReview({
 }) {
   const entries = usePaperEntries(paper);
   const awaiting = awaitingAnswers(sitting.answers, paper.data);
+  // Named by the paper's skills, not by the Writing and Speaking that are shown.
+  const withSkill =
+    new Set(entries.map((entry) => entry.section.sectionType)).size > 1;
   return (
     <>
       <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
@@ -389,16 +390,11 @@ function WaitingReview({
       />
       <Section title="Bài viết và bài nói của bạn">
         <PaperGate paper={paper} />
-        {entries
-          .filter((entry) => isProductive(entry.question))
-          .map((entry) => (
-            <QuestionReviewCard
-              key={entry.question.id}
-              entry={entry}
-              review={undefined}
-              answers={sitting.answers}
-            />
-          ))}
+        <ReviewGroups
+          entries={entries.filter((entry) => isProductive(entry.question))}
+          answers={sitting.answers}
+          withSkill={withSkill}
+        />
       </Section>
       <ResultActions examId={sitting.examId} />
     </>

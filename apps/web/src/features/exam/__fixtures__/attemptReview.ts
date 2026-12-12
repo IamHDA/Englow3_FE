@@ -12,13 +12,18 @@ export const REVIEW_IDS = {
   exam: "e1",
   listeningRight: "q-listening-right",
   listeningWrong: "q-listening-wrong",
+  listeningSkipped: "q-listening-skipped",
   writing: "q-writing",
+  writingTask2: "q-writing-2",
 } as const;
 
 export const LISTENING_RIGHT_PROMPT = "Where is the library?";
 export const LISTENING_WRONG_PROMPT = "When does the tour start?";
+export const LISTENING_SKIPPED_PROMPT = "What is the guide called?";
 export const WRITING_PROMPT =
   "The chart shows visitors by month. Summarise the information.";
+export const WRITING_TASK_2_PROMPT =
+  "Some people prefer to work from home. Discuss both views.";
 export const ESSAY = "Visitors rose steadily from January to June.";
 
 function question(
@@ -51,63 +56,90 @@ function question(
   };
 }
 
+type PaperPart = ExamPaper["sections"][number]["parts"][number];
+
+/** One part holding its questions in a single set. `id` makes the part's and the set's own ids. */
+function part(
+  id: string,
+  orderNo: number,
+  title: string,
+  questions: ExamPaperQuestion[],
+): PaperPart {
+  return {
+    id: `part-${id}`,
+    orderNo,
+    title,
+    instruction: null,
+    content: null,
+    audioUrl: null,
+    imageUrl: null,
+    questionSets: [
+      {
+        id: `set-${id}`,
+        title: null,
+        instruction: null,
+        orderNo: 1,
+        content: null,
+        audioUrl: null,
+        imageUrl: null,
+        questions,
+        setOptions: [],
+      },
+    ],
+  };
+}
+
+function sectionOfParts(
+  sectionType: ExamSectionType,
+  orderNo: number,
+  parts: PaperPart[],
+): ExamPaper["sections"][number] {
+  return {
+    id: `section-${sectionType}`,
+    sectionType,
+    orderNo,
+    maxRawScore: parts.reduce(
+      (total, { questionSets }) =>
+        total +
+        questionSets.reduce((sum, set) => sum + set.questions.length, 0),
+      0,
+    ),
+    scoredByCriteria: false,
+    timeLimitSeconds: 1800,
+    parts,
+  };
+}
+
 function section(
   sectionType: ExamSectionType,
   orderNo: number,
   title: string,
   questions: ExamPaperQuestion[],
 ): ExamPaper["sections"][number] {
-  return {
-    id: `section-${sectionType}`,
-    sectionType,
-    orderNo,
-    maxRawScore: questions.length,
-    scoredByCriteria: false,
-    timeLimitSeconds: 1800,
-    parts: [
-      {
-        id: `part-${sectionType}`,
-        orderNo: 1,
-        title,
-        instruction: null,
-        content: null,
-        audioUrl: null,
-        imageUrl: null,
-        questionSets: [
-          {
-            id: `set-${sectionType}`,
-            title: null,
-            instruction: null,
-            orderNo: 1,
-            content: null,
-            audioUrl: null,
-            imageUrl: null,
-            questions,
-            setOptions: [],
-          },
-        ],
-      },
-    ],
-  };
+  return sectionOfParts(sectionType, orderNo, [
+    part(sectionType, 1, title, questions),
+  ]);
 }
 
+const listeningRightAndWrong = () => [
+  question(
+    REVIEW_IDS.listeningRight,
+    ExamQuestionType.SINGLE_CHOICE,
+    LISTENING_RIGHT_PROMPT,
+    1,
+    "LISTENING",
+  ),
+  question(
+    REVIEW_IDS.listeningWrong,
+    ExamQuestionType.SINGLE_CHOICE,
+    LISTENING_WRONG_PROMPT,
+    2,
+    "LISTENING",
+  ),
+];
+
 const listeningSection = () =>
-  section("LISTENING", 1, "Listening Part 1", [
-    question(
-      REVIEW_IDS.listeningRight,
-      ExamQuestionType.SINGLE_CHOICE,
-      LISTENING_RIGHT_PROMPT,
-      1,
-      "LISTENING",
-    ),
-    question(
-      REVIEW_IDS.listeningWrong,
-      ExamQuestionType.SINGLE_CHOICE,
-      LISTENING_WRONG_PROMPT,
-      2,
-      "LISTENING",
-    ),
-  ]);
+  section("LISTENING", 1, "Listening Part 1", listeningRightAndWrong());
 
 const paperShell = (sections: ExamPaper["sections"]): ExamPaper => ({
   id: REVIEW_IDS.exam,
@@ -141,6 +173,47 @@ export const listeningAndWritingPaper = (): ExamPaper =>
 /** Listening alone: one skill, so no skill filter. */
 export const listeningOnlyPaper = (): ExamPaper =>
   paperShell([listeningSection()]);
+
+/**
+ * Four parts of two skills: Listening Part 1 (one question right, one wrong),
+ * Listening Part 2 (one with no answer) and the two Writing tasks. The review
+ * groups them by part, in this order.
+ */
+export const partedPaper = (): ExamPaper =>
+  paperShell([
+    sectionOfParts("LISTENING", 1, [
+      part("LISTENING-1", 1, "Listening Part 1", listeningRightAndWrong()),
+      part("LISTENING-2", 2, "Listening Part 2", [
+        question(
+          REVIEW_IDS.listeningSkipped,
+          ExamQuestionType.SINGLE_CHOICE,
+          LISTENING_SKIPPED_PROMPT,
+          3,
+          "LISTENING",
+        ),
+      ]),
+    ]),
+    sectionOfParts("WRITING", 2, [
+      part("WRITING-1", 1, "Writing Task 1", [
+        question(
+          REVIEW_IDS.writing,
+          ExamQuestionType.WRITTEN_RESPONSE,
+          WRITING_PROMPT,
+          1,
+          "WRITING",
+        ),
+      ]),
+      part("WRITING-2", 2, "Writing Task 2", [
+        question(
+          REVIEW_IDS.writingTask2,
+          ExamQuestionType.WRITTEN_RESPONSE,
+          WRITING_TASK_2_PROMPT,
+          2,
+          "WRITING",
+        ),
+      ]),
+    ]),
+  ]);
 
 /**
  * A scored attempt: the first Listening question answered right, the second

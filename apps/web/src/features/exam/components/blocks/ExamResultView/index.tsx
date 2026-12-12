@@ -45,6 +45,7 @@ import type {
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { SECTION_TYPE_LABELS } from "../../../constants/sectionSitting";
 import { productiveKindOf } from "../../../sectionResults";
+import { groupByPart, PartGroups } from "../../parts/PartGroups";
 import { ProductiveReviewItem } from "../../parts/ProductiveReviewItem";
 import { QuestionContext } from "../../parts/QuestionContext";
 import type { FlatQuestionItem } from "../QuestionPalette";
@@ -189,6 +190,11 @@ export function ExamResultView({
       ),
     )
     .map((section) => section.sectionType);
+  // With several skills on the page, "Part 1" alone does not say which one.
+  const placeOf = (sectionType: ExamSectionType | undefined, title: string) =>
+    skills.length > 1 && sectionType
+      ? `${skillLabel(sectionType)} · ${title}`
+      : title;
   const inSkill = evaluatedQuestions.filter(
     (eq) => skill === ALL || eq.sectionType === skill,
   );
@@ -250,6 +256,19 @@ export function ExamResultView({
     if (filterTab === "skipped") return !eq.isAnswered;
     return true;
   });
+
+  // One group per part, in paper order: the list is long, and a part folds away
+  // once the learner is done with it. A question the paper no longer holds has
+  // nothing to show, so it would only make an empty group.
+  const groups = groupByPart(
+    filteredQuestions.filter((eq) => eq.question),
+    (eq) => ({
+      sectionType: eq.sectionType,
+      partId: eq.part?.id,
+      partTitle: eq.partTitle,
+    }),
+    (eq) => placeOf(eq.sectionType, eq.partTitle),
+  );
 
   return (
     <Page>
@@ -503,268 +522,283 @@ export function ExamResultView({
               />
             )}
 
-            {/* Questions Review Accordion */}
-            <Accordion variant="separated" radius="md">
-              {filteredQuestions.map(
-                ({
-                  item,
-                  question,
-                  review,
-                  productive,
-                  sectionType,
-                  partTitle,
-                  isCorrect,
-                  isAnswered,
-                  setOptions,
-                  part,
-                  questionSet,
-                }) => {
-                  if (!question) return null;
-                  // With several skills on the page, "Part 1" alone does not say which one.
-                  const place =
-                    skills.length > 1 && sectionType
-                      ? `${skillLabel(sectionType)} · ${partTitle}`
-                      : partTitle;
-                  // Writing and Speaking have no key: they show their marking, not right or wrong.
-                  if (productive)
-                    return (
-                      <ProductiveReviewItem
-                        key={item.questionId}
-                        question={question}
-                        kind={productive}
-                        label={item.label}
-                        place={place}
-                        part={part}
-                        questionSet={questionSet}
-                        answers={productiveAnswers}
-                      />
-                    );
-                  const typedQuestion =
-                    question.questionType === ExamQuestionType.TEXT_ENTRY;
-                  const choices =
-                    question.questionType === ExamQuestionType.MATCHING
-                      ? setOptions.map((entry) => ({
-                          id: entry.id,
-                          letter: entry.label,
-                          content: entry.content ?? "",
-                        }))
-                      : question.options.map((option, index) => ({
-                          id: option.id,
-                          letter: String.fromCharCode(65 + index),
-                          content: option.content,
-                        }));
+            {/* Questions Review: one collapsible group per part, each holding its questions' accordion. */}
+            <PartGroups groups={groups} tally={tally}>
+              {(group) => (
+                <Accordion variant="separated" radius="md">
+                  {group.items.map(
+                    ({
+                      item,
+                      question,
+                      review,
+                      productive,
+                      sectionType,
+                      partTitle,
+                      isCorrect,
+                      isAnswered,
+                      setOptions,
+                      part,
+                      questionSet,
+                    }) => {
+                      if (!question) return null;
+                      const place = placeOf(sectionType, partTitle);
+                      // Writing and Speaking have no key: they show their marking, not right or wrong.
+                      if (productive)
+                        return (
+                          <ProductiveReviewItem
+                            key={item.questionId}
+                            question={question}
+                            kind={productive}
+                            label={item.label}
+                            place={place}
+                            part={part}
+                            questionSet={questionSet}
+                            answers={productiveAnswers}
+                          />
+                        );
+                      const typedQuestion =
+                        question.questionType === ExamQuestionType.TEXT_ENTRY;
+                      const choices =
+                        question.questionType === ExamQuestionType.MATCHING
+                          ? setOptions.map((entry) => ({
+                              id: entry.id,
+                              letter: entry.label,
+                              content: entry.content ?? "",
+                            }))
+                          : question.options.map((option, index) => ({
+                              id: option.id,
+                              letter: String.fromCharCode(65 + index),
+                              content: option.content,
+                            }));
 
-                  // Đáp án đúng và giải thích chỉ tồn tại trong kết quả chấm -
-                  // đề người học nhận lúc làm bài đã bị gỡ hết.
-                  const optionReview = new Map(
-                    review?.options.map((o) => [o.optionId, o]) ?? [],
-                  );
-                  const correctExplanation = review?.options.find(
-                    (o) => o.correct,
-                  )?.explanation;
+                      // Đáp án đúng và giải thích chỉ tồn tại trong kết quả chấm -
+                      // đề người học nhận lúc làm bài đã bị gỡ hết.
+                      const optionReview = new Map(
+                        review?.options.map((o) => [o.optionId, o]) ?? [],
+                      );
+                      const correctExplanation = review?.options.find(
+                        (o) => o.correct,
+                      )?.explanation;
 
-                  return (
-                    <Accordion.Item
-                      key={item.questionId}
-                      value={item.questionId}
-                    >
-                      <Accordion.Control>
-                        <Group justify="space-between" wrap="nowrap">
-                          <Group gap="sm">
-                            <ThemeIcon
-                              size={26}
-                              radius="xl"
-                              color={
-                                !isAnswered
-                                  ? "gray.2"
-                                  : isCorrect
-                                    ? "teal.1"
-                                    : "red.1"
-                              }
-                              c={
-                                !isAnswered
-                                  ? "ink.6"
-                                  : isCorrect
-                                    ? "teal.9"
-                                    : "red.9"
-                              }
-                            >
-                              <Text size="xs" fw={700}>
-                                {item.label}
-                              </Text>
-                            </ThemeIcon>
-                            <Stack gap={1}>
-                              <Text size="sm" fw={600} c="navy.9" lineClamp={1}>
-                                {question.content}
-                              </Text>
-                              <Text size="xs" c="ink.5">
-                                {place}
-                              </Text>
-                            </Stack>
-                          </Group>
-
-                          <Badge
-                            color={
-                              !isAnswered ? "gray" : isCorrect ? "green" : "red"
-                            }
-                            variant="light"
-                            size="sm"
-                            radius="xl"
-                          >
-                            {!isAnswered
-                              ? t.exam.tabSkipped
-                              : isCorrect
-                                ? t.exam.tabCorrect
-                                : t.exam.tabIncorrect}
-                          </Badge>
-                        </Group>
-                      </Accordion.Control>
-
-                      <Accordion.Panel>
-                        <Stack gap="sm" pt="xs">
-                          {part && questionSet && (
-                            <QuestionContext
-                              part={part}
-                              questionSet={questionSet}
-                              questionId={item.questionId}
-                              typedAnswers={Object.fromEntries(
-                                questionSet.questions.map((setQuestion) => [
-                                  setQuestion.id,
-                                  reviewMap.get(setQuestion.id)?.textAnswer ??
-                                    "",
-                                ]),
-                              )}
-                            />
-                          )}
-                          {typedQuestion && (
-                            <Stack gap={4}>
-                              <Text size="sm" c="ink.8">
-                                {isVi ? "Bạn đã gõ: " : "You typed: "}
-                                <Text
-                                  component="span"
-                                  fw={700}
-                                  c={isCorrect ? "teal.9" : "red.9"}
+                      return (
+                        <Accordion.Item
+                          key={item.questionId}
+                          value={item.questionId}
+                        >
+                          <Accordion.Control>
+                            <Group justify="space-between" wrap="nowrap">
+                              <Group gap="sm">
+                                <ThemeIcon
+                                  size={26}
+                                  radius="xl"
+                                  color={
+                                    !isAnswered
+                                      ? "gray.2"
+                                      : isCorrect
+                                        ? "teal.1"
+                                        : "red.1"
+                                  }
+                                  c={
+                                    !isAnswered
+                                      ? "ink.6"
+                                      : isCorrect
+                                        ? "teal.9"
+                                        : "red.9"
+                                  }
                                 >
-                                  {review?.textAnswer?.trim() ||
-                                    (isVi ? "(bỏ trống)" : "(blank)")}
-                                </Text>
-                              </Text>
-                              <Text size="sm" c="ink.8">
-                                {isVi
-                                  ? "Đáp án được chấp nhận: "
-                                  : "Accepted answers: "}
-                                <Text component="span" fw={700} c="teal.9">
-                                  {review?.acceptedAnswers.join(" / ")}
-                                </Text>
-                              </Text>
-                            </Stack>
-                          )}
-                          {/* Options List */}
-                          <Stack gap="xs">
-                            {choices.map((opt) => {
-                              const isUserChoice =
-                                review?.selectedOptionIds.includes(opt.id) ===
-                                true;
-                              const isCorrectOpt =
-                                optionReview.get(opt.id)?.correct === true;
-                              const letter = opt.letter;
+                                  <Text size="xs" fw={700}>
+                                    {item.label}
+                                  </Text>
+                                </ThemeIcon>
+                                <Stack gap={1}>
+                                  <Text
+                                    size="sm"
+                                    fw={600}
+                                    c="navy.9"
+                                    lineClamp={1}
+                                  >
+                                    {question.content}
+                                  </Text>
+                                  <Text size="xs" c="ink.5">
+                                    {place}
+                                  </Text>
+                                </Stack>
+                              </Group>
 
-                              let bg = "white";
-                              let badgeLabel: string | null = null;
-
-                              if (isCorrectOpt) {
-                                bg = "var(--mantine-color-green-0)";
-                                badgeLabel = t.exam.correctBadge;
-                              } else if (isUserChoice && !isCorrectOpt) {
-                                bg = "var(--mantine-color-warn-0)";
-                                badgeLabel = t.exam.yourChoiceBadge;
-                              }
-
-                              return (
-                                <Paper
-                                  key={opt.id}
-                                  p="xs"
-                                  radius="md"
-                                  withBorder
-                                  bg={bg}
-                                >
-                                  <Flex justify="space-between" align="center">
-                                    <Group gap="sm">
-                                      <ThemeIcon
-                                        size={22}
-                                        radius="xl"
-                                        color={
-                                          isCorrectOpt
-                                            ? "teal.7"
-                                            : isUserChoice
-                                              ? "red.7"
-                                              : "gray.2"
-                                        }
-                                        c={
-                                          isCorrectOpt || isUserChoice
-                                            ? "white"
-                                            : "ink.7"
-                                        }
-                                      >
-                                        <Text size="xs" fw={700}>
-                                          {letter}
-                                        </Text>
-                                      </ThemeIcon>
-                                      <Text size="sm" c="ink.8">
-                                        {opt.content}
-                                      </Text>
-                                    </Group>
-
-                                    {badgeLabel && (
-                                      <Badge
-                                        size="xs"
-                                        color={isCorrectOpt ? "green" : "red"}
-                                        variant="filled"
-                                      >
-                                        {badgeLabel}
-                                      </Badge>
-                                    )}
-                                  </Flex>
-                                </Paper>
-                              );
-                            })}
-                          </Stack>
-
-                          {review && (
-                            <Button
-                              component={Link}
-                              href={`/ai-tutor?examAttempt=${encodeURIComponent(attempt.id)}&examQuestion=${encodeURIComponent(item.questionId)}`}
-                              variant="light"
-                              mih={44}
-                            >
-                              {isVi
-                                ? "Nhờ Tutor giải thích câu này"
-                                : "Ask Tutor to explain this question"}
-                            </Button>
-                          )}
-                          {/* Explanation Note */}
-                          {(review?.explanation || correctExplanation) && (
-                            <Box p="sm" className={classes.explanationBox}>
-                              <Text size="xs" fw={700} c="navy.9" mb={2}>
-                                {t.exam.detailedExplanation}
-                              </Text>
-                              <Text
-                                size="xs"
-                                c="ink.7"
-                                style={{ lineHeight: 1.5 }}
+                              <Badge
+                                color={
+                                  !isAnswered
+                                    ? "gray"
+                                    : isCorrect
+                                      ? "green"
+                                      : "red"
+                                }
+                                variant="light"
+                                size="sm"
+                                radius="xl"
                               >
-                                {review?.explanation || correctExplanation}
-                              </Text>
-                            </Box>
-                          )}
-                        </Stack>
-                      </Accordion.Panel>
-                    </Accordion.Item>
-                  );
-                },
+                                {!isAnswered
+                                  ? t.exam.tabSkipped
+                                  : isCorrect
+                                    ? t.exam.tabCorrect
+                                    : t.exam.tabIncorrect}
+                              </Badge>
+                            </Group>
+                          </Accordion.Control>
+
+                          <Accordion.Panel>
+                            <Stack gap="sm" pt="xs">
+                              {part && questionSet && (
+                                <QuestionContext
+                                  part={part}
+                                  questionSet={questionSet}
+                                  questionId={item.questionId}
+                                  typedAnswers={Object.fromEntries(
+                                    questionSet.questions.map((setQuestion) => [
+                                      setQuestion.id,
+                                      reviewMap.get(setQuestion.id)
+                                        ?.textAnswer ?? "",
+                                    ]),
+                                  )}
+                                />
+                              )}
+                              {typedQuestion && (
+                                <Stack gap={4}>
+                                  <Text size="sm" c="ink.8">
+                                    {isVi ? "Bạn đã gõ: " : "You typed: "}
+                                    <Text
+                                      component="span"
+                                      fw={700}
+                                      c={isCorrect ? "teal.9" : "red.9"}
+                                    >
+                                      {review?.textAnswer?.trim() ||
+                                        (isVi ? "(bỏ trống)" : "(blank)")}
+                                    </Text>
+                                  </Text>
+                                  <Text size="sm" c="ink.8">
+                                    {isVi
+                                      ? "Đáp án được chấp nhận: "
+                                      : "Accepted answers: "}
+                                    <Text component="span" fw={700} c="teal.9">
+                                      {review?.acceptedAnswers.join(" / ")}
+                                    </Text>
+                                  </Text>
+                                </Stack>
+                              )}
+                              {/* Options List */}
+                              <Stack gap="xs">
+                                {choices.map((opt) => {
+                                  const isUserChoice =
+                                    review?.selectedOptionIds.includes(
+                                      opt.id,
+                                    ) === true;
+                                  const isCorrectOpt =
+                                    optionReview.get(opt.id)?.correct === true;
+                                  const letter = opt.letter;
+
+                                  let bg = "white";
+                                  let badgeLabel: string | null = null;
+
+                                  if (isCorrectOpt) {
+                                    bg = "var(--mantine-color-green-0)";
+                                    badgeLabel = t.exam.correctBadge;
+                                  } else if (isUserChoice && !isCorrectOpt) {
+                                    bg = "var(--mantine-color-warn-0)";
+                                    badgeLabel = t.exam.yourChoiceBadge;
+                                  }
+
+                                  return (
+                                    <Paper
+                                      key={opt.id}
+                                      p="xs"
+                                      radius="md"
+                                      withBorder
+                                      bg={bg}
+                                    >
+                                      <Flex
+                                        justify="space-between"
+                                        align="center"
+                                      >
+                                        <Group gap="sm">
+                                          <ThemeIcon
+                                            size={22}
+                                            radius="xl"
+                                            color={
+                                              isCorrectOpt
+                                                ? "teal.7"
+                                                : isUserChoice
+                                                  ? "red.7"
+                                                  : "gray.2"
+                                            }
+                                            c={
+                                              isCorrectOpt || isUserChoice
+                                                ? "white"
+                                                : "ink.7"
+                                            }
+                                          >
+                                            <Text size="xs" fw={700}>
+                                              {letter}
+                                            </Text>
+                                          </ThemeIcon>
+                                          <Text size="sm" c="ink.8">
+                                            {opt.content}
+                                          </Text>
+                                        </Group>
+
+                                        {badgeLabel && (
+                                          <Badge
+                                            size="xs"
+                                            color={
+                                              isCorrectOpt ? "green" : "red"
+                                            }
+                                            variant="filled"
+                                          >
+                                            {badgeLabel}
+                                          </Badge>
+                                        )}
+                                      </Flex>
+                                    </Paper>
+                                  );
+                                })}
+                              </Stack>
+
+                              {review && (
+                                <Button
+                                  component={Link}
+                                  href={`/ai-tutor?examAttempt=${encodeURIComponent(attempt.id)}&examQuestion=${encodeURIComponent(item.questionId)}`}
+                                  variant="light"
+                                  mih={44}
+                                >
+                                  {isVi
+                                    ? "Nhờ Tutor giải thích câu này"
+                                    : "Ask Tutor to explain this question"}
+                                </Button>
+                              )}
+                              {/* Explanation Note */}
+                              {(review?.explanation || correctExplanation) && (
+                                <Box p="sm" className={classes.explanationBox}>
+                                  <Text size="xs" fw={700} c="navy.9" mb={2}>
+                                    {t.exam.detailedExplanation}
+                                  </Text>
+                                  <Text
+                                    size="xs"
+                                    c="ink.7"
+                                    style={{ lineHeight: 1.5 }}
+                                  >
+                                    {review?.explanation || correctExplanation}
+                                  </Text>
+                                </Box>
+                              )}
+                            </Stack>
+                          </Accordion.Panel>
+                        </Accordion.Item>
+                      );
+                    },
+                  )}
+                </Accordion>
               )}
-            </Accordion>
-            {filteredQuestions.length === 0 && (
+            </PartGroups>
+            {groups.length === 0 && (
               <Text size="sm" c="dimmed" ta="center" py="md">
                 {isVi ? "Không có câu nào ở mục này." : "No questions here."}
               </Text>
