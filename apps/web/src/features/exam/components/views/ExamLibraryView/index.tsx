@@ -3,6 +3,8 @@
 import { paginationControlProps } from "@/shared/a11y/paginationControls";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { History } from "lucide-react";
 import {
   Button,
   Center,
@@ -32,6 +34,7 @@ import {
   type TargetLevel,
 } from "@englow3/api";
 import { Page, PageHeader } from "@/shared/components/Page";
+import { EXAM_HISTORY_PATH } from "@/shared/constants/examNavigation";
 
 const PAGE_SIZE = 8;
 
@@ -118,7 +121,22 @@ export function ExamLibraryView() {
   return (
     <Page>
       <Stack gap="xl">
-        <PageHeader title={t.exam.title} />
+        <PageHeader
+          title={t.exam.title}
+          actions={
+            <Button
+              component={Link}
+              href={EXAM_HISTORY_PATH}
+              variant="light"
+              color="navy"
+              radius="xl"
+              size="sm"
+              leftSection={<History aria-hidden="true" size={16} />}
+            >
+              {t.nav.examHistory}
+            </Button>
+          }
+        />
 
         {/* Filter Toolbar */}
         <ExamFilters

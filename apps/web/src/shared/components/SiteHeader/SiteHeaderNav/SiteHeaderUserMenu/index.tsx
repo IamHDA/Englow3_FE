@@ -4,6 +4,7 @@ import { Avatar, Menu, Text, UnstyledButton } from "@mantine/core";
 import {
   ChevronDown,
   CircleHelp,
+  History,
   LifeBuoy,
   LogOut,
   Settings,
@@ -14,6 +15,7 @@ import Link from "next/link";
 
 import { isBackOfficeRole, useAuth } from "@/features/auth";
 import { useUserTour } from "@/features/tour";
+import { EXAM_HISTORY_PATH } from "@/shared/constants/examNavigation";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import classes from "./SiteHeaderUserMenu.module.css";
@@ -67,6 +69,13 @@ export function SiteHeaderUserMenu({
           leftSection={<Settings aria-hidden="true" size={16} />}
         >
           {t.nav.settings}
+        </Menu.Item>
+        <Menu.Item
+          component={Link}
+          href={EXAM_HISTORY_PATH}
+          leftSection={<History aria-hidden="true" size={16} />}
+        >
+          {t.nav.examHistory}
         </Menu.Item>
         <Menu.Item
           leftSection={<CircleHelp aria-hidden="true" size={16} />}

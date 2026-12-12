@@ -30,6 +30,7 @@ export interface NavTranslations {
   completeOnboarding: string;
   friends: string;
   blog: string;
+  examHistory: string;
 }
 
 export interface CommonTranslations {
