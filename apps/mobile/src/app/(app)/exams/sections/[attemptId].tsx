@@ -132,7 +132,13 @@ export default function SectionSittingScreen() {
 function Loaded({ initial }: { initial: SectionSitting }) {
   const { me } = useAuth();
   const [data, setData] = useState(initial),
-    [selected, setSelected] = useState<ExamSectionType | null>(null),
+    // A handed-in sitting is read back: its first answered section opens at once.
+    [selected, setSelected] = useState<ExamSectionType | null>(() =>
+      initial.status === "IN_PROGRESS"
+        ? null
+        : (initial.sections.find((s) => s.status !== "NOT_STARTED")?.type ??
+          null),
+    ),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<{ message: string; save: boolean } | null>(
       null,
@@ -301,24 +307,31 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     }, 600);
   }
   const awaiting = awaitingAnswers(data.answers, paper.data);
+  const handedIn = data.status !== "IN_PROGRESS";
   return (
     <Screen>
-      <Stack.Screen options={{ title: data.title }} />
+      <Stack.Screen options={{ title: handedIn ? "Kết quả" : data.title }} />
       <AppText variant="heading">{data.title}</AppText>
       <Badge label={SITTING_STATUS_LABELS[data.status]} />
-      <AppText tone="muted">
-        Hạn nộp:{" "}
-        {data.deadlineAt
-          ? new Date(data.deadlineAt).toLocaleString("vi-VN")
-          : "—"}
-        .{" "}
-        {data.mode === "PRACTICE"
-          ? ""
-          : "Như IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. "}
-        Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ, phần
-        đang mở được nộp với các câu trả lời đang có; nếu đã rời trang, hệ thống
-        nộp nháp đã lưu cuối cùng.
-      </AppText>
+      {handedIn ? (
+        <AppText tone="muted">
+          Chọn từng phần để xem lại bài làm, điểm và nhận xét.
+        </AppText>
+      ) : (
+        <AppText tone="muted">
+          Hạn nộp:{" "}
+          {data.deadlineAt
+            ? new Date(data.deadlineAt).toLocaleString("vi-VN")
+            : "—"}
+          .{" "}
+          {data.mode === "PRACTICE"
+            ? ""
+            : "Như IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. "}
+          Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ, phần
+          đang mở được nộp với các câu trả lời đang có; nếu đã rời trang, hệ
+          thống nộp nháp đã lưu cuối cùng.
+        </AppText>
+      )}
       <SittingSummary
         overallBand={data.overallBand}
         estimated={data.estimated}
@@ -345,6 +358,15 @@ function Loaded({ initial }: { initial: SectionSitting }) {
             selected={s.type === selected}
             onPress={() => {
               if (busy) return;
+              if (handedIn) {
+                if (s.status === "NOT_STARTED")
+                  setError({ message: "Bạn không làm phần này.", save: false });
+                else {
+                  setError(null);
+                  setSelected(s.type);
+                }
+                return;
+              }
               const lock = sectionLock(data, s.type);
               if (lock) setError({ message: LOCK_REASONS[lock], save: false });
               else void act(s.type, "open");
