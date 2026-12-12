@@ -44,3 +44,58 @@ it("renders useful Markdown while refusing executable links, HTML and tracking i
   ).not.toBeInTheDocument();
   expect(container.querySelector("img,script,iframe")).toBeNull();
 });
+
+const reply = {
+  id: "reply",
+  orderNo: 2,
+  role: TutorMessageRole.ASSISTANT,
+  status: TutorMessageStatus.READY,
+  reported: false,
+  revision: 0,
+  restartCount: 0,
+  createdAt: "2026-10-20T00:00:00Z",
+  sources: [],
+  summary: false,
+  errorCode: null,
+  model: null,
+  answeredAt: null,
+  correction: null,
+  reportStatus: null,
+  content: "Use **make** for things you create.",
+};
+
+function renderBubble(
+  props: Partial<Parameters<typeof TutorMessageBubble>[0]>,
+) {
+  return render(
+    <MantineProvider theme={theme} env="test">
+      <LanguageProvider>
+        <TutorMessageBubble onReport={vi.fn()} message={reply} {...props} />
+      </LanguageProvider>
+    </MantineProvider>,
+  );
+}
+
+it("keeps copy, regenerate and report as named buttons under the last answer", () => {
+  const onReport = vi.fn();
+  const onRegenerate = vi.fn();
+  renderBubble({ last: true, onReport, onRegenerate });
+  expect(screen.getByRole("button", { name: "Sao chép" })).toBeEnabled();
+  screen.getByRole("button", { name: "Trả lời cách khác" }).click();
+  screen.getByRole("button", { name: "Báo câu trả lời sai" }).click();
+  expect(onRegenerate).toHaveBeenCalledWith("reply");
+  expect(onReport).toHaveBeenCalledWith("reply");
+});
+
+it("announces a pending reply and keeps the stop button", () => {
+  const onCancel = vi.fn();
+  renderBubble({
+    message: { ...reply, status: TutorMessageStatus.PENDING, content: null },
+    onCancel,
+  });
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Gia sư đang chuẩn bị câu trả lời",
+  );
+  screen.getByRole("button", { name: "Dừng lượt này" }).click();
+  expect(onCancel).toHaveBeenCalledWith("reply");
+});

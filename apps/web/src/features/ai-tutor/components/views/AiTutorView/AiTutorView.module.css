@@ -1,23 +1,220 @@
-.layout {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: var(--mantine-spacing-lg);
-  align-items: start;
+/*
+ * A chat app under the site header: it takes the rest of the window, so the
+ * thread scrolls on its own and the composer stays at the bottom.
+ */
+.shell {
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--page-width-wide) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  height: calc(100dvh - var(--site-header-height) - 1px);
+  min-height: 480px;
+  background: var(--mantine-color-white);
 }
-.chat {
+
+@media (min-width: $mantine-breakpoint-md) {
+  .shell {
+    padding: 16px var(--page-gutter);
+    background: transparent;
+  }
+}
+
+/* The conversations, on the left. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  flex-shrink: 0;
+  min-height: 0;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--mantine-color-ink-2);
+  border-right: 0;
+  border-radius: 20px 0 0 20px;
+  background: var(--mantine-color-ink-0);
+}
+
+.sidebarInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebarFooter {
+  flex-shrink: 0;
+  padding-top: var(--mantine-spacing-xs);
+  border-top: 1px solid var(--mantine-color-ink-2);
+}
+
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 60px);
+}
+
+/* The chat itself. */
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mantine-color-white);
+}
+
+@media (min-width: $mantine-breakpoint-md) {
+  .main {
+    border: 1px solid var(--mantine-color-ink-2);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .sidebar + .main {
+    border-radius: 0 20px 20px 0;
+  }
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  min-height: 60px;
+  padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid var(--mantine-color-ink-2);
+  flex-shrink: 0;
+}
+
+.topbarStart {
+  min-width: 0;
+  flex: 1;
+}
+
+.heading {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--mantine-color-navy-9);
+  white-space: nowrap;
+}
+
+.separator {
+  flex-shrink: 0;
+}
+
+.conversationTitle {
+  min-width: 0;
+  color: var(--mantine-color-ink-7);
+}
+
+.allowance {
+  text-transform: none;
+  font-weight: 600;
+}
+
+.threadArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Reading width: the thread and the composer line up in the middle. */
+.column {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  padding-inline: var(--mantine-spacing-md);
+}
+
+.scroller > .column {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-block: 24px 16px;
+}
+
+/* An empty chat puts the welcome in the middle of the space. */
+.scroller > .column[data-empty] {
+  justify-content: center;
+}
+
+.empty {
+  padding-block: 24px;
+}
+
+.greeting {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--mantine-color-navy-9);
+}
+
+.older {
+  align-self: center;
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+.thread {
   min-width: 0;
 }
-.mobileHistory {
-  display: none;
+
+.jump {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  box-shadow: var(--mantine-shadow-md);
+  z-index: 2;
 }
-@media (max-width: 62em) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
+
+.dock {
+  flex-shrink: 0;
+  padding-block: 8px 12px;
+  background: var(--mantine-color-white);
+}
+
+.dock > .column {
+  max-height: 60dvh;
+  overflow-y: auto;
+}
+
+.mode {
+  width: 196px;
+  max-width: 100%;
+}
+
+.switchLabel {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-ink-7);
+  padding-inline-start: 8px;
+}
+
+.archived {
+  background: var(--mantine-color-ink-0);
+}
+
+@media (max-width: 48em) {
+  .heading {
+    font-size: var(--mantine-font-size-md);
   }
-  .desktopHistory {
-    display: none;
+
+  .greeting {
+    font-size: 22px;
   }
-  .mobileHistory {
-    display: inline-flex;
+
+  .column {
+    padding-inline: 12px;
+  }
+
+  .mode {
+    width: 170px;
   }
 }

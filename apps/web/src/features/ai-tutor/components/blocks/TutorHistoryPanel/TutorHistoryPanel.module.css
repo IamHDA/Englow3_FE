@@ -1,13 +1,73 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  flex: 1;
+  min-height: 0;
+}
+
+.filters {
+  flex-shrink: 0;
+}
+
+.switchLabel {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-ink-6);
+}
+
+.heading {
+  padding-inline: 10px;
+  padding-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* The threads scroll inside the panel; the filters above stay put. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
 .thread {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   width: 100%;
-  padding: 12px;
+  min-height: 48px;
+  padding: 8px 10px;
   border-radius: var(--mantine-radius-md);
-  min-height: 52px;
+  color: var(--mantine-color-ink-8);
+  transition: background-color 150ms ease;
 }
+
 .thread:hover {
-  background: var(--mantine-color-gray-0);
+  background: var(--mantine-color-ink-1);
 }
+
 .thread[data-active] {
-  background: var(--mantine-color-brand-0);
-  color: var(--mantine-color-brand-9);
+  background: var(--mantine-color-brand-1);
+  color: var(--mantine-color-navy-9);
+}
+
+.title {
+  min-width: 0;
+}
+
+.pager {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread {
+    transition: none;
+  }
 }
