@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-import { tutorMutations } from "@englow3/api";
+import { ApiError, tutorMutations } from "@englow3/api";
 import { useMutation } from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
@@ -21,7 +21,8 @@ type TutorActionsOptions = {
 
 /**
  * The things a learner does to a conversation or one of its replies: archive,
- * restore, rename, report, and pick an earlier version of an answer.
+ * restore, rename, delete for good, report, and pick an earlier version of an
+ * answer.
  *
  * They share one guard, so a second click while one is running does nothing,
  * and one outcome: the history list is refreshed, or the learner is told it
@@ -43,6 +44,9 @@ export function useTutorActions({
   const selectionKeys = useRef(new Map<string, string>());
   const { mutateAsync: archiveConversation } = useMutation(
     tutorMutations.archive(api),
+  );
+  const { mutateAsync: deleteConversation } = useMutation(
+    tutorMutations.deleteConversation(api),
   );
   const { mutateAsync: restoreConversation } = useMutation(
     tutorMutations.restore(api),
@@ -82,6 +86,18 @@ export function useTutorActions({
     run(async () => {
       await archiveConversation(id);
       onArchived();
+    });
+
+  /** Deletes a conversation for good. One that is already gone counts as deleted. */
+  const remove = (id: string, onRemoved: () => void) =>
+    run(async () => {
+      try {
+        await deleteConversation(id);
+      } catch (failure) {
+        if (!(failure instanceof ApiError && failure.status === 404))
+          throw failure;
+      }
+      onRemoved();
     });
 
   const restore = (id: string) =>
@@ -136,5 +152,5 @@ export function useTutorActions({
       onSelected();
     });
 
-  return { busy, archive, restore, rename, report, selectReply };
+  return { busy, archive, remove, restore, rename, report, selectReply };
 }
