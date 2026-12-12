@@ -62,6 +62,36 @@ export function choiceIds(question: PaperQuestion, set: PaperSet): Set<string> {
   );
 }
 
+/** One answer a question offers, as the learner reads it: "B. There". */
+export type QuestionChoice = { id: string; letter: string; content: string };
+
+/**
+ * The answers a question offers in the order they are shown: its own options
+ * lettered A, B, C by position, or for matching the set's shared list under the
+ * labels the paper gives it. Taking a test and reading it back both letter them
+ * this way, so the letter a learner picked is the letter the review names.
+ */
+export function choicesOf(
+  question: PaperQuestion,
+  set: PaperSet,
+): QuestionChoice[] {
+  return question.questionType === ExamQuestionType.MATCHING
+    ? [...set.setOptions]
+        .sort((a, b) => a.orderNo - b.orderNo)
+        .map((entry) => ({
+          id: entry.id,
+          letter: entry.label,
+          content: entry.content ?? "",
+        }))
+    : [...question.options]
+        .sort((a, b) => a.orderNo - b.orderNo)
+        .map((option, index) => ({
+          id: option.id,
+          letter: String.fromCharCode(65 + index),
+          content: option.content,
+        }));
+}
+
 /**
  * What goes to the backend: one entry per question, skipped ones included with
  * nothing selected. Ids that are not the question's own are dropped, and

@@ -8,7 +8,7 @@ import {
   type SectionState,
 } from "@englow3/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { File } from "expo-file-system";
@@ -81,16 +81,35 @@ function useSectionsReader(attemptId: string) {
     [client, attemptId],
   );
 }
+/**
+ * A sitting that is no longer open is read back on the result screen, which
+ * shows the learner's answers and marks; this screen is only for sitting it.
+ */
+function showResult(attemptId: string) {
+  router.replace({
+    pathname: "/exams/result/[attemptId]",
+    params: { attemptId },
+  });
+}
 export default function SectionSittingScreen() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const readSections = useSectionsReader(attemptId);
   const [initial, setInitial] = useState<SectionSitting | null>(null),
     [error, setError] = useState<{ failure: unknown } | null>(null);
+  // A finished sitting never mounts the sitting UI, so it does not flash up
+  // before the result replaces it.
+  const open = useCallback(
+    (v: SectionSitting) => {
+      if (v.status === "IN_PROGRESS") setInitial(v);
+      else showResult(attemptId);
+    },
+    [attemptId],
+  );
   useEffect(() => {
     let active = true;
     readSections()
       .then((v) => {
-        if (active) setInitial(v);
+        if (active) open(v);
       })
       .catch((failure) => {
         if (active) setError({ failure });
@@ -98,7 +117,7 @@ export default function SectionSittingScreen() {
     return () => {
       active = false;
     };
-  }, [readSections]);
+  }, [readSections, open]);
   return initial ? (
     <Loaded key={attemptId} initial={initial} />
   ) : (
@@ -118,7 +137,7 @@ export default function SectionSittingScreen() {
             onPress={() => {
               setError(null);
               void readSections()
-                .then(setInitial)
+                .then(open)
                 .catch((failure) => setError({ failure }));
             }}
           />
@@ -132,13 +151,7 @@ export default function SectionSittingScreen() {
 function Loaded({ initial }: { initial: SectionSitting }) {
   const { me } = useAuth();
   const [data, setData] = useState(initial),
-    // A handed-in sitting is read back: its first answered section opens at once.
-    [selected, setSelected] = useState<ExamSectionType | null>(() =>
-      initial.status === "IN_PROGRESS"
-        ? null
-        : (initial.sections.find((s) => s.status !== "NOT_STARTED")?.type ??
-          null),
-    ),
+    [selected, setSelected] = useState<ExamSectionType | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<{ message: string; save: boolean } | null>(
       null,
@@ -189,14 +202,25 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     },
   );
   useEffect(() => {
+    // A read that lands after the learner left must not move them on.
+    let active = true;
     const tick = setInterval(() => {
       if (!pending.current)
         void readSections()
-          .then(setData)
+          .then((v) => {
+            if (!active) return;
+            // The last section was handed in (here or on another device, or its
+            // clock ran out): the sitting is over, so read it on the result screen.
+            if (v.status === "IN_PROGRESS") setData(v);
+            else showResult(attemptId);
+          })
           .catch(() => undefined);
     }, SITTING_POLL_INTERVAL_MS);
-    return () => clearInterval(tick);
-  }, [readSections]);
+    return () => {
+      active = false;
+      clearInterval(tick);
+    };
+  }, [readSections, attemptId]);
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
@@ -307,31 +331,24 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     }, 600);
   }
   const awaiting = awaitingAnswers(data.answers, paper.data);
-  const handedIn = data.status !== "IN_PROGRESS";
   return (
     <Screen>
-      <Stack.Screen options={{ title: handedIn ? "Kết quả" : data.title }} />
+      <Stack.Screen options={{ title: data.title }} />
       <AppText variant="heading">{data.title}</AppText>
       <Badge label={SITTING_STATUS_LABELS[data.status]} />
-      {handedIn ? (
-        <AppText tone="muted">
-          Chọn từng phần để xem lại bài làm, điểm và nhận xét.
-        </AppText>
-      ) : (
-        <AppText tone="muted">
-          Hạn nộp:{" "}
-          {data.deadlineAt
-            ? new Date(data.deadlineAt).toLocaleString("vi-VN")
-            : "—"}
-          .{" "}
-          {data.mode === "PRACTICE"
-            ? ""
-            : "Như IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. "}
-          Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ, phần
-          đang mở được nộp với các câu trả lời đang có; nếu đã rời trang, hệ
-          thống nộp nháp đã lưu cuối cùng.
-        </AppText>
-      )}
+      <AppText tone="muted">
+        Hạn nộp:{" "}
+        {data.deadlineAt
+          ? new Date(data.deadlineAt).toLocaleString("vi-VN")
+          : "—"}
+        .{" "}
+        {data.mode === "PRACTICE"
+          ? ""
+          : "Như IELTS thật: Listening, Reading, Writing làm liền nhau theo thứ tự, nộp phần này là vào ngay phần sau; Speaking làm trước hoặc sau cả ba. "}
+        Mỗi phần có đồng hồ riêng; rời trang không dừng đồng hồ. Hết giờ, phần
+        đang mở được nộp với các câu trả lời đang có; nếu đã rời trang, hệ thống
+        nộp nháp đã lưu cuối cùng.
+      </AppText>
       <SittingSummary
         overallBand={data.overallBand}
         estimated={data.estimated}
@@ -358,15 +375,6 @@ function Loaded({ initial }: { initial: SectionSitting }) {
             selected={s.type === selected}
             onPress={() => {
               if (busy) return;
-              if (handedIn) {
-                if (s.status === "NOT_STARTED")
-                  setError({ message: "Bạn không làm phần này.", save: false });
-                else {
-                  setError(null);
-                  setSelected(s.type);
-                }
-                return;
-              }
               const lock = sectionLock(data, s.type);
               if (lock) setError({ message: LOCK_REASONS[lock], save: false });
               else void act(s.type, "open");
