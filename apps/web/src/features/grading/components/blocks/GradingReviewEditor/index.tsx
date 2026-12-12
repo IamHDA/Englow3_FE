@@ -64,8 +64,7 @@ export function GradingReviewEditor({
   } catch {
     /* Older records may have an invalid prompt snapshot. */
   }
-  const instructions =
-    typeof prompt.instructions === "string" ? prompt.instructions : "";
+  const instructions = typeof prompt.prompt === "string" ? prompt.prompt : "";
   const rubricNotes =
     typeof prompt.rubricNotes === "string" ? prompt.rubricNotes : "";
   const sampleAnswer =
