@@ -40,7 +40,7 @@ function grading(skill: "WRITING" | "SPEAKING" = "WRITING"): Grading {
     status: "NEEDS_REVIEW",
     revision: 1,
     promptSnapshot: JSON.stringify({
-      instructions: "Describe a memorable journey.",
+      prompt: "Describe a memorable journey.",
       rubricNotes: "Use the four criteria.",
       sampleAnswer: "A sample answer.",
     }),
@@ -108,6 +108,19 @@ afterEach(() => {
 });
 
 describe("grading review form", () => {
+  it("shows the task prompt from the snapshot the backend stores", async () => {
+    await openReview({
+      ...grading("SPEAKING"),
+      promptSnapshot: JSON.stringify({
+        prompt: "Describe a creative activity you enjoy.",
+        taskType: "SPEAKING_PART_2",
+        rubricNotes: "Use the four criteria.",
+      }),
+    });
+    expect(
+      screen.getByText("Describe a creative activity you enjoy."),
+    ).toBeVisible();
+  });
   it("keeps an empty score distinct from zero and blocks an incomplete review", async () => {
     const user = userEvent.setup();
     await openReview();
