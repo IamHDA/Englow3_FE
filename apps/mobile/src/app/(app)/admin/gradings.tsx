@@ -273,7 +273,7 @@ function ReviewEditor({
     }
   }
   let prompt: {
-    instructions?: string;
+    prompt?: string;
     rubricNotes?: string;
     sampleAnswer?: string;
   } = {};
@@ -286,7 +286,7 @@ function ReviewEditor({
   return (
     <View>
       <AppText variant="heading">Đánh giá {grading.skill}</AppText>
-      <AppText>{prompt.instructions}</AppText>
+      <AppText>{prompt.prompt}</AppText>
       <Card>
         <AppText variant="label">Hướng dẫn chấm</AppText>
         <AppText>{prompt.rubricNotes}</AppText>

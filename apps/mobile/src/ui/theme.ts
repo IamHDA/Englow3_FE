@@ -65,11 +65,18 @@ export const palette = {
   ],
 } as const;
 
+/*
+ * Roles follow the web theme's shades (primaryShade 7, apps/web/docs/design-system.md):
+ * blue 7 is the action shade (white text 7.2:1). Orange 7 carries white or
+ * orange text (4.9:1); the brighter orange 4 is for icons and borders only,
+ * since white on it is 2.2:1.
+ */
 export const colors = {
-  primary: palette.brand[5],
-  primaryDark: palette.brand[7],
+  primary: palette.brand[7],
+  primaryDark: palette.brand[9],
   primarySoft: palette.brand[0],
   accent: palette.orange[4],
+  accentStrong: palette.orange[7],
   accentSoft: palette.orange[0],
   danger: palette.warn[6],
   dangerSoft: palette.warn[0],
@@ -77,7 +84,7 @@ export const colors = {
   successSoft: palette.green[0],
   text: palette.ink[9],
   textMuted: palette.ink[6],
-  textFaint: palette.ink[4],
+  textFaint: palette.ink[5],
   border: palette.ink[2],
   surface: "#FFFFFF",
   background: palette.ink[0],
