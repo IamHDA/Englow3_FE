@@ -14,7 +14,11 @@ import {
   Title,
 } from "@mantine/core";
 import { ArrowLeft, Info } from "lucide-react";
-import { ExamAttemptStatus, type SectionSitting } from "@englow3/api";
+import {
+  ExamAttemptStatus,
+  type ExamSectionType,
+  type SectionSitting,
+} from "@englow3/api";
 import { awaitingAnswers } from "@englow3/contracts";
 
 import { Page } from "@/shared/components/Page";
@@ -28,6 +32,7 @@ import {
 import { questionNumberLabel } from "../../../examAnswers";
 import { productiveKindOf } from "../../../sectionResults";
 import type { ExamPaper } from "../../../types";
+import { groupByPart, PartGroups } from "../../parts/PartGroups";
 import { ProductiveReviewItem } from "../../parts/ProductiveReviewItem";
 import { SittingResultSummary } from "../SittingResultSummary";
 
@@ -76,6 +81,23 @@ export function AwaitingMarksReview({
         }),
       ),
     ),
+  );
+
+  // The skill is always named here: the list holds Writing and Speaking, never "Part 1" alone.
+  const placeOf = (sectionType: ExamSectionType, title: string) =>
+    `${tr(
+      SECTION_TYPE_LABELS[sectionType].vi,
+      SECTION_TYPE_LABELS[sectionType].en,
+    )} · ${title}`;
+  // One group per part (IELTS Writing has two tasks, Speaking three), as the full review has.
+  const groups = groupByPart(
+    productive,
+    ({ sectionType, part }) => ({
+      sectionType,
+      partId: part.id,
+      partTitle: part.title,
+    }),
+    ({ sectionType, part }) => placeOf(sectionType, part.title),
   );
 
   return (
@@ -190,25 +212,26 @@ export function AwaitingMarksReview({
               <Title order={2} size="h3" c="navy.9" fw={700}>
                 {tr("Bài Viết và Nói của bạn", "Your Writing and Speaking")}
               </Title>
-              <Accordion variant="separated" radius="md">
-                {productive.map(
-                  ({ question, kind, sectionType, part, questionSet }) => (
-                    <ProductiveReviewItem
-                      key={question.id}
-                      question={question}
-                      kind={kind}
-                      label={questionNumberLabel(question)}
-                      place={`${tr(
-                        SECTION_TYPE_LABELS[sectionType].vi,
-                        SECTION_TYPE_LABELS[sectionType].en,
-                      )} · ${part.title}`}
-                      part={part}
-                      questionSet={questionSet}
-                      answers={sitting.answers}
-                    />
-                  ),
+              <PartGroups groups={groups}>
+                {(group) => (
+                  <Accordion variant="separated" radius="md">
+                    {group.items.map(
+                      ({ question, kind, sectionType, part, questionSet }) => (
+                        <ProductiveReviewItem
+                          key={question.id}
+                          question={question}
+                          kind={kind}
+                          label={questionNumberLabel(question)}
+                          place={placeOf(sectionType, part.title)}
+                          part={part}
+                          questionSet={questionSet}
+                          answers={sitting.answers}
+                        />
+                      ),
+                    )}
+                  </Accordion>
                 )}
-              </Accordion>
+              </PartGroups>
             </Stack>
           </Card>
         )}
