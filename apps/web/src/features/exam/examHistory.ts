@@ -8,16 +8,19 @@ import {
 type AttemptRow = Pick<ExamAttempt, "id" | "examId" | "status" | "deadlineAt">;
 
 /**
- * Where a row of the history leads. A sectioned attempt (it has a deadline)
- * has one page whatever its state: its sections, their marks and the written
- * and spoken answers. A paper sat in one go is resumed from its own page while
- * it is open, and read on the result page once it has closed.
+ * Where a row of the history leads. An attempt that is still open goes back to
+ * where it is sat: the sections page when it is handed in section by section
+ * (it has a deadline), the paper's own page when it is sat in one go. One that
+ * has closed - waiting for marks, scored or expired - goes to the result page
+ * whichever way it was sat, so the learner reads their answers rather than
+ * landing in the exam-taking screen.
  */
 export function attemptPath(attempt: AttemptRow): string {
-  if (attempt.deadlineAt) return sectionSittingPath(attempt.id);
   switch (attempt.status) {
     case ExamAttemptStatus.IN_PROGRESS:
-      return paperPath(attempt.examId);
+      return attempt.deadlineAt
+        ? sectionSittingPath(attempt.id)
+        : paperPath(attempt.examId);
     case ExamAttemptStatus.AWAITING_GRADES:
     case ExamAttemptStatus.SCORED:
     case ExamAttemptStatus.EXPIRED:

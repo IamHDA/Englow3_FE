@@ -10,25 +10,23 @@ const row = {
 };
 
 describe("attemptPath", () => {
-  it("opens a sectioned attempt on its sections page, whatever its state", () => {
-    for (const status of [
-      "IN_PROGRESS",
-      "AWAITING_GRADES",
-      "SCORED",
-      "EXPIRED",
-    ] as const)
-      expect(
-        attemptPath({ ...row, status, deadlineAt: "2026-12-12T08:00:00Z" }),
-      ).toBe("/exams/sections/a1");
+  const sectioned = { ...row, deadlineAt: "2026-12-12T08:00:00Z" };
+
+  it("resumes an open sectioned attempt from its sections page", () => {
+    expect(attemptPath({ ...sectioned, status: "IN_PROGRESS" })).toBe(
+      "/exams/sections/a1",
+    );
   });
 
   it("resumes an open one-go attempt from the paper's page", () => {
     expect(attemptPath({ ...row, status: "IN_PROGRESS" })).toBe("/exams/e1");
   });
 
-  it("reads a closed one-go attempt on the result page", () => {
-    expect(attemptPath(row)).toBe("/exams/result/a1");
-    expect(attemptPath({ ...row, status: "EXPIRED" })).toBe("/exams/result/a1");
+  it("reads a closed attempt on the result page, sectioned or not", () => {
+    for (const status of ["AWAITING_GRADES", "SCORED", "EXPIRED"] as const) {
+      expect(attemptPath({ ...sectioned, status })).toBe("/exams/result/a1");
+      expect(attemptPath({ ...row, status })).toBe("/exams/result/a1");
+    }
   });
 });
 

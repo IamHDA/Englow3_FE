@@ -7,7 +7,13 @@ import {
 } from "@englow3/contracts";
 import { describe, expect, it } from "vitest";
 
-import { awaitingLabel, sittingStillChanging } from "./sectionResults";
+import {
+  awaitingLabel,
+  markedCount,
+  productiveKindOf,
+  productiveState,
+  sittingStillChanging,
+} from "./sectionResults";
 
 const paper: PaperQuestions = {
   sections: [
@@ -149,5 +155,93 @@ describe("sittingStillChanging", () => {
   it("stops once every answer is marked", () => {
     expect(sittingStillChanging(sitting("SCORED", [graded]))).toBe(false);
     expect(sittingStillChanging(sitting("EXPIRED", []))).toBe(false);
+  });
+});
+
+describe("productiveKindOf", () => {
+  it("tells a written or spoken question from one with a key", () => {
+    expect(productiveKindOf({ questionType: "WRITTEN_RESPONSE" })).toBe(
+      "WRITING",
+    );
+    expect(productiveKindOf({ questionType: "SPOKEN_RESPONSE" })).toBe(
+      "SPEAKING",
+    );
+    for (const questionType of [
+      "SINGLE_CHOICE",
+      "MULTIPLE_CHOICE",
+      "TEXT_ENTRY",
+      "MATCHING",
+    ] as const)
+      expect(productiveKindOf({ questionType })).toBeNull();
+  });
+});
+
+describe("productiveState", () => {
+  const result = (
+    patch: Partial<SectionAnswerResult> = {},
+  ): SectionAnswerResult => ({
+    questionId: "w1",
+    gradingStatus: GRADED_STATUS,
+    textAnswer: "An essay.",
+    audioUrl: null,
+    report: null,
+    rawScore: 0,
+    ...patch,
+  });
+
+  it("is unanswered without an answer, or with an empty one", () => {
+    expect(productiveState(undefined, 9)).toEqual({ status: "UNANSWERED" });
+    expect(productiveState(result({ textAnswer: "  " }), 9)).toEqual({
+      status: "UNANSWERED",
+    });
+  });
+
+  it("is waiting while the AI or a teacher has it, even with no text", () => {
+    expect(
+      productiveState(
+        result({ gradingStatus: AWAITING_GRADE_STATUS, textAnswer: null }),
+        9,
+      ),
+    ).toEqual({ status: "WAITING" });
+  });
+
+  it("reads the band from the report, else from the mark", () => {
+    expect(
+      productiveState(result({ report: JSON.stringify({ overall: 6.5 }) }), 9),
+    ).toEqual({ status: "MARKED", band: 6.5 });
+    expect(productiveState(result({ rawScore: 4.5 }), 9)).toEqual({
+      status: "MARKED",
+      band: 4.5,
+    });
+  });
+
+  it("is marked without a band when the answer earned nothing", () => {
+    expect(productiveState(result(), 9)).toEqual({
+      status: "MARKED",
+      band: null,
+    });
+  });
+});
+
+describe("markedCount", () => {
+  const answers = (...statuses: SectionAnswerResult["gradingStatus"][]) => ({
+    answers: statuses.map((gradingStatus, index): SectionAnswerResult => ({
+      questionId: `q${index}`,
+      gradingStatus,
+      textAnswer: null,
+      audioUrl: null,
+      report: null,
+      rawScore: 0,
+    })),
+  });
+
+  it("counts the answers whose mark is in, which only grows as marking comes in", () => {
+    expect(markedCount(answers(AWAITING_GRADE_STATUS, GRADED_STATUS))).toBe(1);
+    expect(markedCount(answers(GRADED_STATUS, GRADED_STATUS))).toBe(2);
+  });
+
+  it("is none before the sitting has been read", () => {
+    expect(markedCount(undefined)).toBe(0);
+    expect(markedCount(answers())).toBe(0);
   });
 });

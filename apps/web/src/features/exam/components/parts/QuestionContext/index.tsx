@@ -4,8 +4,8 @@ import React from "react";
 import { Image, Paper, Spoiler, Stack, Text } from "@mantine/core";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
-import type { ExamPaper } from "../../../../types";
-import { GapText } from "../../../parts/GapText";
+import type { ExamPaper } from "../../../types";
+import { GapText } from "../GapText";
 
 type Part = ExamPaper["sections"][number]["parts"][number];
 type QuestionSet = Part["questionSets"][number];
