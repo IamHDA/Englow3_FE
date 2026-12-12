@@ -7,7 +7,7 @@ import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
 import { queryClient } from "@/lib/api/queryClient";
 import { errorMessage } from "@/lib/errors";
 import { Button, ErrorState, LoadingState, Screen } from "@/ui/components";
-import { colors } from "@/ui/theme";
+import { stackScreenOptions } from "@/ui/navigation";
 
 export default function RootLayout() {
   return (
@@ -63,14 +63,7 @@ function RootNavigator() {
   const signedIn = Boolean(session && me) && !recovering;
 
   return (
-    <Stack
-      screenOptions={{
-        headerTintColor: colors.primary,
-        headerTitleStyle: { color: colors.text },
-        headerBackButtonDisplayMode: "minimal",
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
+    <Stack screenOptions={stackScreenOptions}>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
