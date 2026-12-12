@@ -6,6 +6,7 @@ import { AppText, Choice, TextField } from "@/ui/components";
 import { radius, spacing } from "@/ui/theme";
 
 import {
+  choicesOf,
   isTyped,
   MAX_TEXT_ANSWER_LENGTH,
   questionNumberLabel,
@@ -105,22 +106,7 @@ export function ExamQuestion({
   disabled?: boolean;
 }) {
   const multiple = question.questionType === ExamQuestionType.MULTIPLE_CHOICE;
-  const choices =
-    question.questionType === ExamQuestionType.MATCHING
-      ? [...set.setOptions]
-          .sort((a, b) => a.orderNo - b.orderNo)
-          .map((entry) => ({
-            id: entry.id,
-            letter: entry.label,
-            content: entry.content ?? "",
-          }))
-      : [...question.options]
-          .sort((a, b) => a.orderNo - b.orderNo)
-          .map((option, index) => ({
-            id: option.id,
-            letter: String.fromCharCode(65 + index),
-            content: option.content,
-          }));
+  const choices = choicesOf(question, set);
   const selected =
     answer === undefined || isTyped(answer)
       ? []

@@ -1,6 +1,13 @@
 "use client";
 
-import { ExamAttemptMode, ExamQuestionType, ExamType } from "@englow3/api";
+import {
+  CertificateType,
+  ExamAttemptMode,
+  ExamQuestionType,
+  ExamType,
+  type ExamSectionType,
+  type SectionSitting,
+} from "@englow3/api";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -13,6 +20,7 @@ import {
   Flex,
   Group,
   Paper,
+  SegmentedControl,
   SimpleGrid,
   Stack,
   Tabs,
@@ -35,16 +43,32 @@ import type {
   ExamPaper,
 } from "../../../types";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { SECTION_TYPE_LABELS } from "../../../constants/sectionSitting";
+import { productiveKindOf } from "../../../sectionResults";
+import { ProductiveReviewItem } from "../../parts/ProductiveReviewItem";
+import { QuestionContext } from "../../parts/QuestionContext";
 import type { FlatQuestionItem } from "../QuestionPalette";
 import { PlacementLevelCard, type PartScore } from "../PlacementLevelCard";
 import classes from "./ExamResultView.module.css";
-import { QuestionContext } from "./QuestionContext";
+
+/** The IELTS overall band is out of 9; a TOEIC Listening + Reading total is out of 990. */
+const IELTS_TOP_BAND = 9;
+const TOEIC_TOP_SCORE = 990;
+
+const ALL = "all";
 
 export interface ExamResultViewProps {
   paper: ExamPaper;
   questions: FlatQuestionItem[];
   /** Lượt thi đã chấm. Điểm, đáp án đúng và giải thích đều lấy từ đây. */
   attempt: ExamAttemptResult;
+  /**
+   * The marks of the Writing and Speaking answers, from the attempt's sections
+   * read (`SectionSitting.answers`): the result carries the review of questions
+   * with a key only. Left out where the caller has no such read, as on the
+   * result shown on handing in a paper sat in one go.
+   */
+  productiveAnswers?: SectionSitting["answers"];
   onRetake: () => void;
 }
 
@@ -62,10 +86,12 @@ export function ExamResultView({
   paper,
   questions,
   attempt,
+  productiveAnswers,
   onRetake,
 }: ExamResultViewProps) {
   const { t, isVi } = useLanguage();
-  const [filterTab, setFilterTab] = useState<string>("all");
+  const [filterTab, setFilterTab] = useState<string>(ALL);
+  const [skill, setSkill] = useState<string>(ALL);
   const isPractice = attempt.mode === ExamAttemptMode.PRACTICE;
 
   // Build a lookup map of all questions in paper
@@ -74,7 +100,7 @@ export function ExamResultView({
     {
       question: ExamPaper["sections"][number]["parts"][number]["questionSets"][number]["questions"][number];
       partTitle: string;
-      sectionType: string;
+      sectionType: ExamSectionType;
       /** The list a MATCHING question chose from. */
       setOptions: ExamPaper["sections"][number]["parts"][number]["questionSets"][number]["setOptions"];
       /** Where the question sat, for the material it was about. */
@@ -114,8 +140,10 @@ export function ExamResultView({
       item,
       question: q,
       review,
+      // A written or spoken question is marked against a rubric: it has no key to be right or wrong by.
+      productive: q ? productiveKindOf(q) : null,
       partTitle: qData?.partTitle || "",
-      sectionType: qData?.sectionType || "",
+      sectionType: qData?.sectionType,
       setOptions: qData?.setOptions ?? [],
       part: qData?.part,
       questionSet: qData?.questionSet,
@@ -123,20 +151,56 @@ export function ExamResultView({
       isCorrect: review?.correct === true,
     };
   });
+  type EvaluatedQuestion = (typeof evaluatedQuestions)[number];
 
-  const totalQuestions = attempt.questionCount;
-  const correctCount = attempt.correctAnswerCount ?? 0;
-  const skippedCount = evaluatedQuestions.filter((eq) => !eq.isAnswered).length;
-  const incorrectCount = totalQuestions - correctCount - skippedCount;
+  /**
+   * Right, wrong and skipped are counted over the questions with a key only. A
+   * Writing or Speaking answer would otherwise read as skipped (it has no review
+   * entry) and, taken from the attempt's question count, as wrong.
+   */
+  const tally = (list: EvaluatedQuestion[]) => {
+    const keyed = list.filter((eq) => !eq.productive);
+    return {
+      all: list.length,
+      keyed: keyed.length,
+      correct: keyed.filter((eq) => eq.isCorrect).length,
+      incorrect: keyed.filter((eq) => eq.isAnswered && !eq.isCorrect).length,
+      skipped: keyed.filter((eq) => !eq.isAnswered).length,
+    };
+  };
+  const overall = tally(evaluatedQuestions);
+  const totalQuestions = overall.keyed;
+  const correctCount = overall.correct;
+  const incorrectCount = overall.incorrect;
+  const skippedCount = overall.skipped;
+
+  const skillLabel = (type: ExamSectionType) =>
+    isVi ? SECTION_TYPE_LABELS[type].vi : SECTION_TYPE_LABELS[type].en;
+  // The skills the paper holds, in paper order; a filter is worth showing for more than one.
+  const skills = paper.sections
+    .filter((section) =>
+      section.parts.some((part) =>
+        part.questionSets.some((set) => set.questions.length > 0),
+      ),
+    )
+    .map((section) => section.sectionType);
+  const inSkill = evaluatedQuestions.filter(
+    (eq) => skill === ALL || eq.sectionType === skill,
+  );
+  // The tabs count what the skill filter leaves, so a tab never promises more than it lists.
+  const shown = tally(inSkill);
 
   const accuracyPercent = Math.round(attempt.scorePercentage ?? 0);
   const bands = (attempt.sections ?? []).filter(
     (section) => section.band !== null && section.band !== undefined,
   );
   const scaledScore = attempt.convertedScore ?? attempt.rawScore ?? 0;
+  // The converted score is a band for IELTS and a 10-990 total for TOEIC.
   const maxScore =
     attempt.convertedScore != null
-      ? 990
+      ? paper.certificateType === CertificateType.IELTS
+        ? IELTS_TOP_BAND
+        : TOEIC_TOP_SCORE
       : (attempt.maxRawScore ?? paper.maxRawScore);
   const unconvertedToeic =
     paper.certificateType === "TOEIC" &&
@@ -160,7 +224,8 @@ export function ExamResultView({
   const isPlacement = paper.examType === ExamType.PLACEMENT && !isPractice;
   // Right answers per part, in paper order, for the placement summary.
   const partScores = evaluatedQuestions.reduce<PartScore[]>((parts, eq) => {
-    const title = eq.partTitle || eq.sectionType;
+    if (eq.productive) return parts;
+    const title = eq.partTitle || eq.sectionType || "";
     let part = parts.find((p) => p.title === title);
     if (!part) {
       part = { title, correct: 0, total: 0 };
@@ -171,7 +236,10 @@ export function ExamResultView({
     return parts;
   }, []);
 
-  const filteredQuestions = evaluatedQuestions.filter((eq) => {
+  const filteredQuestions = inSkill.filter((eq) => {
+    if (filterTab === ALL) return true;
+    // A written or spoken answer is none of right, wrong or skipped.
+    if (eq.productive) return false;
     if (filterTab === "correct") return eq.isCorrect;
     if (filterTab === "incorrect") return eq.isAnswered && !eq.isCorrect;
     if (filterTab === "skipped") return !eq.isAnswered;
@@ -392,24 +460,43 @@ export function ExamResultView({
               {/* Review Filter Tabs */}
               <Tabs
                 value={filterTab}
-                onChange={(val) => setFilterTab(val || "all")}
+                onChange={(val) => setFilterTab(val || ALL)}
               >
                 <Tabs.List>
-                  <Tabs.Tab value="all">
-                    {t.exam.tabAllReview} ({totalQuestions})
+                  <Tabs.Tab value={ALL}>
+                    {t.exam.tabAllReview} ({shown.all})
                   </Tabs.Tab>
                   <Tabs.Tab value="correct">
-                    {t.exam.tabCorrect} ({correctCount})
+                    {t.exam.tabCorrect} ({shown.correct})
                   </Tabs.Tab>
                   <Tabs.Tab value="incorrect">
-                    {t.exam.tabIncorrect} ({incorrectCount})
+                    {t.exam.tabIncorrect} ({shown.incorrect})
                   </Tabs.Tab>
                   <Tabs.Tab value="skipped">
-                    {t.exam.tabSkipped} ({skippedCount})
+                    {t.exam.tabSkipped} ({shown.skipped})
                   </Tabs.Tab>
                 </Tabs.List>
               </Tabs>
             </Group>
+
+            {/* Skill filter: only a paper with several skills (an IELTS sitting) has one to pick. */}
+            {skills.length > 1 && (
+              <SegmentedControl
+                fullWidth
+                maw={480}
+                radius="xl"
+                aria-label={isVi ? "Lọc theo kỹ năng" : "Filter by skill"}
+                value={skill}
+                onChange={setSkill}
+                data={[
+                  { value: ALL, label: t.exam.tabAllReview },
+                  ...skills.map((type) => ({
+                    value: type,
+                    label: skillLabel(type),
+                  })),
+                ]}
+              />
+            )}
 
             {/* Questions Review Accordion */}
             <Accordion variant="separated" radius="md">
@@ -418,6 +505,8 @@ export function ExamResultView({
                   item,
                   question,
                   review,
+                  productive,
+                  sectionType,
                   partTitle,
                   isCorrect,
                   isAnswered,
@@ -426,6 +515,25 @@ export function ExamResultView({
                   questionSet,
                 }) => {
                   if (!question) return null;
+                  // With several skills on the page, "Part 1" alone does not say which one.
+                  const place =
+                    skills.length > 1 && sectionType
+                      ? `${skillLabel(sectionType)} · ${partTitle}`
+                      : partTitle;
+                  // Writing and Speaking have no key: they show their marking, not right or wrong.
+                  if (productive)
+                    return (
+                      <ProductiveReviewItem
+                        key={item.questionId}
+                        question={question}
+                        kind={productive}
+                        label={item.label}
+                        place={place}
+                        part={part}
+                        questionSet={questionSet}
+                        answers={productiveAnswers}
+                      />
+                    );
                   const typedQuestion =
                     question.questionType === ExamQuestionType.TEXT_ENTRY;
                   const choices =
@@ -485,7 +593,7 @@ export function ExamResultView({
                                 {question.content}
                               </Text>
                               <Text size="xs" c="ink.5">
-                                {partTitle}
+                                {place}
                               </Text>
                             </Stack>
                           </Group>
@@ -651,6 +759,11 @@ export function ExamResultView({
                 },
               )}
             </Accordion>
+            {filteredQuestions.length === 0 && (
+              <Text size="sm" c="dimmed" ta="center" py="md">
+                {isVi ? "Không có câu nào ở mục này." : "No questions here."}
+              </Text>
+            )}
           </Stack>
         </Card>
       </Stack>

@@ -1,6 +1,7 @@
 "use client";
 import { useVisiblePolling } from "@/shared/hooks/useVisiblePolling";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Alert, Button, Group } from "@mantine/core";
 import {
   awaitingAnswers,
@@ -10,6 +11,7 @@ import {
   sectionLock,
 } from "@englow3/contracts";
 import {
+  ExamAttemptStatus,
   examMutations,
   examQueries,
   uploadToSignedUrl,
@@ -22,6 +24,7 @@ import { api } from "@/lib/api/client";
 import { useAuth } from "@/features/auth";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { Page } from "@/shared/components/Page";
+import { attemptResultPath } from "@/shared/constants/examNavigation";
 import {
   DRAFT_SAVE_DELAY_MS,
   SITTING_POLL_INTERVAL_MS,
@@ -30,6 +33,7 @@ import { useExamTimer } from "../../../hooks/useExamTimer";
 import { sectionErrorMessage } from "../../../sectionErrors";
 import { sittingStillChanging } from "../../../sectionResults";
 import { SectionHub } from "../../blocks/SectionHub";
+import { ExamAttemptResultSkeleton } from "../ExamAttemptResultView/ExamAttemptResultSkeleton";
 import { SectionSittingSkeleton } from "./SectionSittingSkeleton";
 import { SectionWorkspace } from "./SectionWorkspace";
 /**
@@ -48,6 +52,19 @@ function useSectionsReader(attemptId: string) {
     [client, attemptId],
   );
 }
+/**
+ * This page hands sections in, so it is for an open sitting only. Once the
+ * sitting has closed (the last section handed in, or its deadline passed) the
+ * learner is sent to the result page, which shows the answers and marks; the
+ * hub reads only the draft and would show Listening and Reading without them.
+ */
+function useResultRedirect(attemptId: string, closed: boolean) {
+  const router = useRouter();
+  useEffect(() => {
+    if (closed) router.replace(attemptResultPath(attemptId));
+  }, [closed, attemptId, router]);
+}
+
 export function SectionSittingView({ attemptId }: { attemptId: string }) {
   const { isVi } = useLanguage();
   const readSections = useSectionsReader(attemptId);
@@ -66,10 +83,16 @@ export function SectionSittingView({ attemptId }: { attemptId: string }) {
       active = false;
     };
   }, [readSections]);
-  if (initial) return <Loaded key={attemptId} initial={initial} />;
+  const closed =
+    initial !== null && initial.status !== ExamAttemptStatus.IN_PROGRESS;
+  useResultRedirect(attemptId, closed);
+  if (initial && !closed) return <Loaded key={attemptId} initial={initial} />;
   return (
     <Page>
-      {error ? (
+      {closed ? (
+        // The page the learner is being sent to opens on this same skeleton.
+        <ExamAttemptResultSkeleton />
+      ) : error ? (
         <Alert color="red">
           {isVi ? "Không mở được lượt thi." : "Could not open this attempt."}{" "}
           <Button onClick={() => window.location.reload()}>
@@ -95,6 +118,8 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const pending = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const attemptId = data.attemptId;
+  const closed = data.status !== ExamAttemptStatus.IN_PROGRESS;
+  useResultRedirect(attemptId, closed);
   const readSections = useSectionsReader(attemptId);
   const { mutateAsync: saveSectionDraft } = useMutation(
     examMutations.saveSectionDraft(api),
@@ -128,6 +153,8 @@ function Loaded({ initial }: { initial: SectionSitting }) {
   const paper = useQuery({
     ...examQueries.paper(api, attemptId),
     gcTime: 0,
+    // A closed sitting is read on the result page, which loads the paper itself.
+    enabled: !closed,
   });
   const reload = () =>
     void readSections()
@@ -158,7 +185,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     async () => {
       if (!pending.current) setData(await readSections());
     },
-    sittingStillChanging(data),
+    !closed && sittingStillChanging(data),
     SITTING_POLL_INTERVAL_MS,
   );
   useEffect(
@@ -306,6 +333,14 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       setError(explain(failure));
     }
   }
+
+  // Closed under the learner (the last section went in, or the deadline passed): on its way to the result page.
+  if (closed)
+    return (
+      <Page>
+        <ExamAttemptResultSkeleton />
+      </Page>
+    );
 
   const awaiting = awaitingAnswers(data.answers, paper.data);
   const alert = error ? (
