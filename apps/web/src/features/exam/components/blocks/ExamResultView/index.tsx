@@ -70,6 +70,8 @@ export interface ExamResultViewProps {
    */
   productiveAnswers?: SectionSitting["answers"];
   onRetake: () => void;
+  /** Where "back" leads: the exam history when the result was opened from it; the library by default. */
+  back?: { href: string; label: string };
 }
 
 /**
@@ -88,8 +90,11 @@ export function ExamResultView({
   attempt,
   productiveAnswers,
   onRetake,
+  back,
 }: ExamResultViewProps) {
   const { t, isVi } = useLanguage();
+  const backHref = back?.href ?? "/exams";
+  const backLabel = back?.label ?? t.exam.backToLibrary;
   const [filterTab, setFilterTab] = useState<string>(ALL);
   const [skill, setSkill] = useState<string>(ALL);
   const isPractice = attempt.mode === ExamAttemptMode.PRACTICE;
@@ -253,11 +258,11 @@ export function ExamResultView({
         <Flex align="center" gap="xs">
           <Text
             component={Link}
-            href="/exams"
+            href={backHref}
             className={classes.breadcrumbLink}
           >
             <ArrowLeft size={16} />
-            {t.exam.backToLibrary}
+            {backLabel}
           </Text>
           <Text c="ink.3" size="sm">
             /
@@ -335,12 +340,12 @@ export function ExamResultView({
                 </Button>
                 <Button
                   component={Link}
-                  href="/exams"
+                  href={backHref}
                   radius="xl"
                   size="sm"
                   className={classes.libraryBtn}
                 >
-                  {t.exam.backToLibrary}
+                  {backLabel}
                 </Button>
               </Group>
             </Group>

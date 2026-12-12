@@ -145,7 +145,8 @@ describe("an attempt that is scored", () => {
     expect(screen.getByRole("tab", { name: "Incorrect (1)" })).toBeVisible();
   });
 
-  it("does not read the sections of an attempt sat in one go", async () => {
+  // The sections are read beside the result to save a round trip, but an attempt sat in one go never needs them.
+  it("shows an attempt sat in one go even when its sections cannot be read", async () => {
     serve({
       [RESULT]: () => answer(200, scoredAttempt({ deadlineAt: null })),
       [SECTIONS]: () => answer(500),
@@ -154,7 +155,6 @@ describe("an attempt that is scored", () => {
     renderView();
 
     expect(await screen.findByText("Correct Answers")).toBeVisible();
-    expect(reads(SECTIONS)).toHaveLength(0);
   });
 });
 
@@ -195,7 +195,7 @@ describe("a sitting an earlier visit left in the cache", () => {
 });
 
 describe("an attempt that cannot be read", () => {
-  it("says so and offers the way back, rather than falling back on the sections", async () => {
+  it("says so and offers the way back, even though the sections answered", async () => {
     serve({
       [RESULT]: () => answer(404, { code: "EXAM_ATTEMPT_NOT_FOUND" }),
       [SECTIONS]: () => answer(200, sectionSitting()),
@@ -206,7 +206,6 @@ describe("an attempt that cannot be read", () => {
     expect(
       await screen.findByRole("link", { name: "Back to exam history" }),
     ).toHaveAttribute("href", "/exams/history");
-    expect(reads(SECTIONS)).toHaveLength(0);
   });
 });
 
