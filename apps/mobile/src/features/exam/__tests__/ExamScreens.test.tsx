@@ -11,12 +11,15 @@ import { Alert } from "react-native";
 
 import ExamDetailScreen from "@/app/(app)/exams/[id]";
 import ExamHistoryScreen from "@/app/(app)/exams/history";
+import ExamResultScreen from "@/app/(app)/exams/result/[attemptId]";
+import SectionSittingScreen from "@/app/(app)/exams/sections/[attemptId]";
 import ExamSittingScreen from "@/app/(app)/exams/sitting/[attemptId]";
 
 const mockGet = jest.fn(),
   mockPost = jest.fn(),
   mockPush = jest.fn(),
-  mockReplace = jest.fn();
+  mockReplace = jest.fn(),
+  mockDismissTo = jest.fn();
 let mockParams: Record<string, string> = {};
 jest.mock("@/lib/api/client", () => ({
   api: {
@@ -30,10 +33,14 @@ jest.mock("expo-router", () => ({
   router: {
     push: (...args: unknown[]) => mockPush(...args),
     replace: (...args: unknown[]) => mockReplace(...args),
+    dismissTo: (...args: unknown[]) => mockDismissTo(...args),
   },
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock("@/ui/audio", () => ({ ClipPlayer: () => null }));
+jest.mock("@/features/auth/AuthProvider", () => ({
+  useAuth: () => ({ me: { id: "u1" } }),
+}));
 
 /** The pair the client settles to, as the package's `unwrap` reads it. */
 const answer = (status: number, body?: unknown) => ({
@@ -56,6 +63,7 @@ beforeEach(() => {
   mockPost.mockReset();
   mockPush.mockReset();
   mockReplace.mockReset();
+  mockDismissTo.mockReset();
   mockParams = {};
   client = createQueryClient();
 });
@@ -164,7 +172,7 @@ describe("exam detail", () => {
 });
 
 describe("exam history", () => {
-  it("lists the sittings, an open one back into the sitting and a finished one to its result", async () => {
+  it("lists the sittings, an open one back into its sitting and every finished one to its result", async () => {
     const attempt = (id: string, status: string, deadlineAt?: string) => ({
       id,
       deadlineAt: deadlineAt ?? null,
@@ -177,16 +185,20 @@ describe("exam history", () => {
       scorePercentage: 80,
       convertedScore: null,
     });
+    const deadline = "2026-12-02T10:00:00Z";
     mockGet.mockResolvedValue(
       answer(200, {
         items: [
           attempt("open", "IN_PROGRESS"),
+          attempt("open-ielts", "IN_PROGRESS", deadline),
           attempt("done", "SCORED"),
-          attempt("ielts", "AWAITING_GRADES", "2026-12-02T10:00:00Z"),
+          attempt("ielts-waiting", "AWAITING_GRADES", deadline),
+          attempt("ielts-scored", "SCORED", deadline),
+          attempt("ielts-expired", "EXPIRED", deadline),
         ],
         page: 0,
         size: 20,
-        totalItems: 3,
+        totalItems: 6,
         totalPages: 1,
       }),
     );
@@ -197,17 +209,26 @@ describe("exam history", () => {
       pathname: "/exams/sitting/[attemptId]",
       params: { attemptId: "open" },
     });
-    await fireEvent.press(screen.getByText("Đề done"));
-    expect(mockPush).toHaveBeenLastCalledWith({
-      pathname: "/exams/result/[attemptId]",
-      params: { attemptId: "done" },
-    });
-    // A sectioned sitting is read back on its sections, not bounced there from the result.
-    await fireEvent.press(screen.getByText("Đề ielts"));
+    // A sitting taken section by section is sat on its sections.
+    await fireEvent.press(screen.getByText("Đề open-ielts"));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/exams/sections/[attemptId]",
-      params: { attemptId: "ielts" },
+      params: { attemptId: "open-ielts" },
     });
+    // A finished one is read on the result screen, sectioned or not and
+    // whether or not it is marked yet.
+    for (const id of [
+      "done",
+      "ielts-waiting",
+      "ielts-scored",
+      "ielts-expired",
+    ]) {
+      await fireEvent.press(screen.getByText(`Đề ${id}`));
+      expect(mockPush).toHaveBeenLastCalledWith({
+        pathname: "/exams/result/[attemptId]",
+        params: { attemptId: id },
+      });
+    }
     expect(mockGet).toHaveBeenCalledWith(
       "/api/exam-attempts",
       expect.objectContaining({ params: { query: { page: 0, size: 20 } } }),
@@ -410,5 +431,630 @@ describe("exam sitting", () => {
 
     await act(async () => release());
     expect(await screen.findByText(SITTING_READY)).toBeTruthy();
+  });
+});
+
+/** An IELTS-style paper: Reading questions of three kinds, and one Writing task. */
+const reviewPaper = {
+  id: "e1",
+  title: "IELTS Academic Mock",
+  sections: [
+    {
+      id: "s1",
+      orderNo: 1,
+      sectionType: "READING",
+      parts: [
+        {
+          id: "p1",
+          orderNo: 1,
+          title: "Passage 1",
+          instruction: null,
+          content: null,
+          audioUrl: null,
+          imageUrl: null,
+          questionSets: [
+            {
+              id: "set1",
+              orderNo: 1,
+              title: null,
+              instruction: null,
+              content: null,
+              audioUrl: null,
+              imageUrl: null,
+              setOptions: [],
+              questions: [
+                {
+                  id: "q1",
+                  orderNo: 1,
+                  numberFrom: 1,
+                  numberTo: 1,
+                  questionType: "SINGLE_CHOICE",
+                  content: "Where is the library?",
+                  maxRawScore: 1,
+                  taskType: null,
+                  options: [
+                    { id: "o1", orderNo: 1, content: "Here" },
+                    { id: "o2", orderNo: 2, content: "There" },
+                  ],
+                },
+                {
+                  id: "q2",
+                  orderNo: 2,
+                  numberFrom: 2,
+                  numberTo: 2,
+                  questionType: "TEXT_ENTRY",
+                  content: "Which city is the capital?",
+                  maxRawScore: 1,
+                  taskType: null,
+                  options: [],
+                },
+              ],
+            },
+            {
+              id: "set2",
+              orderNo: 2,
+              title: null,
+              instruction: null,
+              content: null,
+              audioUrl: null,
+              imageUrl: null,
+              setOptions: [
+                { id: "m1", orderNo: 1, label: "A", content: "Paragraph one" },
+                { id: "m2", orderNo: 2, label: "B", content: "Paragraph two" },
+              ],
+              questions: [
+                {
+                  id: "q3",
+                  orderNo: 1,
+                  numberFrom: 3,
+                  numberTo: 3,
+                  questionType: "MATCHING",
+                  content: "Which paragraph mentions rivers?",
+                  maxRawScore: 1,
+                  taskType: null,
+                  options: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "s2",
+      orderNo: 2,
+      sectionType: "WRITING",
+      parts: [
+        {
+          id: "p2",
+          orderNo: 1,
+          title: "Writing",
+          instruction: null,
+          content: null,
+          audioUrl: null,
+          imageUrl: null,
+          questionSets: [
+            {
+              id: "set3",
+              orderNo: 1,
+              title: null,
+              instruction: null,
+              content: null,
+              audioUrl: null,
+              imageUrl: null,
+              setOptions: [],
+              questions: [
+                {
+                  id: "w1",
+                  orderNo: 1,
+                  numberFrom: 1,
+                  numberTo: 1,
+                  questionType: "WRITTEN_RESPONSE",
+                  content: "Summarise the chart below.",
+                  maxRawScore: 9,
+                  taskType: "TASK_1",
+                  options: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+const reviewOf = (questionId: string, over: Record<string, unknown> = {}) => ({
+  questionId,
+  selectedOptionIds: [],
+  correctOptionIds: [],
+  correct: false,
+  awardedRawScore: 0,
+  explanation: null,
+  options: [],
+  textAnswer: null,
+  acceptedAnswers: [],
+  numberFrom: 1,
+  numberTo: 1,
+  ...over,
+});
+const sectionState = (type: string, status: string, over = {}) => ({
+  id: `st-${type}`,
+  type,
+  status,
+  startedAt: null,
+  expiresAt: null,
+  submittedAt: null,
+  rawScore: null,
+  maxRawScore: 9,
+  band: null,
+  questionCount: 1,
+  ...over,
+});
+const attemptRow = (over: Record<string, unknown> = {}) => ({
+  id: "att-1",
+  examId: "e1",
+  examTitle: "IELTS Academic Mock",
+  status: "SCORED",
+  mode: "FULL",
+  startedAt: "2026-12-01T10:00:00Z",
+  expiresAt: "2026-12-01T13:00:00Z",
+  submittedAt: "2026-12-01T11:00:00Z",
+  deadlineAt: "2026-12-02T10:00:00Z",
+  scorePercentage: 33,
+  convertedScore: 6.5,
+  correctAnswerCount: 1,
+  questionCount: 3,
+  rawScore: 1,
+  maxRawScore: 12,
+  timeLimitSeconds: null,
+  parts: [],
+  sections: [],
+  questions: [],
+  ...over,
+});
+const sitting = (over: Record<string, unknown> = {}) => ({
+  attemptId: "att-1",
+  examId: "e1",
+  title: "IELTS Academic Mock",
+  status: "AWAITING_GRADES",
+  sectioned: true,
+  mode: "FULL",
+  timeLimitSeconds: null,
+  deadlineAt: "2026-12-02T10:00:00Z",
+  gradingDeadlineAt: null,
+  draftVersion: 0,
+  draftAnswers: [],
+  sections: [
+    sectionState("READING", "SUBMITTED"),
+    sectionState("WRITING", "SUBMITTED"),
+  ],
+  answers: [],
+  overallBand: null,
+  estimated: false,
+  ...over,
+});
+const essay = {
+  questionId: "w1",
+  gradingStatus: "GRADED",
+  textAnswer: "The chart shows a steady rise.",
+  audioUrl: null,
+  report: null,
+  rawScore: 6,
+};
+const SCORED_RESULT = attemptRow({
+  sections: [
+    {
+      sectionType: "READING",
+      rawScore: 1,
+      maxRawScore: 3,
+      band: 6.5,
+      correctAnswerCount: 1,
+      questionCount: 3,
+      status: "SUBMITTED",
+    },
+  ],
+  questions: [
+    reviewOf("q1", {
+      selectedOptionIds: ["o2"],
+      correctOptionIds: ["o1"],
+      explanation: "The passage places it here.",
+      options: [
+        { optionId: "o1", correct: true, explanation: null },
+        { optionId: "o2", correct: false, explanation: "That is the café." },
+      ],
+    }),
+    reviewOf("q2", {
+      correct: true,
+      textAnswer: "Hanoi",
+      acceptedAnswers: ["Hanoi", "Ha Noi"],
+      numberFrom: 2,
+      numberTo: 2,
+    }),
+    reviewOf("q3", {
+      selectedOptionIds: [],
+      correctOptionIds: ["m2"],
+      numberFrom: 3,
+      numberTo: 3,
+    }),
+    // A written answer carries no right or wrong; the backend still sends a row.
+    reviewOf("w1"),
+  ],
+});
+
+describe("exam result", () => {
+  const RESULT = "/api/exam-attempts/{id}/result",
+    SECTIONS = "/api/exam-attempts/{id}/sections",
+    PAPER = "/api/exam-attempts/{id}/paper";
+  /** Serves each read from `reads`; a path with no entry is a failure the test did not expect. */
+  function serve(reads: Record<string, () => unknown>) {
+    mockGet.mockImplementation(async (path: string) => {
+      const read = reads[path];
+      if (!read) throw new Error(`unexpected read of ${path}`);
+      return read();
+    });
+  }
+  const readsOf = (path: string) =>
+    mockGet.mock.calls.filter(([called]) => called === path).length;
+
+  beforeEach(() => {
+    mockParams = { attemptId: "att-1" };
+  });
+
+  describe("once the attempt is scored", () => {
+    beforeEach(() =>
+      serve({
+        [RESULT]: () => answer(200, SCORED_RESULT),
+        [PAPER]: () => answer(200, reviewPaper),
+        [SECTIONS]: () =>
+          answer(200, sitting({ status: "SCORED", answers: [essay] })),
+      }),
+    );
+
+    it("shows what the learner chose, the right answer and whether it was right", async () => {
+      await renderScreen(<ExamResultScreen />);
+
+      expect(await screen.findByText("Where is the library?")).toBeTruthy();
+      // A choice: the letter and text of the option, against the key, with why.
+      expect(screen.getByText("Bạn chọn: B. There")).toBeTruthy();
+      expect(screen.getByText("Đáp án đúng: A. Here")).toBeTruthy();
+      expect(screen.getByText("The passage places it here.")).toBeTruthy();
+      expect(screen.getByText("B. That is the café.")).toBeTruthy();
+      // A gap: what was typed, against every answer accepted.
+      expect(screen.getByText("Bạn điền: Hanoi")).toBeTruthy();
+      expect(screen.getByText("Đáp án đúng: Hanoi / Ha Noi")).toBeTruthy();
+      // Matching names the set's own labels, and an unanswered one says so.
+      expect(screen.getByText("Đáp án đúng: B. Paragraph two")).toBeTruthy();
+      expect(screen.getByText("Bỏ trống")).toBeTruthy();
+      expect(screen.getAllByText("Đúng")).toHaveLength(1);
+      expect(screen.getAllByText("Sai")).toHaveLength(1);
+      // The score card and the bands per skill stay.
+      expect(screen.getByText("6.5")).toBeTruthy();
+      expect(screen.getByText("Band 6.5")).toBeTruthy();
+    });
+
+    it("does not call a Writing answer right or wrong, and shows it with its band", async () => {
+      await renderScreen(<ExamResultScreen />);
+
+      expect(
+        await screen.findByText("Summarise the chart below."),
+      ).toBeTruthy();
+      expect(screen.getByText("The chart shows a steady rise.")).toBeTruthy();
+      expect(screen.getByText("Band 6.0")).toBeTruthy();
+      expect(screen.getByText("Writing Task 1")).toBeTruthy();
+      // Only the three Reading questions are marked.
+      expect(screen.getAllByText(/^(Đúng|Sai|Bỏ trống)$/)).toHaveLength(3);
+
+      await fireEvent.press(screen.getByRole("button", { name: "Viết" }));
+      expect(screen.getByText("Summarise the chart below.")).toBeTruthy();
+      expect(screen.queryByText("Where is the library?")).toBeNull();
+      expect(screen.queryByText(/^(Đúng|Sai|Bỏ trống)$/)).toBeNull();
+    });
+
+    it("narrows the questions to a skill and back to all of them", async () => {
+      await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
+
+      await fireEvent.press(screen.getByRole("button", { name: "Đọc" }));
+      expect(screen.getByText("Where is the library?")).toBeTruthy();
+      expect(screen.queryByText("Summarise the chart below.")).toBeNull();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Tất cả" }));
+      expect(screen.getByText("Summarise the chart below.")).toBeTruthy();
+    });
+
+    it("leaves through the two buttons", async () => {
+      await renderScreen(<ExamResultScreen />);
+
+      await fireEvent.press(await screen.findByText("Làm lại đề"));
+      expect(mockReplace).toHaveBeenLastCalledWith({
+        pathname: "/exams/[id]",
+        params: { id: "e1" },
+      });
+      await fireEvent.press(screen.getByText("Xong"));
+      expect(mockDismissTo).toHaveBeenCalledWith("/exams");
+    });
+
+    it("never sends a finished sectioned attempt back to the sections", async () => {
+      await renderScreen(<ExamResultScreen />);
+      await screen.findByText("Where is the library?");
+
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+  });
+
+  it("reads a plain attempt from its result and paper alone", async () => {
+    serve({
+      [RESULT]: () =>
+        answer(200, {
+          ...SCORED_RESULT,
+          deadlineAt: null,
+          convertedScore: null,
+        }),
+      [PAPER]: () => answer(200, reviewPaper),
+    });
+    await renderScreen(<ExamResultScreen />);
+
+    expect(await screen.findByText("Bạn chọn: B. There")).toBeTruthy();
+    expect(readsOf(SECTIONS)).toBe(0);
+  });
+
+  it("says when the paper cannot be read, and tries again", async () => {
+    let paperReads = 0;
+    serve({
+      [RESULT]: () => answer(200, SCORED_RESULT),
+      [SECTIONS]: () =>
+        answer(200, sitting({ status: "SCORED", answers: [essay] })),
+      [PAPER]: () =>
+        ++paperReads === 1
+          ? answer(500, { code: "INTERNAL" })
+          : answer(200, reviewPaper),
+    });
+    await renderScreen(<ExamResultScreen />);
+
+    expect(await screen.findByText("Không tải được đề bài.")).toBeTruthy();
+    // The score is still there to read.
+    expect(screen.getByText("6.5")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Thử lại"));
+    expect(await screen.findByText("Bạn chọn: B. There")).toBeTruthy();
+  });
+
+  describe("while it is not marked", () => {
+    const notReady = () => answer(409, { code: "ATTEMPT_RESULT_NOT_READY" });
+    const waiting = (over: Record<string, unknown> = {}) =>
+      sitting({
+        gradingDeadlineAt: "2999-01-01T00:00:00Z",
+        answers: [
+          {
+            ...essay,
+            gradingStatus: "AWAITING_GRADE",
+            report: null,
+            rawScore: 0,
+          },
+        ],
+        ...over,
+      });
+
+    it("falls back to the sections: the state of each, and the Writing answer waiting for its mark", async () => {
+      serve({
+        [RESULT]: notReady,
+        [SECTIONS]: () => answer(200, waiting()),
+        [PAPER]: () => answer(200, reviewPaper),
+      });
+      await renderScreen(<ExamResultScreen />);
+
+      expect(await screen.findByText("IELTS Academic Mock")).toBeTruthy();
+      expect(screen.getAllByText("Đang chờ chấm").length).toBeGreaterThan(0);
+      expect(screen.getByText("Đang chấm bài")).toBeTruthy();
+      expect(screen.getByText("Đọc")).toBeTruthy();
+      expect(screen.getByText("Đã nộp · đang chấm")).toBeTruthy();
+      // The Writing prompt and what was written, as soon as the paper is in.
+      expect(
+        await screen.findByText("Summarise the chart below."),
+      ).toBeTruthy();
+      expect(screen.getByText("The chart shows a steady rise.")).toBeTruthy();
+      // Nothing of Listening or Reading is shown, and why.
+      expect(screen.queryByText("Where is the library?")).toBeNull();
+      expect(screen.queryByText(/^(Đúng|Sai|Bỏ trống)$/)).toBeNull();
+      expect(
+        screen.getByText(
+          /Listening, Reading sẽ hiện khi cả bài được chấm xong/,
+        ),
+      ).toBeTruthy();
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it("reads a timed-out sitting that was never marked the same way", async () => {
+      serve({
+        [RESULT]: notReady,
+        [SECTIONS]: () => answer(200, waiting({ status: "EXPIRED" })),
+        [PAPER]: () => answer(200, reviewPaper),
+      });
+      await renderScreen(<ExamResultScreen />);
+
+      expect(await screen.findByText("Đã hết hạn")).toBeTruthy();
+      expect(
+        await screen.findByText("Summarise the chart below."),
+      ).toBeTruthy();
+    });
+
+    it("says when the sections cannot be read, and tries again", async () => {
+      let reads = 0;
+      serve({
+        [RESULT]: notReady,
+        [SECTIONS]: () =>
+          ++reads === 1
+            ? answer(500, { code: "INTERNAL" })
+            : answer(200, waiting()),
+        [PAPER]: () => answer(200, reviewPaper),
+      });
+      await renderScreen(<ExamResultScreen />);
+
+      await fireEvent.press(await screen.findByText("Thử lại"));
+      expect(await screen.findByText("Đang chấm bài")).toBeTruthy();
+    });
+
+    describe("as the marks arrive", () => {
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      it("reads the sitting again every ten seconds, and the result once it is scored", async () => {
+        let scored = false;
+        serve({
+          [RESULT]: () => (scored ? answer(200, SCORED_RESULT) : notReady()),
+          [SECTIONS]: () =>
+            answer(
+              200,
+              scored
+                ? sitting({ status: "SCORED", answers: [essay] })
+                : waiting(),
+            ),
+          [PAPER]: () => answer(200, reviewPaper),
+        });
+        await renderScreen(<ExamResultScreen />);
+        expect(await screen.findByText("Đang chấm bài")).toBeTruthy();
+        expect(readsOf(SECTIONS)).toBe(1);
+        expect(readsOf(RESULT)).toBe(1);
+
+        // Still waiting: the sections are read again, the result is not.
+        await act(async () => jest.advanceTimersByTime(10_000));
+        await waitFor(() => expect(readsOf(SECTIONS)).toBe(2));
+        expect(readsOf(RESULT)).toBe(1);
+
+        scored = true;
+        await act(async () => jest.advanceTimersByTime(10_000));
+        expect(await screen.findByText("Bạn chọn: B. There")).toBeTruthy();
+        expect(readsOf(RESULT)).toBe(2);
+        expect(screen.queryByText("Đang chấm bài")).toBeNull();
+
+        // Marked and settled: nothing is read any more.
+        const sectionReads = readsOf(SECTIONS);
+        await act(async () => jest.advanceTimersByTime(30_000));
+        expect(readsOf(SECTIONS)).toBe(sectionReads);
+      });
+    });
+  });
+
+  describe("an attempt still open", () => {
+    it("goes back to its sections when it is sat section by section", async () => {
+      serve({
+        [RESULT]: () => answer(200, attemptRow({ status: "IN_PROGRESS" })),
+      });
+      await renderScreen(<ExamResultScreen />);
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith({
+          pathname: "/exams/sections/[attemptId]",
+          params: { attemptId: "att-1" },
+        }),
+      );
+      // It is not read as a result: no paper, no sections.
+      expect(readsOf(PAPER)).toBe(0);
+      expect(readsOf(SECTIONS)).toBe(0);
+    });
+
+    it("goes back to its sitting when it is a single sitting", async () => {
+      serve({
+        [RESULT]: () =>
+          answer(200, attemptRow({ status: "IN_PROGRESS", deadlineAt: null })),
+      });
+      await renderScreen(<ExamResultScreen />);
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith({
+          pathname: "/exams/sitting/[attemptId]",
+          params: { attemptId: "att-1" },
+        }),
+      );
+    });
+  });
+
+  it("says when the result cannot be read, and tries again", async () => {
+    let reads = 0;
+    serve({
+      [RESULT]: () =>
+        ++reads === 1
+          ? answer(500, { code: "INTERNAL" })
+          : answer(200, SCORED_RESULT),
+      [PAPER]: () => answer(200, reviewPaper),
+      [SECTIONS]: () =>
+        answer(200, sitting({ status: "SCORED", answers: [essay] })),
+    });
+    await renderScreen(<ExamResultScreen />);
+
+    await fireEvent.press(await screen.findByText("Thử lại"));
+    expect(await screen.findByText("Bạn chọn: B. There")).toBeTruthy();
+  });
+});
+
+describe("section sitting", () => {
+  const SECTIONS = "/api/exam-attempts/{id}/sections";
+  const open = (over: Record<string, unknown> = {}) =>
+    sitting({
+      status: "IN_PROGRESS",
+      sections: [
+        sectionState("READING", "IN_PROGRESS", {
+          expiresAt: "2999-01-01T00:00:00Z",
+        }),
+        sectionState("WRITING", "NOT_STARTED"),
+      ],
+      ...over,
+    });
+  const serveSitting = (read: () => unknown) =>
+    mockGet.mockImplementation(async (path: string) =>
+      path === SECTIONS ? read() : answer(200, reviewPaper),
+    );
+
+  beforeEach(() => {
+    mockParams = { attemptId: "att-1" };
+  });
+
+  it("sits an open sitting", async () => {
+    serveSitting(() => answer(200, open()));
+    await renderScreen(<SectionSittingScreen />);
+
+    expect(await screen.findByText(/Hạn nộp:/)).toBeTruthy();
+    expect(screen.getByText("Đang làm bài")).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it.each(["AWAITING_GRADES", "SCORED", "EXPIRED"])(
+    "sends a sitting that is already %s to its result without showing it as a sitting",
+    async (status) => {
+      serveSitting(() => answer(200, sitting({ status })));
+      await renderScreen(<SectionSittingScreen />);
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith({
+          pathname: "/exams/result/[attemptId]",
+          params: { attemptId: "att-1" },
+        }),
+      );
+      expect(screen.queryByText(/Hạn nộp:/)).toBeNull();
+    },
+  );
+
+  describe("while it is open", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it("goes to the result when a later read finds it handed in", async () => {
+      let status = "IN_PROGRESS";
+      serveSitting(() => answer(200, open({ status })));
+      await renderScreen(<SectionSittingScreen />);
+      expect(await screen.findByText(/Hạn nộp:/)).toBeTruthy();
+
+      // Still open: reading it again changes nothing.
+      await act(async () => jest.advanceTimersByTime(10_000));
+      expect(mockReplace).not.toHaveBeenCalled();
+
+      status = "AWAITING_GRADES";
+      await act(async () => jest.advanceTimersByTime(10_000));
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith({
+          pathname: "/exams/result/[attemptId]",
+          params: { attemptId: "att-1" },
+        }),
+      );
+    });
   });
 });
