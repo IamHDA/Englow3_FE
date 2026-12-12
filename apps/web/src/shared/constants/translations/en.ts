@@ -28,6 +28,7 @@ export const en: AppTranslations = {
     completeOnboarding: "Complete Profile",
     friends: "Friends",
     blog: "Blog",
+    examHistory: "Exam history",
   },
   common: {
     save: "Save Changes",

@@ -1,5 +1,9 @@
 export { ExamLibraryView } from "./components/views/ExamLibraryView";
 export { ExamSittingView } from "./components/views/ExamSittingView";
+export { ExamHistoryView } from "./components/views/ExamHistoryView";
+export { ExamHistorySkeleton } from "./components/views/ExamHistoryView/ExamHistorySkeleton";
+export { ExamAttemptResultView } from "./components/views/ExamAttemptResultView";
+export { ExamAttemptResultSkeleton } from "./components/views/ExamAttemptResultView/ExamAttemptResultSkeleton";
 export { ExamLibrarySkeleton } from "./components/blocks/ExamLibrarySkeleton";
 export { ExamOverviewSkeleton } from "./components/blocks/ExamOverview/ExamOverviewSkeleton";
 export { AdminExamListView } from "./components/views/AdminExamListView";

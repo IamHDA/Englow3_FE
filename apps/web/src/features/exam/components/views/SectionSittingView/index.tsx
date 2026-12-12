@@ -28,6 +28,7 @@ import {
 } from "../../../constants/sectionSitting";
 import { useExamTimer } from "../../../hooks/useExamTimer";
 import { sectionErrorMessage } from "../../../sectionErrors";
+import { sittingStillChanging } from "../../../sectionResults";
 import { SectionHub } from "../../blocks/SectionHub";
 import { SectionSittingSkeleton } from "./SectionSittingSkeleton";
 import { SectionWorkspace } from "./SectionWorkspace";
@@ -157,7 +158,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     async () => {
       if (!pending.current) setData(await readSections());
     },
-    ["IN_PROGRESS", "AWAITING_GRADES"].includes(data.status),
+    sittingStillChanging(data),
     SITTING_POLL_INTERVAL_MS,
   );
   useEffect(
