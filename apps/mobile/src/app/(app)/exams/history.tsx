@@ -60,9 +60,12 @@ export default function ExamHistoryScreen() {
                   }
                   onPress={() =>
                     router.push(
-                      inProgress
+                      // A sectioned sitting is sat and read back on its sections screen.
+                      inProgress || attempt.deadlineAt
                         ? {
-                            pathname: "/exams/sitting/[attemptId]",
+                            pathname: attempt.deadlineAt
+                              ? "/exams/sections/[attemptId]"
+                              : "/exams/sitting/[attemptId]",
                             params: { attemptId: attempt.id },
                           }
                         : {
