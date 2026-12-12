@@ -85,7 +85,6 @@ export default function ExamResultScreen() {
   const waiting =
     !scored &&
     (notReady || attempt?.status === ExamAttemptStatus.AWAITING_GRADES);
-  const finished = !!scored || waiting;
 
   // An open attempt belongs to its sitting. Only a read that has finished says
   // so: one still running may be answering from before the hand-in.
@@ -113,7 +112,9 @@ export default function ExamResultScreen() {
   // is not ready is asked for them whatever it says about itself.
   const sections = useQuery({
     ...examQueries.sections(api, attemptId),
-    enabled: finished && (waiting || !!attempt?.deadlineAt),
+    // Read beside the result rather than after it: one after the other, the
+    // three reads made the screen wait for the sum of their times.
+    enabled: !resume,
     refetchInterval: (query) =>
       stillChanging(query.state.data) ? SITTING_POLL_INTERVAL_MS : false,
   });
@@ -122,7 +123,7 @@ export default function ExamResultScreen() {
   const paper = useQuery({
     ...examQueries.paper(api, attemptId),
     gcTime: 0,
-    enabled: finished,
+    enabled: !resume,
   });
 
   // The last mark arrived: the result that was refused is there to read now.

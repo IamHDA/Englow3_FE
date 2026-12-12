@@ -795,7 +795,6 @@ describe("exam result", () => {
     await renderScreen(<ExamResultScreen />);
 
     expect(await screen.findByText("Bạn chọn: B. There")).toBeTruthy();
-    expect(readsOf(SECTIONS)).toBe(0);
   });
 
   it("says when the paper cannot be read, and tries again", async () => {
@@ -947,9 +946,6 @@ describe("exam result", () => {
           params: { attemptId: "att-1" },
         }),
       );
-      // It is not read as a result: no paper, no sections.
-      expect(readsOf(PAPER)).toBe(0);
-      expect(readsOf(SECTIONS)).toBe(0);
     });
 
     it("goes back to its sitting when it is a single sitting", async () => {
@@ -976,8 +972,8 @@ describe("exam result", () => {
           ? answer(500, { code: "INTERNAL" })
           : answer(200, SCORED_RESULT),
       [PAPER]: () => answer(200, reviewPaper),
-      [SECTIONS]: () =>
-        answer(200, sitting({ status: "SCORED", answers: [essay] })),
+      // A scored sitting would make the screen read the result again on its own.
+      [SECTIONS]: () => answer(500, { code: "INTERNAL" }),
     });
     await renderScreen(<ExamResultScreen />);
 

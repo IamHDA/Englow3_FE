@@ -56,11 +56,13 @@ export function ExamAttemptResultView({ attemptId }: { attemptId: string }) {
   const notReady = isNotReady(result.error);
   // The result carries no Writing or Speaking marks, which only the sections read has.
   const sectioned = Boolean(result.data?.deadlineAt);
+  // Asked for at once, beside the result and the paper, rather than once the result has said it is needed: the
+  // three reads take seconds each, and one after the other they made the page wait for their sum.
   const sections = useQuery({
     ...examQueries.sections(api, attemptId),
     staleTime: 0,
-    enabled: notReady || sectioned,
   });
+  const needsSitting = notReady || sectioned;
   // Only a read made since this page opened is the sitting as it stands: the sections page and an earlier visit
   // leave theirs in the cache, and an open sitting read from there would send a closed one back to be sat.
   const [openedAt] = useState(() => Date.now());
@@ -102,7 +104,7 @@ export function ExamAttemptResultView({ attemptId }: { attemptId: string }) {
   const paper = useQuery({
     ...examQueries.paper(api, attemptId),
     gcTime: 0,
-    enabled: (Boolean(result.data) || notReady) && !elsewhere,
+    enabled: !elsewhere,
   });
   const { flatQuestions } = useMemo(
     () => flattenPaper(paper.data),
@@ -112,7 +114,7 @@ export function ExamAttemptResultView({ attemptId }: { attemptId: string }) {
   // A failed read of something already on screen (a poll that missed) leaves the page as it is.
   const failed =
     (!notReady && result.isError && !result.data ? result : null) ??
-    (sections.isError && !sitting ? sections : null) ??
+    (needsSitting && sections.isError && !sitting ? sections : null) ??
     (paper.isError && !paper.data ? paper : null);
   if (failed)
     return (
@@ -135,7 +137,13 @@ export function ExamAttemptResultView({ attemptId }: { attemptId: string }) {
       <ExamAttemptResultSkeleton />
     </Page>
   );
-  if (elsewhere || !paper.data || (sectioned && !sitting)) return skeleton;
+  if (
+    elsewhere ||
+    !paper.data ||
+    (!result.data && !notReady) ||
+    (sectioned && !sitting)
+  )
+    return skeleton;
 
   const attempt = result.data;
   if (attempt)
@@ -146,6 +154,10 @@ export function ExamAttemptResultView({ attemptId }: { attemptId: string }) {
         attempt={attempt}
         productiveAnswers={sitting?.answers}
         onRetake={() => router.push(paperPath(attempt.examId))}
+        back={{
+          href: EXAM_HISTORY_PATH,
+          label: isVi ? "Về lịch sử làm đề" : "Back to exam history",
+        }}
       />
     );
   return sitting ? (
