@@ -54,8 +54,8 @@ export function AuthoringReviewActions({
   const { mutateAsync: archiveExam } = useMutation(examMutations.archive(api));
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  // The backend's own refusal code when it sent one (e.g. a Writing/Speaking
-  // paper missing its submission window), so the author is told what to fix.
+  // The backend's own refusal code when it sent one (e.g. a
+  // section without its time limit), so the author is told what to fix.
   const [error, setError] = useState<{ code: string | null } | null>(null);
   const pending = useRef(false);
   async function act(action: "submit" | "approve" | "reject" | "archive") {

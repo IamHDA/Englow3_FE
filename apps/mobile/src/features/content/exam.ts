@@ -1,6 +1,5 @@
 import {
   ExamSectionType,
-  type ExamMetadataDraft,
   type ExamPartDraft,
   type ExamQuestionDraft,
   type ExamSectionDraft,
@@ -14,10 +13,7 @@ import {
   isProductiveQuestionType,
   taskTypeFits,
 } from "./examQuestionTypes";
-import {
-  DEFAULT_SECTION_SECONDS,
-  DEFAULT_SUBMISSION_WINDOW_SECONDS,
-} from "./examSubmissionWindow";
+import { DEFAULT_SECTION_SECONDS } from "./examSectionClock";
 
 /** The exam tree's building blocks and rules, as the web's ExamTreeEditor keeps them. */
 export const blankSet = (): ExamSetDraft => ({
@@ -119,34 +115,9 @@ export function isProductive(sectionType: ExamSectionType): boolean {
   );
 }
 
-export const hasProductiveSection = (sections: ExamSectionDraft[]) =>
-  sections.some((section) => isProductive(section.sectionType));
-
-/**
- * A mock that gains its first Writing or Speaking section starts with the usual
- * 7-day submission window, so the author is not left on a required field they
- * have never seen. A window already chosen is never replaced.
- */
-export function withSubmissionWindowDefault(
-  metadata: ExamMetadataDraft,
-  sections: ExamSectionDraft[],
-): ExamMetadataDraft {
-  if (
-    metadata.submissionWindowSeconds != null ||
-    metadata.examType !== "MOCK" ||
-    !hasProductiveSection(sections)
-  )
-    return metadata;
-  return {
-    ...metadata,
-    submissionWindowSeconds: DEFAULT_SUBMISSION_WINDOW_SECONDS,
-  };
-}
-
 /**
  * Give a section another skill. Its questions follow (answer type, task type,
- * skill), a Writing/Speaking section starts on its default clock, and a
- * leftover Writing/Speaking clock goes when it becomes Listening or Reading.
+ * skill), and the section starts on the new skill's default clock.
  */
 export function changeSectionSkill(
   section: ExamSectionDraft,
@@ -159,11 +130,7 @@ export function changeSectionSkill(
     ...section,
     sectionType: skill,
     scoredByCriteria: isProductive(skill),
-    timeLimitSeconds: isProductive(skill)
-      ? (DEFAULT_SECTION_SECONDS[skill] ?? null)
-      : isProductive(was)
-        ? null
-        : section.timeLimitSeconds,
+    timeLimitSeconds: DEFAULT_SECTION_SECONDS[skill] ?? null,
     parts: section.parts.map((part) => ({
       ...part,
       questionSets: part.questionSets.map((set) => ({
@@ -240,10 +207,7 @@ export const newSection = (sections: ExamSectionDraft[]): ExamSectionDraft => {
     orderNo: sections.length + 1,
     maxRawScore: 0,
     scoredByCriteria: isProductive(sectionType),
-    // A Writing/Speaking section needs its own clock to be published.
-    timeLimitSeconds: isProductive(sectionType)
-      ? (DEFAULT_SECTION_SECONDS[sectionType] ?? null)
-      : null,
+    timeLimitSeconds: DEFAULT_SECTION_SECONDS[sectionType] ?? null,
     parts: [blankPart()],
   };
 };

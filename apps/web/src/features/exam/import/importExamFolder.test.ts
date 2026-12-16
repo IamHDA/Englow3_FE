@@ -28,7 +28,6 @@ const document: ExamAuthoringDocument = {
     title: "Paper",
     description: "A paper",
     examType: "MOCK",
-    durationSeconds: 600,
     maxRawScore: 1,
   },
   content: { sections: [] },
@@ -151,10 +150,9 @@ it("refuses simultaneous imports in one session", async () => {
   await first;
   expect(creates()).toHaveLength(1);
 });
-it("sends the submission window and task types in the validate, create and save requests", async () => {
+it("sends the section clock and task types in the validate, create and save requests", async () => {
   const paper: ExamAuthoringDocument = {
     ...document,
-    metadata: { ...document.metadata, submissionWindowSeconds: 604800 },
     content: {
       sections: [
         {
@@ -197,10 +195,10 @@ it("sends the submission window and task types in the validate, create and save 
   );
   const validate = mocks.validate.mock.calls[0][0];
   const [create, save] = mocks.save.mock.calls.map(([v]) => v.body);
-  for (const body of [validate, create, save])
-    expect(body.metadata.submissionWindowSeconds).toBe(604800);
+  for (const body of [validate, save])
+    expect(body.content.sections[0].timeLimitSeconds).toBe(3600);
+  expect(create.metadata).not.toHaveProperty("durationSeconds");
   expect(
     validate.content.sections[0].parts[0].questionSets[0].questions[0].taskType,
   ).toBe("TASK_1");
-  expect(save.content.sections[0].timeLimitSeconds).toBe(3600);
 });

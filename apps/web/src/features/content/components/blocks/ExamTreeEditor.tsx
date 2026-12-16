@@ -43,7 +43,7 @@ import {
   TASK_TYPES_BY_QUESTION_TYPE,
   taskTypeFits,
 } from "../../constants/examQuestionTypes";
-import { DEFAULT_SECTION_SECONDS } from "../../constants/examSubmissionWindow";
+import { DEFAULT_SECTION_SECONDS } from "../../constants/examSectionClock";
 const blankSet = (): ExamSetDraft => ({
   title: "",
   content: "",
@@ -241,11 +241,8 @@ export function ExamTreeEditor({
       const section = a[index];
       section.sectionType = skill;
       section.scoredByCriteria = isProductive(skill);
-      // A Writing/Speaking section must have a clock of its own; Listening and
-      // Reading keep whatever the author chose, and drop a leftover productive one.
-      if (isProductive(skill))
-        section.timeLimitSeconds = DEFAULT_SECTION_SECONDS[skill];
-      else if (isProductive(old.sectionType)) section.timeLimitSeconds = null;
+      // Every section has a clock; a new skill starts on its own default.
+      section.timeLimitSeconds = DEFAULT_SECTION_SECONDS[skill];
       for (const part of section.parts)
         for (const group of part.questionSets)
           for (const q of group.questions) {
@@ -329,23 +326,15 @@ export function ExamTreeEditor({
                     }}
                   />
                   <NumberInput
-                    label={
-                      isProductive(s.sectionType)
-                        ? t("Thời gian riêng (giây)", "Section time (seconds)")
-                        : t(
-                            "Thời gian riêng (giây, tùy chọn)",
-                            "Section time (seconds, optional)",
-                          )
-                    }
-                    description={
-                      isProductive(s.sectionType)
-                        ? t(
-                            "Bắt buộc với Writing/Speaking. IELTS thi thử: Writing 3600, Speaking 660-840.",
-                            "Required for Writing/Speaking. IELTS mock: Writing 3600, Speaking 660-840.",
-                          )
-                        : undefined
-                    }
-                    required={isProductive(s.sectionType)}
+                    label={t(
+                      "Thời gian làm bài (giây)",
+                      "Section time (seconds)",
+                    )}
+                    description={t(
+                      "Thời gian của đề là tổng các phần. IELTS thi thử: Writing 3600, Speaking 660-840.",
+                      "The paper's duration is the sum of its sections. IELTS mock: Writing 3600, Speaking 660-840.",
+                    )}
+                    required
                     value={s.timeLimitSeconds ?? ""}
                     min={1}
                     allowDecimal={false}
@@ -1139,10 +1128,7 @@ export function ExamTreeEditor({
               orderNo: a.length + 1,
               maxRawScore: 0,
               scoredByCriteria: isProductive(sectionType),
-              // A Writing/Speaking section needs its own clock to be published.
-              timeLimitSeconds: isProductive(sectionType)
-                ? DEFAULT_SECTION_SECONDS[sectionType]
-                : null,
+              timeLimitSeconds: DEFAULT_SECTION_SECONDS[sectionType],
               parts: [blankPart()],
             });
           })

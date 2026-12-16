@@ -29,13 +29,9 @@ export const ADMIN_EXAM_ERROR_MESSAGES: Record<string, Words> = {
     vi: "Phải ghi rõ lý do khi trả lại đề.",
     en: "A reason is required when returning an exam.",
   },
-  EXAM_SECTION_TIME_REQUIRED: {
-    vi: "Phần Writing/Speaking cần thời gian riêng (giây). Nhập ở ô thời gian của từng phần rồi lưu.",
-    en: "A Writing or Speaking section needs a time limit of its own. Set it on the section, then save.",
-  },
-  EXAM_PRODUCTIVE_NEEDS_WINDOW: {
-    vi: "Đề có Writing/Speaking cần thời hạn nộp bài, vì bài được chấm sau khi nộp. Nhập thời hạn ở phần thông tin đề (ví dụ 7 ngày cho IELTS thi thử) rồi lưu.",
-    en: "A paper with Writing or Speaking needs a submission window, because its answers are marked after they are handed in. Set it in the exam details (for example 7 days for an IELTS mock), then save.",
+  SECTION_TIME_LIMIT_REQUIRED: {
+    vi: "Mỗi phần thi cần thời gian làm bài (giây). Nhập ở ô thời gian của từng phần rồi lưu.",
+    en: "Every section needs a time limit. Set it on the section, then save.",
   },
   EXAM_HAS_INCOMPLETE_QUESTION: {
     vi: "Có câu chưa chấm được: câu trắc nghiệm cần đáp án đúng, câu điền từ cần đáp án chấp nhận, câu ghép cần một mục trong danh sách, câu viết/nói cần chọn loại bài (Task/Part).",
@@ -48,10 +44,6 @@ export const ADMIN_EXAM_ERROR_MESSAGES: Record<string, Words> = {
   EXAM_TOEIC_LISTENING_READING_ONLY: {
     vi: "Đề TOEIC chỉ có Listening và Reading. Xóa phần Writing/Speaking hoặc đổi chứng chỉ.",
     en: "A TOEIC paper has Listening and Reading only. Remove the Writing or Speaking section or change the certificate.",
-  },
-  EXAM_SUBMISSION_WINDOW_INVALID: {
-    vi: "Thời hạn nộp bài phải từ 1 giờ đến 30 ngày.",
-    en: "The submission window must be between 1 hour and 30 days.",
   },
   EXAM_SECTION_SCORE_MISMATCH: {
     vi: "Điểm các câu trong một phần không khớp điểm phần đó. Lưu lại đề để tính lại điểm.",

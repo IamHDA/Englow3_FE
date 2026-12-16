@@ -3245,12 +3245,8 @@ export interface components {
             certificateVariant?: "LR" | "ACADEMIC" | "GENERAL";
             /** @enum {string} */
             targetLevel?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** Format: int32 */
-            durationSeconds?: number;
             maxRawScore: number;
             passScore?: number;
-            /** Format: int32 */
-            submissionWindowSeconds?: number;
             /**
              * @description The learners a LEVEL_CHECK paper is written for; null is the general paper
              * @enum {string|null}
@@ -3347,7 +3343,7 @@ export interface components {
             maxRawScore: number;
             scoredByCriteria?: boolean;
             /** Format: int32 */
-            timeLimitSeconds?: number;
+            timeLimitSeconds: number;
             parts: components["schemas"]["com.englow3.exam.dto.request.UpdateExamContentRequest.PartRequest"][];
         };
         /** @description The list every MATCHING question of this set chooses from; omit when it has none */
@@ -3368,12 +3364,8 @@ export interface components {
             certificateVariant: "LR" | "ACADEMIC" | "GENERAL";
             /** @enum {string} */
             targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-            /** Format: int32 */
-            durationSeconds: number;
             maxRawScore: number;
             passScore: number;
-            /** Format: int32 */
-            submissionWindowSeconds: number;
             /** @enum {string} */
             learningPurpose: "COMMUNICATION" | "WORK" | "STUDY_ABROAD" | "SCHOOL" | "TRAVEL";
         };
@@ -4130,11 +4122,6 @@ export interface components {
             /** Format: date-time */
             reviewedAt: string | null;
             reviewNote: string | null;
-            /**
-             * Format: int32
-             * @description Seconds a learner has, from starting, to hand in every section; null is a single sitting
-             */
-            submissionWindowSeconds: number | null;
             /**
              * @description The learners a LEVEL_CHECK paper is written for; null is the general paper
              * @enum {string|null}

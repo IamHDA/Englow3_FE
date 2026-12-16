@@ -1,35 +1,4 @@
-import type {
-  CertificateType,
-  ExamMetadataDraft,
-  ExamSectionDraft,
-} from "@englow3/api";
-import { DEFAULT_SUBMISSION_WINDOW_SECONDS } from "./constants/examSubmissionWindow";
-
-/** Writing and Speaking are marked by a grader after they are handed in. */
-export const hasProductiveSection = (sections: ExamSectionDraft[]) =>
-  sections.some((s) => ["WRITING", "SPEAKING"].includes(s.sectionType));
-
-/**
- * A mock that gains its first Writing or Speaking section starts with the usual
- * 7-day submission window, so the author is not left on a required field they
- * have never seen. A window already chosen is never replaced.
- */
-export function withSubmissionWindowDefault(
-  metadata: ExamMetadataDraft,
-  sections: ExamSectionDraft[],
-): ExamMetadataDraft {
-  if (
-    metadata.submissionWindowSeconds != null ||
-    metadata.examType !== "MOCK" ||
-    !hasProductiveSection(sections)
-  )
-    return metadata;
-  return {
-    ...metadata,
-    submissionWindowSeconds: DEFAULT_SUBMISSION_WINDOW_SECONDS,
-  };
-}
-
+import type { CertificateType, ExamSectionDraft } from "@englow3/api";
 /** DB scores use numeric(8,2): sum integer hundredths to avoid 0.1 + 0.2 drift. */
 export const sumExamScores = (scores: number[]) =>
   scores.reduce((n, score) => n + Math.round(score * 100), 0) / 100;

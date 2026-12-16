@@ -19,9 +19,7 @@ import {
   IELTS_SPEAKING_MAX_SECONDS,
   IELTS_SPEAKING_MIN_SECONDS,
   IELTS_WRITING_SECONDS,
-  MAX_SUBMISSION_WINDOW_SECONDS,
-  MIN_SUBMISSION_WINDOW_SECONDS,
-} from "../constants/examSubmissionWindow";
+} from "../constants/examSectionClock";
 import { sumExamScores } from "../examDocument";
 
 /** What stops a document of any kind from being saved, by the field it is on. */
@@ -50,15 +48,6 @@ export function validateAuthoring(document: AuthoringDocument, isVi: boolean) {
   };
   if (isExamDocument(document)) {
     const metadata = document.metadata;
-    if (
-      !Number.isInteger(metadata.durationSeconds) ||
-      (metadata.durationSeconds ?? 0) < 1
-    )
-      invalid(
-        "durationSeconds",
-        "Nhập thời gian làm bài, tính bằng phút.",
-        "Enter the duration in minutes.",
-      );
     if ((metadata.title?.length ?? 0) > 100)
       invalid(
         "title",
@@ -104,7 +93,7 @@ export function validateAuthoring(document: AuthoringDocument, isVi: boolean) {
         "Điểm đạt phải trong thang điểm của đề, tối đa 9.999,9 và một chữ số thập phân.",
         "Passing score must be within the exam score range, up to 9999.9 with one decimal place.",
       );
-    validateProductiveSections(document, errors, isVi);
+    validateSectionClocks(document, errors, isVi);
     requireText("title", metadata.title);
     requireText("description", metadata.description);
     validateExamTree(document, errors, isVi, required);
@@ -251,54 +240,36 @@ function validateExamTree(
 }
 
 /**
- * What the backend refuses at review for a paper with a Writing or Speaking
- * section, so the author hears it before submitting: the window
- * (EXAM_PRODUCTIVE_NEEDS_WINDOW / EXAM_SUBMISSION_WINDOW_INVALID), a clock of
- * the section's own (EXAM_SECTION_TIME_REQUIRED), no such section on a TOEIC
- * paper (EXAM_TOEIC_LISTENING_READING_ONLY) and the IELTS mock blueprint
+ * Section rules the backend refuses, so the author hears them before saving or
+ * submitting: every section needs a clock of its own, a positive whole number
+ * of seconds (SECTION_TIME_LIMIT_REQUIRED; the paper's duration is their sum),
+ * no Writing or Speaking section on a TOEIC paper
+ * (EXAM_TOEIC_LISTENING_READING_ONLY) and the IELTS mock blueprint
  * (EXAM_BLUEPRINT_INVALID: Writing 60 minutes with one Task 1 and one Task 2,
  * Speaking 11-14 minutes with every part). Listening and Reading blueprint
  * checks stay with the backend.
  */
-function validateProductiveSections(
+function validateSectionClocks(
   document: ExamAuthoringDocument,
   errors: Record<string, string>,
   isVi: boolean,
 ) {
   const metadata = document.metadata;
-  const sections = document.content.sections;
-  const productive = sections.filter((s) =>
-    ["WRITING", "SPEAKING"].includes(s.sectionType),
-  );
-  const window = metadata.submissionWindowSeconds;
-  if (window == null) {
-    if (productive.length)
-      errors["metadata.submissionWindowSeconds"] = isVi
-        ? "Đề có phần Writing/Speaking cần thời hạn nộp bài (bài được chấm sau khi nộp)."
-        : "A paper with a Writing or Speaking section needs a submission window.";
-  } else if (
-    !Number.isInteger(window) ||
-    window < MIN_SUBMISSION_WINDOW_SECONDS ||
-    window > MAX_SUBMISSION_WINDOW_SECONDS
-  )
-    errors["metadata.submissionWindowSeconds"] = isVi
-      ? "Thời hạn nộp bài từ 1 giờ đến 30 ngày."
-      : "The submission window is between 1 hour and 30 days.";
   const ielts =
     metadata.examType === "MOCK" && metadata.certificateType === "IELTS";
-  sections.forEach((section, si) => {
-    if (!["WRITING", "SPEAKING"].includes(section.sectionType)) return;
+  document.content.sections.forEach((section, si) => {
     const at = `content.sections[${si}]`;
-    if (metadata.certificateType === "TOEIC")
-      errors[`${at}.sectionType`] = isVi
-        ? "Đề TOEIC chỉ có Listening và Reading, không thêm Writing hoặc Speaking."
-        : "A TOEIC paper has Listening and Reading only; remove this Writing or Speaking section.";
     const clock = section.timeLimitSeconds;
     const hasClock = clock != null && Number.isInteger(clock) && clock >= 1;
     if (!hasClock)
       errors[`${at}.timeLimitSeconds`] = isVi
-        ? "Phần Writing/Speaking cần thời gian riêng (giây)."
-        : "A Writing or Speaking section needs a time limit of its own (seconds).";
+        ? "Mỗi phần thi cần thời gian làm bài (giây)."
+        : "Every section needs a time limit (seconds).";
+    if (!["WRITING", "SPEAKING"].includes(section.sectionType)) return;
+    if (metadata.certificateType === "TOEIC")
+      errors[`${at}.sectionType`] = isVi
+        ? "Đề TOEIC chỉ có Listening và Reading, không thêm Writing hoặc Speaking."
+        : "A TOEIC paper has Listening and Reading only; remove this Writing or Speaking section.";
     if (!ielts) return;
     const tasks = section.parts.flatMap((part) =>
       part.questionSets.flatMap((set) => set.questions.map((q) => q.taskType)),

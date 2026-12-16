@@ -17,8 +17,8 @@ initial draft. Add skills, parts, groups and questions, and upload images/audio
 at the part or group that uses them. Written/spoken question types, private
 rubric notes, sample answers and written minimum-word settings are supported.
 Every written or spoken question carries a task type (Task 1/2 for written, Part
-1/2/3 for spoken), and a paper with a Writing or Speaking section needs a
-submission window and a time limit on each such section.
+1/2/3 for spoken), and every section carries its own time limit; the paper's
+duration is their sum.
 Changing a populated section's skill asks before converting answer types/keys.
 
 Both methods use the same versioned authoring save and produce a **DRAFT**.
@@ -31,14 +31,16 @@ Headers are on row one. XLSX sheet names and CSV basenames are `exam`, `parts`,
 `groups`, `questions`, and optionally `matching_options`. The sample folders
 include a Vietnamese README with the complete column and answer-format guide.
 
-- `exam`: exactly one data row with title, description and duration in seconds;
-  optional exam/certificate type, certificate variant, target level, pass score
-  and `submission_window_seconds` (3600 to 2592000: how long a learner has, from
-  starting, to hand in every section). The window is required when the paper has
-  a Writing or Speaking section, e.g. 604800 (7 days) for an IELTS mock.
+- `exam`: exactly one data row with title and description; optional
+  exam/certificate type, certificate variant, target level and pass score. The
+  paper's duration is not entered: it is the sum of its section times. Older
+  files with `duration_seconds` or `submission_window_seconds` still import;
+  those columns are ignored.
 - `parts`: section type + part number, title, instructions/passage, optional
-  media paths and a consistent section time across the section's rows
-  (`section_time_seconds`, required for WRITING and SPEAKING).
+  media paths and the section time in seconds (`section_time_seconds`, the same
+  on each row that gives it). A section with no time, or a file without the
+  column, takes the skill's default: Listening 1800, Reading 3600, Writing 3600,
+  Speaking 720.
 - `groups`: section type + part number + group number, shared stimulus and media.
   Multiple questions sharing a recording belong to the same group.
 - `questions`: the same parent key plus question number and prompt; question

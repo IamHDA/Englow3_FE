@@ -1,12 +1,7 @@
-import { describe, expect, it } from "vitest";
-import {
-  normalizeExam,
-  sumExamScores,
-  withSubmissionWindowDefault,
-} from "./examDocument";
+import { expect, it } from "vitest";
+import { normalizeExam, sumExamScores } from "./examDocument";
 import { changeQuestionType } from "./components/blocks/ExamTreeEditor";
 import type {
-  ExamMetadataDraft,
   ExamQuestionDraft,
   ExamSectionDraft,
   ExamSectionType,
@@ -17,6 +12,7 @@ function section(skill: ExamSectionType, parts: number): ExamSectionDraft {
     orderNo: 9,
     maxRawScore: 999,
     scoredByCriteria: false,
+    timeLimitSeconds: 600,
     parts: Array.from({ length: parts }, (_, i) => ({
       title: `${skill} ${i}`,
       orderNo: 99,
@@ -91,47 +87,4 @@ it("drops private grading fields when a written response becomes a choice questi
   expect(next.minimumWords).toBeNull();
   expect(next.options).toHaveLength(2);
   expect(next.content).toBe(question.content);
-});
-
-describe("the submission window a mock starts with", () => {
-  const sectionOf = (sectionType: ExamSectionType): ExamSectionDraft => ({
-    sectionType,
-    maxRawScore: 1,
-    parts: [],
-  });
-  const paperOf = (extra: Partial<ExamMetadataDraft>): ExamMetadataDraft => ({
-    title: "Mock",
-    description: "Mock",
-    examType: "MOCK",
-    maxRawScore: 1,
-    ...extra,
-  });
-
-  it("is 7 days once a Writing or Speaking section is added", () => {
-    for (const skill of ["WRITING", "SPEAKING"] as const)
-      expect(
-        withSubmissionWindowDefault(paperOf({}), [
-          sectionOf("LISTENING"),
-          sectionOf(skill),
-        ]).submissionWindowSeconds,
-      ).toBe(7 * 24 * 3600);
-  });
-
-  it("never replaces a window the author chose", () => {
-    const metadata = paperOf({ submissionWindowSeconds: 86400 });
-    expect(withSubmissionWindowDefault(metadata, [sectionOf("WRITING")])).toBe(
-      metadata,
-    );
-  });
-
-  it("leaves a paper without Writing or Speaking, or a placement test, alone", () => {
-    const mock = paperOf({});
-    expect(withSubmissionWindowDefault(mock, [sectionOf("READING")])).toBe(
-      mock,
-    );
-    const placement = paperOf({ examType: "PLACEMENT" });
-    expect(withSubmissionWindowDefault(placement, [sectionOf("WRITING")])).toBe(
-      placement,
-    );
-  });
 });

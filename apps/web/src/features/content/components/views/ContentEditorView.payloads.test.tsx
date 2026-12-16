@@ -88,10 +88,8 @@ const EXAM_METADATA = [
   "examType",
   "certificateType",
   "certificateVariant",
-  "durationSeconds",
   "maxRawScore",
   "passScore",
-  "submissionWindowSeconds",
   "learningPurpose",
 ];
 /** What a new exam carried of the flashcard set's metadata. */

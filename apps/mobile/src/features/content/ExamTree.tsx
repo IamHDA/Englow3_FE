@@ -204,16 +204,8 @@ export function ExamTree({
                   </AppText>
                 ) : null}
                 <TextField
-                  label={
-                    isProductive(section.sectionType)
-                      ? "Thời gian riêng (giây) *"
-                      : "Thời gian riêng (giây, tùy chọn)"
-                  }
-                  hint={
-                    isProductive(section.sectionType)
-                      ? "Bắt buộc với Writing/Speaking. IELTS thi thử: Writing 3600, Speaking 660-840."
-                      : undefined
-                  }
+                  label="Thời gian làm bài (giây) *"
+                  hint="Thời gian của đề là tổng các phần. IELTS thi thử: Writing 3600, Speaking 660-840."
                   value={
                     section.timeLimitSeconds == null
                       ? ""

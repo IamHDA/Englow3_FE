@@ -76,9 +76,15 @@ export type ExamPartDraft = With<
   Nullish<PartRequest>,
   { questionSets: ExamSetDraft[] }
 > & { audioUrl?: string; imageUrl?: string };
+/**
+ * One skill of the paper. Every section runs on a clock of its own (the
+ * paper's time is their sum), so the request requires `timeLimitSeconds`; the
+ * draft lets it be `null` while the author has the field cleared, and
+ * `validateAuthoring` says so before a save.
+ */
 export type ExamSectionDraft = With<
   Nullish<SectionRequest>,
-  { parts: ExamPartDraft[] }
+  { parts: ExamPartDraft[]; timeLimitSeconds: number | null }
 >;
 
 export type FlashcardMetadataDraft = FlashcardAuthoringDraft["metadata"];
@@ -239,10 +245,8 @@ export function newAuthoringDocument(kind: AuthoringKind): AuthoringDocument {
           examType: "MOCK",
           certificateType: null,
           certificateVariant: null,
-          durationSeconds: 1800,
           maxRawScore: 1,
           passScore: null,
-          submissionWindowSeconds: null,
           learningPurpose: null,
         },
         content: { sections: [] },
@@ -345,6 +349,9 @@ const partBody = ({
 
 const sectionBody = (section: ExamSectionDraft): Nullish<SectionRequest> => ({
   ...section,
+  // A cleared clock goes as `null`, which the backend refuses (`@NotNull`):
+  // the editor's validation has already named the field by then.
+  timeLimitSeconds: section.timeLimitSeconds as number,
   parts: section.parts.map(partBody),
 });
 

@@ -63,9 +63,7 @@ import {
   type MetadataField,
 } from "./document";
 import { Fields } from "./EntryFields";
-import { hasProductiveSection, withSubmissionWindowDefault } from "./exam";
 import { ExamTree } from "./ExamTree";
-import { SubmissionWindowField } from "./SubmissionWindowField";
 import { cardFields, sentenceFields } from "./fields";
 import { MediaUpload } from "./MediaUpload";
 import { ContentPreview } from "./Preview";
@@ -438,10 +436,6 @@ function Editor({
               change={(sections) =>
                 update(isExamDocument, (current) => ({
                   ...current,
-                  metadata: withSubmissionWindowDefault(
-                    current.metadata,
-                    sections,
-                  ),
                   content: { sections },
                 }))
               }
@@ -901,20 +895,6 @@ function ExamMetadataFields({
           </ChipRow>
         </>
       ) : null}
-      <TextField
-        label="Thời gian làm bài (giây)"
-        value={
-          m.durationSeconds == null || Number.isNaN(m.durationSeconds)
-            ? ""
-            : String(m.durationSeconds)
-        }
-        keyboardType="number-pad"
-        editable={!disabled}
-        error={errors["metadata.durationSeconds"]}
-        onChangeText={(text) =>
-          patch({ durationSeconds: Number(text.replace(/\D/g, "")) })
-        }
-      />
       <AppText variant="label">Chứng chỉ (tùy chọn)</AppText>
       <ChipRow>
         {CERTIFICATES.map((type) => (
@@ -965,15 +945,15 @@ function ExamMetadataFields({
           patch({ passScore: clean === "" ? null : Number(clean) });
         }}
       />
-      {hasProductiveSection(sections) || m.submissionWindowSeconds != null ? (
-        <SubmissionWindowField
-          seconds={m.submissionWindowSeconds}
-          required={hasProductiveSection(sections)}
-          disabled={disabled}
-          error={errors["metadata.submissionWindowSeconds"]}
-          onChange={(seconds) => patch({ submissionWindowSeconds: seconds })}
-        />
-      ) : null}
+      {/* The paper's time is the sum of its section clocks, as the backend
+          computes it; shown in minutes. */}
+      <AppText>
+        Thời gian làm bài:{" "}
+        {Math.round(
+          sections.reduce((n, s) => n + (s.timeLimitSeconds ?? 0), 0) / 60,
+        )}{" "}
+        phút (tổng các phần)
+      </AppText>
       <AppText>
         Tổng điểm từ câu hỏi: {sections.reduce((n, s) => n + s.maxRawScore, 0)}
       </AppText>
