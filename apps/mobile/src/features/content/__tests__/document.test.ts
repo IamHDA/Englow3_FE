@@ -2,7 +2,6 @@ import {
   newAuthoringDocument,
   toAuthoringDocument,
   type ExamAuthoringDocument,
-  type ExamMetadataDraft,
   type ExamSectionDraft,
   type FlashcardAuthoring,
 } from "@englow3/api";
@@ -21,7 +20,6 @@ import {
   changeSectionSkill,
   newSection,
   normalizeExam,
-  withSubmissionWindowDefault,
 } from "../exam";
 
 describe("authoring documents", () => {
@@ -170,7 +168,7 @@ describe("exam tree", () => {
     const speaking = newSection([reading, listening, writing]);
     expect(speaking.sectionType).toBe("SPEAKING");
     expect(speaking.timeLimitSeconds).toBe(720);
-    expect(reading.timeLimitSeconds).toBeNull();
+    expect(reading.timeLimitSeconds).toBe(3600);
   });
 
   it("starts a Writing question as a written response on Task 1", () => {
@@ -204,33 +202,12 @@ describe("exam tree", () => {
     expect(question?.taskType).toBe("PART_1");
     expect(question?.skillType).toBe("SPEAKING");
     const reading = changeSectionSkill(speaking, "READING");
-    expect(reading.timeLimitSeconds).toBeNull();
+    expect(reading.timeLimitSeconds).toBe(3600);
     expect(reading.scoredByCriteria).toBe(false);
     const gap = reading.parts[0]?.questionSets[0]?.questions[0];
     expect(gap?.questionType).toBe("SINGLE_CHOICE");
     expect(gap?.taskType).toBeNull();
     expect(gap?.options).toHaveLength(2);
-  });
-
-  it("starts a mock with a 7-day submission window once it has Writing or Speaking", () => {
-    const reading = newSection([]);
-    const writing = newSection([reading, newSection([reading])]);
-    const paper = (extra: Partial<ExamMetadataDraft>): ExamMetadataDraft => ({
-      ...newAuthoringDocument("EXAM").metadata,
-      ...extra,
-    });
-    const mock = paper({ examType: "MOCK" });
-    expect(withSubmissionWindowDefault(mock, [reading])).toEqual(mock);
-    expect(
-      withSubmissionWindowDefault(mock, [reading, writing])
-        .submissionWindowSeconds,
-    ).toBe(7 * 24 * 3600);
-    const chosen = paper({ examType: "MOCK", submissionWindowSeconds: 86400 });
-    expect(withSubmissionWindowDefault(chosen, [writing])).toBe(chosen);
-    expect(
-      withSubmissionWindowDefault(paper({ examType: "PLACEMENT" }), [writing])
-        .submissionWindowSeconds,
-    ).toBeNull();
   });
 
   it("drops what a new answer type cannot hold", () => {

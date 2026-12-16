@@ -9,10 +9,6 @@ import { examMediaType } from "@/features/content/api/examMedia";
 import { normalizeExam, sumExamScores } from "@/features/content/examDocument";
 import { validateAuthoring } from "@/features/content/api/authoringValidation";
 import { ResponseTaskType } from "@/features/content/constants/examQuestionTypes";
-import {
-  MAX_SUBMISSION_WINDOW_SECONDS,
-  MIN_SUBMISSION_WINDOW_SECONDS,
-} from "@/features/content/constants/examSubmissionWindow";
 import { ExamFolderError } from "./examImportError";
 export { ExamFolderError } from "./examImportError";
 import { readExamTables } from "./examTables";
@@ -109,7 +105,8 @@ const part = z.object({
 });
 const section = z.object({
   sectionType: skill,
-  timeLimitSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+  // Every section has its own clock; the paper's duration is their sum.
+  timeLimitSeconds: z.number().int().min(1).max(86400),
   orderNo: z.number().int().optional(),
   maxRawScore: z.number().optional(),
   scoredByCriteria: z.boolean().optional(),
@@ -128,20 +125,6 @@ const manifest = z.object({
       .default(null),
     targetLevel: z
       .enum(["A1", "A2", "B1", "B2", "C1", "C2"])
-      .nullable()
-      .default(null),
-    durationSeconds: z.number().int().positive().max(86400),
-    // Seconds a learner has to hand in every section; a paper with Writing or
-    // Speaking needs one (validateAuthoring), 1 hour to 30 days as the backend.
-    submissionWindowSeconds: z
-      .number()
-      .int()
-      .min(MIN_SUBMISSION_WINDOW_SECONDS, {
-        error: "3600-2592000 (1 giờ - 30 ngày / 1 hour - 30 days)",
-      })
-      .max(MAX_SUBMISSION_WINDOW_SECONDS, {
-        error: "3600-2592000 (1 giờ - 30 ngày / 1 hour - 30 days)",
-      })
       .nullable()
       .default(null),
     passScore: z

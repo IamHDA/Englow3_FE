@@ -116,56 +116,24 @@ describe("exam folders from CSV and Excel", () => {
         result.document.content!.sections![3].parts[0].questionSets[0]
           .questions[0].taskType,
       ).toBe("PART_1");
-      expect(result.document.metadata.submissionWindowSeconds).toBe(604800);
+      expect(
+        result.document.content!.sections!.map((s) => s.timeLimitSeconds),
+      ).toEqual([120, 180, 300, 180]);
       expect(writing.rubricNotes).toContain("coherence");
       expect(result.document.id).toBeUndefined();
       expect(result.document.status).toBeUndefined();
     },
   );
-  it("asks a Writing/Speaking paper for its submission window", async () => {
+  it("asks every section for its time column", async () => {
     const files = await editTable(
       fixture("csv"),
-      "exam.csv",
-      without("submission_window_seconds"),
+      "parts.csv",
+      without("section_time_seconds"),
     );
     await expect(prepareExamFolder(files)).rejects.toThrow(
-      /exam\.csv dòng 2.*thời hạn nộp bài/,
+      /section_time_seconds/,
     );
   });
-  it("leaves the window optional on a paper without Writing or Speaking", async () => {
-    let files = await editTable(
-      fixture("csv"),
-      "exam.csv",
-      without("submission_window_seconds"),
-    );
-    files = await editTable(files, "parts.csv", (rows) => {
-      rows.splice(2, 2);
-      return Object.keys(rows[0]);
-    });
-    files = await editTable(files, "groups.csv", (rows) => {
-      rows.splice(3, 2);
-      return Object.keys(rows[0]);
-    });
-    files = await editTable(files, "questions.csv", (rows) => {
-      rows.splice(3, 2);
-      return Object.keys(rows[0]);
-    });
-    const result = await prepareExamFolder(files);
-    expect(result.document.metadata.submissionWindowSeconds).toBeNull();
-  });
-  it.each(["3599", "2592001", "1.5", "abc"])(
-    "refuses the submission window %s",
-    async (value) => {
-      const files = await editTable(
-        fixture("csv"),
-        "exam.csv",
-        setColumn("submission_window_seconds", () => value),
-      );
-      await expect(prepareExamFolder(files)).rejects.toThrow(
-        /exam\.csv.*submission_window_seconds|submissionWindowSeconds/,
-      );
-    },
-  );
   it("asks a written or spoken question for its task type", async () => {
     const files = await editTable(
       fixture("csv"),
@@ -214,18 +182,21 @@ describe("exam folders from CSV and Excel", () => {
       ),
     ).rejects.toThrow(/Chỉ câu viết hoặc ghi âm/);
   });
-  it("asks a Writing or Speaking section for its own time", async () => {
-    const files = await editTable(
-      fixture("csv"),
-      "parts.csv",
-      setColumn("section_time_seconds", (row) =>
-        row.section_type === "WRITING" ? "" : row.section_time_seconds,
-      ),
-    );
-    await expect(prepareExamFolder(files)).rejects.toThrow(
-      /parts\.csv dòng \d.*thời gian riêng/,
-    );
-  });
+  it.each(["READING", "WRITING"])(
+    "asks a %s section for its own time",
+    async (skill) => {
+      const files = await editTable(
+        fixture("csv"),
+        "parts.csv",
+        setColumn("section_time_seconds", (row) =>
+          row.section_type === skill ? "" : row.section_time_seconds,
+        ),
+      );
+      await expect(prepareExamFolder(files)).rejects.toThrow(
+        /parts\.csv dòng \d.*section_time_seconds/,
+      );
+    },
+  );
   it("holds an IELTS mock to the Writing and Speaking blueprint", async () => {
     const files = await editTable(
       fixture("csv"),

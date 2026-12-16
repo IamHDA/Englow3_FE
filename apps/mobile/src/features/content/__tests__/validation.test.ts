@@ -29,7 +29,6 @@ describe("IELTS exam questions", () => {
       title: "IELTS",
       description: "Mock",
       examType: "MOCK",
-      durationSeconds: 3600,
       maxRawScore: 1,
     },
     content: {
@@ -39,6 +38,7 @@ describe("IELTS exam questions", () => {
           orderNo: 1,
           maxRawScore: 1,
           scoredByCriteria: false,
+          timeLimitSeconds: 3600,
           parts: [
             {
               title: "Passage 1",
@@ -166,7 +166,7 @@ describe("Writing and Speaking papers", () => {
   });
   const section = (
     sectionType: "WRITING" | "SPEAKING",
-    timeLimitSeconds: number | null | undefined,
+    timeLimitSeconds: number | null,
     questions: ExamQuestionDraft[],
   ): ExamSectionDraft => ({
     sectionType,
@@ -191,9 +191,7 @@ describe("Writing and Speaking papers", () => {
       title: "Mock",
       description: "Mock",
       examType: "MOCK",
-      durationSeconds: 3600,
       maxRawScore: 9,
-      submissionWindowSeconds: 604800,
       ...metadata,
     },
     content: { sections },
@@ -205,8 +203,8 @@ describe("Writing and Speaking papers", () => {
     expect(validateAuthoring(paper([writing()]), false)).toEqual({});
   });
 
-  it("asks a Writing or Speaking section for a clock of its own", () => {
-    for (const clock of [null, undefined, 0]) {
+  it("asks every section for a clock of its own", () => {
+    for (const clock of [null, 0, 90.5]) {
       const errors = validateAuthoring(
         paper([
           section("SPEAKING", clock, [response("SPOKEN_RESPONSE", "PART_1")]),
@@ -219,90 +217,53 @@ describe("Writing and Speaking papers", () => {
     }
   });
 
-  it("does not ask a Listening or Reading section for one", () => {
+  it.each([null, 1800])("asks a Reading section for one too (%s)", (clock) => {
     expect(
-      validateAuthoring(
-        {
-          ...paper([]),
-          content: {
-            sections: [
-              {
-                sectionType: "READING",
-                orderNo: 1,
-                maxRawScore: 1,
-                scoredByCriteria: false,
-                parts: [
-                  {
-                    title: "Passage",
-                    orderNo: 1,
-                    questionSets: [
-                      {
-                        orderNo: 1,
-                        questions: [
-                          {
-                            questionType: "TEXT_ENTRY",
-                            content: "Gap",
-                            difficultyLevel: "MEDIUM",
-                            skillType: "READING",
-                            orderNo: 1,
-                            maxRawScore: 1,
-                            options: [],
-                            acceptedAnswers: [
-                              { text: "x", caseSensitive: false, orderNo: 1 },
-                            ],
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
+      Object.keys(
+        validateAuthoring(
+          {
+            ...paper([]),
+            content: {
+              sections: [
+                {
+                  sectionType: "READING",
+                  orderNo: 1,
+                  maxRawScore: 1,
+                  scoredByCriteria: false,
+                  timeLimitSeconds: clock,
+                  parts: [
+                    {
+                      title: "Passage",
+                      orderNo: 1,
+                      questionSets: [
+                        {
+                          orderNo: 1,
+                          questions: [
+                            {
+                              questionType: "TEXT_ENTRY",
+                              content: "Gap",
+                              difficultyLevel: "MEDIUM",
+                              skillType: "READING",
+                              orderNo: 1,
+                              maxRawScore: 1,
+                              options: [],
+                              acceptedAnswers: [
+                                { text: "x", caseSensitive: false, orderNo: 1 },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
           },
-        },
-        false,
+          false,
+        ),
       ),
-    ).toEqual({});
-  });
-
-  it("requires a submission window once there is a Writing or Speaking section", () => {
-    for (const window of [null, undefined]) {
-      expect(
-        validateAuthoring(
-          paper([writing()], { submissionWindowSeconds: window }),
-          false,
-        )["metadata.submissionWindowSeconds"],
-      ).toMatch(/submission window/);
-    }
-  });
-
-  it("does not require a window for a paper without them", () => {
-    expect(
-      validateAuthoring(paper([], { submissionWindowSeconds: null }), false)[
-        "metadata.submissionWindowSeconds"
-      ],
-    ).toBeUndefined();
-  });
-
-  it.each([3599, 2592001, 90.5, 0])(
-    "refuses the submission window %s",
-    (window) => {
-      expect(
-        validateAuthoring(
-          paper([writing()], { submissionWindowSeconds: window }),
-          false,
-        )["metadata.submissionWindowSeconds"],
-      ).toMatch(/1 hour and 30 days/);
-    },
-  );
-
-  it.each([3600, 604800, 2592000])("accepts the submission window %s", (w) => {
-    expect(
-      validateAuthoring(
-        paper([writing()], { submissionWindowSeconds: w }),
-        false,
-      )["metadata.submissionWindowSeconds"],
-    ).toBeUndefined();
+    ).toEqual(clock ? [] : ["content.sections[0].timeLimitSeconds"]);
   });
 
   it("needs a task type on every productive question that fits its type", () => {
@@ -355,6 +316,7 @@ describe("Writing and Speaking papers", () => {
           orderNo: 1,
           maxRawScore: 1,
           scoredByCriteria: false,
+          timeLimitSeconds: 3600,
           parts: [
             {
               title: "P",

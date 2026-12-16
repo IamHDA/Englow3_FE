@@ -65,7 +65,6 @@ const exam = (version: number, over: Record<string, unknown> = {}) => ({
     title: "Paper one",
     description: "A paper",
     examType: "MOCK",
-    durationSeconds: 3600,
     maxRawScore: 1,
   },
   content: { sections: [] },

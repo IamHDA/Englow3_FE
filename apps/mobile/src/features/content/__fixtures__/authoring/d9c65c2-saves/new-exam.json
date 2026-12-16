@@ -10,10 +10,8 @@
     "examType": "MOCK",
     "certificateType": null,
     "certificateVariant": null,
-    "durationSeconds": 1800,
     "maxRawScore": 1,
     "passScore": null,
-    "submissionWindowSeconds": null,
     "learningPurpose": null
   },
   "content": {

@@ -1,4 +1,3 @@
-import { MAX_SUBMISSION_WINDOW_SECONDS } from "@/features/content/constants/examSubmissionWindow";
 import { ExamFolderError } from "./examImportError";
 import {
   checkXlsxWorkbook,
@@ -11,8 +10,8 @@ type Tables = Record<string, Row[]>;
 const SKILLS = ["LISTENING", "READING", "WRITING", "SPEAKING"];
 const names = ["exam", "parts", "groups", "questions", "matching_options"];
 const required: Record<string, string[]> = {
-  exam: ["title", "description", "duration_seconds"],
-  parts: ["section_type", "part_no", "title"],
+  exam: ["title", "description"],
+  parts: ["section_type", "part_no", "title", "section_time_seconds"],
   groups: ["section_type", "part_no", "group_no"],
   questions: ["section_type", "part_no", "group_no", "question_no", "content"],
   matching_options: ["section_type", "part_no", "group_no", "label", "content"],
@@ -262,9 +261,12 @@ export function buildExamTables(tables: Tables) {
     locations[`content.sections[${si}]`] = rows[0].source;
     return {
       sectionType,
-      timeLimitSeconds: rows[0].cells.section_time_seconds
-        ? integer(rows[0], "section_time_seconds", undefined, 86400)
-        : null,
+      timeLimitSeconds: integer(
+        rows[0],
+        "section_time_seconds",
+        undefined,
+        86400,
+      ),
       parts: rows.map((row, pi) => {
         locations[`content.sections[${si}].parts[${pi}]`] = row.source;
         const groups = [...groupRows.values()]
@@ -392,15 +394,6 @@ export function buildExamTables(tables: Tables) {
         certificateType: m.certificate_type?.toUpperCase() || null,
         certificateVariant: m.certificate_variant?.toUpperCase() || null,
         targetLevel: m.target_level?.toUpperCase() || null,
-        durationSeconds: integer(meta, "duration_seconds", undefined, 86400),
-        submissionWindowSeconds: m.submission_window_seconds
-          ? integer(
-              meta,
-              "submission_window_seconds",
-              undefined,
-              MAX_SUBMISSION_WINDOW_SECONDS,
-            )
-          : null,
         passScore: m.pass_score
           ? /^\d+(\.\d+)?$/.test(m.pass_score)
             ? Number(m.pass_score)

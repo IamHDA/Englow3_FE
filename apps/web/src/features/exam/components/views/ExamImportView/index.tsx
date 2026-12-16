@@ -119,7 +119,7 @@ export function ExamImportView() {
                   "Chưa nhập xong. Các file đã tải và nháp hiện tại được giữ để bạn tiếp tục. Kiểm tra kết nối hoặc mở nháp để sửa.",
                   "Import is incomplete. Uploaded files and the current draft are retained so you can continue. Check the connection or open the draft to edit.",
                 ),
-        // The backend's own refusal (a missing submission window, a question
+        // The backend's own refusal (a section without its time, a question
         // without its task type...), in words the author can act on.
         ...(error instanceof ApiError && !expired
           ? [

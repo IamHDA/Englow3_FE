@@ -44,7 +44,7 @@ describe("errors that belong to a section itself", () => {
     "content.sections[1].taskTypes": "Needs Task 1 and Task 2",
     "content.sections[1].parts[0].title": "Required",
     "content.sections[2].sectionType": "TOEIC",
-    "metadata.submissionWindowSeconds": "Required",
+    "metadata.title": "Required",
   };
 
   it("counts the section's own fields, not its parts' or another section's", () => {
