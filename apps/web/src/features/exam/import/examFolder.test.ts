@@ -124,15 +124,28 @@ describe("exam folders from CSV and Excel", () => {
       expect(result.document.status).toBeUndefined();
     },
   );
-  it("asks every section for its time column", async () => {
-    const files = await editTable(
+  it("still reads a file in the old layout, every section on its default clock", async () => {
+    let files = await editTable(
       fixture("csv"),
       "parts.csv",
       without("section_time_seconds"),
     );
-    await expect(prepareExamFolder(files)).rejects.toThrow(
-      /section_time_seconds/,
+    files = await editTable(
+      files,
+      "exam.csv",
+      (rows: Record<string, string>[], header: string[]) => {
+        rows.forEach((row) => {
+          row.duration_seconds = "900";
+          row.submission_window_seconds = "604800";
+        });
+        return [...header, "duration_seconds", "submission_window_seconds"];
+      },
     );
+    const result = await prepareExamFolder(files);
+    expect(
+      result.document.content!.sections!.map((s) => s.timeLimitSeconds),
+    ).toEqual([1800, 3600, 3600, 720]);
+    expect(result.document.metadata).not.toHaveProperty("durationSeconds");
   });
   it("asks a written or spoken question for its task type", async () => {
     const files = await editTable(
@@ -182,21 +195,19 @@ describe("exam folders from CSV and Excel", () => {
       ),
     ).rejects.toThrow(/Chỉ câu viết hoặc ghi âm/);
   });
-  it.each(["READING", "WRITING"])(
-    "asks a %s section for its own time",
-    async (skill) => {
-      const files = await editTable(
-        fixture("csv"),
-        "parts.csv",
-        setColumn("section_time_seconds", (row) =>
-          row.section_type === skill ? "" : row.section_time_seconds,
-        ),
-      );
-      await expect(prepareExamFolder(files)).rejects.toThrow(
-        /parts\.csv dòng \d.*section_time_seconds/,
-      );
-    },
-  );
+  it("gives a section left blank its skill's default clock", async () => {
+    const files = await editTable(
+      fixture("csv"),
+      "parts.csv",
+      setColumn("section_time_seconds", (row) =>
+        row.section_type === "READING" ? "" : row.section_time_seconds,
+      ),
+    );
+    const result = await prepareExamFolder(files);
+    expect(
+      result.document.content!.sections!.map((s) => s.timeLimitSeconds),
+    ).toEqual([120, 3600, 300, 180]);
+  });
   it("holds an IELTS mock to the Writing and Speaking blueprint", async () => {
     const files = await editTable(
       fixture("csv"),

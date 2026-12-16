@@ -33,10 +33,14 @@ include a Vietnamese README with the complete column and answer-format guide.
 
 - `exam`: exactly one data row with title and description; optional
   exam/certificate type, certificate variant, target level and pass score. The
-  paper's duration is not entered: it is the sum of its section times.
-- `parts`: section type + part number, title, the section time in seconds
-  (`section_time_seconds`, required for every skill and the same on each of the
-  section's rows), instructions/passage and optional media paths.
+  paper's duration is not entered: it is the sum of its section times. Older
+  files with `duration_seconds` or `submission_window_seconds` still import;
+  those columns are ignored.
+- `parts`: section type + part number, title, instructions/passage, optional
+  media paths and the section time in seconds (`section_time_seconds`, the same
+  on each row that gives it). A section with no time, or a file without the
+  column, takes the skill's default: Listening 1800, Reading 3600, Writing 3600,
+  Speaking 720.
 - `groups`: section type + part number + group number, shared stimulus and media.
   Multiple questions sharing a recording belong to the same group.
 - `questions`: the same parent key plus question number and prompt; question

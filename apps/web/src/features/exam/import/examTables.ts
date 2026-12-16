@@ -1,3 +1,4 @@
+import { DEFAULT_SECTION_SECONDS } from "@/features/content/constants/examSectionClock";
 import { ExamFolderError } from "./examImportError";
 import {
   checkXlsxWorkbook,
@@ -11,7 +12,7 @@ const SKILLS = ["LISTENING", "READING", "WRITING", "SPEAKING"];
 const names = ["exam", "parts", "groups", "questions", "matching_options"];
 const required: Record<string, string[]> = {
   exam: ["title", "description"],
-  parts: ["section_type", "part_no", "title", "section_time_seconds"],
+  parts: ["section_type", "part_no", "title"],
   groups: ["section_type", "part_no", "group_no"],
   questions: ["section_type", "part_no", "group_no", "question_no", "content"],
   matching_options: ["section_type", "part_no", "group_no", "label", "content"],
@@ -250,7 +251,10 @@ export function buildExamTables(tables: Tables) {
     const rows = [...partRows.values()]
       .filter((r) => sectionKey(r) === sectionType)
       .sort((a, b) => integer(a, "part_no") - integer(b, "part_no"));
-    const times = new Set(rows.map((r) => r.cells.section_time_seconds || ""));
+    // A blank time (or a file from before every section had one) takes the
+    // skill's default clock; the rows that do give one must agree.
+    const timed = rows.filter((r) => r.cells.section_time_seconds);
+    const times = new Set(timed.map((r) => r.cells.section_time_seconds));
     if (times.size > 1)
       fail(
         rows[0],
@@ -261,12 +265,9 @@ export function buildExamTables(tables: Tables) {
     locations[`content.sections[${si}]`] = rows[0].source;
     return {
       sectionType,
-      timeLimitSeconds: integer(
-        rows[0],
-        "section_time_seconds",
-        undefined,
-        86400,
-      ),
+      timeLimitSeconds: timed.length
+        ? integer(timed[0], "section_time_seconds", undefined, 86400)
+        : DEFAULT_SECTION_SECONDS[sectionType],
       parts: rows.map((row, pi) => {
         locations[`content.sections[${si}].parts[${pi}]`] = row.source;
         const groups = [...groupRows.values()]

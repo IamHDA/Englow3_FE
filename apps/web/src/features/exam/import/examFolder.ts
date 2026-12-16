@@ -9,6 +9,7 @@ import { examMediaType } from "@/features/content/api/examMedia";
 import { normalizeExam, sumExamScores } from "@/features/content/examDocument";
 import { validateAuthoring } from "@/features/content/api/authoringValidation";
 import { ResponseTaskType } from "@/features/content/constants/examQuestionTypes";
+import { DEFAULT_SECTION_SECONDS } from "@/features/content/constants/examSectionClock";
 import { ExamFolderError } from "./examImportError";
 export { ExamFolderError } from "./examImportError";
 import { readExamTables } from "./examTables";
@@ -105,8 +106,9 @@ const part = z.object({
 });
 const section = z.object({
   sectionType: skill,
-  // Every section has its own clock; the paper's duration is their sum.
-  timeLimitSeconds: z.number().int().min(1).max(86400),
+  // Every section has its own clock (the paper's duration is their sum);
+  // a manifest without one takes the skill's default.
+  timeLimitSeconds: z.number().int().min(1).max(86400).nullable().optional(),
   orderNo: z.number().int().optional(),
   maxRawScore: z.number().optional(),
   scoredByCriteria: z.boolean().optional(),
@@ -316,7 +318,8 @@ export async function prepareExamFolder(
     }
     sections.push({
       sectionType: s.sectionType,
-      timeLimitSeconds: s.timeLimitSeconds,
+      timeLimitSeconds:
+        s.timeLimitSeconds ?? DEFAULT_SECTION_SECONDS[s.sectionType],
       orderNo: si + 1,
       maxRawScore: 0,
       scoredByCriteria: ["WRITING", "SPEAKING"].includes(s.sectionType),
