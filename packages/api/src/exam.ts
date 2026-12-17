@@ -2,6 +2,7 @@ import { mutationOptions, queryOptions } from "@tanstack/react-query";
 
 import { unwrap, type ApiClient } from "./client";
 import type { components, paths } from "./generated/backend";
+import { filePart, type UploadFile } from "./multipart";
 
 type Schemas = components["schemas"];
 
@@ -254,12 +255,30 @@ export type ScoreConversion =
  * it stands and the backend says what is wrong with it
  * (`TOEIC_CONVERSION_INVALID`).
  */
+/**
+ * One range of a TOEIC table as an administrator publishes it. The web screen
+ * builds these from a CSV or Excel file and checks them before sending.
+ */
+export type ToeicConversionRow = With<
+  Schemas["com.englow3.exam.dto.request.ConfigureToeicScoresRequest.Row"],
+  { rawScoreFrom: number; rawScoreTo: number }
+>;
+
 export type ConfigureToeicScoresInput = {
   /** `YYYY-MM-DD`. Results already recorded keep the score they had. */
   effectiveFrom: string;
   sourceReference: string;
   rows: readonly unknown[];
 };
+/** A TOEIC table as an .xlsx or UTF-8 .csv file, read and checked by the backend. */
+export type ImportToeicScoresInput = {
+  effectiveFrom: string;
+  sourceReference: string;
+  file: UploadFile;
+  /** Its name; the backend tells .xlsx from .csv by the extension. */
+  filename: string;
+};
+
 export type ExamAttemptsParams = {
   page?: number | null;
   size?: number | null;
@@ -833,6 +852,28 @@ export const examMutations = {
               sourceReference,
               rows: rows as Schemas["com.englow3.exam.dto.request.ConfigureToeicScoresRequest.Row"][],
             },
+          }),
+        ) as Promise<ScoreConversion[]>,
+    }),
+
+  /**
+   * The same as `configureToeicScores`, from a spreadsheet. Refused with
+   * `TOEIC_FILE_INVALID` when a row cannot be read (the message names the
+   * rows), then as `configureToeicScores` is.
+   */
+  importToeicScores: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...examKeys.all, "import-toeic-scores"],
+      mutationFn: ({
+        effectiveFrom,
+        sourceReference,
+        file,
+        filename,
+      }: ImportToeicScoresInput) =>
+        unwrap(
+          api.POST("/api/admin/exam-score-conversions/toeic/import", {
+            params: { query: { effectiveFrom, sourceReference } },
+            ...filePart(file, filename),
           }),
         ) as Promise<ScoreConversion[]>,
     }),
