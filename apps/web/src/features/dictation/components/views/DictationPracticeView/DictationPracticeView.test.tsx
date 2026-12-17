@@ -156,14 +156,14 @@ describe("DictationPracticeView save status", () => {
     expect(mocks.retrySaving).toHaveBeenCalledOnce();
   });
 
-  it("shows a pending save on the completed summary", async () => {
+  it("shows nothing while answers are still saving in the background", async () => {
     mocks.practice.mockReturnValue(
       summaryPractice({ failedCount: 0, isSaving: true }),
     );
 
     await renderView();
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Saving answers");
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByRole("button", { name: "Save again" })).toBeNull();
   });
 
@@ -200,7 +200,11 @@ describe("DictationPracticeView save status", () => {
 
   it("shows draft storage failure on the completed summary", async () => {
     mocks.practice.mockReturnValue(
-      summaryPractice({ draftStorageFailed: true, unsavedCount: 0 }),
+      summaryPractice({
+        draftStorageFailed: true,
+        unsavedCount: 0,
+        failedCount: 0,
+      }),
     );
 
     await renderView();
