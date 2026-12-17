@@ -1,7 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { attachFolderAsset, prepareExamFolder, folderPath } from "./examFolder";
+import {
+  attachFolderAsset,
+  prepareExamFolder,
+  folderPath,
+  pathInFolder,
+} from "./examFolder";
 import { parseExamCsv, checkExamWorkbook } from "./examTables";
 
 function fixture(mode: "csv" | "excel") {
@@ -342,4 +347,28 @@ describe("CSV text", () => {
       expect(() => parseExamCsv(value)).toThrow();
     },
   );
+});
+
+describe("pathInFolder", () => {
+  function withPath(key: string, value: string) {
+    const file = new File(["x"], "parts.csv");
+    Object.defineProperty(file, key, { value });
+    return file;
+  }
+  it("reads the picker's path first", () => {
+    expect(pathInFolder(withPath("webkitRelativePath", "exam/parts.csv"))).toBe(
+      "exam/parts.csv",
+    );
+  });
+  it("reads the path of a dragged-in folder without its leading slash", () => {
+    expect(pathInFolder(withPath("relativePath", "/exam/parts.csv"))).toBe(
+      "exam/parts.csv",
+    );
+    expect(pathInFolder(withPath("relativePath", "./parts.csv"))).toBe(
+      "parts.csv",
+    );
+  });
+  it("falls back to the name", () => {
+    expect(pathInFolder(new File(["x"], "parts.csv"))).toBe("parts.csv");
+  });
 });

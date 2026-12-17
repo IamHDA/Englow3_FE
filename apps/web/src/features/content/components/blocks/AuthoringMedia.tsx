@@ -5,13 +5,22 @@ import {
   requestErrorWords,
   type Words,
 } from "@englow3/contracts";
-import { Alert, FileButton, Button, Image, Stack, Text } from "@mantine/core";
+import { Alert, Image, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
+import { FileDropzone } from "@/shared/components/FileDropzone";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { mediaFile } from "../../api/mediaFile";
 import { useExamMediaUpload } from "../../hooks/useExamMediaUpload";
+const IMAGE_TYPES = {
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+};
+const AUDIO_TYPES = {
+  "audio/mpeg": [".mp3"],
+  "audio/wav": [".wav"],
+};
 export function AuthoringMedia({
   kind,
   id,
@@ -39,15 +48,9 @@ export function AuthoringMedia({
   const { mutateAsync: uploadMedia } = useMutation(
     authoringMutations.uploadMedia(api),
   );
-  async function upload(file: File | null) {
+  // Type and size are checked by the drop area before this runs.
+  async function upload(file: File | undefined) {
     if (!file) return;
-    if (file.size > limit * 1024 * 1024) {
-      setError({
-        vi: `File quá lớn; tối đa ${limit} MiB.`,
-        en: `The file is too large; the limit is ${limit} MiB.`,
-      });
-      return;
-    }
     setBusy(true);
     onBusyChange?.(true);
     setError(null);
@@ -104,28 +107,27 @@ export function AuthoringMedia({
   }
   return (
     <Stack gap="xs">
-      <FileButton
-        onChange={upload}
-        accept={
-          image ? "image/png,image/jpeg" : "audio/mpeg,audio/wav,.mp3,.wav"
+      <FileDropzone
+        compact
+        label={
+          label ??
+          (isVi
+            ? image
+              ? "Tải ảnh"
+              : "Tải audio"
+            : "Upload " + (image ? "image" : "audio"))
         }
-      >
-        {(props) => (
-          <Button
-            {...props}
-            variant="light"
-            loading={busy}
-            disabled={disabled || (kind === "EXAM" && !id)}
-          >
-            {label ??
-              (isVi
-                ? image
-                  ? "Tải ảnh"
-                  : "Tải audio"
-                : "Upload " + (image ? "image" : "audio"))}
-          </Button>
-        )}
-      </FileButton>
+        description={
+          isVi
+            ? `${image ? "PNG/JPG" : "MP3/WAV"}, tối đa ${limit} MiB`
+            : `${image ? "PNG/JPG" : "MP3/WAV"}, up to ${limit} MiB`
+        }
+        accept={image ? IMAGE_TYPES : AUDIO_TYPES}
+        maxSizeMb={limit}
+        loading={busy}
+        disabled={busy || disabled || (kind === "EXAM" && !id)}
+        onFiles={(files) => void upload(files[0])}
+      />
       {kind === "EXAM" && !id && (
         <Text size="sm" c="dimmed">
           {isVi

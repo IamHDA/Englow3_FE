@@ -6,22 +6,24 @@ import {
   type ImportReport,
 } from "@englow3/api";
 import { api } from "@/lib/api/client";
+import { FileDropzone } from "@/shared/components/FileDropzone";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import {
   Alert,
   Button,
   Card,
-  FileInput,
   Group,
   Stack,
   Table,
   Text,
   Title,
 } from "@mantine/core";
-import { IconFileUpload, IconUpload } from "@tabler/icons-react";
+import { IconUpload } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
+
+const JSON_TYPES = { "application/json": [".json"] };
 
 interface FlashcardImportPanelProps {
   /**
@@ -64,6 +66,13 @@ export function FlashcardImportPanel({
   const { mutateAsync: importLessons } = useMutation(
     contentImportMutations.importDictation(api),
   );
+
+  function choose(next: File | null) {
+    setFile(next);
+    // Báo cáo cũ nói về tệp cũ. Giữ lại là nói dối về tệp vừa chọn.
+    setReport(null);
+    setError(null);
+  }
 
   async function run(commit: boolean) {
     if (
@@ -135,19 +144,13 @@ export function FlashcardImportPanel({
           </Text>
         </Stack>
 
-        <FileInput
-          accept="application/json,.json"
-          placeholder={tr("Chọn tệp .json", "Choose a .json file")}
-          leftSection={<IconFileUpload size={16} />}
+        <FileDropzone
+          label={tr("Chọn tệp .json", "Choose a .json file")}
+          accept={JSON_TYPES}
           value={file}
           disabled={busy}
-          onChange={(next) => {
-            setFile(next);
-            // Báo cáo cũ nói về tệp cũ. Giữ lại là nói dối về tệp vừa chọn.
-            setReport(null);
-            setError(null);
-          }}
-          clearable
+          onFiles={(files) => choose(files[0] ?? null)}
+          onClear={() => choose(null)}
         />
 
         <Group>
