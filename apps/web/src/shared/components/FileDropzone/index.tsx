@@ -98,11 +98,14 @@ export function FileDropzone({
         role="button"
         aria-label={label}
         aria-disabled={disabled || undefined}
+        // Every drop or pick replaces the last refusal: one past the file limit
+        // is refused while the files before it are still taken.
+        onDropAny={(_, rejections) =>
+          setRejection(rejections.length ? reasonFor(rejections[0]) : null)
+        }
         onDrop={(files) => {
-          setRejection(null);
           if (files.length) onFiles(files);
         }}
-        onReject={(rejections) => setRejection(reasonFor(rejections[0]))}
         accept={directory ? undefined : accept}
         maxSize={maxSizeMb ? maxSizeMb * BYTES_PER_MIB : undefined}
         multiple={directory || multiple}
