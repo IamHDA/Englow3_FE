@@ -76,7 +76,6 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     restartStudy,
     saving,
     saveError,
-    lastSavedSchedule,
   } = useFlashcardStudy({
     cards,
     setName: set?.name ?? "",
@@ -93,25 +92,12 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     },
   );
 
+  // Chỉ báo khi không phát được âm; nguồn phát âm và lịch ôn của thẻ vừa chấm
+  // không cần cho người học, lại làm khung thẻ nhảy mỗi lần dòng chữ hiện ra.
   const pronunciationMessage =
-    pronunciationMode === "recorded"
-      ? t.flashcard.recordedAudioLabel
-      : pronunciationMode === "synthesized"
-        ? t.flashcard.synthesizedAudioLabel
-        : pronunciationMode === "unavailable"
-          ? t.flashcard.unavailableAudioLabel
-          : null;
-  const lastSavedScheduleMessage = lastSavedSchedule
-    ? t.flashcard.lastSavedScheduleLabel
-        .replace("{word}", lastSavedSchedule.cardLemma)
-        .replace(
-          "{date}",
-          new Date(lastSavedSchedule.dueAt).toLocaleString(
-            isVi ? "vi-VN" : "en-GB",
-            { dateStyle: "medium", timeStyle: "short" },
-          ),
-        )
-    : null;
+    pronunciationMode === "unavailable"
+      ? t.flashcard.unavailableAudioLabel
+      : null;
 
   // Phiên mới thì xin hàng chờ mới. Chạy lại danh sách cũ là chấm lại đúng những
   // thẻ vừa chấm xong, chưa tới hạn - backend không tính đó là ôn tập, và người
@@ -263,11 +249,6 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
         {pronunciationMessage && (
           <Text role="status" ta="center" fz="xs" c="dimmed">
             {pronunciationMessage}
-          </Text>
-        )}
-        {lastSavedScheduleMessage && (
-          <Text role="status" ta="center" fz="xs" c="dimmed">
-            {lastSavedScheduleMessage}
           </Text>
         )}
         <FlashcardStudyControls
