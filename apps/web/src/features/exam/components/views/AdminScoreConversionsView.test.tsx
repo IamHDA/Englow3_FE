@@ -34,9 +34,21 @@ const row = (id: number, over: Record<string, unknown> = {}) => ({
 });
 
 const RANGES = JSON.stringify([
-  { sectionType: "LISTENING", rawScoreFrom: 0, rawScoreTo: 100 },
-  { sectionType: "READING", rawScoreFrom: 0, rawScoreTo: 100 },
+  {
+    sectionType: "LISTENING",
+    rawScoreFrom: 0,
+    rawScoreTo: 100,
+    convertedScore: 5,
+  },
+  {
+    sectionType: "READING",
+    rawScoreFrom: 0,
+    rawScoreTo: 100,
+    convertedScore: 5,
+  },
 ]);
+
+const PUBLISH = { name: "Publish conversion table" };
 
 let client = createQueryClient();
 
@@ -52,18 +64,25 @@ function renderView() {
   );
 }
 
-/** Fills the form the way an administrator would, and presses publish. */
+/** Fills the form the way an administrator would, from JSON, and presses publish. */
 async function publish(
   user: ReturnType<typeof userEvent.setup>,
   ranges = RANGES,
 ) {
   await user.type(screen.getByLabelText("Reference / document version"), "ETS");
+  await user.click(screen.getByRole("radio", { name: "JSON" }));
   // `{` and `[` are keyboard syntax; the ranges are pasted.
   await user.click(screen.getByLabelText("Conversion ranges (JSON)"));
   await user.paste(ranges);
-  await user.click(
-    screen.getByRole("button", { name: "Publish conversion table" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Check and preview" }));
+  await user.click(screen.getByRole("button", PUBLISH));
+}
+
+/** A CSV the way Excel saves it: BOM, semicolons, CRLF. */
+function csv(lines: string[]) {
+  return new File(["\uFEFF" + lines.join("\r\n")], "toeic.csv", {
+    type: "text/csv",
+  });
 }
 
 beforeEach(() => {
@@ -187,16 +206,96 @@ describe("publishing a table", () => {
 
     await publish(user, "not json");
     expect(await screen.findByText("Enter a valid JSON array.")).toBeVisible();
+    expect(screen.getByRole("button", PUBLISH)).toBeDisabled();
 
     await user.clear(screen.getByLabelText("Conversion ranges (JSON)"));
     await user.click(screen.getByLabelText("Conversion ranges (JSON)"));
     await user.paste("[]");
-    await user.click(
-      screen.getByRole("button", { name: "Publish conversion table" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Check and preview" }));
     expect(
-      await screen.findByText("Provide 2–202 score ranges for both skills."),
+      await screen.findByText("A table needs 2–202 score ranges (found 0)."),
     ).toBeVisible();
+    expect(screen.getByRole("button", PUBLISH)).toBeDisabled();
     expect(mocks.post).not.toHaveBeenCalled();
+  });
+});
+
+describe("importing a file", () => {
+  it("previews a CSV and publishes its rows", async () => {
+    const user = userEvent.setup();
+    mocks.post.mockResolvedValue(answer(200, [row(1)]));
+    const { container } = renderView();
+    await screen.findByText("ETS 2026");
+
+    await user.type(
+      screen.getByLabelText("Reference / document version"),
+      "ETS",
+    );
+    await user.upload(
+      container.querySelector('input[type="file"]') as HTMLInputElement,
+      csv([
+        "sectionType;rawScoreFrom;rawScoreTo;convertedScore",
+        "LISTENING;0;50;5",
+        "LISTENING;51;100;250",
+        "READING;0;100;5",
+      ]),
+    );
+
+    expect(await screen.findByText("Valid")).toBeVisible();
+    expect(screen.getByText("3 ranges")).toBeVisible();
+    await user.click(screen.getByRole("button", PUBLISH));
+
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    expect(mocks.post.mock.calls[0][1].body.rows).toEqual([
+      {
+        sectionType: "LISTENING",
+        rawScoreFrom: 0,
+        rawScoreTo: 50,
+        convertedScore: 5,
+      },
+      {
+        sectionType: "LISTENING",
+        rawScoreFrom: 51,
+        rawScoreTo: 100,
+        convertedScore: 250,
+      },
+      {
+        sectionType: "READING",
+        rawScoreFrom: 0,
+        rawScoreTo: 100,
+        convertedScore: 5,
+      },
+    ]);
+  });
+
+  it("shows what is wrong in the file, and does not let it be published", async () => {
+    const user = userEvent.setup();
+    const { container } = renderView();
+    await screen.findByText("ETS 2026");
+
+    await user.type(
+      screen.getByLabelText("Reference / document version"),
+      "ETS",
+    );
+    await user.upload(
+      container.querySelector('input[type="file"]') as HTMLInputElement,
+      csv([
+        "sectionType,rawScoreFrom,rawScoreTo,convertedScore",
+        "LISTENING,0,40,5",
+        "LISTENING,50,100,abc",
+        "READING,0,100,5",
+      ]),
+    );
+
+    expect(
+      await screen.findByText(
+        'Converted score must be 5–495 in steps of 5 (got "abc").',
+      ),
+    ).toBeVisible();
+    expect(screen.getByText("1 rows with errors")).toBeVisible();
+    expect(screen.getByRole("button", PUBLISH)).toBeDisabled();
+    expect(
+      screen.getByRole("link", { name: "Excel template" }),
+    ).toHaveAttribute("href", "/templates/toeic-score-conversion-v1.xlsx");
   });
 });

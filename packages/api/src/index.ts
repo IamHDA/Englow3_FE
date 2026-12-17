@@ -271,6 +271,7 @@ export {
   type SectionSitting,
   type SectionState,
   type StartExamAttemptInput,
+  type ToeicConversionRow,
 } from "./exam";
 export {
   GradingSkill,
