@@ -99,13 +99,12 @@ export function PersonalSetForm({
   );
   const isEmptyCard = (card: PersonalCardValues) =>
     Object.values(card).every((value) => !value.trim());
-  const replaceDefaultBlank =
-    watchedCards.length === 1 && isEmptyCard(watchedCards[0]);
+  // Thẻ trống (kể cả thẻ trắng mặc định) sẽ bị thay bằng thẻ nhập từ file, nên
+  // không tính vào chỗ còn lại.
+  const blankCardCount = watchedCards.filter(isEmptyCard).length;
   const cardsAvailableToImport = Math.max(
     0,
-    PERSONAL_SET_LIMITS.cards -
-      watchedCards.length +
-      (replaceDefaultBlank ? 1 : 0),
+    PERSONAL_SET_LIMITS.cards - (watchedCards.length - blankCardCount),
   );
   const cardsToCompare = watchedCards
     .filter((card) => card.lemma.trim() || card.definitionVi.trim())
@@ -120,8 +119,7 @@ export function PersonalSetForm({
     importedCards: PersonalCardValues[],
   ) => {
     const current = form.getValues("cards") ?? [];
-    const dropDefault = current.length === 1 && isEmptyCard(current[0]);
-    const base = dropDefault ? [] : current;
+    const base = current.filter((card) => !isEmptyCard(card));
     if (base.length + importedCards.length > PERSONAL_SET_LIMITS.cards)
       throw new Error(
         tr(
@@ -131,8 +129,14 @@ export function PersonalSetForm({
       );
     cards.replace([...base, ...importedCards]);
     const newIndexes = importedCards.map((_, index) => base.length + index);
+    // Bỏ thẻ trống làm các chỉ số thẻ đã nhập trước đó dịch chỗ, nên tính lại.
+    const keptIndexes = current
+      .map((card, index) => (isEmptyCard(card) ? -1 : index))
+      .filter((index) => index >= 0);
     setImportedIndexes((currentIndexes) => [
-      ...(dropDefault ? [] : currentIndexes),
+      ...currentIndexes
+        .map((oldIndex) => keptIndexes.indexOf(oldIndex))
+        .filter((newIndex) => newIndex >= 0),
       ...newIndexes,
     ]);
     setImportedPage(1);
