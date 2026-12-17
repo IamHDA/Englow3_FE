@@ -128,35 +128,16 @@ export function DictationPracticeView({
     },
   );
 
-  const saveStatus = practice.unsavedCount > 0 && (
+  // Lưu chạy ngầm sau mỗi lần Enter nên không báo "đang lưu"; chỉ báo khi lưu hỏng.
+  const saveStatus = practice.failedCount > 0 && (
     <Alert
-      color={practice.failedCount > 0 ? "yellow" : "blue"}
-      title={
-        practice.failedCount > 0
-          ? isVi
-            ? "Chưa lưu được một số câu"
-            : "Some answers are not saved"
-          : isVi
-            ? "Đang lưu câu trả lời"
-            : "Saving answers"
-      }
+      color="yellow"
+      title={isVi ? "Chưa lưu được một số câu" : "Some answers are not saved"}
     >
-      {practice.isSaving
-        ? isVi
-          ? "Đang ghi kết quả luyện tập vào lịch sử."
-          : "Your practice results are being recorded in your history."
-        : isVi
-          ? unsavedWords.vi
-          : unsavedWords.en}
-      {practice.failedCount > 0 && (
-        <Button
-          variant="subtle"
-          size="compact-sm"
-          onClick={practice.retrySaving}
-        >
-          {isVi ? "Lưu lại" : "Save again"}
-        </Button>
-      )}
+      {isVi ? unsavedWords.vi : unsavedWords.en}
+      <Button variant="subtle" size="compact-sm" onClick={practice.retrySaving}>
+        {isVi ? "Lưu lại" : "Save again"}
+      </Button>
     </Alert>
   );
 
