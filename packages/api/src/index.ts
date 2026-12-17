@@ -262,6 +262,7 @@ export {
   type ExamOutlinePart,
   type ExamOutlineSection,
   type ExamPaper,
+  type ImportToeicScoresInput,
   type LearnerExam,
   type LearnerExamPage,
   type RecordingTicket,
@@ -271,6 +272,7 @@ export {
   type SectionSitting,
   type SectionState,
   type StartExamAttemptInput,
+  type ToeicConversionRow,
 } from "./exam";
 export {
   GradingSkill,

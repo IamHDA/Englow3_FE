@@ -548,6 +548,34 @@ describe("the TOEIC score conversions", () => {
     },
   );
 
+  it("uploads a spreadsheet as the file part, with the date and source in the query", async () => {
+    const context = setup(() => Response.json([ROW]));
+    const bytes = new TextEncoder().encode("sectionType,rawScoreFrom\n");
+
+    await expect(
+      run(context, examMutations.importToeicScores(context.api), {
+        effectiveFrom: "2026-02-01",
+        sourceReference: "ETS 2026",
+        file: { contentType: "text/csv", bytes },
+        filename: "toeic.csv",
+      }),
+    ).resolves.toEqual([ROW]);
+
+    expect(context.sent().method).toBe("POST");
+    expect(context.paths()).toEqual([
+      "/api/admin/exam-score-conversions/toeic/import",
+    ]);
+    expect(context.params()).toEqual({
+      effectiveFrom: "2026-02-01",
+      sourceReference: "ETS 2026",
+    });
+    expect(context.sent().headers.get("content-type")).toMatch(
+      /^multipart\/form-data; boundary=/,
+    );
+    expect(await context.text()).toContain('name="file"; filename="toeic.csv"');
+    expect(await context.text()).toContain("sectionType,rawScoreFrom");
+  });
+
   it("fails with FORBIDDEN for anyone who is not an administrator", async () => {
     const context = setup(() => refuse(403, "ACCESS_DENIED"));
 
