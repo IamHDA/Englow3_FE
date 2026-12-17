@@ -4,7 +4,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  FileInput,
   Group,
   Modal,
   Pagination,
@@ -19,6 +18,7 @@ import {
 } from "@mantine/core";
 import { Download } from "lucide-react";
 import { useState } from "react";
+import { FileDropzone } from "@/shared/components/FileDropzone";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import type { PersonalCardValues } from "../../../personalSetSchema";
 import {
@@ -28,6 +28,12 @@ import {
 } from "../../../import/useFlashcardImport";
 
 const PREVIEW_PAGE_SIZE = 20;
+const SPREADSHEET_TYPES = {
+  "text/csv": [".csv"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+    ".xlsx",
+  ],
+};
 const SAMPLE_CSV = "\uFEFFapple,táo\r\nbook,sách\r\n";
 
 function withCount(template: string, count: number) {
@@ -124,6 +130,15 @@ export function PersonalFlashcardImport({
     onClose();
   };
 
+  const chooseFile = (next: File | null) => {
+    setFile(next);
+    if (next) void importer.selectFile(next);
+    else {
+      importer.reset();
+      setPage(1);
+    }
+  };
+
   const changeInputMode = (next: string) => {
     setInputMode(next as "file" | "paste");
     setFile(null);
@@ -167,20 +182,15 @@ export function PersonalFlashcardImport({
             />
             {inputMode === "file" ? (
               <Stack gap="sm">
-                <FileInput
+                <FileDropzone
                   label={copy.fileLabel}
-                  accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  description=".csv, .xlsx"
+                  accept={SPREADSHEET_TYPES}
                   value={file}
                   disabled={importer.parsing || importer.saving}
-                  onChange={(next) => {
-                    setFile(next);
-                    if (next) void importer.selectFile(next);
-                    else {
-                      importer.reset();
-                      setPage(1);
-                    }
-                  }}
-                  clearable
+                  loading={importer.parsing}
+                  onFiles={(files) => chooseFile(files[0] ?? null)}
+                  onClear={() => chooseFile(null)}
                 />
                 <Button
                   variant="subtle"
