@@ -262,6 +262,7 @@ export {
   type ExamOutlinePart,
   type ExamOutlineSection,
   type ExamPaper,
+  type ImportToeicScoresInput,
   type LearnerExam,
   type LearnerExamPage,
   type RecordingTicket,

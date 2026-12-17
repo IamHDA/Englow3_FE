@@ -246,26 +246,15 @@ describe("importing a file", () => {
     await user.click(screen.getByRole("button", PUBLISH));
 
     expect(mocks.post).toHaveBeenCalledTimes(1);
-    expect(mocks.post.mock.calls[0][1].body.rows).toEqual([
-      {
-        sectionType: "LISTENING",
-        rawScoreFrom: 0,
-        rawScoreTo: 50,
-        convertedScore: 5,
-      },
-      {
-        sectionType: "LISTENING",
-        rawScoreFrom: 51,
-        rawScoreTo: 100,
-        convertedScore: 250,
-      },
-      {
-        sectionType: "READING",
-        rawScoreFrom: 0,
-        rawScoreTo: 100,
-        convertedScore: 5,
-      },
-    ]);
+    const [path, options] = mocks.post.mock.calls[0];
+    expect(path).toBe("/api/admin/exam-score-conversions/toeic/import");
+    expect(options.params.query).toEqual({
+      effectiveFrom: new Date().toISOString().slice(0, 10),
+      sourceReference: "ETS",
+    });
+    const sent = new TextDecoder().decode(options.bodySerializer());
+    expect(sent).toContain('filename="toeic.csv"');
+    expect(sent).toContain("LISTENING;51;100;250");
   });
 
   it("shows what is wrong in the file, and does not let it be published", async () => {
@@ -297,5 +286,74 @@ describe("importing a file", () => {
     expect(
       screen.getByRole("link", { name: "Excel template" }),
     ).toHaveAttribute("href", "/templates/toeic-score-conversion-v1.xlsx");
+  });
+});
+
+describe("the published versions", () => {
+  it("shows each date once, side by side per skill, with merged bands and its status", async () => {
+    mocks.get.mockResolvedValue(
+      answer(200, [
+        row(1, { rawScoreFrom: 0, rawScoreTo: 6, convertedScore: 5 }),
+        row(2, { rawScoreFrom: 7, rawScoreTo: 100, convertedScore: 10 }),
+        row(3, {
+          sectionType: "READING",
+          rawScoreFrom: 0,
+          rawScoreTo: 3,
+          convertedScore: 5,
+        }),
+        row(4, {
+          sectionType: "READING",
+          rawScoreFrom: 4,
+          rawScoreTo: 100,
+          convertedScore: 10,
+        }),
+        row(5, { effectiveFrom: "2099-01-01", sourceReference: "ETS 2099" }),
+        row(6, { effectiveFrom: "2025-01-01", sourceReference: "ETS 2025" }),
+      ]),
+    );
+    renderView();
+
+    expect(await screen.findByText("ETS 2026")).toBeVisible();
+    expect(screen.getAllByText("ETS 2026")).toHaveLength(1);
+    expect(screen.getByText("In force")).toBeVisible();
+    expect(screen.getByText("Upcoming")).toBeVisible();
+    expect(screen.getByText("Superseded")).toBeVisible();
+    // 0–3: both 5; 4–6: Listening 5, Reading 10; 7–100: both 10.
+    for (const band of ["0–3", "4–6", "7–100"])
+      expect(screen.getByRole("cell", { name: band })).toBeVisible();
+  });
+});
+
+describe("a file the server cannot read", () => {
+  it("shows the server's reason", async () => {
+    const user = userEvent.setup();
+    mocks.post.mockResolvedValue(
+      answer(400, {
+        code: "TOEIC_FILE_INVALID",
+        message: "Row 3: convertedScore is missing",
+      }),
+    );
+    const { container } = renderView();
+    await screen.findByText("ETS 2026");
+
+    await user.type(
+      screen.getByLabelText("Reference / document version"),
+      "ETS",
+    );
+    await user.upload(
+      container.querySelector('input[type="file"]') as HTMLInputElement,
+      csv([
+        "sectionType,rawScoreFrom,rawScoreTo,convertedScore",
+        "LISTENING,0,100,5",
+        "READING,0,100,5",
+      ]),
+    );
+    await user.click(await screen.findByRole("button", PUBLISH));
+
+    expect(
+      await screen.findByText(
+        "The server could not read the file: Row 3: convertedScore is missing",
+      ),
+    ).toBeVisible();
   });
 });

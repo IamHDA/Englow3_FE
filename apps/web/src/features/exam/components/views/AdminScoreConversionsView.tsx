@@ -1,5 +1,5 @@
 "use client";
-import { examKeys, examMutations, examQueries } from "@englow3/api";
+import { ApiError, examKeys, examMutations, examQueries } from "@englow3/api";
 import { requestErrorWords, type Words } from "@englow3/contracts";
 import {
   Alert,
@@ -10,7 +10,6 @@ import {
   SegmentedControl,
   Skeleton,
   Stack,
-  Table,
   Text,
   Textarea,
   TextInput,
@@ -23,6 +22,7 @@ import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { ToeicTablePreview } from "../blocks/ToeicTablePreview";
+import { ToeicTableVersions } from "../blocks/ToeicTableVersions";
 import {
   previewToeicCells,
   previewToeicJson,
@@ -47,6 +47,15 @@ const SCORE_CONVERSION_ERRORS: Record<string, Words> = {
 const SPREADSHEET_ACCEPT =
   ".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
+const SPREADSHEET_TYPE: Record<string, string> = {
+  csv: "text/csv",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+const FILE_INVALID = "TOEIC_FILE_INVALID";
+
+const extension = (file: File) =>
+  file.name.split(".").pop()?.toLowerCase() ?? "";
+
 type Source = "file" | "json";
 
 export function AdminScoreConversionsView() {
@@ -65,7 +74,11 @@ export function AdminScoreConversionsView() {
   const { mutateAsync: configure } = useMutation(
     examMutations.configureToeicScores(api),
   );
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const { mutateAsync: importFile } = useMutation(
+    examMutations.importToeicScores(api),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  const [date, setDate] = useState(today);
   const [reference, setReference] = useState("");
   const [source, setSource] = useState<Source>("file");
   const [file, setFile] = useState<File | null>(null);
@@ -130,17 +143,39 @@ export function AdminScoreConversionsView() {
     setError(null);
     setBusy(true);
     try {
-      const result = await configure({
-        effectiveFrom: date,
-        sourceReference: reference.trim(),
-        rows: preview.valid,
-      });
+      // A file goes to the backend as it is, so it reads the same table the
+      // preview showed; JSON goes as the rows it was checked into.
+      const result =
+        source === "file" && file
+          ? await importFile({
+              effectiveFrom: date,
+              sourceReference: reference.trim(),
+              file: {
+                contentType: file.type || SPREADSHEET_TYPE[extension(file)],
+                bytes: new Uint8Array(await file.arrayBuffer()),
+              },
+              filename: file.name,
+            })
+          : await configure({
+              effectiveFrom: date,
+              sourceReference: reference.trim(),
+              rows: preview.valid,
+            });
       // The answer is every row of every table: the list as it now stands.
       queryClient.setQueryData(examKeys.scoreConversions(), result);
       setFile(null);
       setJson("");
       setPreview(null);
     } catch (failure) {
+      if (failure instanceof ApiError && failure.code === FILE_INVALID) {
+        setError(
+          tr(
+            `Máy chủ không đọc được tệp: ${failure.serverMessage ?? ""}`,
+            `The server could not read the file: ${failure.serverMessage ?? ""}`,
+          ),
+        );
+        return;
+      }
       const words = requestErrorWords(failure, SCORE_CONVERSION_ERRORS, {
         vi: "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
         en: "Could not save. Check the reference, effective date and connection.",
@@ -324,36 +359,7 @@ export function AdminScoreConversionsView() {
             </Group>
           </Alert>
         ) : table.data.length ? (
-          <Table.ScrollContainer minWidth={600}>
-            <Table>
-              <Table.Thead>
-                <Table.Tr>
-                  {[
-                    tr("Ngày", "Date"),
-                    tr("Kỹ năng", "Skill"),
-                    tr("Số câu đúng", "Correct count"),
-                    tr("Điểm", "Score"),
-                    tr("Nguồn", "Reference"),
-                  ].map((s) => (
-                    <Table.Th key={s}>{s}</Table.Th>
-                  ))}
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {table.data.map((r) => (
-                  <Table.Tr key={r.id}>
-                    <Table.Td>{r.effectiveFrom}</Table.Td>
-                    <Table.Td>{r.sectionType}</Table.Td>
-                    <Table.Td>
-                      {r.rawScoreFrom}–{r.rawScoreTo}
-                    </Table.Td>
-                    <Table.Td>{r.convertedScore}</Table.Td>
-                    <Table.Td>{r.sourceReference}</Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
+          <ToeicTableVersions rows={table.data} today={today} />
         ) : (
           <Text>
             {tr(
