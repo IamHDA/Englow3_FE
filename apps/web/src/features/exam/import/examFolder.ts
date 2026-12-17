@@ -159,6 +159,19 @@ export type PreparedExamFolder = {
   questionCount: number;
 };
 
+/**
+ * Where a file sits in the chosen folder. The picker gives `webkitRelativePath`;
+ * a folder dragged in carries none, and the drop area records the path it
+ * walked as `relativePath` ("/exam/parts.csv", or "./parts.csv" for a loose file).
+ */
+export function pathInFolder(file: File & { relativePath?: string }) {
+  return (
+    file.webkitRelativePath ||
+    file.relativePath?.replace(/^\.?\//, "") ||
+    file.name
+  );
+}
+
 export function folderPath(value: string) {
   const path = value.replaceAll("\\", "/").normalize("NFC");
   if (
@@ -208,7 +221,7 @@ export async function prepareExamFolder(
     throw new ExamFolderError([
       "Chọn 1–500 file, tổng tối đa 500 MiB / Select 1–500 files, at most 500 MiB total",
     ]);
-  const paths = input.map((f) => folderPath(f.webkitRelativePath || f.name));
+  const paths = input.map((f) => folderPath(pathInFolder(f)));
   const root = paths.every(
     (p) => p.includes("/") && p.split("/")[0] === paths[0].split("/")[0],
   )

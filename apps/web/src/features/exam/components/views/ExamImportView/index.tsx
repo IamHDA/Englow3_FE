@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FolderUp, ListPlus } from "lucide-react";
+import { FileDropzone } from "@/shared/components/FileDropzone";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { ApiError } from "@englow3/api";
@@ -38,8 +39,7 @@ import { FolderPreview } from "./FolderPreview";
 export function ExamImportView() {
   const { isVi } = useLanguage();
   const t = (vi: string, en: string) => (isVi ? vi : en);
-  const input = useRef<HTMLInputElement>(null),
-    errorSummary = useRef<HTMLDivElement>(null);
+  const errorSummary = useRef<HTMLDivElement>(null);
   const steps = useExamImportSteps();
   const session = useRef(newFolderImportSession());
   const lock = useRef(false);
@@ -245,30 +245,17 @@ export function ExamImportView() {
                   "Folder and answer format guide",
                 )}
               </Anchor>
-              <input
-                ref={input}
-                type="file"
-                multiple
-                hidden
-                aria-label={t("Chọn thư mục đề", "Choose exam folder")}
-                {...{ webkitdirectory: "", directory: "" }}
-                disabled={busy || reading || started}
-                onChange={(e) => {
-                  const files = Array.from(e.currentTarget.files ?? []);
-                  e.currentTarget.value = "";
-                  if (files.length) void choose(files);
-                }}
-              />
-              <Button
-                variant="light"
-                onClick={() => input.current?.click()}
+              <FileDropzone
+                directory
+                label={
+                  folder
+                    ? t("Chọn thư mục khác", "Choose another folder")
+                    : t("Chọn thư mục đề", "Choose exam folder")
+                }
                 loading={reading}
-                disabled={busy || started}
-              >
-                {folder
-                  ? t("Chọn thư mục khác", "Choose another folder")
-                  : t("Chọn thư mục đề", "Choose exam folder")}
-              </Button>
+                disabled={busy || reading || started}
+                onFiles={(files) => void choose(files)}
+              />
               <Text size="sm" c="dimmed">
                 {t(
                   "Nếu thiết bị không hỗ trợ chọn thư mục, dùng form nhập từng phần ở trên. Chưa xác nhận thì chưa upload hoặc tạo đề trên máy chủ.",

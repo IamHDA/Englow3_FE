@@ -18,6 +18,7 @@ function Providers({ children }: { children: ReactNode }) {
 }
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   client.clear();
   mocks.post.mockReset();
   mocks.direct.mockReset();
@@ -94,7 +95,7 @@ it("does not open a request for a file exceeding the stated limit", async () => 
     target: { files: [file] },
   });
   await waitFor(() =>
-    expect(screen.getByText(/File quá lớn; tối đa 12 MiB/)).toBeInTheDocument(),
+    expect(screen.getByText(/quá lớn; tối đa 12 MiB/)).toBeInTheDocument(),
   );
   expect(mocks.post).not.toHaveBeenCalled();
 });
@@ -156,9 +157,26 @@ it("types a WAV by its name, whatever the browser reports", async () => {
     data: { objectKey: "k", url: "u" },
     response: new Response(null, { status: 200 }),
   });
+  // An audio slot reads the clip's length first; this stands in for the player.
+  vi.stubGlobal(
+    "Audio",
+    class {
+      duration = 3;
+      onloadedmetadata: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(src: string) {
+        if (src) queueMicrotask(() => this.onloadedmetadata?.());
+      }
+      set src(_: string) {}
+    },
+  );
+  Object.assign(URL, {
+    createObjectURL: vi.fn(() => "blob:clip"),
+    revokeObjectURL: vi.fn(),
+  });
   render(
     <Providers>
-      <AuthoringMedia kind="DICTATION_LESSON" image onUploaded={vi.fn()} />
+      <AuthoringMedia kind="DICTATION_LESSON" onUploaded={vi.fn()} />
     </Providers>,
   );
   fireEvent.change(document.querySelector('input[type="file"]')!, {
