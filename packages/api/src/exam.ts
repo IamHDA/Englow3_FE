@@ -254,6 +254,15 @@ export type ScoreConversion =
  * it stands and the backend says what is wrong with it
  * (`TOEIC_CONVERSION_INVALID`).
  */
+/**
+ * One range of a TOEIC table as an administrator publishes it. The web screen
+ * builds these from a CSV or Excel file and checks them before sending.
+ */
+export type ToeicConversionRow = With<
+  Schemas["com.englow3.exam.dto.request.ConfigureToeicScoresRequest.Row"],
+  { rawScoreFrom: number; rawScoreTo: number }
+>;
+
 export type ConfigureToeicScoresInput = {
   /** `YYYY-MM-DD`. Results already recorded keep the score they had. */
   effectiveFrom: string;

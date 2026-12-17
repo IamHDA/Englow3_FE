@@ -4,19 +4,34 @@ import { requestErrorWords, type Words } from "@englow3/contracts";
 import {
   Alert,
   Button,
+  Card,
+  FileInput,
   Group,
+  SegmentedControl,
   Skeleton,
   Stack,
   Table,
   Text,
   Textarea,
   TextInput,
+  Title,
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Download, FileSpreadsheet } from "lucide-react";
+import { useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import { useLanguage } from "@/shared/hooks/useLanguage";
+import { ToeicTablePreview } from "../blocks/ToeicTablePreview";
+import {
+  previewToeicCells,
+  previewToeicJson,
+  readToeicTableFile,
+  TOEIC_TEMPLATE_CSV,
+  TOEIC_TEMPLATE_XLSX,
+  ToeicTableError,
+  type ToeicPreview,
+} from "../../import/toeicScoreTable";
 /** Lời riêng của màn này cho hai mã backend từ chối bảng quy đổi. */
 const SCORE_CONVERSION_ERRORS: Record<string, Words> = {
   SCORE_TABLE_EXISTS: {
@@ -28,6 +43,11 @@ const SCORE_CONVERSION_ERRORS: Record<string, Words> = {
     en: "Both skills must cover 0–100 correct answers without overlap, with nondecreasing scores 5–495 in steps of five.",
   },
 };
+
+const SPREADSHEET_ACCEPT =
+  ".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+type Source = "file" | "json";
 
 export function AdminScoreConversionsView() {
   const { isVi } = useLanguage();
@@ -46,39 +66,80 @@ export function AdminScoreConversionsView() {
     examMutations.configureToeicScores(api),
   );
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [source, setSource] = useState("");
+  const [reference, setReference] = useState("");
+  const [source, setSource] = useState<Source>("file");
+  const [file, setFile] = useState<File | null>(null);
   const [json, setJson] = useState("");
+  const [preview, setPreview] = useState<ToeicPreview | null>(null);
+  const [reading, setReading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [readError, setReadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  async function publish() {
-    if (busy) return;
+  /** Only the last file picked may set the preview. */
+  const pick = useRef(0);
+
+  function clearTable() {
+    pick.current++;
+    setPreview(null);
+    setReadError(null);
     setError(null);
-    let rows: unknown;
+    setReading(false);
+  }
+
+  function explain(failure: unknown) {
+    if (failure instanceof ToeicTableError) return failure.message;
+    if (failure instanceof Error && failure.message) return failure.message;
+    return tr("Không đọc được tệp.", "Could not read the file.");
+  }
+
+  async function chooseFile(next: File | null) {
+    setFile(next);
+    clearTable();
+    if (!next) return;
+    const ticket = pick.current;
+    setReading(true);
     try {
-      rows = JSON.parse(json);
-    } catch {
-      setError(tr("Mảng JSON chưa hợp lệ.", "Enter a valid JSON array."));
-      return;
+      const cells = await readToeicTableFile(next, isVi);
+      const result = previewToeicCells(cells, isVi);
+      if (ticket === pick.current) setPreview(result);
+    } catch (failure) {
+      if (ticket === pick.current) setReadError(explain(failure));
+    } finally {
+      if (ticket === pick.current) setReading(false);
     }
-    if (!Array.isArray(rows) || rows.length < 2 || rows.length > 202) {
-      setError(
-        tr(
-          "Cần 2–202 dải điểm cho hai kỹ năng.",
-          "Provide 2–202 score ranges for both skills.",
-        ),
-      );
-      return;
+  }
+
+  function checkJson() {
+    clearTable();
+    try {
+      setPreview(previewToeicJson(json, isVi));
+    } catch (failure) {
+      setReadError(explain(failure));
     }
+  }
+
+  function changeSource(next: string) {
+    setSource(next as Source);
+    setFile(null);
+    setJson("");
+    clearTable();
+  }
+
+  async function publish() {
+    if (busy || !preview?.valid) return;
+    setError(null);
     setBusy(true);
     try {
       const result = await configure({
         effectiveFrom: date,
-        sourceReference: source.trim(),
-        rows,
+        sourceReference: reference.trim(),
+        rows: preview.valid,
       });
       // The answer is every row of every table: the list as it now stands.
       queryClient.setQueryData(examKeys.scoreConversions(), result);
+      setFile(null);
       setJson("");
+      setPreview(null);
     } catch (failure) {
       const words = requestErrorWords(failure, SCORE_CONVERSION_ERRORS, {
         vi: "Không lưu được cấu hình. Kiểm tra nguồn, ngày hiệu lực và kết nối.",
@@ -89,6 +150,7 @@ export function AdminScoreConversionsView() {
       setBusy(false);
     }
   }
+
   return (
     <Page>
       <PageHeader title={tr("Quy đổi điểm TOEIC", "TOEIC score conversion")} />
@@ -112,19 +174,115 @@ export function AdminScoreConversionsView() {
             "Reference / document version",
           )}
           maxLength={1000}
-          value={source}
-          onChange={(e) => setSource(e.currentTarget.value)}
+          value={reference}
+          onChange={(e) => setReference(e.currentTarget.value)}
           disabled={busy}
         />
-        <Textarea
-          label={tr("Các dải quy đổi (JSON)", "Conversion ranges (JSON)")}
-          description="sectionType: LISTENING / READING · rawScoreFrom · rawScoreTo · convertedScore"
-          minRows={7}
-          maxLength={64000}
-          value={json}
-          onChange={(e) => setJson(e.currentTarget.value)}
-          disabled={busy}
-        />
+        <Card withBorder>
+          <Stack gap="md">
+            <Group justify="space-between">
+              <Title order={2} size="h4">
+                {tr("Bảng quy đổi", "Conversion table")}
+              </Title>
+              <SegmentedControl
+                value={source}
+                onChange={changeSource}
+                disabled={busy}
+                data={[
+                  {
+                    value: "file",
+                    label: tr("Tệp Excel / CSV", "Excel / CSV file"),
+                  },
+                  { value: "json", label: "JSON" },
+                ]}
+              />
+            </Group>
+            {source === "file" ? (
+              <Stack gap="sm">
+                <Text size="sm">
+                  {tr(
+                    "Tải tệp mẫu, điền cột convertedScore cho từng số câu đúng 0–100 của Listening và Reading rồi chọn lại tệp. Có thể gộp các số câu đúng cùng điểm thành một dòng (ví dụ 0–6 → 5). Cột kỹ năng nhận LISTENING hoặc READING.",
+                    "Download the template, fill in convertedScore for every correct count 0–100 of Listening and Reading, then choose the file. Counts with the same score can share one row (e.g. 0–6 → 5). The skill column takes LISTENING or READING.",
+                  )}
+                </Text>
+                <Group gap="xs">
+                  <Button
+                    component="a"
+                    href={TOEIC_TEMPLATE_XLSX}
+                    download
+                    variant="default"
+                    size="xs"
+                    leftSection={<Download size={14} />}
+                  >
+                    {tr("Tải mẫu Excel", "Excel template")}
+                  </Button>
+                  <Button
+                    component="a"
+                    href={TOEIC_TEMPLATE_CSV}
+                    download
+                    variant="default"
+                    size="xs"
+                    leftSection={<Download size={14} />}
+                  >
+                    {tr("Tải mẫu CSV", "CSV template")}
+                  </Button>
+                </Group>
+                <FileInput
+                  label={tr("Tệp bảng quy đổi", "Conversion table file")}
+                  description={tr(
+                    "Excel .xlsx (trang tính đầu tiên) hoặc CSV UTF-8",
+                    "Excel .xlsx (first sheet) or UTF-8 CSV",
+                  )}
+                  placeholder={tr("Chọn tệp…", "Choose a file…")}
+                  leftSection={<FileSpreadsheet size={16} />}
+                  accept={SPREADSHEET_ACCEPT}
+                  value={file}
+                  onChange={(next) => void chooseFile(next)}
+                  disabled={busy || reading}
+                  clearable
+                />
+              </Stack>
+            ) : (
+              <Stack gap="sm">
+                <Textarea
+                  label={tr(
+                    "Các dải quy đổi (JSON)",
+                    "Conversion ranges (JSON)",
+                  )}
+                  description="sectionType: LISTENING / READING · rawScoreFrom · rawScoreTo · convertedScore"
+                  minRows={7}
+                  maxLength={64000}
+                  value={json}
+                  onChange={(e) => {
+                    setJson(e.currentTarget.value);
+                    clearTable();
+                  }}
+                  disabled={busy}
+                />
+                <Group>
+                  <Button
+                    variant="light"
+                    disabled={busy || !json.trim()}
+                    onClick={checkJson}
+                  >
+                    {tr("Kiểm tra và xem trước", "Check and preview")}
+                  </Button>
+                </Group>
+              </Stack>
+            )}
+            {reading && (
+              <Text size="sm" c="dimmed">
+                {tr("Đang đọc tệp…", "Reading the file…")}
+              </Text>
+            )}
+            {readError && (
+              <Alert color="red" role="alert">
+                {readError}
+              </Alert>
+            )}
+            {preview && <ToeicTablePreview preview={preview} />}
+          </Stack>
+        </Card>
         {error && (
           <Alert color="orange" role="alert">
             {error}
@@ -133,11 +291,19 @@ export function AdminScoreConversionsView() {
         <Group>
           <Button
             loading={busy}
-            disabled={!date || !source.trim() || !json.trim()}
+            disabled={!date || !reference.trim() || !preview?.valid}
             onClick={() => void publish()}
           >
             {tr("Xuất bản bảng quy đổi", "Publish conversion table")}
           </Button>
+          {!preview?.valid && (
+            <Text size="sm" c="dimmed">
+              {tr(
+                "Chọn tệp hoặc nhập JSON hợp lệ để xuất bản.",
+                "Choose a valid file or JSON to publish.",
+              )}
+            </Text>
+          )}
         </Group>
         {table.isPending ? (
           <Skeleton height={120} />
