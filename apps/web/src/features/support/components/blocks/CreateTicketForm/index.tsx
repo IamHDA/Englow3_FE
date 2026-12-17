@@ -4,7 +4,6 @@ import { supportCopy } from "../../../constants/copy";
 import {
   Alert,
   Button,
-  FileInput,
   Paper,
   Stack,
   Text,
@@ -14,6 +13,7 @@ import {
 } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { FileDropzone } from "@/shared/components/FileDropzone";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import {
   IMAGE_TYPES,
@@ -22,6 +22,9 @@ import {
 } from "../../../constants/support";
 import { ticketSchema, type TicketFormValues } from "../../../schemas/ticket";
 import { supportError } from "../../../errors";
+// The picker and the drop check offer only these types; size stays the schema's rule.
+const IMAGE_ACCEPT = Object.fromEntries(IMAGE_TYPES.map((type) => [type, []]));
+
 export function CreateTicketForm({
   onSubmit,
 }: {
@@ -83,12 +86,13 @@ export function CreateTicketForm({
             control={control}
             name="image"
             render={({ field }) => (
-              <FileInput
+              <FileDropzone
                 label={copy.screenshotOptional}
                 description={copy.screenshotHelp}
-                accept={IMAGE_TYPES.join(",")}
-                clearable
-                {...field}
+                accept={IMAGE_ACCEPT}
+                value={field.value}
+                onFiles={(files) => field.onChange(files[0] ?? null)}
+                onClear={() => field.onChange(null)}
                 error={errors.image?.message}
                 disabled={isSubmitting}
               />

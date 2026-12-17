@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
   Button,
-  FileButton,
   Group,
   Paper,
   Stack,
@@ -14,10 +13,11 @@ import {
   TextInput,
 } from "@mantine/core";
 import { mergeRefs } from "@mantine/hooks";
-import { ImagePlus, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { FileDropzone } from "@/shared/components/FileDropzone";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { backendCodeOf } from "@/shared/network/loadError";
 
@@ -54,7 +54,10 @@ import { MarkdownContent } from "../MarkdownContent";
 
 import { TagPicker } from "./TagPicker";
 
-const ACCEPT = IMAGE_ACCEPTED_TYPES.join(",");
+// The picker and the drop check offer only these; size and count stay validateImage's rules.
+const IMAGE_ACCEPT = Object.fromEntries(
+  IMAGE_ACCEPTED_TYPES.map((type) => [type, []]),
+);
 
 /** The two panes of the body: the Markdown being written, and how it will read. */
 const PANE = { write: "write", preview: "preview" } as const;
@@ -310,19 +313,6 @@ export function PostEditorForm({
                     .replace("{count}", String(imageCount))
                     .replace("{max}", String(MAX_IMAGES))}
                 </Text>
-                <FileButton onChange={chooseImage} accept={ACCEPT}>
-                  {(props) => (
-                    <Button
-                      {...props}
-                      variant="default"
-                      size="compact-md"
-                      loading={uploading}
-                      leftSection={<ImagePlus size={16} aria-hidden="true" />}
-                    >
-                      {copy.images.insert}
-                    </Button>
-                  )}
-                </FileButton>
               </Group>
             </Group>
 
@@ -346,6 +336,14 @@ export function PostEditorForm({
                     error={errors.body?.message}
                   />
                 )}
+              />
+              <FileDropzone
+                compact
+                label={copy.images.insert}
+                description={copy.images.type}
+                accept={IMAGE_ACCEPT}
+                loading={uploading}
+                onFiles={(files) => void chooseImage(files[0] ?? null)}
               />
             </Tabs.Panel>
 
