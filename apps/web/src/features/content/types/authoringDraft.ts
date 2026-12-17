@@ -112,7 +112,6 @@ const metadata = z
     title: text,
     topic: text,
     description: text,
-    durationSeconds: z.number().optional(),
     slug: text,
     targetLevel: text,
     examType: text,
@@ -120,7 +119,6 @@ const metadata = z
     certificateVariant: text,
     maxRawScore: z.number().optional(),
     passScore: z.number().nullable().optional(),
-    submissionWindowSeconds: z.number().nullable().optional(),
     learningPurpose: text,
   })
   .passthrough();

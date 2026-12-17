@@ -71,12 +71,12 @@ const examResponse = answer<ExamAuthoring>(`{
   "status": "DRAFT",
   "reviewNote": null,
   "metadata": { "title": "Mock", "description": "A paper", "examType": "MOCK", "certificateType": "IELTS",
-    "certificateVariant": "ACADEMIC", "targetLevel": "B2", "durationSeconds": 9900, "maxRawScore": 5.5,
-    "passScore": 4, "submissionWindowSeconds": 604800, "learningPurpose": null },
+    "certificateVariant": "ACADEMIC", "targetLevel": "B2", "maxRawScore": 5.5,
+    "passScore": 4, "learningPurpose": null },
   "content": {
     "examId": "33333333-3333-4333-8333-333333333333",
     "sections": [
-      { "sectionType": "READING", "orderNo": 1, "maxRawScore": 5.5, "scoredByCriteria": false, "timeLimitSeconds": null,
+      { "sectionType": "READING", "orderNo": 1, "maxRawScore": 5.5, "scoredByCriteria": false, "timeLimitSeconds": 3600,
         "parts": [
           { "orderNo": 1, "title": "Passage", "instruction": null, "content": "Text", "audioObjectKey": null, "imageObjectKey": "chart.png",
             "questionSets": [
@@ -163,7 +163,7 @@ describe("newAuthoringDocument", () => {
     });
   });
 
-  it("starts an exam as a mock of half an hour with no sections", () => {
+  it("starts an exam as a mock with no sections", () => {
     expect(newAuthoringDocument(AuthoringKind.EXAM)).toEqual({
       version: 0,
       metadata: {
@@ -173,10 +173,8 @@ describe("newAuthoringDocument", () => {
         examType: "MOCK",
         certificateType: null,
         certificateVariant: null,
-        durationSeconds: 1800,
         maxRawScore: 1,
         passScore: null,
-        submissionWindowSeconds: null,
         learningPurpose: null,
       },
       content: { sections: [] },

@@ -77,13 +77,7 @@ import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
 import { StaleAutosaveModal } from "../blocks/StaleAutosaveModal";
 import { ExamTreeEditor } from "../blocks/ExamTreeEditor";
-import { SubmissionWindowInput } from "../blocks/SubmissionWindowInput";
-import {
-  hasProductiveSection,
-  normalizeExam,
-  sumExamScores,
-  withSubmissionWindowDefault,
-} from "../../examDocument";
+import { normalizeExam, sumExamScores } from "../../examDocument";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
 /** The purposes a level-check paper can be written for, as the backend's ExamPurpose. */
@@ -777,30 +771,6 @@ function Editor({
                             }))
                           }
                         />
-                        {/* In minutes, as a paper's time is thought of (92, not
-                            5520); stored in seconds as the backend keeps it. */}
-                        <NumberInput
-                          label={t(
-                            "Thời gian làm bài (phút)",
-                            "Duration (minutes)",
-                          )}
-                          min={1}
-                          allowDecimal={false}
-                          suffix={t(" phút", " min")}
-                          error={errors["metadata.durationSeconds"]}
-                          value={
-                            doc.metadata.durationSeconds
-                              ? Math.round(doc.metadata.durationSeconds / 60)
-                              : ""
-                          }
-                          disabled={disabled}
-                          onChange={(v) =>
-                            patchExam({
-                              durationSeconds:
-                                v === "" ? 0 : Math.round(Number(v) * 60),
-                            })
-                          }
-                        />
                       </Group>
                       {doc.metadata.examType === "LEVEL_CHECK" && (
                         <Select
@@ -883,18 +853,18 @@ function Editor({
                           }
                         />
                       </Group>
-                      {(hasProductiveSection(doc.content.sections) ||
-                        doc.metadata.submissionWindowSeconds != null) && (
-                        <SubmissionWindowInput
-                          seconds={doc.metadata.submissionWindowSeconds}
-                          required={hasProductiveSection(doc.content.sections)}
-                          disabled={disabled}
-                          error={errors["metadata.submissionWindowSeconds"]}
-                          onChange={(seconds) =>
-                            patchExam({ submissionWindowSeconds: seconds })
-                          }
-                        />
-                      )}
+                      {/* The paper's time is the sum of its section clocks,
+                          as the backend computes it; shown in minutes. */}
+                      <Text>
+                        {t("Thời gian làm bài:", "Duration:")}{" "}
+                        {Math.round(
+                          doc.content.sections.reduce(
+                            (n, s) => n + (s.timeLimitSeconds ?? 0),
+                            0,
+                          ) / 60,
+                        )}{" "}
+                        {t("phút (tổng các phần)", "min (sum of sections)")}
+                      </Text>
                       <Text>
                         {t("Tổng điểm từ câu hỏi:", "Total question points:")}{" "}
                         {doc.content.sections.reduce(
@@ -918,10 +888,6 @@ function Editor({
                   change={(sections) =>
                     update(isExamDocument, (d) => ({
                       ...d,
-                      metadata: withSubmissionWindowDefault(
-                        d.metadata,
-                        sections,
-                      ),
                       content: { sections },
                     }))
                   }

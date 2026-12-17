@@ -10,10 +10,8 @@
     "certificateType": "IELTS",
     "certificateVariant": "ACADEMIC",
     "targetLevel": "B2",
-    "durationSeconds": 9900,
     "maxRawScore": 23.5,
     "passScore": 6.5,
-    "submissionWindowSeconds": 604800,
     "learningPurpose": null,
     "slug": "lesson-00000000-0000-4000-8000-000000000000"
   },
@@ -25,7 +23,7 @@
         "orderNo": 1,
         "maxRawScore": 1,
         "scoredByCriteria": false,
-        "timeLimitSeconds": null,
+        "timeLimitSeconds": 2700,
         "parts": [
           {
             "orderNo": 1,
@@ -87,7 +85,7 @@
         "orderNo": 2,
         "maxRawScore": 4.5,
         "scoredByCriteria": false,
-        "timeLimitSeconds": null,
+        "timeLimitSeconds": 3600,
         "parts": [
           {
             "orderNo": 1,
