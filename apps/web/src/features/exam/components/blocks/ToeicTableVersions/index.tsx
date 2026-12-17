@@ -21,6 +21,8 @@ import { useLanguage } from "@/shared/hooks/useLanguage";
 const QUESTIONS_PER_SKILL = 100;
 /** About fifteen bands; the rest scroll inside the version. */
 const BANDS_MAX_HEIGHT = 440;
+/** Three narrow columns read better close together than spread over the page. */
+const TABLE_MAX_WIDTH = 560;
 
 type Status = "current" | "upcoming" | "past";
 
@@ -133,7 +135,7 @@ function VersionBands({ version }: { version: Version }) {
         </Button>
       </Group>
       <ScrollArea.Autosize mah={BANDS_MAX_HEIGHT}>
-        <Table striped highlightOnHover stickyHeader>
+        <Table striped highlightOnHover stickyHeader maw={TABLE_MAX_WIDTH}>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{tr("Số câu đúng", "Correct answers")}</Table.Th>
@@ -189,10 +191,14 @@ export function ToeicTableVersions({
             <Accordion.Item key={v.effectiveFrom} value={v.effectiveFrom}>
               <Accordion.Control>
                 <Group gap="sm" wrap="nowrap">
-                  <Text fw={600}>
+                  <Text fw={600} style={{ flex: "none" }}>
                     {tr("Từ ngày", "From")} {v.effectiveFrom}
                   </Text>
-                  <Badge color={label[v.status].color} variant="light">
+                  <Badge
+                    color={label[v.status].color}
+                    variant="light"
+                    style={{ flex: "none" }}
+                  >
                     {label[v.status].text}
                   </Badge>
                   <Text size="sm" c="dimmed" lineClamp={1}>
