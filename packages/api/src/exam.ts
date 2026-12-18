@@ -279,6 +279,22 @@ export type ImportToeicScoresInput = {
   filename: string;
 };
 
+/**
+ * One range of an IELTS table as an administrator publishes it: Listening
+ * without a variant, Reading with `ACADEMIC` or `GENERAL`, correct answers
+ * 0-40 to a band 0-9 in halves.
+ */
+export type IeltsConversionRow = With<
+  Schemas["com.englow3.exam.dto.request.ConfigureIeltsScoresRequest.Row"],
+  { rawScoreFrom: number; rawScoreTo: number }
+>;
+
+/** The certificates whose conversion tables an administrator publishes. */
+export type ScoreCertificate = "TOEIC" | "IELTS";
+
+export type ConfigureIeltsScoresInput = ConfigureToeicScoresInput;
+export type ImportIeltsScoresInput = ImportToeicScoresInput;
+
 export type ExamAttemptsParams = {
   page?: number | null;
   size?: number | null;
@@ -397,8 +413,9 @@ export const examKeys = {
   adminLists: () => [...examKeys.all, "admin-list"] as const,
   adminList: (params: AdminExamsParams = {}) =>
     [...examKeys.adminLists(), adminQuery(params)] as const,
-  /** Every row of every TOEIC conversion table. */
-  scoreConversions: () => [...examKeys.all, "score-conversions"] as const,
+  /** Every row of every conversion table of a certificate. */
+  scoreConversions: (certificate: ScoreCertificate = "TOEIC") =>
+    [...examKeys.all, "score-conversions", certificate] as const,
   /** The sections of an attempt that is sat one section at a time. */
   sections: (attemptId: string) =>
     [...examKeys.all, "sections", attemptId] as const,
@@ -529,13 +546,19 @@ export const examQueries = {
         ) as Promise<AdminExamPage>,
     }),
 
-  /** Every version of the TOEIC conversion table. Administrators only: the backend answers 403 to anyone else. */
-  scoreConversions: (api: ApiClient) =>
+  /**
+   * Every version of a certificate's conversion tables: TOEIC, or the IELTS
+   * Listening and Reading bands scoring reads. Administrators only: the
+   * backend answers 403 to anyone else.
+   */
+  scoreConversions: (api: ApiClient, certificate: ScoreCertificate = "TOEIC") =>
     queryOptions({
-      queryKey: examKeys.scoreConversions(),
+      queryKey: examKeys.scoreConversions(certificate),
       queryFn: ({ signal }) =>
         unwrap(
-          api.GET("/api/admin/exam-score-conversions/toeic", { signal }),
+          certificate === "IELTS"
+            ? api.GET("/api/admin/exam-score-conversions/ielts", { signal })
+            : api.GET("/api/admin/exam-score-conversions/toeic", { signal }),
         ) as Promise<ScoreConversion[]>,
     }),
 
@@ -872,6 +895,47 @@ export const examMutations = {
       }: ImportToeicScoresInput) =>
         unwrap(
           api.POST("/api/admin/exam-score-conversions/toeic/import", {
+            params: { query: { effectiveFrom, sourceReference } },
+            ...filePart(file, filename),
+          }),
+        ) as Promise<ScoreConversion[]>,
+    }),
+
+  configureIeltsScores: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...examKeys.all, "configure-ielts-scores"],
+      mutationFn: ({
+        effectiveFrom,
+        sourceReference,
+        rows,
+      }: ConfigureIeltsScoresInput) =>
+        unwrap(
+          api.POST("/api/admin/exam-score-conversions/ielts", {
+            body: {
+              effectiveFrom,
+              sourceReference,
+              rows: rows as Schemas["com.englow3.exam.dto.request.ConfigureIeltsScoresRequest.Row"][],
+            },
+          }),
+        ) as Promise<ScoreConversion[]>,
+    }),
+
+  /**
+   * The same as `configureIeltsScores`, from a spreadsheet. Refused with
+   * `IELTS_FILE_INVALID` when a row cannot be read (the message names the
+   * rows), then as `configureIeltsScores` is.
+   */
+  importIeltsScores: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...examKeys.all, "import-ielts-scores"],
+      mutationFn: ({
+        effectiveFrom,
+        sourceReference,
+        file,
+        filename,
+      }: ImportIeltsScoresInput) =>
+        unwrap(
+          api.POST("/api/admin/exam-score-conversions/ielts/import", {
             params: { query: { effectiveFrom, sourceReference } },
             ...filePart(file, filename),
           }),

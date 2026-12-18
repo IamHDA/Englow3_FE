@@ -357,3 +357,78 @@ describe("a file the server cannot read", () => {
     ).toBeVisible();
   });
 });
+
+describe("the IELTS tab", () => {
+  const ielts = (id: number, over: Record<string, unknown> = {}) =>
+    row(id, {
+      rawScoreFrom: 0,
+      rawScoreTo: 40,
+      convertedScore: 6.5,
+      sourceReference: "IELTS guide",
+      ...over,
+    });
+
+  it("reads the IELTS tables only once opened, and keeps a version in force for the tracks a later one leaves out", async () => {
+    const user = userEvent.setup();
+    renderView();
+    await screen.findByText("ETS 2026");
+    mocks.get.mockResolvedValue(
+      answer(200, [
+        ielts(1),
+        ielts(2, { sectionType: "READING", certificateVariant: "ACADEMIC" }),
+        ielts(3, {
+          sectionType: "READING",
+          certificateVariant: "GENERAL",
+          effectiveFrom: "2026-06-01",
+          sourceReference: "General Training",
+        }),
+      ]),
+    );
+
+    await user.click(screen.getByRole("tab", { name: "IELTS" }));
+
+    expect(await screen.findByText("IELTS guide")).toBeVisible();
+    expect(mocks.get).toHaveBeenLastCalledWith(
+      "/api/admin/exam-score-conversions/ielts",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+    expect(screen.getAllByText("In force")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("columnheader", { name: "Reading Academic" }),
+    ).toHaveLength(1);
+    expect(
+      screen.getAllByRole("columnheader", { name: "Reading General Training" }),
+    ).toHaveLength(1);
+  });
+
+  it("publishes a file with a variant column to the IELTS import", async () => {
+    const user = userEvent.setup();
+    mocks.get.mockResolvedValue(answer(200, [ielts(1)]));
+    mocks.post.mockResolvedValue(answer(200, [ielts(1)]));
+    const { container } = renderView();
+    await user.click(await screen.findByRole("tab", { name: "IELTS" }));
+    await screen.findByText("IELTS guide");
+
+    await user.type(
+      screen.getByLabelText("Reference / document version"),
+      "Cambridge 19",
+    );
+    await user.upload(
+      container.querySelector('input[type="file"]') as HTMLInputElement,
+      csv([
+        "sectionType,certificateVariant,rawScoreFrom,rawScoreTo,convertedScore",
+        "LISTENING,,0,40,7",
+        "READING,ACADEMIC,0,40,7.5",
+      ]),
+    );
+
+    expect(await screen.findByText("Valid")).toBeVisible();
+    await user.click(screen.getByRole("button", PUBLISH));
+
+    const [path] = mocks.post.mock.calls[0];
+    expect(path).toBe("/api/admin/exam-score-conversions/ielts/import");
+    expect(
+      screen.getByRole("link", { name: "Excel template" }),
+    ).toHaveAttribute("href", "/templates/ielts-score-conversion-v1.xlsx");
+  });
+});

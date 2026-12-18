@@ -1,6 +1,6 @@
 "use client";
 
-import { ExamSectionType, type ScoreConversion } from "@englow3/api";
+import { type ScoreConversion } from "@englow3/api";
 import {
   Accordion,
   Badge,
@@ -18,11 +18,14 @@ import { Download } from "lucide-react";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
-const QUESTIONS_PER_SKILL = 100;
+import {
+  hasVariants,
+  trackOf,
+  type ScoreTableSpec,
+} from "../../../import/scoreTable";
+
 /** About fifteen bands; the rest scroll inside the version. */
 const BANDS_MAX_HEIGHT = 440;
-/** Three narrow columns read better close together than spread over the page. */
-const TABLE_MAX_WIDTH = 560;
 
 type Status = "current" | "upcoming" | "past";
 
@@ -36,59 +39,91 @@ interface Version {
 interface Band {
   from: number;
   to: number;
-  listening?: number;
-  reading?: number;
+  /** One score per track of the spec, in its order; undefined where the version has none. */
+  scores: Array<number | undefined>;
 }
 
-/** One version per effective date, newest first, marked against today. */
-function versionsOf(rows: ScoreConversion[], today: string): Version[] {
+/**
+ * One version per effective date, newest first, marked against today. A
+ * version is in force while it is the newest on or before today for any of
+ * its tracks: an IELTS version may replace only some of them.
+ */
+function versionsOf(
+  spec: ScoreTableSpec,
+  rows: ScoreConversion[],
+  today: string,
+): Version[] {
   const byDate = new Map<string, ScoreConversion[]>();
   for (const r of rows)
     byDate.set(r.effectiveFrom, [...(byDate.get(r.effectiveFrom) ?? []), r]);
   const dates = [...byDate.keys()].sort().reverse();
-  const current = dates.find((d) => d <= today);
+  const inForce = new Set(
+    spec.tracks.flatMap((track) => {
+      const date = dates.find(
+        (d) =>
+          d <= today && byDate.get(d)!.some((r) => trackOf(spec, r) === track),
+      );
+      return date ? [date] : [];
+    }),
+  );
   return dates.map((date) => ({
     effectiveFrom: date,
     sourceReference: byDate.get(date)![0].sourceReference,
     rows: byDate.get(date)!,
-    status: date > today ? "upcoming" : date === current ? "current" : "past",
+    status: date > today ? "upcoming" : inForce.has(date) ? "current" : "past",
   }));
 }
 
-/** Listening and Reading side by side, consecutive counts with the same pair of scores merged. */
-function bandsOf(rows: ScoreConversion[]): Band[] {
-  const score = (skill: string, raw: number) =>
+/** The tracks side by side, consecutive counts with the same scores merged. */
+function bandsOf(spec: ScoreTableSpec, rows: ScoreConversion[]): Band[] {
+  const score = (track: ScoreTableSpec["tracks"][number], raw: number) =>
     rows.find(
       (r) =>
-        r.sectionType === skill &&
+        trackOf(spec, r) === track &&
         (r.rawScoreFrom ?? 0) <= raw &&
         raw <= (r.rawScoreTo ?? 0),
     )?.convertedScore;
   const bands: Band[] = [];
-  for (let raw = 0; raw <= QUESTIONS_PER_SKILL; raw++) {
-    const listening = score(ExamSectionType.LISTENING, raw);
-    const reading = score(ExamSectionType.READING, raw);
+  for (let raw = 0; raw <= spec.questions; raw++) {
+    const scores = spec.tracks.map((t) => score(t, raw));
     const last = bands.at(-1);
-    if (last && last.listening === listening && last.reading === reading)
-      last.to = raw;
-    else bands.push({ from: raw, to: raw, listening, reading });
+    if (last && last.scores.every((s, i) => s === scores[i])) last.to = raw;
+    else bands.push({ from: raw, to: raw, scores });
   }
   return bands;
 }
 
+/** The tracks a version holds: an IELTS version may publish only some of them. */
+function tracksIn(spec: ScoreTableSpec, rows: ScoreConversion[]) {
+  return spec.tracks
+    .map((track, index) => ({ track, index }))
+    .filter(({ track }) => rows.some((r) => trackOf(spec, r) === track));
+}
+
 /** The version as the CSV the import takes, to edit and upload again. */
-function downloadCsv(version: Version) {
+function downloadCsv(spec: ScoreTableSpec, version: Version) {
+  const variants = hasVariants(spec);
   const lines = [
-    "sectionType,rawScoreFrom,rawScoreTo,convertedScore",
+    variants
+      ? "sectionType,certificateVariant,rawScoreFrom,rawScoreTo,convertedScore"
+      : "sectionType,rawScoreFrom,rawScoreTo,convertedScore",
     ...[...version.rows]
       .sort(
         (a, b) =>
           a.sectionType.localeCompare(b.sectionType) ||
+          (a.certificateVariant ?? "").localeCompare(
+            b.certificateVariant ?? "",
+          ) ||
           (a.rawScoreFrom ?? 0) - (b.rawScoreFrom ?? 0),
       )
-      .map(
-        (r) =>
-          `${r.sectionType},${r.rawScoreFrom},${r.rawScoreTo},${r.convertedScore}`,
+      .map((r) =>
+        [
+          r.sectionType,
+          ...(variants ? [r.certificateVariant ?? ""] : []),
+          r.rawScoreFrom,
+          r.rawScoreTo,
+          r.convertedScore,
+        ].join(","),
       ),
   ];
   const url = URL.createObjectURL(
@@ -98,14 +133,21 @@ function downloadCsv(version: Version) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = `toeic-score-conversion-${version.effectiveFrom}.csv`;
+  link.download = `${spec.certificate.toLowerCase()}-score-conversion-${version.effectiveFrom}.csv`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-function VersionBands({ version }: { version: Version }) {
+function VersionBands({
+  spec,
+  version,
+}: {
+  spec: ScoreTableSpec;
+  version: Version;
+}) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
+  const shown = tracksIn(spec, version.rows);
   return (
     <Stack gap="sm">
       <Spoiler
@@ -129,28 +171,36 @@ function VersionBands({ version }: { version: Version }) {
           variant="subtle"
           size="xs"
           leftSection={<Download size={14} />}
-          onClick={() => downloadCsv(version)}
+          onClick={() => downloadCsv(spec, version)}
         >
           {tr("Tải CSV", "Download CSV")}
         </Button>
       </Group>
       <ScrollArea.Autosize mah={BANDS_MAX_HEIGHT}>
-        <Table striped highlightOnHover stickyHeader maw={TABLE_MAX_WIDTH}>
+        {/* Full width with equal columns: the scores spread over the card
+            instead of leaving its right half empty. */}
+        <Table striped highlightOnHover stickyHeader layout="fixed">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{tr("Số câu đúng", "Correct answers")}</Table.Th>
-              <Table.Th ta="right">Listening</Table.Th>
-              <Table.Th ta="right">Reading</Table.Th>
+              {shown.map(({ track }) => (
+                <Table.Th key={track.label} ta="center">
+                  {track.label}
+                </Table.Th>
+              ))}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {bandsOf(version.rows).map((b) => (
+            {bandsOf(spec, version.rows).map((b) => (
               <Table.Tr key={b.from}>
                 <Table.Td>
                   {b.from === b.to ? b.from : `${b.from}–${b.to}`}
                 </Table.Td>
-                <Table.Td ta="right">{b.listening ?? "—"}</Table.Td>
-                <Table.Td ta="right">{b.reading ?? "—"}</Table.Td>
+                {shown.map(({ track, index }) => (
+                  <Table.Td key={track.label} ta="center">
+                    {b.scores[index] ?? "—"}
+                  </Table.Td>
+                ))}
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -160,17 +210,19 @@ function VersionBands({ version }: { version: Version }) {
   );
 }
 
-/** Every published TOEIC table, one per effective date, the one in force first and open. */
-export function ToeicTableVersions({
+/** Every published table of a certificate, one per effective date, the one in force first and open. */
+export function ScoreTableVersions({
+  spec,
   rows,
   today,
 }: {
+  spec: ScoreTableSpec;
   rows: ScoreConversion[];
   today: string;
 }) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
-  const versions = versionsOf(rows, today);
+  const versions = versionsOf(spec, rows, today);
   const label: Record<Status, { text: string; color: string }> = {
     current: { text: tr("Đang áp dụng", "In force"), color: "teal" },
     upcoming: { text: tr("Sắp áp dụng", "Upcoming"), color: "blue" },
@@ -207,7 +259,7 @@ export function ToeicTableVersions({
                 </Group>
               </Accordion.Control>
               <Accordion.Panel>
-                <VersionBands version={v} />
+                <VersionBands spec={spec} version={v} />
               </Accordion.Panel>
             </Accordion.Item>
           ))}
