@@ -9,6 +9,7 @@ import {
   Flex,
   Grid,
   Group,
+  Loader,
   Modal,
   NumberInput,
   Paper,
@@ -320,6 +321,62 @@ export function GradingReviewEditor({
                               grading.aiDraft.overall.toFixed(1),
                             )}
                           </Alert>
+                        )}
+                      {grading.status === REVIEWABLE_STATUS &&
+                        !grading.aiDraft &&
+                        model.canEdit && (
+                          <Stack gap="xs">
+                            {model.arrivedDraft ? (
+                              <Alert color="brand">
+                                <Stack gap="xs">
+                                  <Text size="sm">
+                                    {copy.aiDraft.replace(
+                                      "{overall}",
+                                      model.arrivedDraft.overall.toFixed(1),
+                                    )}
+                                  </Text>
+                                  <Group>
+                                    <Button
+                                      type="button"
+                                      size="xs"
+                                      variant="light"
+                                      disabled={model.busy}
+                                      onClick={model.applyAiDraft}
+                                    >
+                                      {copy.useAiDraft}
+                                    </Button>
+                                  </Group>
+                                </Stack>
+                              </Alert>
+                            ) : model.aiWaiting ? (
+                              <Alert color="brand">
+                                <Group gap="sm" wrap="nowrap">
+                                  <Loader size="xs" />
+                                  <Text size="sm">{copy.aiWaiting}</Text>
+                                </Group>
+                              </Alert>
+                            ) : (
+                              <Group gap="sm" wrap="wrap">
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  variant="light"
+                                  disabled={model.busy}
+                                  onClick={() => void model.askAi()}
+                                >
+                                  {copy.askAi}
+                                </Button>
+                                <Text size="xs" c="dimmed">
+                                  {copy.askAiHint}
+                                </Text>
+                              </Group>
+                            )}
+                            {(model.aiError || model.aiTimedOut) && (
+                              <Alert color="warn" role="alert">
+                                {model.aiError ?? copy.aiFailed}
+                              </Alert>
+                            )}
+                          </Stack>
                         )}
                       {model.draft.restored && (
                         <Alert color="brand">{copy.restored}</Alert>

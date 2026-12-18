@@ -173,6 +173,22 @@ export const gradingMutations = {
         ) as Promise<Grading>,
     }),
 
+  /**
+   * Asks the AI to draft a mark for a marking that waits for a person. The draft arrives later as `aiDraft`. Refused
+   * with `AI_UNAVAILABLE`, `AI_DAILY_LIMIT_REACHED`, `AI_DRAFT_IN_PROGRESS` or `AI_DRAFT_EXISTS`.
+   */
+  requestAiDraft: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...gradingKeys.all, "requestAiDraft"],
+      mutationFn: ({ id, revision }: { id: string; revision: number }) =>
+        unwrap(
+          api.POST("/api/admin/gradings/{id}/ai-draft", {
+            params: { path: { id } },
+            body: { revision },
+          }),
+        ) as Promise<Grading>,
+    }),
+
   /** Marks an answer that is waiting for a person. Refused like `assign` when it changed meanwhile. */
   review: (api: ApiClient) =>
     mutationOptions({
