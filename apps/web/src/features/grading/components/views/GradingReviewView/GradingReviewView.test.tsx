@@ -108,6 +108,29 @@ afterEach(() => {
 });
 
 describe("grading review form", () => {
+  it("starts from the AI draft, says so, and leaves the reason to the teacher", async () => {
+    const base = grading();
+    await openReview({
+      ...base,
+      report: null,
+      aiDraft: {
+        report: base.report as string,
+        overall: 6.5,
+        transcript: null,
+        draftedAt: "2026-12-03T10:05:00Z",
+      },
+    });
+
+    expect(screen.getByText(/AI đã chấm nháp 6\.5\/9/)).toBeTruthy();
+    expect(
+      (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
+        .value,
+    ).toBe("Overall feedback.");
+    expect((screen.getByLabelText(/Lý do/) as HTMLTextAreaElement).value).toBe(
+      "",
+    );
+  });
+
   it("shows the task prompt from the snapshot the backend stores", async () => {
     await openReview({
       ...grading("SPEAKING"),

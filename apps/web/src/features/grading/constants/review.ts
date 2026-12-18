@@ -57,6 +57,8 @@ export const GRADING_REVIEW_COPY = {
       "Bài hoặc điểm đã thay đổi. Giữ lại nhận xét rồi mở lại phiên bản mới.",
     saveError:
       "Không lưu được đánh giá. Nội dung bạn nhập được giữ lại để thử lại.",
+    aiDraft:
+      "AI đã chấm nháp {overall}/9. Điểm và nhận xét bên dưới được điền sẵn từ bản nháp. Hãy đọc bài, chỉnh nếu cần và nhập lý do rồi hoàn tất; người học chỉ thấy điểm sau khi bạn hoàn tất.",
     restored: "Đã khôi phục phần nhận xét chưa lưu trên thiết bị.",
     storageError: "Chưa lưu được bản nháp trên thiết bị.",
   },
@@ -115,6 +117,8 @@ export const GRADING_REVIEW_COPY = {
       "The submission or score changed. Keep your feedback and reopen the latest revision.",
     saveError:
       "Could not save the review. Your input is kept so you can retry.",
+    aiDraft:
+      "The AI drafted a mark of {overall}/9. The scores and feedback below are pre-filled from that draft. Read the answer, adjust if needed and enter a reason before completing; the learner sees no mark until you complete the review.",
     restored: "Recovered your unfinished feedback from this device.",
     storageError: "Could not save a local draft on this device.",
   },

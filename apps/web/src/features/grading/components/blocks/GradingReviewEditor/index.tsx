@@ -312,6 +312,15 @@ export function GradingReviewEditor({
                     offsetScrollbars
                   >
                     <Stack gap="lg" p="lg">
+                      {grading.status === REVIEWABLE_STATUS &&
+                        grading.aiDraft && (
+                          <Alert color="brand">
+                            {copy.aiDraft.replace(
+                              "{overall}",
+                              grading.aiDraft.overall.toFixed(1),
+                            )}
+                          </Alert>
+                        )}
                       {model.draft.restored && (
                         <Alert color="brand">{copy.restored}</Alert>
                       )}

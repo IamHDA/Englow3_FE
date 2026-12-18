@@ -39,7 +39,7 @@ export function useGradingReview({
   const copy = GRADING_REVIEW_COPY[isVi ? "vi" : "en"];
   const [initial] = useState<GradingReviewDraft>(() => {
     const form = gradingForm(grading);
-    return grading.report
+    return grading.report || grading.aiDraft
       ? form
       : {
           ...form,

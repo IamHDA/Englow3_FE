@@ -4075,6 +4075,14 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             gradedAt: string;
+            aiDraft: components["schemas"]["com.englow3.grading.dto.result.ReviewGradingResult.AiDraft"];
+        };
+        "com.englow3.grading.dto.result.ReviewGradingResult.AiDraft": {
+            report: string;
+            overall: number;
+            transcript: string;
+            /** Format: date-time */
+            draftedAt: string;
         };
         "com.englow3.grading.dto.request.AssignGradingRequest": {
             /** Format: int32 */
