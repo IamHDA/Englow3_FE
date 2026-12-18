@@ -330,7 +330,7 @@ export function GradingReviewEditor({
                               <Alert color="brand">
                                 <Stack gap="xs">
                                   <Text size="sm">
-                                    {copy.aiDraft.replace(
+                                    {copy.aiDraftArrived.replace(
                                       "{overall}",
                                       model.arrivedDraft.overall.toFixed(1),
                                     )}

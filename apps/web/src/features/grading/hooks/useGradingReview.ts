@@ -120,6 +120,22 @@ export function useGradingReview({
     ? (draftQuery.data?.aiDraft ?? null)
     : null;
   const aiWaiting = aiRequested && !arrivedDraft && !aiTimedOut;
+  // The draft is put into the form as soon as it arrives, unless the teacher has already started typing: then it waits
+  // for "Use the AI draft".
+  const autoFilled = useRef(false);
+  const { setValue, dirty } = draft;
+  useEffect(() => {
+    if (!arrivedDraft || autoFilled.current) return;
+    autoFilled.current = true;
+    if (dirty) return;
+    const filled = gradingForm({
+      ...grading,
+      report: null,
+      transcript: null,
+      aiDraft: arrivedDraft,
+    });
+    setValue((previous) => ({ ...filled, note: previous.note }));
+  }, [arrivedDraft, dirty, grading, setValue]);
   useEffect(() => {
     if (!aiWaiting) return;
     const timer = window.setTimeout(

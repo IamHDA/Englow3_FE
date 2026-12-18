@@ -67,6 +67,8 @@ export const GRADING_REVIEW_COPY = {
       "AI chưa chấm nháp được bài này. Bạn có thể thử lại sau hoặc tự chấm.",
     aiUnavailable: "AI đang tắt, bạn không thể nhờ AI lúc này.",
     aiLimit: "Bạn đã dùng hết lượt AI hôm nay.",
+    aiDraftArrived:
+      "AI đã chấm nháp {overall}/9 và điền sẵn vào bên dưới. Nếu bạn đã chỉnh sửa trước đó, bấm “Dùng bản nháp AI” để điền lại.",
     useAiDraft: "Dùng bản nháp AI",
     restored: "Đã khôi phục phần nhận xét chưa lưu trên thiết bị.",
     storageError: "Chưa lưu được bản nháp trên thiết bị.",
@@ -136,6 +138,8 @@ export const GRADING_REVIEW_COPY = {
       "The AI could not draft this submission. Try again later or mark it yourself.",
     aiUnavailable: "The AI is switched off, so you cannot ask it right now.",
     aiLimit: "You have used up today's AI allowance.",
+    aiDraftArrived:
+      "The AI drafted a mark of {overall}/9 and filled it in below. If you had already edited the form, press “Use the AI draft” to fill it in again.",
     useAiDraft: "Use the AI draft",
     restored: "Recovered your unfinished feedback from this device.",
     storageError: "Could not save a local draft on this device.",

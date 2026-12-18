@@ -108,7 +108,7 @@ afterEach(() => {
 });
 
 describe("grading review form", () => {
-  it("asks the AI for a draft and fills the form from it on request", async () => {
+  it("asks the AI for a draft and fills the form as soon as it arrives", async () => {
     const base = { ...grading(), report: null };
     const draft = {
       report: grading().report as string,
@@ -128,11 +128,46 @@ describe("grading review form", () => {
       "/api/admin/gradings/{id}/ai-draft",
       { params: { path: { id: "grade-1" } }, body: { revision: 1 } },
     );
+    await screen.findByRole("button", { name: "Dùng bản nháp AI" });
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
+          .value,
+      ).toBe("Overall feedback."),
+    );
+    expect((screen.getByLabelText(/Lý do/) as HTMLTextAreaElement).value).toBe(
+      "",
+    );
+  });
+
+  it("does not overwrite what the teacher typed while the AI was drafting", async () => {
+    const base = { ...grading(), report: null };
+    const draft = {
+      report: grading().report as string,
+      overall: 6.5,
+      transcript: null,
+      draftedAt: "2026-12-18T10:05:00Z",
+    };
+    let release: () => void = () => {};
+    mocks.post.mockResolvedValueOnce(answer(200, base));
+    mocks.get.mockReturnValue(
+      new Promise((resolve) => {
+        release = () => resolve(answer(200, { ...base, aiDraft: draft }));
+      }),
+    );
+    await openReview(base);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Nhờ AI chấm nháp" }),
+    );
+    await userEvent.type(screen.getByLabelText(/Nhận xét tổng quát/), "mine");
+    await act(async () => release());
     const use = await screen.findByRole("button", { name: "Dùng bản nháp AI" });
+
     expect(
       (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
         .value,
-    ).toBe("");
+    ).toBe("mine");
     await userEvent.click(use);
     expect(
       (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
