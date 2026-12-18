@@ -1,6 +1,5 @@
 "use client";
 
-import { ExamSectionType } from "@englow3/api";
 import {
   Alert,
   Badge,
@@ -14,18 +13,30 @@ import {
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
-import type { ToeicPreview } from "../../../import/toeicScoreTable";
+import {
+  hasVariants,
+  trackOf,
+  type ScorePreview,
+  type ScoreTableSpec,
+} from "../../../import/scoreTable";
 
 /** Tall enough for a dozen rows; the rest scroll inside the table. */
 const PREVIEW_MAX_HEIGHT = 420;
 
 /** The table read from a file or JSON, row by row, with what is wrong with it. */
-export function ToeicTablePreview({ preview }: { preview: ToeicPreview }) {
+export function ScoreTablePreview({
+  spec,
+  preview,
+}: {
+  spec: ScoreTableSpec;
+  preview: ScorePreview;
+}) {
   const { isVi } = useLanguage();
   const tr = (vi: string, en: string) => (isVi ? vi : en);
   const badRows = preview.rows.filter((r) => r.errors.length).length;
-  const count = (skill: string) =>
-    preview.rows.filter((r) => r.row?.sectionType === skill).length;
+  const count = (track: ScoreTableSpec["tracks"][number]) =>
+    preview.rows.filter((r) => r.row && trackOf(spec, r.row) === track).length;
+  const variants = hasVariants(spec);
 
   return (
     <Stack gap="sm">
@@ -38,8 +49,7 @@ export function ToeicTablePreview({ preview }: { preview: ToeicPreview }) {
           )}
         </Badge>
         <Badge variant="light" color="gray">
-          Listening {count(ExamSectionType.LISTENING)} · Reading{" "}
-          {count(ExamSectionType.READING)}
+          {spec.tracks.map((t) => `${t.label} ${count(t)}`).join(" · ")}
         </Badge>
         {preview.valid ? (
           <Badge color="teal">{tr("Hợp lệ", "Valid")}</Badge>
@@ -71,6 +81,7 @@ export function ToeicTablePreview({ preview }: { preview: ToeicPreview }) {
               {[
                 tr("Dòng", "Row"),
                 tr("Kỹ năng", "Skill"),
+                ...(variants ? [tr("Biến thể", "Variant")] : []),
                 tr("Câu đúng từ", "From"),
                 tr("Câu đúng đến", "To"),
                 tr("Điểm", "Score"),
@@ -90,6 +101,11 @@ export function ToeicTablePreview({ preview }: { preview: ToeicPreview }) {
               >
                 <Table.Td>{r.line}</Table.Td>
                 <Table.Td>{r.row?.sectionType ?? r.cells.sectionType}</Table.Td>
+                {variants && (
+                  <Table.Td>
+                    {r.row?.certificateVariant ?? r.cells.certificateVariant}
+                  </Table.Td>
+                )}
                 <Table.Td>{r.cells.rawScoreFrom}</Table.Td>
                 <Table.Td>{r.cells.rawScoreTo}</Table.Td>
                 <Table.Td>{r.cells.convertedScore}</Table.Td>
