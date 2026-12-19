@@ -176,6 +176,53 @@ describe("the operations", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it("remove deletes for good, hands over to the caller and refreshes the history", async () => {
+    const { result, open, refetchHistory } = setup();
+    const onRemoved = vi.fn();
+    let finished = false;
+    await act(async () => {
+      finished = await result.current.remove("c1", onRemoved);
+    });
+    expect(http.DELETE).toHaveBeenCalledWith(
+      "/api/tutor/data/conversations/{id}",
+      expect.objectContaining({ params: { path: { id: "c1" } } }),
+    );
+    expect(finished).toBe(true);
+    expect(onRemoved).toHaveBeenCalledTimes(1);
+    expect(refetchHistory).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("remove counts a conversation that is already gone as deleted", async () => {
+    http.DELETE.mockResolvedValue(
+      answer(404, { code: "NOT_FOUND", message: "Conversation not found" }),
+    );
+    const { result, onError } = setup();
+    const onRemoved = vi.fn();
+    let finished = false;
+    await act(async () => {
+      finished = await result.current.remove("c1", onRemoved);
+    });
+    expect(finished).toBe(true);
+    expect(onRemoved).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalledWith(FAILED);
+  });
+
+  it("remove keeps the caller waiting and tells the learner when the delete fails", async () => {
+    http.DELETE.mockResolvedValue(
+      answer(500, { code: "INTERNAL_ERROR", message: "boom" }),
+    );
+    const { result, onError } = setup();
+    const onRemoved = vi.fn();
+    let finished = true;
+    await act(async () => {
+      finished = await result.current.remove("c1", onRemoved);
+    });
+    expect(finished).toBe(false);
+    expect(onRemoved).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenLastCalledWith(FAILED);
+  });
+
   it("restore reopens the conversation", async () => {
     const { result, open } = setup();
     await act(async () => {

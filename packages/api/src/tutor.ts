@@ -979,6 +979,22 @@ export const tutorMutations = {
       },
     }),
 
+  /**
+   * Deletes one conversation for good: its messages, answer versions, reports
+   * and memory. Unlike `archive`, it cannot be restored.
+   */
+  deleteConversation: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...tutorKeys.all, "delete-conversation"],
+      mutationFn: async (id: string) => {
+        await unwrap(
+          api.DELETE("/api/tutor/data/conversations/{id}", {
+            params: { path: { id } },
+          }),
+        );
+      },
+    }),
+
   /** Administrators only. Refused with `TUTOR_POLICY_CONFLICT`-style codes when `version` is not the current one. */
   updatePolicy: (api: ApiClient) =>
     mutationOptions({

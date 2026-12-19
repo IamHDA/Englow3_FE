@@ -34,6 +34,7 @@ import {
   IconPlus,
   IconRestore,
   IconShieldLock,
+  IconTrash,
 } from "@tabler/icons-react";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -45,6 +46,7 @@ import { TutorVoiceInput } from "../../blocks/TutorVoiceInput";
 import { TutorHistoryPanel } from "../../blocks/TutorHistoryPanel";
 import { TutorMemoryControls } from "../../blocks/TutorMemoryControls";
 import { TutorDataControls } from "../../blocks/TutorDataControls";
+import { TutorDeleteConversationModal } from "../../blocks/TutorDeleteConversationModal";
 import { TutorMessageBubble } from "../../blocks/TutorMessageBubble";
 import { TutorAvatar } from "../../blocks/TutorMessageBubble/TutorAvatar";
 import { TutorMessageBubbleSkeleton } from "../../blocks/TutorMessageBubble/TutorMessageBubbleSkeleton";
@@ -130,6 +132,10 @@ export function AiTutorView() {
     title: string;
   } | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
   const [answerHistory, setAnswerHistory] = useState<string | null>(null);
   const [branchQuestion, setBranchQuestion] = useState<{
     id: string;
@@ -224,6 +230,24 @@ export function AiTutorView() {
     setDrawer(false);
     setDataPanel(true);
   }
+  function askToDelete(thread: { id: string; title: string }) {
+    setDrawer(false);
+    setActionError(null);
+    setDeleting(thread);
+  }
+  function deleteConversation(id: string) {
+    void actions.remove(id, () => {
+      setDeleting(null);
+      // Nothing read about it is kept; if it was open, the screen starts afresh.
+      client.removeQueries({ queryKey: tutorKeys.conversation(id) });
+      client.removeQueries({ queryKey: [...tutorKeys.all, "messages", id] });
+      client.removeQueries({ queryKey: tutorKeys.memory(id) });
+      if (id === conversationId) {
+        chat.forget();
+        newConversation();
+      }
+    });
+  }
   async function submitBranch(text: string) {
     if (
       branchQuestion &&
@@ -301,6 +325,7 @@ export function AiTutorView() {
         onArchivedChange={setArchived}
         onPageChange={setHistoryPage}
         onChoose={chooseConversation}
+        onDelete={askToDelete}
         onRetry={() => void history.refetch()}
       />
       <Stack gap={6} className={classes.sidebarFooter}>
@@ -451,6 +476,19 @@ export function AiTutorView() {
                         {tr("Lưu trữ", "Archive")}
                       </Menu.Item>
                     )}
+                    <Menu.Item
+                      color="red"
+                      leftSection={<IconTrash size={16} />}
+                      disabled={actions.busy}
+                      onClick={() =>
+                        askToDelete({
+                          id: conversationId,
+                          title: conversation.title,
+                        })
+                      }
+                    >
+                      {tr("Xóa cuộc trò chuyện", "Delete conversation")}
+                    </Menu.Item>
                     <Menu.Divider />
                   </>
                 )}
@@ -856,6 +894,16 @@ export function AiTutorView() {
             void actions.rename(renaming.id, title, () => setRenaming(null));
         }}
         onClose={() => setRenaming(null)}
+      />
+      <TutorDeleteConversationModal
+        opened={deleting !== null}
+        title={deleting?.title ?? ""}
+        busy={actions.busy}
+        error={deleting ? actionError : null}
+        onConfirm={() => {
+          if (deleting) deleteConversation(deleting.id);
+        }}
+        onClose={() => setDeleting(null)}
       />
       <TutorReportModal
         opened={reporting !== null}

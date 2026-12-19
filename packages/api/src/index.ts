@@ -284,6 +284,7 @@ export {
   gradingKeys,
   gradingMutations,
   gradingQueries,
+  type AiDraft,
   type AssignGradingInput,
   type Grading,
   type GradingPage,

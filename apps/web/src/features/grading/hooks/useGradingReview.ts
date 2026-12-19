@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gradingForm, reviewPayload } from "@englow3/contracts";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useRecoverableForm } from "@/shared/hooks/useRecoverableForm";
@@ -8,6 +8,7 @@ import {
   ApiError,
   gradingMutations,
   gradingQueries,
+  type AiDraft,
   type Grading,
 } from "@englow3/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -21,6 +22,10 @@ import {
   reviewDraftSchema,
   type GradingReviewDraft,
 } from "../schemas/reviewDraft";
+
+/** How long a teacher waits for the AI's draft before the screen says it did not come. */
+const AI_DRAFT_WAIT_MS = 120_000;
+const AI_DRAFT_POLL_MS = 3_000;
 
 export function useGradingReview({
   grading,
@@ -39,7 +44,7 @@ export function useGradingReview({
   const copy = GRADING_REVIEW_COPY[isVi ? "vi" : "en"];
   const [initial] = useState<GradingReviewDraft>(() => {
     const form = gradingForm(grading);
-    return grading.report
+    return grading.report || grading.aiDraft
       ? form
       : {
           ...form,
@@ -98,6 +103,47 @@ export function useGradingReview({
     gradingMutations.correct(api),
   );
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  // Asking the AI for a draft: the request is queued, then the detail is read again until `aiDraft` shows up.
+  const { mutateAsync: requestDraft } = useMutation(
+    gradingMutations.requestAiDraft(api),
+  );
+  const [aiRequested, setAiRequested] = useState(false);
+  const [aiTimedOut, setAiTimedOut] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const draftQuery = useQuery({
+    ...gradingQueries.detail(api, grading.id),
+    enabled: aiRequested && !aiTimedOut,
+    refetchInterval: AI_DRAFT_POLL_MS,
+    gcTime: 0,
+  });
+  const arrivedDraft: AiDraft | null = aiRequested
+    ? (draftQuery.data?.aiDraft ?? null)
+    : null;
+  const aiWaiting = aiRequested && !arrivedDraft && !aiTimedOut;
+  // The draft is put into the form as soon as it arrives, unless the teacher has already started typing: then it waits
+  // for "Use the AI draft".
+  const autoFilled = useRef(false);
+  const { setValue, dirty } = draft;
+  useEffect(() => {
+    if (!arrivedDraft || autoFilled.current) return;
+    autoFilled.current = true;
+    if (dirty) return;
+    const filled = gradingForm({
+      ...grading,
+      report: null,
+      transcript: null,
+      aiDraft: arrivedDraft,
+    });
+    setValue((previous) => ({ ...filled, note: previous.note }));
+  }, [arrivedDraft, dirty, grading, setValue]);
+  useEffect(() => {
+    if (!aiWaiting) return;
+    const timer = window.setTimeout(
+      () => setAiTimedOut(true),
+      AI_DRAFT_WAIT_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [aiWaiting]);
   const pending = useRef(false);
   const canReview =
     grading.status === REVIEWABLE_STATUS &&
@@ -126,6 +172,47 @@ export function useGradingReview({
   }
   function changeText(field: "summary" | "note" | "transcript", value: string) {
     draft.setValue((previous) => ({ ...previous, [field]: value }));
+  }
+  async function askAi() {
+    if (pending.current || !canReview) return;
+    pending.current = true;
+    setBusy(true);
+    setAiError(null);
+    setAiTimedOut(false);
+    try {
+      await requestDraft({ id: grading.id, revision: grading.revision });
+      setAiRequested(true);
+    } catch (failure) {
+      const code = failure instanceof ApiError ? failure.code : null;
+      if (code === "AI_DRAFT_IN_PROGRESS" || code === "AI_DRAFT_EXISTS") {
+        setAiRequested(true);
+      } else {
+        setAiError(
+          code === "AI_UNAVAILABLE"
+            ? copy.aiUnavailable
+            : code === "AI_DAILY_LIMIT_REACHED"
+              ? copy.aiLimit
+              : code === "CONTENT_CHANGED"
+                ? copy.conflict
+                : copy.aiFailed,
+        );
+      }
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  /** Fills the criteria, summary and transcript from the AI's draft; the reason stays the teacher's own. */
+  function applyAiDraft() {
+    const source = arrivedDraft ?? grading.aiDraft;
+    if (!source) return;
+    const filled = gradingForm({
+      ...grading,
+      report: null,
+      transcript: null,
+      aiDraft: source,
+    });
+    draft.setValue((previous) => ({ ...filled, note: previous.note }));
   }
   async function assign() {
     if (
@@ -251,6 +338,12 @@ export function useGradingReview({
     reviewersLoading,
     retryReviewers: () => void reviewersQuery.refetch(),
     assign,
+    askAi,
+    applyAiDraft,
+    arrivedDraft,
+    aiWaiting,
+    aiTimedOut,
+    aiError,
     scoredCount: scored.length,
     scoredKeys: scored.map((item) => item.key),
     average,
