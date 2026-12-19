@@ -7,10 +7,12 @@ import {
   Stack,
 } from "@mantine/core";
 
+import { EXAM_LIBRARY_PAGE_SIZE } from "../../../constants/examLibrary";
+
 export function ExamLibrarySkeleton() {
   return (
     <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
-      {Array.from({ length: 8 }).map((_, idx) => (
+      {Array.from({ length: EXAM_LIBRARY_PAGE_SIZE }).map((_, idx) => (
         <Card key={idx} withBorder radius="lg" p="lg" mih={280}>
           <Group justify="space-between" align="center" mb="xs">
             <Skeleton height={24} width={60} radius="xl" />

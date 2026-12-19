@@ -24,7 +24,10 @@ import { ExamEmptyState } from "../../blocks/ExamEmptyState";
 import { ProductiveSkillsNotice } from "../../blocks/ProductiveSkillsNotice";
 import { ExamFilters } from "../../blocks/ExamFilters";
 import { ExamLibrarySkeleton } from "../../blocks/ExamLibrarySkeleton";
-import { EXAM_TYPE_TABS } from "../../../constants/examLibrary";
+import {
+  EXAM_LIBRARY_PAGE_SIZE,
+  EXAM_TYPE_TABS,
+} from "../../../constants/examLibrary";
 import type { ExamFiltersState } from "../../../types";
 import {
   ExamType,
@@ -36,7 +39,7 @@ import {
 import { Page, PageHeader } from "@/shared/components/Page";
 import { EXAM_HISTORY_PATH } from "@/shared/constants/examNavigation";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = EXAM_LIBRARY_PAGE_SIZE;
 
 export function ExamLibraryView() {
   const { t, isVi } = useLanguage();
