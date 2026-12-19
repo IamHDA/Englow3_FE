@@ -24,6 +24,12 @@ export const GradingSkill = {
 } as const;
 export type GradingSkill = (typeof GradingSkill)[keyof typeof GradingSkill];
 
+/** What the AI proposed for a marking. Back office only: the learner never reads it, and a teacher still decides. */
+export type AiDraft = With<
+  Schemas["com.englow3.grading.dto.result.ReviewGradingResult.AiDraft"],
+  { transcript: string | null }
+>;
+
 /**
  * A Writing or Speaking answer's marking. Spring's spec does not mark which of
  * these may be `null`: the ones a marking has not reached yet.
@@ -42,6 +48,8 @@ export type Grading = With<
     reviewerId: string | null;
     note: string | null;
     gradedAt: string | null;
+    /** Set once the AI has drafted a mark; absent until then. */
+    aiDraft?: AiDraft | null;
   }
 >;
 export type GradingPage = With<
@@ -161,6 +169,22 @@ export const gradingMutations = {
               reviewer: input.reviewer,
               note: input.note,
             },
+          }),
+        ) as Promise<Grading>,
+    }),
+
+  /**
+   * Asks the AI to draft a mark for a marking that waits for a person. The draft arrives later as `aiDraft`. Refused
+   * with `AI_UNAVAILABLE`, `AI_DAILY_LIMIT_REACHED`, `AI_DRAFT_IN_PROGRESS` or `AI_DRAFT_EXISTS`.
+   */
+  requestAiDraft: (api: ApiClient) =>
+    mutationOptions({
+      mutationKey: [...gradingKeys.all, "requestAiDraft"],
+      mutationFn: ({ id, revision }: { id: string; revision: number }) =>
+        unwrap(
+          api.POST("/api/admin/gradings/{id}/ai-draft", {
+            params: { path: { id } },
+            body: { revision },
           }),
         ) as Promise<Grading>,
     }),

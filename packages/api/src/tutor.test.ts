@@ -347,6 +347,15 @@ describe("the data export", () => {
     expect(context.sent().method).toBe("DELETE");
     expect(context.paths()).toEqual(["/api/tutor/data"]);
   });
+
+  it("deletes one conversation for good with a DELETE under the tutor data", async () => {
+    const context = setup(() => new Response(null, { status: 204 }));
+
+    await run(context, tutorMutations.deleteConversation(context.api), ID);
+
+    expect(context.sent().method).toBe("DELETE");
+    expect(context.paths()).toEqual([`/api/tutor/data/conversations/${ID}`]);
+  });
 });
 
 describe("following a reply as it is written", () => {

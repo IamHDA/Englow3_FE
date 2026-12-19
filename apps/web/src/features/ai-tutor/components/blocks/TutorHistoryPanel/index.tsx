@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ActionIcon,
   Alert,
   Button,
   Pagination,
@@ -10,7 +11,7 @@ import {
   TextInput,
   UnstyledButton,
 } from "@mantine/core";
-import { IconSearch } from "@tabler/icons-react";
+import { IconSearch, IconTrash } from "@tabler/icons-react";
 
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
@@ -37,6 +38,8 @@ type TutorHistoryPanelProps = {
   onArchivedChange: (archived: boolean) => void;
   onPageChange: (page: number) => void;
   onChoose: (id: string) => void;
+  /** Asks to delete a conversation for good; the row shows no delete button without it. */
+  onDelete?: (thread: { id: string; title: string }) => void;
   onRetry: () => void;
 };
 
@@ -59,6 +62,7 @@ export function TutorHistoryPanel({
   onArchivedChange,
   onPageChange,
   onChoose,
+  onDelete,
   onRetry,
 }: TutorHistoryPanelProps) {
   const { isVi } = useLanguage();
@@ -122,25 +126,47 @@ export function TutorHistoryPanel({
         {threads?.map((thread) => {
           const active = activeId === thread.id;
           return (
-            <UnstyledButton
+            <div
               key={thread.id}
-              className={classes.thread}
+              className={classes.row}
               data-active={active || undefined}
-              aria-current={active ? "true" : undefined}
-              onClick={() => onChoose(thread.id)}
             >
-              <Text
-                size="sm"
-                fw={active ? 600 : 500}
-                lineClamp={1}
-                className={classes.title}
+              <UnstyledButton
+                className={classes.thread}
+                aria-current={active ? "true" : undefined}
+                onClick={() => onChoose(thread.id)}
               >
-                {thread.title}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {thread.messageCount} {tr("tin nhắn", "messages")}
-              </Text>
-            </UnstyledButton>
+                <Text
+                  size="sm"
+                  fw={active ? 600 : 500}
+                  lineClamp={1}
+                  className={classes.title}
+                >
+                  {thread.title}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {thread.messageCount} {tr("tin nhắn", "messages")}
+                </Text>
+              </UnstyledButton>
+              {onDelete && (
+                <ActionIcon
+                  variant="subtle"
+                  color="red"
+                  size={36}
+                  radius="xl"
+                  className={classes.delete}
+                  aria-label={tr(
+                    `Xóa cuộc trò chuyện “${thread.title}”`,
+                    `Delete conversation “${thread.title}”`,
+                  )}
+                  onClick={() =>
+                    onDelete({ id: thread.id, title: thread.title })
+                  }
+                >
+                  <IconTrash size={16} />
+                </ActionIcon>
+              )}
+            </div>
           );
         })}
       </div>

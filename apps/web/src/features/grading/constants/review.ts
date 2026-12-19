@@ -57,6 +57,19 @@ export const GRADING_REVIEW_COPY = {
       "Bài hoặc điểm đã thay đổi. Giữ lại nhận xét rồi mở lại phiên bản mới.",
     saveError:
       "Không lưu được đánh giá. Nội dung bạn nhập được giữ lại để thử lại.",
+    aiDraft:
+      "AI đã chấm nháp {overall}/9. Điểm và nhận xét bên dưới được điền sẵn từ bản nháp. Hãy đọc bài, chỉnh nếu cần và nhập lý do rồi hoàn tất; người học chỉ thấy điểm sau khi bạn hoàn tất.",
+    askAi: "Nhờ AI chấm nháp",
+    askAiHint:
+      "AI sẽ chấm nháp bài này trong khoảng một phút; bạn vẫn là người chốt điểm.",
+    aiWaiting: "AI đang chấm nháp… thường mất khoảng một phút.",
+    aiFailed:
+      "AI chưa chấm nháp được bài này. Bạn có thể thử lại sau hoặc tự chấm.",
+    aiUnavailable: "AI đang tắt, bạn không thể nhờ AI lúc này.",
+    aiLimit: "Bạn đã dùng hết lượt AI hôm nay.",
+    aiDraftArrived:
+      "AI đã chấm nháp {overall}/9 và điền sẵn vào bên dưới. Nếu bạn đã chỉnh sửa trước đó, bấm “Dùng bản nháp AI” để điền lại.",
+    useAiDraft: "Dùng bản nháp AI",
     restored: "Đã khôi phục phần nhận xét chưa lưu trên thiết bị.",
     storageError: "Chưa lưu được bản nháp trên thiết bị.",
   },
@@ -115,6 +128,19 @@ export const GRADING_REVIEW_COPY = {
       "The submission or score changed. Keep your feedback and reopen the latest revision.",
     saveError:
       "Could not save the review. Your input is kept so you can retry.",
+    aiDraft:
+      "The AI drafted a mark of {overall}/9. The scores and feedback below are pre-filled from that draft. Read the answer, adjust if needed and enter a reason before completing; the learner sees no mark until you complete the review.",
+    askAi: "Ask the AI for a draft",
+    askAiHint:
+      "The AI drafts a mark for this submission in about a minute; you still decide the final mark.",
+    aiWaiting: "The AI is drafting… this usually takes about a minute.",
+    aiFailed:
+      "The AI could not draft this submission. Try again later or mark it yourself.",
+    aiUnavailable: "The AI is switched off, so you cannot ask it right now.",
+    aiLimit: "You have used up today's AI allowance.",
+    aiDraftArrived:
+      "The AI drafted a mark of {overall}/9 and filled it in below. If you had already edited the form, press “Use the AI draft” to fill it in again.",
+    useAiDraft: "Use the AI draft",
     restored: "Recovered your unfinished feedback from this device.",
     storageError: "Could not save a local draft on this device.",
   },

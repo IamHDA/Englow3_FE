@@ -45,12 +45,16 @@ export type ReviewForm = {
   transcript: string;
 };
 export function gradingForm(grading: Grading): ReviewForm {
+  // A grading still waiting for a person has no result of its own: the AI's draft, if there is one, is where the form
+  // starts. The reason (`note`) is never pre-filled: the teacher states their own.
+  const source =
+    grading.report == null && grading.aiDraft ? grading.aiDraft : grading;
   let report: {
     criteria?: { key: string; score: number; feedback: string }[];
     summary?: string;
   } = {};
   try {
-    report = JSON.parse(grading.report ?? "{}");
+    report = JSON.parse(source.report ?? "{}");
   } catch {
     /* A new grading has no report. */
   }
@@ -62,7 +66,7 @@ export function gradingForm(grading: Grading): ReviewForm {
     })),
     summary: report.summary ?? "",
     note: "",
-    transcript: grading.transcript ?? "",
+    transcript: source.transcript ?? "",
   };
 }
 export function reviewPayload(form: ReviewForm, revision: number) {

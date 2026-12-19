@@ -108,6 +108,113 @@ afterEach(() => {
 });
 
 describe("grading review form", () => {
+  it("asks the AI for a draft and fills the form as soon as it arrives", async () => {
+    const base = { ...grading(), report: null };
+    const draft = {
+      report: grading().report as string,
+      overall: 6.5,
+      transcript: null,
+      draftedAt: "2026-12-18T10:05:00Z",
+    };
+    mocks.post.mockResolvedValueOnce(answer(200, base));
+    mocks.get.mockResolvedValue(answer(200, { ...base, aiDraft: draft }));
+    await openReview(base);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Nhờ AI chấm nháp" }),
+    );
+
+    expect(mocks.post).toHaveBeenCalledWith(
+      "/api/admin/gradings/{id}/ai-draft",
+      { params: { path: { id: "grade-1" } }, body: { revision: 1 } },
+    );
+    await screen.findByRole("button", { name: "Dùng bản nháp AI" });
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
+          .value,
+      ).toBe("Overall feedback."),
+    );
+    expect((screen.getByLabelText(/Lý do/) as HTMLTextAreaElement).value).toBe(
+      "",
+    );
+  });
+
+  it("does not overwrite what the teacher typed while the AI was drafting", async () => {
+    const base = { ...grading(), report: null };
+    const draft = {
+      report: grading().report as string,
+      overall: 6.5,
+      transcript: null,
+      draftedAt: "2026-12-18T10:05:00Z",
+    };
+    let release: () => void = () => {};
+    mocks.post.mockResolvedValueOnce(answer(200, base));
+    mocks.get.mockReturnValue(
+      new Promise((resolve) => {
+        release = () => resolve(answer(200, { ...base, aiDraft: draft }));
+      }),
+    );
+    await openReview(base);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Nhờ AI chấm nháp" }),
+    );
+    await userEvent.type(screen.getByLabelText(/Nhận xét tổng quát/), "mine");
+    await act(async () => release());
+    const use = await screen.findByRole("button", { name: "Dùng bản nháp AI" });
+
+    expect(
+      (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
+        .value,
+    ).toBe("mine");
+    await userEvent.click(use);
+    expect(
+      (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
+        .value,
+    ).toBe("Overall feedback.");
+  });
+
+  it("says so when the AI is switched off and keeps the button for later", async () => {
+    const base = { ...grading(), report: null };
+    mocks.post.mockResolvedValueOnce(
+      answer(409, { code: "AI_UNAVAILABLE", message: "off" }),
+    );
+    await openReview(base);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Nhờ AI chấm nháp" }),
+    );
+
+    expect(await screen.findByText(/AI đang tắt/)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Nhờ AI chấm nháp" }),
+    ).toBeTruthy();
+  });
+
+  it("starts from the AI draft, says so, and leaves the reason to the teacher", async () => {
+    const base = grading();
+    await openReview({
+      ...base,
+      report: null,
+      aiDraft: {
+        report: base.report as string,
+        overall: 6.5,
+        transcript: null,
+        draftedAt: "2026-12-03T10:05:00Z",
+      },
+    });
+
+    expect(screen.getByText(/AI đã chấm nháp 6\.5\/9/)).toBeTruthy();
+    expect(
+      (screen.getByLabelText(/Nhận xét tổng quát/) as HTMLTextAreaElement)
+        .value,
+    ).toBe("Overall feedback.");
+    expect((screen.getByLabelText(/Lý do/) as HTMLTextAreaElement).value).toBe(
+      "",
+    );
+  });
+
   it("shows the task prompt from the snapshot the backend stores", async () => {
     await openReview({
       ...grading("SPEAKING"),
