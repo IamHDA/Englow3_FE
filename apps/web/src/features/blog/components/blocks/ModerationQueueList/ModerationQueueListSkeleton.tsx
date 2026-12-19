@@ -3,7 +3,7 @@ import { Group, Paper, Skeleton, Stack } from "@mantine/core";
 /** The queue on its way: as many rows as a page holds, each badges, a line, reasons and the people. */
 export function ModerationQueueListSkeleton({ count = 5 }: { count?: number }) {
   return (
-    <Stack gap="sm" aria-hidden="true">
+    <Stack gap="sm" aria-hidden="true" data-testid="moderation-queue-skeleton">
       {Array.from({ length: count }, (_, index) => (
         <Paper key={index} withBorder radius="md" p="md">
           <Stack gap="xs">

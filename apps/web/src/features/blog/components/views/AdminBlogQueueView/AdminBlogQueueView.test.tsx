@@ -102,7 +102,7 @@ describe("AdminBlogQueueView", () => {
     });
   });
 
-  it("keeps the rows on screen, marked busy, while another tab is read", async () => {
+  it("shows the skeleton, not the last tab's rows, while another tab is read", async () => {
     const user = userEvent.setup();
     mocks.get.mockResolvedValueOnce(
       answer(200, queue(item("t1", "Reported post"))),
@@ -117,10 +117,8 @@ describe("AdminBlogQueueView", () => {
     await user.click(screen.getByText("Bình luận"));
 
     await waitFor(() => expect(reads()).toHaveLength(2));
-    expect(screen.getByText("Reported post")).toBeInTheDocument();
-    expect(
-      screen.getByText("Reported post").closest("[aria-busy]"),
-    ).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText("Reported post")).not.toBeInTheDocument();
+    expect(screen.getByTestId("moderation-queue-skeleton")).toBeInTheDocument();
 
     answerComments(
       answer(

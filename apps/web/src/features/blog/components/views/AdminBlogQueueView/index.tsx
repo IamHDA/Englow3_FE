@@ -2,7 +2,7 @@
 
 import { BlogQueueSort, BlogTargetType, blogQueries } from "@englow3/api";
 import { Group, SegmentedControl, Stack, Text } from "@mantine/core";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Inbox } from "lucide-react";
 import { useState } from "react";
 
@@ -44,11 +44,11 @@ export function AdminBlogQueueView() {
   const [sort, setSort] = useState<BlogQueueSort>(BlogQueueSort.OLDEST);
   const [page, setPage] = useState(1);
 
-  // Another page, tab or order is a new query: until it answers, the page on
-  // screen is shown.
+  // Another page, tab or order is a new query: until it answers, the rows of
+  // the last one are not shown (the skeleton is), so a moderator never acts on
+  // rows that belong to another tab.
   const {
     data: queue,
-    isFetching: loading,
     error,
     refetch,
   } = useQuery({
@@ -58,7 +58,6 @@ export function AdminBlogQueueView() {
       page: page - 1,
       size: ADMIN_QUEUE_PAGE_SIZE,
     }),
-    placeholderData: keepPreviousData,
   });
   const retry = () => void refetch();
 
@@ -75,7 +74,7 @@ export function AdminBlogQueueView() {
   let body;
   if (queue && queue.items.length > 0) {
     body = (
-      <Stack gap="lg" aria-busy={loading}>
+      <Stack gap="lg">
         <ModerationQueueList items={queue.items} />
         <BlogPagination
           page={page}
