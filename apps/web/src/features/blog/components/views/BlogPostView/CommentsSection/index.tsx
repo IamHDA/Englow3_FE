@@ -41,7 +41,7 @@ type CommentsSectionProps = {
 };
 
 /**
- * The comments of a post: a page of them, oldest first, the box to write one,
+ * The comments of a post: a page of them, newest first, the box to write one,
  * and what can be done to each. The viewer's own hidden or removed comments are
  * in the list with their status (the backend sends them to their author only).
  * Writing or deleting one refreshes the post as well, which holds the count.
@@ -80,15 +80,13 @@ export function CommentsSection({
 
   async function write(body: string) {
     await createComment.mutateAsync({ postId, body });
-    // The new comment is last, and the post's count went up by one.
+    // The new comment is first, and the post's count went up by one.
     await client.invalidateQueries({
       queryKey: blogKeys.postDetails(),
       refetchType: "active",
     });
-    // Show it: the page it lands on is the last, which may be a new one.
-    const total = (comments?.totalItems ?? 0) + 1;
-    const last = Math.max(1, Math.ceil(total / COMMENTS_PAGE_SIZE));
-    if (last !== page) setPage(last);
+    // Show it: it lands at the top of the first page.
+    if (page !== 1) setPage(1);
     else await refetch();
   }
 

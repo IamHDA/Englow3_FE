@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ActionIcon,
   Alert,
   Button,
   Group,
@@ -11,9 +12,19 @@ import {
   Text,
   Textarea,
   TextInput,
+  Tooltip,
 } from "@mantine/core";
 import { mergeRefs } from "@mantine/hooks";
-import { TriangleAlert } from "lucide-react";
+import {
+  Bold,
+  Heading2,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  Quote,
+  TriangleAlert,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -39,6 +50,7 @@ import {
   type UploadedImage,
 } from "../../../hooks/useBlogImageUpload";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
+import { applyFormat, FORMAT, type Format } from "../../../markdown/format";
 import {
   countImageReferences,
   imageMarkdown,
@@ -82,6 +94,17 @@ type PostEditorFormProps = {
   onReload: () => void;
 };
 
+/** The formatting buttons above the text, in the order they are shown. */
+const TOOLBAR: ReadonlyArray<{ format: Format; icon: typeof Bold }> = [
+  { format: FORMAT.bold, icon: Bold },
+  { format: FORMAT.italic, icon: Italic },
+  { format: FORMAT.heading, icon: Heading2 },
+  { format: FORMAT.bulletList, icon: List },
+  { format: FORMAT.numberedList, icon: ListOrdered },
+  { format: FORMAT.quote, icon: Quote },
+  { format: FORMAT.link, icon: Link },
+];
+
 /** A picture just chosen, and the address its preview is drawn from: made here, so given back here. */
 type Preview = { id: string; url: string };
 
@@ -91,7 +114,8 @@ type Preview = { id: string; url: string };
  * 10 images. The text is Markdown, written in one pane and read in the other
  * ("Preview" draws it exactly as the post will be drawn, from the same
  * component, with the same rule that no image is shown but the ones this post
- * holds).
+ * holds). A row of buttons above the text writes the marks for bold, a
+ * heading, a list and the rest, so nobody has to know Markdown to use them.
  *
  * An image is added with a button: it is uploaded first, and what goes into the
  * text at the cursor is the reference the backend returned - never an address -
@@ -226,6 +250,26 @@ export function PostEditorForm({
     });
   }
 
+  /** One of the formatting buttons: changes the selected text, then puts the cursor back. */
+  function format(kind: Format) {
+    const field = bodyField.current;
+    const text = getValues("body");
+    const edit = applyFormat(
+      kind,
+      text,
+      {
+        start: field?.selectionStart ?? text.length,
+        end: field?.selectionEnd ?? text.length,
+      },
+      copy.body.toolbar.placeholders,
+    );
+    setValue("body", edit.text, { shouldDirty: true, shouldValidate: true });
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(edit.selection.start, edit.selection.end);
+    });
+  }
+
   async function chooseImage(file: File | null) {
     if (!file) return;
     const problem = validateImage(file, imageCount);
@@ -317,6 +361,28 @@ export function PostEditorForm({
             </Group>
 
             <Tabs.Panel value={PANE.write} pt="sm">
+              <Group
+                gap={4}
+                mb="xs"
+                role="toolbar"
+                aria-label={copy.body.toolbar.label}
+              >
+                {TOOLBAR.map(({ format: kind, icon: Icon }) => (
+                  <Tooltip key={kind} label={copy.body.toolbar[kind]} withArrow>
+                    <ActionIcon
+                      variant="default"
+                      size="lg"
+                      radius="md"
+                      aria-label={copy.body.toolbar[kind]}
+                      // Keeps the selection in the text while the button is pressed.
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => format(kind)}
+                    >
+                      <Icon size={16} aria-hidden="true" />
+                    </ActionIcon>
+                  </Tooltip>
+                ))}
+              </Group>
               <Controller
                 name="body"
                 control={control}

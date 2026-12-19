@@ -270,6 +270,25 @@ export interface BlogTranslations {
       previewEmpty: string;
       counter: string;
       help: string;
+      /** The formatting buttons above the text: what each is called, and the words written when nothing is selected. */
+      toolbar: {
+        label: string;
+        bold: string;
+        italic: string;
+        heading: string;
+        bulletList: string;
+        numberedList: string;
+        quote: string;
+        link: string;
+        placeholders: {
+          bold: string;
+          italic: string;
+          heading: string;
+          listItem: string;
+          quote: string;
+          linkText: string;
+        };
+      };
     };
     tags: {
       label: string;
@@ -630,14 +649,32 @@ export const blogVi: BlogTranslations = {
     },
     body: {
       label: "Nội dung",
-      placeholder: "Viết nội dung bằng Markdown...",
+      placeholder: "Viết nội dung bài...",
       required: "Hãy viết nội dung bài.",
       tooLong: "Nội dung tối đa {max} ký tự.",
       tabWrite: "Soạn",
       tabPreview: "Xem trước",
       previewEmpty: "Chưa có nội dung để xem trước.",
       counter: "{count}/{max}",
-      help: 'Hỗ trợ Markdown: **đậm**, *nghiêng*, danh sách, liên kết https, bảng. Ảnh chỉ hiện khi tải lên bằng nút "Chèn ảnh".',
+      help: 'Bôi đen chữ rồi bấm các nút phía trên để in đậm, in nghiêng, thêm tiêu đề, danh sách hoặc liên kết. Mở tab "Xem trước" để xem bài sẽ hiện thế nào. Ảnh chỉ hiện khi tải lên bằng nút "Chèn ảnh".',
+      toolbar: {
+        label: "Định dạng văn bản",
+        bold: "In đậm",
+        italic: "In nghiêng",
+        heading: "Tiêu đề",
+        bulletList: "Danh sách dấu chấm",
+        numberedList: "Danh sách đánh số",
+        quote: "Trích dẫn",
+        link: "Chèn liên kết",
+        placeholders: {
+          bold: "chữ in đậm",
+          italic: "chữ in nghiêng",
+          heading: "Tiêu đề",
+          listItem: "Mục",
+          quote: "Trích dẫn",
+          linkText: "chữ liên kết",
+        },
+      },
     },
     tags: {
       label: "Thẻ",
