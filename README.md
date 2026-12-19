@@ -53,6 +53,18 @@ Mobile       ──► EXPO_PUBLIC_API_URL (Bearer từ phiên Supabase) ──�
 
 ---
 
+## Chấm bài Viết/Nói (màn hình giáo viên)
+
+AI chỉ **chấm nháp**; giáo viên (hoặc quản trị) là người chốt điểm, và người học chỉ thấy điểm sau khi giáo viên hoàn tất.
+
+- Hàng chờ ("Chấm bài theo đề thi") xếp bài **mới nhất lên đầu**; mở một bài để xem đề, bài làm và chấm theo 4 tiêu chí.
+- Nếu bài đã có bản nháp AI (`aiDraft`), form điền sẵn điểm, nhận xét và bản chép lời (bài Nói). Lý do/ghi chú luôn do giáo viên tự nhập.
+- Bài chưa có bản nháp: **web** có nút "Nhờ AI chấm nháp" (gọi `gradingMutations.requestAiDraft`, rồi hỏi lại chi tiết mỗi vài giây, tối đa 2 phút). Bản nháp về sẽ tự điền, trừ khi giáo viên đã gõ dở thì giữ nguyên và chờ "Dùng bản nháp AI". Mobile chỉ điền sẵn từ bản nháp có sẵn.
+- Mã: `apps/web/src/features/grading/` (view, editor, hook `useGradingReview`), `packages/api/src/grading.ts`, và `gradingForm` trong `@englow3/contracts`.
+- Backend: cờ `GRADING_AI_REQUIRES_REVIEW` quyết định AI chốt hay chỉ nháp; xem README của backend.
+
+---
+
 ## Quy tắc kiến trúc API cho Frontend
 
 Ba quy tắc giữ toàn bộ contract với backend ở một chỗ. Chúng bắt buộc với code mới. Mỗi quy tắc ghi rõ
@@ -166,9 +178,9 @@ Khi backend đổi contract (thêm/sửa endpoint hoặc DTO), **chạy backend*
 pnpm --filter @englow3/api generate
 ```
 
-Lệnh đọc `<BACKEND_URL>/v3/api-docs` (mặc định `http://localhost:8080`; đặt `BACKEND_URL` trong shell hoặc
+Backend phải bật OpenAPI (`API_DOCS_ENABLED=true`, mặc định tắt). Lệnh đọc `<BACKEND_URL>/v3/api-docs` (mặc định `http://localhost:8080`; đặt `BACKEND_URL` trong shell hoặc
 trong `packages/api/.env` để trỏ tới backend khác). CI không kiểm tra file này có mới hay không, nên hãy
-xem diff: contract đổi sẽ làm lỗi biên dịch ở module đang dùng kiểu đó. Thêm endpoint mới: thêm factory
+xem diff: contract đổi sẽ làm lỗi biên dịch ở module đang dùng kiểu đó. Nếu diff có thay đổi không liên quan tới endpoint bạn sửa (ví dụ tên schema `JsonNode` khác nhau tùy bản backend đang chạy), chỉ giữ phần thuộc thay đổi của bạn. Thêm endpoint mới: thêm factory
 vào module tương ứng trong `packages/api/src/` kèm test, rồi dùng bằng `useQuery`/`useMutation` — xem
 [Quy tắc kiến trúc API](#quy-tắc-kiến-trúc-api-cho-frontend).
 
@@ -193,10 +205,10 @@ Các biến đã bỏ cùng BFF, có thể xoá khỏi `.env`, Vercel và GitHub
 
 Expo SDK 58 (React Native 0.88), chạy trên Android và iOS. Học viên có đủ mọi tính năng
 của web: đăng nhập (email, Google, Facebook), onboarding, lộ trình hằng ngày, thẻ từ, trắc
-nghiệm, nghe chép, bài Nói/Viết có chấm AI, đề thi (đề IELTS gồm 4 kỹ năng), gia
+nghiệm, nghe chép, bài Nói/Viết (AI chấm nháp, giáo viên chốt điểm), đề thi (đề IELTS gồm 4 kỹ năng), gia
 sư AI, blog, bạn bè, hồ sơ. Khu quản trị cũng đủ như web: soạn và duyệt nội dung học,
 đề thi (kèm audio/ảnh), đề Nói/Viết, gia sư AI (báo cáo,
-kho kiến thức, điều khiển), chấm bài và phân công chấm, blog, người dùng, bảng
+kho kiến thức, điều khiển), chấm bài (điền sẵn từ bản nháp AI) và phân công chấm, blog, người dùng, bảng
 quy đổi điểm TOEIC.
 
 ```bash
@@ -311,3 +323,13 @@ song song với GitHub Actions. Đừng bật lại.
 - Cần triển khai backend cùng migration `V111__support_tickets.sql` trước khi dùng hai màn hình. Web gọi `/api/support/**` và `/api/admin/support/**` qua proxy `/api/backend`, mobile gọi thẳng Spring (đều qua `supportQueries`/`supportMutations` của `@englow3/api`); ảnh tải trực tiếp lên storage bằng URL được backend ký.
 - Tạo bucket **private** `englow3-support` (hoặc đặt `STORAGE_SUPPORT_BUCKET` trên backend), cho phép PUT từ origin web bằng CORS và đặt lifecycle xóa `incoming/` sau một ngày. Docker Compose backend đã khai báo bucket/lifecycle local. Ảnh ticket được đọc qua URL có hạn mười phút; tải lại danh sách để lấy URL mới.
 - Contract của hai màn hình nằm trong `packages/api/src/generated/backend.ts`. Khi backend đổi, chạy backend rồi `pnpm --filter @englow3/api generate` (xem mục _Type của API_) và commit file sinh ra.
+
+---
+
+## Tài liệu thêm
+
+- [`apps/web/docs/design-system.md`](apps/web/docs/design-system.md): hệ thống thiết kế của web.
+- [`apps/web/docs/testing-service-recovery.md`](apps/web/docs/testing-service-recovery.md): tự phục hồi khi backend chậm hoặc lỗi.
+- [`apps/web/docs/loading-performance.md`](apps/web/docs/loading-performance.md): hiệu năng tải trang.
+- [`apps/web/docs/exam-import.md`](apps/web/docs/exam-import.md): nhập đề thi.
+- [`deploy/vps/README.md`](deploy/vps/README.md): thiết lập VPS cho môi trường testing.
