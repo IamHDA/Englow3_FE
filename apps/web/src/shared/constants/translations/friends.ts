@@ -1,0 +1,229 @@
+/**
+ * The words of the friends feature: /friends, the wall at /people/[userId],
+ * the buttons on a person's row and the header badge.
+ *
+ * `{name}`, `{count}`, `{min}` and `{term}` are replaced by the caller. Beyond that the
+ * feature never builds a sentence out of pieces, so a language is free to word
+ * each one its own way.
+ */
+
+/**
+ * The codes the backend's friendship module refuses with
+ * (`extensions.backendCode`). A code that is not here gets `genericError`.
+ */
+export type FriendsBackendCode =
+  | "ALREADY_FRIENDS"
+  | "SEARCH_TERM_TOO_SHORT"
+  | "ACCESS_DENIED"
+  | "FRIENDSHIP_NOT_ACCEPTED"
+  | "FRIEND_REQUEST_NOT_PENDING"
+  | "FRIENDSHIP_SELF"
+  | "NOT_FOUND";
+
+type ConfirmCopy = {
+  title: string;
+  body: string;
+  confirmLabel: string;
+  cancelLabel: string;
+};
+
+export interface FriendsTranslations {
+  pageTitle: string;
+  /** The line under the page title. */
+  /** The side menu's lists: its entries, and the heading of each list. */
+  sections: {
+    friends: string;
+    requests: string;
+    sent: string;
+  };
+  /** Names the side menu for a screen reader. */
+  navLabel: string;
+  actions: {
+    add: string;
+    cancel: string;
+    accept: string;
+    decline: string;
+    friends: string;
+    unfriend: string;
+    editProfile: string;
+    friendsPage: string;
+    /** The menu button of a friend; its visible text stays "friends". */
+    friendMenuFor: string;
+  };
+  /** What the toast says once an action went through. */
+  success: {
+    send: string;
+    accept: string;
+    decline: string;
+    cancel: string;
+    unfriend: string;
+    /** Sending a request to someone who had already asked answers theirs instead. */
+    nowFriends: string;
+  };
+  actionErrorTitle: string;
+  confirm: {
+    unfriend: ConfirmCopy;
+  };
+  /** A sentence for a backend refusal, by the backend's own code. */
+  backendErrors: Record<FriendsBackendCode, string>;
+  /** For a code nobody wrote a sentence for, and for a failure with no code. */
+  genericError: string;
+  list: {
+    loadErrorTitle: string;
+    loadErrorDescription: string;
+    retry: string;
+    friendsEmptyTitle: string;
+    friendsEmptyDescription: string;
+    friendsEmptyAction: string;
+    /** How many people a list has, in the heading: "{count} người". */
+    countOne: string;
+    countOther: string;
+    incomingEmptyTitle: string;
+    incomingEmptyDescription: string;
+    outgoingEmptyTitle: string;
+    outgoingEmptyDescription: string;
+    friendsSince: string;
+    requestReceived: string;
+    requestSent: string;
+  };
+  search: {
+    /** The heading of what a search finds. */
+    title: string;
+    /** Names the search box for a screen reader; it has no visible label. */
+    label: string;
+    placeholder: string;
+    /** The button that empties the search box. */
+    clear: string;
+    /** Under the box while what was typed is too short to search for. */
+    tooShort: string;
+    /** In the results' place while it is. */
+    promptTitle: string;
+    promptDescription: string;
+    /** How many learners a search found, in the heading: "{count}" and "{term}". */
+    resultsOne: string;
+    resultsOther: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    loadErrorTitle: string;
+  };
+  learnersOnly: {
+    title: string;
+    description: string;
+    action: string;
+  };
+  wall: {
+    backLabel: string;
+    /** What the not-found page says is missing: "Không tìm thấy người dùng". */
+    thing: string;
+    notFoundDescription: string;
+    staffBadge: string;
+    joined: string;
+    friendCountOne: string;
+    friendCountOther: string;
+  };
+  requestBadge: {
+    labelOne: string;
+    labelOther: string;
+  };
+}
+
+export const friendsVi: FriendsTranslations = {
+  pageTitle: "Bạn bè",
+  sections: {
+    friends: "Bạn bè",
+    requests: "Lời mời nhận được",
+    sent: "Lời mời đã gửi",
+  },
+  navLabel: "Mục bạn bè",
+  actions: {
+    add: "Kết bạn",
+    cancel: "Hủy lời mời",
+    accept: "Chấp nhận",
+    decline: "Từ chối",
+    friends: "Bạn bè",
+    unfriend: "Hủy kết bạn",
+    editProfile: "Chỉnh sửa hồ sơ",
+    friendsPage: "Bạn bè",
+    friendMenuFor: "Bạn bè với {name}",
+  },
+  success: {
+    send: "Đã gửi lời mời kết bạn.",
+    accept: "Hai bạn đã trở thành bạn bè.",
+    decline: "Đã từ chối lời mời.",
+    cancel: "Đã hủy lời mời.",
+    unfriend: "Đã hủy kết bạn.",
+    nowFriends: "Hai bạn đã trở thành bạn bè.",
+  },
+  actionErrorTitle: "Không thực hiện được",
+  confirm: {
+    unfriend: {
+      title: "Hủy kết bạn với {name}?",
+      body: "Hai bạn sẽ không còn là bạn bè. Bạn có thể gửi lại lời mời bất cứ lúc nào.",
+      confirmLabel: "Hủy kết bạn",
+      cancelLabel: "Giữ lại",
+    },
+  },
+  backendErrors: {
+    ALREADY_FRIENDS: "Hai bạn đã là bạn bè.",
+    SEARCH_TERM_TOO_SHORT: "Nhập ít nhất {min} ký tự.",
+    ACCESS_DENIED:
+      "Bạn không có quyền làm việc này. Tính năng bạn bè dành cho học viên.",
+    FRIENDSHIP_NOT_ACCEPTED: "Hai bạn chưa là bạn bè.",
+    FRIEND_REQUEST_NOT_PENDING: "Lời mời này đã được trả lời.",
+    FRIENDSHIP_SELF: "Bạn không thể kết bạn với chính mình.",
+    NOT_FOUND: "Lời mời, tình bạn hoặc học viên này không còn nữa.",
+  },
+  genericError: "Có lỗi xảy ra. Vui lòng thử lại.",
+  list: {
+    loadErrorTitle: "Không tải được danh sách",
+    loadErrorDescription: "Máy chủ chưa phản hồi. Thử lại sau ít phút.",
+    retry: "Thử lại",
+    friendsEmptyTitle: "Bạn chưa có bạn bè nào",
+    friendsEmptyDescription: "Thử tìm bạn theo tên để gửi lời mời.",
+    friendsEmptyAction: "Tìm bạn",
+    countOne: "{count} người",
+    countOther: "{count} người",
+    incomingEmptyTitle: "Không có lời mời nào",
+    incomingEmptyDescription: "Lời mời kết bạn bạn nhận được sẽ hiện ở đây.",
+    outgoingEmptyTitle: "Bạn chưa gửi lời mời nào",
+    outgoingEmptyDescription:
+      "Lời mời bạn đã gửi và đang chờ trả lời sẽ hiện ở đây.",
+    friendsSince: "Bạn bè từ",
+    requestReceived: "Gửi lời mời ngày",
+    requestSent: "Bạn đã gửi ngày",
+  },
+  search: {
+    title: "Tìm learner",
+    label: "Tìm learner theo tên",
+    placeholder: "Tìm learner theo tên…",
+    clear: "Xóa từ khóa",
+    tooShort: "Nhập ít nhất {min} ký tự.",
+    promptTitle: "Tìm learner theo tên",
+    promptDescription: "Nhập tên hiển thị của learner để gửi lời mời kết bạn.",
+    resultsOne: "{count} kết quả cho “{term}”",
+    resultsOther: "{count} kết quả cho “{term}”",
+    emptyTitle: "Không có learner nào khớp",
+    emptyDescription: "Tìm theo tên hiển thị, thử từ khóa ngắn hơn.",
+    loadErrorTitle: "Không tìm kiếm được",
+  },
+  learnersOnly: {
+    title: "Tính năng bạn bè dành cho học viên",
+    description:
+      "Tài khoản quản trị không gửi hay nhận lời mời kết bạn. Trang cá nhân của bạn vẫn hiển thị với mọi người.",
+    action: "Về trang quản trị",
+  },
+  wall: {
+    backLabel: "Về trang chủ",
+    thing: "người dùng",
+    notFoundDescription:
+      "Người dùng này không tồn tại, hoặc đường dẫn bị sai. Thử tìm bạn theo tên.",
+    staffBadge: "Nhân viên",
+    joined: "Tham gia",
+    friendCountOne: "{count} bạn bè",
+    friendCountOther: "{count} bạn bè",
+  },
+  requestBadge: {
+    labelOne: "{count} lời mời kết bạn đang chờ",
+    labelOther: "{count} lời mời kết bạn đang chờ",
+  },
+};

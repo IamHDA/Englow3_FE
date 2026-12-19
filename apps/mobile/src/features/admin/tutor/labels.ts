@@ -1,0 +1,53 @@
+import {
+  TUTOR_STATUS_LABELS as TUTOR_STATUS_COPY,
+  inVietnamese,
+} from "@englow3/contracts";
+
+/** Resource and report states, in the web's words. */
+export const TUTOR_STATUS_LABELS: Record<string, string> =
+  inVietnamese(TUTOR_STATUS_COPY);
+
+export const REPORT_STATUSES = [
+  "OPEN",
+  "ASSIGNED",
+  "PROPOSED",
+  "RESOLVED",
+  "DISMISSED",
+] as const;
+
+export const RESOURCE_STATUSES = [
+  "DRAFT",
+  "SUBMITTED",
+  "PUBLISHED",
+  "REJECTED",
+  "ARCHIVED",
+] as const;
+
+export const TUTOR_ADMIN_ERRORS: Record<string, string> = {
+  TUTOR_RESOURCE_STATE:
+    "Học liệu đã đổi trạng thái. Tải lại để xem trạng thái hiện tại.",
+  TUTOR_RESOURCE_ACTION: "Không thể thực hiện thao tác này với học liệu.",
+  TUTOR_REPORT_STATE:
+    "Báo cáo đã đổi trạng thái. Tải lại để xem trạng thái hiện tại.",
+  TUTOR_REPORT_CLOSED: "Báo cáo đã được đóng.",
+  TUTOR_REPORT_ACTION: "Không thể thực hiện thao tác này với báo cáo.",
+  NOT_FOUND:
+    "Không còn học liệu hoặc báo cáo này, hoặc báo cáo đã được giao cho người khác.",
+  TUTOR_ASSIGNEE_INVALID: "Người được chọn không thể nhận báo cáo này.",
+  CONTENT_CHANGED:
+    "Học liệu hoặc cấu hình vừa được người khác thay đổi. Tải lại rồi nhập lại thay đổi của bạn.",
+  TUTOR_POLICY_INVALID:
+    "Cấu hình chưa hợp lệ: khi tiếp nhận, cần ít nhất một chế độ.",
+  TUTOR_POLICY_CHANGE: "Ghi lý do thay đổi (ít nhất 5 ký tự).",
+};
+
+/** Who may still edit a resource: its author or an administrator, while it is a draft or sent back. */
+export function canEditResource(
+  resource: { status: string; authorId?: string | null },
+  me: { id: string; role: string } | null | undefined,
+) {
+  return (
+    ["DRAFT", "REJECTED"].includes(resource.status) &&
+    (me?.role === "ADMIN" || me?.id === resource.authorId)
+  );
+}

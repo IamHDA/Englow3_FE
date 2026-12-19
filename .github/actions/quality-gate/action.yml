@@ -1,10 +1,18 @@
 name: Quality gate
-description: Lint, typecheck and test one workspace app, then record which of those actually ran.
+description: Lint, typecheck and test one workspace package, then record which of those actually ran.
 
 inputs:
   app:
-    description: Workspace package name. Must match the directory name under apps/.
+    description: Name the check goes by. For an app, also its workspace package name and its directory under apps/.
     required: true
+  filter:
+    description: Workspace package name for `pnpm --filter`, when it is not `app` (a package under packages/).
+    required: false
+    default: ""
+  dir:
+    description: The package's directory, when it is not apps/<app>.
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -12,20 +20,35 @@ runs:
     - name: Lint
       shell: bash
       env:
-        APP: ${{ inputs.app }}
-      run: pnpm --filter "$APP" --if-present run lint
+        PACKAGE: ${{ inputs.filter || inputs.app }}
+      run: pnpm --filter "$PACKAGE" --if-present run lint
 
     - name: Typecheck
       shell: bash
       env:
-        APP: ${{ inputs.app }}
-      run: pnpm --filter "$APP" exec tsc --noEmit
+        PACKAGE: ${{ inputs.filter || inputs.app }}
+      run: pnpm --filter "$PACKAGE" exec tsc --noEmit
 
     - name: Test
       shell: bash
       env:
-        APP: ${{ inputs.app }}
-      run: pnpm --filter "$APP" --if-present run test
+        PACKAGE: ${{ inputs.filter || inputs.app }}
+      run: pnpm --filter "$PACKAGE" --if-present run test
+
+    # Lint and typecheck do not see a Server Component reaching for something
+    # that only exists on the client - that surfaces at build time, and has
+    # once already. deploy.yml builds on push, but it has no pull_request
+    # trigger, so without this a PR can go green and break the build on merge.
+    - name: Build
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.filter || inputs.app }}
+      run: pnpm --filter "$PACKAGE" --if-present run build
+
+    - name: Check web bundle budgets and record route inventory
+      if: inputs.app == 'web'
+      shell: bash
+      run: node scripts/performance-report.mjs --check --summary >> "$GITHUB_STEP_SUMMARY"
 
     # `--if-present` turns a missing script into a silent pass, so a green check
     # can mean "clean" or "never ran". Spell out which.
@@ -34,6 +57,7 @@ runs:
       shell: bash
       env:
         APP: ${{ inputs.app }}
+        PACKAGE_DIR: ${{ inputs.dir || format('apps/{0}', inputs.app) }}
       run: |
         set -euo pipefail
         {
@@ -41,8 +65,8 @@ runs:
           echo "- \`typecheck\` — ran"
           node -e '
             const fs = require("fs");
-            const pkg = JSON.parse(fs.readFileSync(`apps/${process.env.APP}/package.json`, "utf8"));
-            for (const s of ["lint", "test"]) {
+            const pkg = JSON.parse(fs.readFileSync(`${process.env.PACKAGE_DIR}/package.json`, "utf8"));
+            for (const s of ["lint", "test", "build"]) {
               console.log(pkg.scripts?.[s]
                 ? `- \`${s}\` — ran`
                 : `- \`${s}\` — :warning: no script defined, **skipped**`);

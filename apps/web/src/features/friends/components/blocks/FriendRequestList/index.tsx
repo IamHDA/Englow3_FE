@@ -1,0 +1,100 @@
+"use client";
+
+import { Inbox, SendHorizontal } from "lucide-react";
+
+import { useLanguage } from "@/shared/hooks/useLanguage";
+
+import type { RequestDirection } from "../../../constants/friends";
+import type {
+  FriendRequestItem,
+  PendingRelationshipAction,
+  RelationshipActionHandler,
+} from "../../../types";
+import { ListEmptyState } from "../../parts/ListEmptyState";
+import { ListPagination } from "../../parts/ListPagination";
+import { PersonRow } from "../../parts/PersonRow";
+import { RelationshipActions } from "../../parts/RelationshipActions";
+
+type FriendRequestListProps = {
+  /** Requests the viewer received, or the ones the viewer sent. */
+  direction: RequestDirection;
+  items: FriendRequestItem[];
+  /** Counted from 1. */
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  pending: PendingRelationshipAction | null;
+  onAction: RelationshipActionHandler;
+};
+
+/**
+ * Friend requests, received (accept or decline) or sent (cancel). Only the
+ * rows (or the empty state) and the page buttons: the card around them is the
+ * PeoplePanel's.
+ */
+export function FriendRequestList({
+  direction,
+  items,
+  page,
+  totalPages,
+  onPageChange,
+  pending,
+  onAction,
+}: FriendRequestListProps) {
+  const copy = useLanguage().t.friends.list;
+  const incoming = direction === "incoming";
+
+  if (items.length === 0) {
+    return (
+      <ListEmptyState
+        icon={
+          incoming ? (
+            <Inbox size={24} aria-hidden="true" />
+          ) : (
+            <SendHorizontal size={24} aria-hidden="true" />
+          )
+        }
+        title={incoming ? copy.incomingEmptyTitle : copy.outgoingEmptyTitle}
+        description={
+          incoming
+            ? copy.incomingEmptyDescription
+            : copy.outgoingEmptyDescription
+        }
+      />
+    );
+  }
+
+  return (
+    <>
+      {items.map((request) => (
+        <PersonRow
+          key={request.requestId}
+          userId={request.userId}
+          displayName={request.displayName}
+          avatarUrl={request.avatarUrl}
+          caption={{
+            label: incoming ? copy.requestReceived : copy.requestSent,
+            date: request.requestedAt,
+          }}
+          actions={
+            <RelationshipActions
+              status={incoming ? "REQUEST_RECEIVED" : "REQUEST_SENT"}
+              target={{
+                userId: request.userId,
+                displayName: request.displayName,
+                requestId: request.requestId,
+              }}
+              pending={pending}
+              onAction={onAction}
+            />
+          }
+        />
+      ))}
+      <ListPagination
+        page={page}
+        totalPages={totalPages}
+        onChange={onPageChange}
+      />
+    </>
+  );
+}

@@ -1,0 +1,71 @@
+import { ExamQuestionType, ExamTaskType } from "@englow3/api";
+
+/** How an exam question is answered, as the spec names it. */
+export const ExamQuestionKind = ExamQuestionType;
+export type ExamQuestionKind = ExamQuestionType;
+
+/** Longest list-entry label the backend stores ("viii", "B"). */
+export const MAX_SET_OPTION_LABEL_LENGTH = 10;
+/** Longest accepted spelling the backend stores. */
+export const MAX_ACCEPTED_ANSWER_LENGTH = 200;
+
+/** Question types a learner answers by picking from the question's own options. */
+export function hasOwnOptions(questionType: string) {
+  return (
+    questionType === ExamQuestionKind.SINGLE_CHOICE ||
+    questionType === ExamQuestionKind.MULTIPLE_CHOICE
+  );
+}
+
+/**
+ * Which task a written or spoken response question is: the grader marks a
+ * chart description differently from an argument.
+ */
+export const ResponseTaskType = ExamTaskType;
+export type ResponseTaskType = ExamTaskType;
+
+/** The task types each productive question type may carry, in display order. */
+export const TASK_TYPES_BY_QUESTION_TYPE: Record<string, ResponseTaskType[]> = {
+  [ExamQuestionKind.WRITTEN_RESPONSE]: [
+    ResponseTaskType.TASK_1,
+    ResponseTaskType.TASK_2,
+  ],
+  [ExamQuestionKind.SPOKEN_RESPONSE]: [
+    ResponseTaskType.PART_1,
+    ResponseTaskType.PART_2,
+    ResponseTaskType.PART_3,
+  ],
+};
+
+/** [Vietnamese, English] label of each task type. */
+export const RESPONSE_TASK_LABELS: Record<ResponseTaskType, [string, string]> =
+  {
+    [ResponseTaskType.TASK_1]: [
+      "Task 1 (mô tả biểu đồ, thư)",
+      "Task 1 (chart, letter)",
+    ],
+    [ResponseTaskType.TASK_2]: ["Task 2 (bài luận)", "Task 2 (essay)"],
+    [ResponseTaskType.PART_1]: [
+      "Part 1 (giới thiệu, câu hỏi quen thuộc)",
+      "Part 1 (introduction, familiar topics)",
+    ],
+    [ResponseTaskType.PART_2]: ["Part 2 (bài nói dài)", "Part 2 (long turn)"],
+    [ResponseTaskType.PART_3]: ["Part 3 (thảo luận)", "Part 3 (discussion)"],
+  };
+
+/** Question types answered by writing or recording; they carry a task type. */
+export function isProductiveQuestionType(questionType: string) {
+  return questionType in TASK_TYPES_BY_QUESTION_TYPE;
+}
+
+/** The task type to start a productive question on; null for any other type. */
+export function defaultTaskType(questionType: string): ResponseTaskType | null {
+  return TASK_TYPES_BY_QUESTION_TYPE[questionType]?.[0] ?? null;
+}
+
+/** Whether `taskType` is one the question type accepts. */
+export function taskTypeFits(questionType: string, taskType: unknown) {
+  return (TASK_TYPES_BY_QUESTION_TYPE[questionType] ?? []).some(
+    (allowed) => allowed === taskType,
+  );
+}

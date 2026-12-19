@@ -1,0 +1,27 @@
+.cardPaper {
+  background-color: var(--mantine-color-white);
+  box-shadow: none;
+}
+
+.statBox {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background-color: var(--mantine-color-ink-0);
+  border-color: var(--mantine-color-ink-2);
+}
+
+.statIcon {
+  color: var(--mantine-color-ink-5);
+}
+
+.tuneButton {
+  height: auto;
+  min-height: 44px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.tuneButton :global(.mantine-Button-label) {
+  white-space: normal;
+  padding-block: 8px;
+}

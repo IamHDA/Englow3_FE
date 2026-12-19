@@ -1,3 +1,5 @@
+import type { AppTranslations } from "@/shared/constants/translations";
+
 export const AuthMode = {
   LOGIN: "login",
   REGISTER: "register",
@@ -18,45 +20,50 @@ type AuthModeCopy = {
   footerAction: string;
 };
 
-export const AUTH_MODE_COPY: Record<AuthMode, AuthModeCopy> = {
-  [AuthMode.LOGIN]: {
-    title: "Chào mừng trở lại",
-    subtitle: "Con đường của riêng bạn, tương lai trong tay bạn",
-    socialLabel: "Hoặc đăng nhập bằng",
-    footerPrompt: "Chưa có tài khoản?",
-    footerAction: "Đăng ký ngay",
-  },
-  [AuthMode.REGISTER]: {
-    title: "Tạo tài khoản Englow3",
-    subtitle: "Tham gia vào con đường chinh phục tiếng anh cùng Englow3",
-    socialLabel: "Hoặc đăng ký bằng",
-    footerPrompt: "Đã có tài khoản?",
-    footerAction: "Đăng nhập",
-  },
-};
+export function getAuthModeCopy(
+  mode: AuthMode,
+  t: AppTranslations,
+): AuthModeCopy {
+  if (mode === AuthMode.REGISTER) {
+    return {
+      title: t.auth.registerTitle,
+      subtitle: t.auth.registerSubtitle,
+      socialLabel: t.auth.registerSocial,
+      footerPrompt: t.auth.hasAccountPrompt,
+      footerAction: t.auth.loginAction,
+    };
+  }
+  return {
+    title: t.auth.loginTitle,
+    subtitle: t.auth.loginSubtitle,
+    socialLabel: t.auth.loginSocial,
+    footerPrompt: t.auth.noAccountPrompt,
+    footerAction: t.auth.registerAction,
+  };
+}
 
 export const BIRTH_DAY_OPTIONS: string[] = Array.from({ length: 31 }, (_, i) =>
   String(i + 1),
 );
 
-export const BIRTH_MONTH_OPTIONS: { value: string; label: string }[] =
-  Array.from({ length: 12 }, (_, i) => ({
+export function getBirthMonthOptions(
+  t: AppTranslations,
+): { value: string; label: string }[] {
+  return Array.from({ length: 12 }, (_, i) => ({
     value: String(i + 1),
-    label: `Tháng ${i + 1}`,
+    label: `${t.auth.monthLabel} ${i + 1}`,
   }));
+}
 
-export const BIRTH_YEAR_OPTIONS: string[] = Array.from({ length: 60 }, (_, i) =>
-  String(2010 - i),
+export const BIRTH_YEAR_OPTIONS: string[] = Array.from(
+  { length: new Date().getFullYear() - 1900 + 1 },
+  (_, i) => String(new Date().getFullYear() - i),
 );
 
-export const GENDER_VALUES = ["MALE", "FEMALE", "OTHER"] as const;
-export type Gender = (typeof GENDER_VALUES)[number];
-
-const GENDER_LABELS: Record<Gender, string> = {
-  MALE: "Nam",
-  FEMALE: "Nữ",
-  OTHER: "Khác",
-};
-
-export const GENDER_OPTIONS: { value: Gender; label: string }[] =
-  GENDER_VALUES.map((value) => ({ value, label: GENDER_LABELS[value] }));
+export function getGenderOptions(t: AppTranslations) {
+  return [
+    { value: "OTHER", label: t.account.otherGender },
+    { value: "MALE", label: t.account.male },
+    { value: "FEMALE", label: t.account.female },
+  ];
+}

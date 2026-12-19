@@ -1,0 +1,112 @@
+import type { Href } from "expo-router";
+
+/**
+ * The first-run walkthrough per role, worded as the web's tour
+ * (apps/web/src/features/tour/constants/tourSteps.ts). On the phone a step
+ * explains a place and can open it, instead of spotlighting a control.
+ */
+export type TourStep = {
+  target: string;
+  title: string;
+  body: string;
+  href: Href | null;
+};
+
+export const LEARNER_TOUR: readonly TourStep[] = [
+  {
+    target: "learner-placement",
+    title: "Bài kiểm tra đầu vào",
+    body: "Nút này mở bài kiểm tra đầu vào khi có đề được phát hành. Kết quả giúp ghi nhận trình độ của bạn; bạn cũng có thể tự chọn trình độ khi thiết lập mục tiêu.",
+    href: "/study/level-check",
+  },
+  {
+    target: "learner-daily-path",
+    title: "Theo lộ trình mỗi ngày",
+    body: "Mở lộ trình tại đây để chọn việc học tiếp theo, xem nhiệm vụ hôm nay, XP và chuỗi ngày học.",
+    href: "/study",
+  },
+  {
+    target: "learner-flashcards",
+    title: "Ôn từ bằng thẻ ghi nhớ",
+    body: "Mở Thẻ từ để chọn bộ từ, lật thẻ và đánh giá mức ghi nhớ. Kết quả giúp hệ thống sắp lịch ôn lại.",
+    href: "/study/flashcards",
+  },
+  {
+    target: "learner-dictation",
+    title: "Luyện nghe chép chính tả",
+    body: "Mở Nghe chép, chọn bài, nghe và nhập lại nội dung. Xem đáp án và lỗi sai sau khi nộp.",
+    href: "/study/dictation",
+  },
+  {
+    target: "learner-ai-tutor",
+    title: "Hỏi gia sư AI",
+    body: "Mở Gia sư AI để hỏi về tiếng Anh, luyện theo tình huống và xem lại lịch sử trao đổi.",
+    href: "/ai-tutor",
+  },
+  {
+    target: "learner-exams",
+    title: "Thi thử và xem kết quả",
+    body: "Bấm Thi thử để chọn đề đã xuất bản, xem cấu trúc và bắt đầu làm bài. Với đề IELTS, bạn có thể luyện riêng từng phần Writing hoặc Speaking ngay trong trang đề. Kết quả được lưu để xem lại sau khi nộp.",
+    href: "/exams",
+  },
+  {
+    target: "learner-profile",
+    title: "Theo dõi hồ sơ và mục tiêu",
+    body: "Mở Hồ sơ để xem thông tin cá nhân, trình độ và mục tiêu. Bạn có thể mở lại hướng dẫn từ trang chủ hoặc menu tài khoản.",
+    href: "/profile",
+  },
+];
+
+export const STAFF_TOUR: readonly TourStep[] = [
+  {
+    target: "admin-home",
+    title: "Xem tổng quan công việc",
+    body: "Nút Công việc của tôi đưa bạn về tổng quan, nơi theo dõi nội dung đang soạn và việc cần xử lý.",
+    href: null,
+  },
+  {
+    target: "admin-gradings",
+    title: "Chấm Writing / Speaking",
+    body: "Mở Chấm bài theo đề để nhận và chấm bài Writing/Speaking mà học viên nộp trong đề thi.",
+    href: "/admin/gradings",
+  },
+  {
+    target: "admin-content",
+    title: "Soạn nội dung học",
+    body: "Mở Nội dung học để soạn Flashcard và Dictation, sau đó gửi bản nháp để admin duyệt.",
+    href: "/admin/content",
+  },
+  {
+    target: "admin-exams",
+    title: "Soạn đề thi và theo dõi duyệt",
+    body: "Mục Đề thi quản lý đề, câu hỏi và trạng thái duyệt. Chỉnh sửa bản bị trả lại trước khi gửi duyệt tiếp.",
+    href: "/admin/exams",
+  },
+];
+
+export const ADMIN_TOUR: readonly TourStep[] = [
+  {
+    target: "admin-home",
+    title: "Theo dõi tổng quan",
+    body: "Nút Tổng quan mở số liệu hoạt động và các mục đang chờ xử lý.",
+    href: null,
+  },
+  {
+    target: "admin-gradings",
+    title: "Theo dõi hàng chờ chấm",
+    body: "Mở Chấm bài theo đề để theo dõi hàng chờ chấm Writing/Speaking và kiểm tra hoặc điều chỉnh kết quả.",
+    href: "/admin/gradings",
+  },
+  {
+    target: "admin-content",
+    title: "Duyệt nội dung học",
+    body: "Mở Nội dung học để kiểm tra nội dung nhân viên gửi, phát hành hoặc trả lại kèm lý do.",
+    href: "/admin/content",
+  },
+  {
+    target: "admin-exams",
+    title: "Quản lý đề thi",
+    body: "Mở Đề thi để quản lý cấu trúc, câu hỏi và quy trình phát hành đề, bao gồm đề xếp trình độ đầu vào.",
+    href: "/admin/exams",
+  },
+];

@@ -1,0 +1,9 @@
+{
+  "description": "Gzipped unique JS dependencies referenced by each production route manifest; not initial transfer bytes or Core Web Vitals. Baseline captured 2026-12-01.",
+  "defaultReferencedJsGzipBytes": 450000,
+  "routes": {
+    "/(marketing)/page": 325000,
+    "/study/dictation/page": 300000,
+    "/admin/content/editor/[kind]/[id]/page": 380000
+  }
+}

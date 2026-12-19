@@ -79,7 +79,7 @@ targetLevel: z.string().nullish(),
 
 For a required field there is nothing to clear, so `""` with `.min(1, "…")` is simpler than a nullable string. `NumberInput` yields `number | string` - an empty string once cleared - so coerce deliberately. Give every `Controller` field a concrete `defaultValue`, `null` or `""`, never `undefined`.
 
-One consequence to know rather than solve now: in GraphQL, `null` means "clear this" while an absent field means "leave it alone". A `.nullish()` field can produce either, so on an update mutation that distinguishes the two, strip or normalize the value before sending rather than passing the form output straight through.
+One consequence to know rather than solve now: the generated request types take an optional field as `T | undefined`, never `null`, but a `.nullish()` field can be `null`. Convert in the mutation factory in `packages/api` (`value ?? undefined`, as `tutorMutations` does with its `optional()` helper), not in the component. Before dropping a `null`, check the endpoint's contract: where the backend gives `null` a meaning such as "clear this", the factory has to send it.
 
 Date components have changed their value type between Mantine major versions. Check the docs for the version in `package.json` before writing `z.date()` for a date field.
 
@@ -87,20 +87,23 @@ Date components have changed their value type between Mantine major versions. Ch
 
 ## Server validation errors
 
-Field errors arrive on a `BAD_USER_INPUT` GraphQL error, in its `extensions`. Map them with `setError`:
+A rejected request throws an `ApiError` (from `@englow3/api`); for a 400 or 422 its `kind` is `BAD_USER_INPUT` and its `fieldErrors` maps field names to messages. Map them with `setError`:
 
 ```ts
-const gqlError = error?.graphQLErrors[0];
-if (gqlError?.extensions?.code === "BAD_USER_INPUT") {
-  const fieldErrors = gqlError.extensions.fieldErrors as
-    Record<string, string> | undefined;
-  for (const [field, message] of Object.entries(fieldErrors ?? {})) {
-    form.setError(field as keyof FormValues, { type: "server", message });
+try {
+  await save.mutateAsync(values);
+} catch (failure) {
+  if (failure instanceof ApiError && failure.kind === "BAD_USER_INPUT") {
+    for (const [field, message] of Object.entries(failure.fieldErrors)) {
+      form.setError(field as keyof FormValues, { type: "server", message });
+    }
+    return;
   }
+  throw failure;
 }
 ```
 
-Remember that a GraphQL error arrives with HTTP 200, so nothing throws on status alone.
+The backend's own rule that was broken is `failure.code` (read it with `backendCodeOf` from `@/shared/network/loadError`); a request that never got an answer is not an `ApiError` at all, and its message is the connection one.
 
 Use a form-level alert for conflicts or errors not tied to a field. Focus or announce the error according to the repository's accessibility pattern.
 
@@ -166,7 +169,7 @@ Two things get unit tests: **forms**, and **hooks that hold logic**. Nothing els
 
 So do not write unit tests for: presentational blocks, skeletons, layouts, views that only compose, cards, lists, badges, or anything whose test would assert that props were rendered.
 
-**Unit-test a hook when it holds real logic** - time, persistence, retries, or multi-step state. A hook that only wraps a generated query or returns a boolean does not need one. This is where the risky code lives once logic has been extracted out of components, and testing it costs nothing because nothing has to render.
+**Unit-test a hook when it holds real logic** - time, persistence, retries, or multi-step state. A hook that only wraps a query factory or returns a boolean does not need one. This is where the risky code lives once logic has been extracted out of components, and testing it costs nothing because nothing has to render.
 
 For a form-bearing component, cover:
 
@@ -189,9 +192,9 @@ Cover what the hook is actually responsible for:
 - **Failure** - a rejected save leaves a visible failed state rather than passing silently.
 - **Terminal states** - polling stops on both success and failure, and a countdown clamps at zero instead of going negative.
 
-Inject collaborators through the hook's arguments rather than letting it reach for Apollo internally. It keeps the test free of transport setup, and it is part of why the logic was extracted into a hook in the first place. When a hook genuinely needs providers, pass a `wrapper` to `renderHook`.
+Inject collaborators through the hook's arguments rather than letting it reach for transport details. It keeps the test free of transport setup, and it is part of why the logic was extracted into a hook in the first place. When a hook genuinely needs the query cache, pass a `wrapper` with a `QueryClientProvider` built on `createQueryClient()` to `renderHook`.
 
-Query by accessible role and name, not class names or internal state. Mock the generated hook or use Apollo's testing provider - never global `fetch`. When a form submits through GraphQL, assert the variables sent and that each error code maps to its intended outcome.
+Query by accessible role and name, not class names or internal state. Mock `@/lib/api/client` - `vi.mock("@/lib/api/client", () => ({ api: { GET: mocks.get, POST: mocks.post } }))` - and answer with the pair `unwrap` reads, `{ data, response }` or `{ error, response }`; never mock global `fetch`. When a form submits, assert what the component asked of the client and that each `ApiError` code maps to its intended outcome. What a call puts on the wire - path, query, body, headers - is already tested in `packages/api`; do not repeat it here.
 
 Beyond forms, rely on end-to-end coverage for the highest-value flows: onboarding completion, starting and submitting an exam, and speaking upload. One end-to-end test through a real flow catches more than a wall of component tests, and it survives refactoring that would break them.
 

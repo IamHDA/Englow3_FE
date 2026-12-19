@@ -1,0 +1,64 @@
+/* One rounded box: the question on top, the controls that shape it below. */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--mantine-color-ink-2);
+  border-radius: 26px;
+  background: var(--mantine-color-white);
+  box-shadow: 0 2px 10px rgb(31 42 96 / 6%);
+  transition: border-color 150ms ease;
+}
+
+.box:focus-within {
+  border-color: var(--mantine-color-brand-5);
+}
+
+.box[data-error] {
+  border-color: var(--mantine-color-red-6);
+}
+
+.box .input {
+  border: 0;
+  background: transparent;
+  min-height: 0;
+  padding: 8px 0 4px;
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.55;
+  color: var(--mantine-color-ink-8);
+}
+
+/* The box carries the focus ring for the field inside it. */
+.input:focus-visible {
+  outline: none;
+}
+
+.box:has(.input:focus-visible) {
+  outline: 2px solid var(--mantine-color-brand-7);
+  outline-offset: 2px;
+}
+
+.toolbar {
+  min-width: 0;
+}
+
+.tools {
+  min-width: 0;
+  flex: 1;
+}
+
+.send {
+  flex-shrink: 0;
+}
+
+.counter {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

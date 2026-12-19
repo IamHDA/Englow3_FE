@@ -1,0 +1,104 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  flex: 1;
+  min-height: 0;
+}
+
+.filters {
+  flex-shrink: 0;
+}
+
+.switchLabel {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-ink-6);
+}
+
+.heading {
+  padding-inline: 10px;
+  padding-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* The threads scroll inside the panel; the filters above stay put. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
+/* One thread: the button that opens it, and its delete button on the same row. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-ink-8);
+  transition: background-color 150ms ease;
+}
+
+.row:hover {
+  background: var(--mantine-color-ink-1);
+}
+
+.row[data-active] {
+  background: var(--mantine-color-brand-1);
+  color: var(--mantine-color-navy-9);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+}
+
+/* Quiet until the row is pointed at or focused; always shown where there is no hover. */
+.delete {
+  flex-shrink: 0;
+  margin-inline-end: 4px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.row:hover .delete,
+.row:focus-within .delete {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .delete {
+    --ai-size: 44px;
+    opacity: 1;
+  }
+}
+
+.title {
+  min-width: 0;
+}
+
+.pager {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .delete {
+    transition: none;
+  }
+}
