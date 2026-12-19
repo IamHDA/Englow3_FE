@@ -168,3 +168,6 @@ export function getSortOptions(
     { value: "SCORE_DESC", label: scoreDescLabel || "Điểm cao nhất" },
   ];
 }
+
+// Nine cards fill the three-column grid (3 x 3) with no gap on the last row.
+export const EXAM_LIBRARY_PAGE_SIZE = 9;
