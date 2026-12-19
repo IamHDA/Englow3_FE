@@ -35,7 +35,6 @@ import {
   Card,
   Group,
   Image,
-  Loader,
   NumberInput,
   Select,
   Stack,
@@ -77,6 +76,7 @@ import { AuthoringMedia } from "../blocks/AuthoringMedia";
 import { AuthoringReviewActions } from "../blocks/AuthoringReviewActions";
 import { StaleAutosaveModal } from "../blocks/StaleAutosaveModal";
 import { ExamTreeEditor } from "../blocks/ExamTreeEditor";
+import { ContentEditorViewSkeleton } from "./ContentEditorViewSkeleton";
 import { normalizeExam, sumExamScores } from "../../examDocument";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 
@@ -196,13 +196,7 @@ export function ContentEditorView({
         </Button>
       </Alert>
     );
-  if (!opening)
-    return (
-      <Group p="xl">
-        <Loader />
-        <Text>{isVi ? "Đang tải nội dung…" : "Loading content…"}</Text>
-      </Group>
-    );
+  if (!opening) return <ContentEditorViewSkeleton />;
   const { content, restore } = opening;
   if (restore && opening.stale)
     return (
