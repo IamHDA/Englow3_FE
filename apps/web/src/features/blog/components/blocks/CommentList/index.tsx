@@ -18,7 +18,11 @@ type CommentListProps = {
   onReport: (commentId: string) => void;
 };
 
-/** The comments of one page, oldest first, the viewer's own marked by what they may do to them. */
+/**
+ * The comments of one page, newest first, the viewer's own marked by what they
+ * may do to them. A long page scrolls inside its own box instead of stretching
+ * the post.
+ */
 export function CommentList({
   comments,
   viewer,

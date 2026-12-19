@@ -429,7 +429,7 @@ export const blogQueries = {
       queryFn: ({ signal }) => readPost(api, id, signal),
     }),
 
-  /** A page of a post's comments, oldest first. */
+  /** A page of a post's comments, newest first. */
   commentList: (api: ApiClient, params: BlogCommentsParams) =>
     queryOptions({
       queryKey: blogKeys.commentList(params),

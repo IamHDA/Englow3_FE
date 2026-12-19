@@ -347,6 +347,27 @@ describe.each(["vi", "en"] as const)(
   },
 );
 
+describe("PostEditorForm: formatting buttons", () => {
+  it("makes the selected words bold without the person typing any marks", async () => {
+    const s = setup();
+    await s.user.type(s.body(), "say hello");
+    const field = s.body() as HTMLTextAreaElement;
+    field.setSelectionRange(4, 9);
+
+    await s.user.click(screen.getByRole("button", { name: "In đậm" }));
+
+    expect(field.value).toBe("say **hello**");
+  });
+
+  it("starts a list on an empty text with a word to type over", async () => {
+    const s = setup({}, "en");
+
+    await s.user.click(screen.getByRole("button", { name: "Bulleted list" }));
+
+    expect((s.body() as HTMLTextAreaElement).value).toBe("- Item");
+  });
+});
+
 describe("PostEditorForm: what the backend refuses", () => {
   async function saveRefused(
     code: string,

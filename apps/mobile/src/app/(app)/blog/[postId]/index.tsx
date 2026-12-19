@@ -256,7 +256,9 @@ export default function BlogPostScreen() {
                           .mutateAsync({ postId, body: comment.trim() })
                           .then(() => {
                             setComment("");
-                            void comments.refetch();
+                            // Newest first: the new comment is at the top of the first page.
+                            if (commentPage !== 0) setCommentPage(0);
+                            else void comments.refetch();
                             void post.refetch();
                           })
                           .catch(fail)
