@@ -11,10 +11,6 @@
   transition: border-color 150ms ease;
 }
 
-.box:focus-within {
-  border-color: var(--mantine-color-brand-5);
-}
-
 .box[data-error] {
   border-color: var(--mantine-color-red-6);
 }
@@ -29,14 +25,10 @@
   color: var(--mantine-color-ink-8);
 }
 
-/* The box carries the focus ring for the field inside it. */
+/* Focus vào ô nhập không đổi viền: khung giữ nguyên như lúc chưa focus. */
+.input:focus,
 .input:focus-visible {
   outline: none;
-}
-
-.box:has(.input:focus-visible) {
-  outline: 2px solid var(--mantine-color-brand-7);
-  outline-offset: 2px;
 }
 
 .toolbar {
