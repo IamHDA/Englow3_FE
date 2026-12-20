@@ -186,17 +186,6 @@
   overflow-y: auto;
 }
 
-.mode {
-  width: 196px;
-  max-width: 100%;
-}
-
-.switchLabel {
-  font-size: var(--mantine-font-size-sm);
-  color: var(--mantine-color-ink-7);
-  padding-inline-start: 8px;
-}
-
 .archived {
   background: var(--mantine-color-ink-0);
 }
@@ -212,9 +201,5 @@
 
   .column {
     padding-inline: 12px;
-  }
-
-  .mode {
-    width: 170px;
   }
 }
