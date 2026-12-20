@@ -1,5 +1,7 @@
 .greeting {
   font-size: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .streak {
