@@ -145,7 +145,7 @@ export function LearnerHomeView() {
     <Page>
       {/* Greeting */}
       <Group justify="space-between" align="center" gap="md">
-        <Stack gap={2}>
+        <Stack gap={2} miw={0}>
           <Title order={1} c="navy.9" className={classes.greeting}>
             {name
               ? t.home.greetingWithName.replace("{name}", name)
