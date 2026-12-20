@@ -13,9 +13,7 @@ import {
   Group,
   Menu,
   Modal,
-  Select,
   Stack,
-  Switch,
   Text,
   Title,
   Tooltip,
@@ -53,9 +51,8 @@ import { TutorMessageBubbleSkeleton } from "../../blocks/TutorMessageBubble/Tuto
 import { TutorRenameModal } from "../../blocks/TutorRenameModal";
 import { TutorReportModal } from "../../blocks/TutorReportModal";
 import { TutorStarters } from "../../blocks/TutorStarters";
-import { TUTOR_MODES, TutorMode } from "../../../constants/tutorModes";
+import { TutorMode } from "../../../constants/tutorModes";
 import {
-  isModePaused,
   tutorAvailability,
 } from "../../../hooks/tutorAvailability";
 import { useStickToBottom } from "../../../hooks/useStickToBottom";
@@ -96,15 +93,10 @@ export function AiTutorView() {
     reset,
   } = chat;
   const quota = usage.data;
-  const [newMode, setNewMode] = useState<TutorMode>(TutorMode.GENERAL);
-  const [learningPreference, setLearningPreference] = useState<{
-    id?: string;
-    value: boolean;
-  } | null>(null);
-  const personalized =
-    learningPreference && learningPreference.id === conversationId
-      ? learningPreference.value
-      : (conversation?.useLearningContext ?? true);
+  // Ô nhập không còn chọn chế độ / bật tắt cá nhân hóa: hội thoại mới luôn ở
+  // chế độ chung, cá nhân hóa theo cài đặt của hội thoại (mặc định bật).
+  const newMode = TutorMode.GENERAL;
+  const personalized = conversation?.useLearningContext ?? true;
   const [search, setSearch] = useState("");
   const [query] = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const [archived, setArchived] = useState(false);
@@ -736,48 +728,6 @@ export function AiTutorView() {
                   }
                   onSend={askTutor}
                   disabled={askBlocked}
-                  toolbar={
-                    <>
-                      <Select
-                        aria-label={tr("Cách học", "Learning mode")}
-                        size="sm"
-                        radius="xl"
-                        variant="filled"
-                        value={mode}
-                        allowDeselect={false}
-                        onChange={(value) => {
-                          const chosen = TUTOR_MODES.find(
-                            (option) => option.value === value,
-                          );
-                          if (chosen) setNewMode(chosen.value);
-                        }}
-                        disabled={waiting || sending || !!conversationId}
-                        data={TUTOR_MODES.map((option) => ({
-                          value: option.value,
-                          label: tr(option.label.vi, option.label.en),
-                          disabled: isModePaused(quota, option.value),
-                        }))}
-                        comboboxProps={{ width: 220, position: "top-start" }}
-                        className={classes.mode}
-                      />
-                      <Switch
-                        size="sm"
-                        checked={personalized}
-                        onChange={(event) =>
-                          setLearningPreference({
-                            id: conversationId,
-                            value: event.currentTarget.checked,
-                          })
-                        }
-                        label={tr(
-                          "Dùng trình độ và mục tiêu học",
-                          "Use my level and learning goal",
-                        )}
-                        classNames={{ label: classes.switchLabel }}
-                        disabled={sending || waiting}
-                      />
-                    </>
-                  }
                 />
                 {quota?.voice && session?.userId && (
                   <TutorVoiceInput
