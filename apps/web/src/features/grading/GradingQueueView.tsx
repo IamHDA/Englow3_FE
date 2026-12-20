@@ -9,6 +9,7 @@ import {
   Divider,
   Flex,
   Group,
+  Input,
   Modal,
   Pagination,
   Select,
@@ -99,9 +100,8 @@ export function GradingQueueView() {
           gap="md"
         >
           <Stack gap={4}>
-            <Text size="sm" fw={500} id="grading-skill-label">
-              {copy.skill}
-            </Text>
+            {/* Same label as the status select's, so the two columns read alike. */}
+            <Input.Label id="grading-skill-label">{copy.skill}</Input.Label>
             <Group gap="xs" role="group" aria-labelledby="grading-skill-label">
               {GRADING_SKILLS.map((value) => (
                 <Button
