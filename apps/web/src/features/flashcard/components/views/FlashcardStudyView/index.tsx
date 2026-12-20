@@ -171,6 +171,8 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
             href={`/study/flashcards/${setId}`}
             variant="default"
             leftSection={<IconArrowLeft size={16} />}
+            justify="flex-start"
+            style={{ justifySelf: "start" }}
           >
             {t.flashcard.backToDeckButton}
           </Button>
@@ -183,7 +185,16 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
     <Page>
       <Stack gap="xl">
         {/* Top Navigation & Status Bar */}
-        <Group justify="space-between" align="center">
+        {/* Lưới 3 cột (1fr auto 1fr) để tiêu đề luôn nằm giữa, bất kể nút bên
+            trái và đồng hồ bên phải rộng khác nhau. */}
+        <Box
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
+            alignItems: "center",
+            columnGap: "var(--mantine-spacing-md)",
+          }}
+        >
           <Button
             component={Link}
             href={`/study/flashcards/${setId}`}
@@ -191,12 +202,14 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
             color="gray"
             size="sm"
             leftSection={<IconArrowLeft size={16} />}
+            justify="flex-start"
+            style={{ justifySelf: "start" }}
           >
             {t.flashcard.exitSessionButton}
           </Button>
 
-          <Stack gap={2} align="center">
-            <Text fw={700} fz="sm" c="dark.9">
+          <Stack gap={2} align="center" maw={320}>
+            <Text fw={700} fz="sm" c="dark.9" ta="center" lineClamp={1}>
               {set?.name ?? ""}
             </Text>
             <Text fz="xs" c="dimmed">
@@ -206,13 +219,13 @@ export function FlashcardStudyView({ setId }: FlashcardStudyViewProps) {
             </Text>
           </Stack>
 
-          <Group gap="xs">
+          <Group gap="xs" justify="flex-end" wrap="nowrap">
             <IconClock size={16} color="var(--mantine-color-dimmed)" />
             <Text fz="xs" fw={600} c="dimmed">
               {studyDurationFormatted}
             </Text>
           </Group>
-        </Group>
+        </Box>
 
         {/* Progress Bar */}
         <Box>
