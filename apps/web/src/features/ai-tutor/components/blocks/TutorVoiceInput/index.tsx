@@ -325,25 +325,25 @@ export function TutorVoiceInput({
     receipt?.status === "QUEUED" || receipt?.status === "UPLOADING";
   return (
     <Stack gap="xs">
+      {/* A small button under the box, not a full-width bar: the panel it opens says the rest. */}
       <Button
         variant="subtle"
-        mih={44}
-        leftSection={<IconMicrophone size={18} />}
+        size="compact-sm"
+        color="gray"
+        leftSection={<IconMicrophone size={16} />}
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
+        style={{ alignSelf: "flex-start" }}
       >
-        {tr(
-          "Hỏi bằng giọng nói · tối đa 1 phút",
-          "Ask by voice · up to 1 minute",
-        )}
+        {tr("Hỏi bằng giọng nói", "Ask by voice")}
       </Button>
       {(expanded || audio.blob || audio.recording) && (
         <Card withBorder radius="md" p="md">
           <Stack gap="sm">
             <Text size="sm">
               {tr(
-                "Nghe lại và kiểm tra bản phiên âm trước khi gửi. Một lượt phiên âm sử dụng một lượt AI; đây không phải chấm điểm phát âm.",
-                "Review your recording and transcript before sending. Transcription uses one AI request; it does not grade pronunciation.",
+                "Ghi âm tối đa 1 phút. Nghe lại và kiểm tra bản phiên âm trước khi gửi. Một lượt phiên âm sử dụng một lượt AI; đây không phải chấm điểm phát âm.",
+                "Record up to 1 minute. Review your recording and transcript before sending. Transcription uses one AI request; it does not grade pronunciation.",
               )}
             </Text>
             <Group align="flex-end">
