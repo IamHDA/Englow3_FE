@@ -54,3 +54,21 @@
     transition: none;
   }
 }
+
+/* No tools row: the field and the buttons share one row, as in other chat apps,
+   and the buttons stay at the bottom while a long question grows the field. */
+.box[data-inline] {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 18px;
+}
+
+.box[data-inline] .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.box[data-inline] .input {
+  padding: 8px 0;
+}

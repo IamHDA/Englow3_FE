@@ -93,15 +93,47 @@ export function TutorComposer({
     }
   }
 
+  const actions = (
+    <Group gap={6} wrap="nowrap" className={classes.send}>
+      {voice && (
+        <ActionIcon
+          size={40}
+          radius="xl"
+          variant={voice.open ? "light" : "subtle"}
+          color={voice.open ? "brand" : "gray"}
+          onClick={voice.onToggle}
+          aria-label={isVi ? "Hỏi bằng giọng nói" : "Ask by voice"}
+          aria-expanded={voice.open}
+        >
+          <IconMicrophone size={20} stroke={1.8} />
+        </ActionIcon>
+      )}
+      <ActionIcon
+        size={40}
+        radius="xl"
+        disabled={!canSend}
+        loading={submitting}
+        onClick={submit}
+        aria-label={isVi ? "Gửi câu hỏi" : "Send question"}
+      >
+        <IconArrowUp size={20} stroke={2.2} />
+      </ActionIcon>
+    </Group>
+  );
+
   return (
     <Stack gap={6}>
-      <div className={classes.box} data-error={tooLong || undefined}>
+      <div
+        className={classes.box}
+        data-error={tooLong || undefined}
+        data-inline={toolbar ? undefined : true}
+      >
         <Textarea
           variant="unstyled"
           autosize
           minRows={1}
           maxRows={8}
-          classNames={{ input: classes.input }}
+          classNames={{ root: classes.field, input: classes.input }}
           placeholder={
             isVi
               ? "Hỏi gia sư về từ vựng, ngữ pháp, phát âm…"
@@ -124,42 +156,22 @@ export function TutorComposer({
             }
           }}
         />
-        <Group
-          justify="space-between"
-          align="center"
-          gap="xs"
-          wrap="nowrap"
-          className={classes.toolbar}
-        >
-          <Group gap="xs" className={classes.tools}>
-            {toolbar}
+        {toolbar ? (
+          <Group
+            justify="space-between"
+            align="center"
+            gap="xs"
+            wrap="nowrap"
+            className={classes.toolbar}
+          >
+            <Group gap="xs" className={classes.tools}>
+              {toolbar}
+            </Group>
+            {actions}
           </Group>
-          <Group gap={6} wrap="nowrap" className={classes.send}>
-            {voice && (
-              <ActionIcon
-                size={40}
-                radius="xl"
-                variant={voice.open ? "light" : "subtle"}
-                color={voice.open ? "brand" : "gray"}
-                onClick={voice.onToggle}
-                aria-label={isVi ? "Hỏi bằng giọng nói" : "Ask by voice"}
-                aria-expanded={voice.open}
-              >
-                <IconMicrophone size={20} stroke={1.8} />
-              </ActionIcon>
-            )}
-            <ActionIcon
-              size={40}
-              radius="xl"
-              disabled={!canSend}
-              loading={submitting}
-              onClick={submit}
-              aria-label={isVi ? "Gửi câu hỏi" : "Send question"}
-            >
-              <IconArrowUp size={20} stroke={2.2} />
-            </ActionIcon>
-          </Group>
-        </Group>
+        ) : (
+          actions
+        )}
       </div>
       <Group
         justify="space-between"
