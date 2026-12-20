@@ -2,9 +2,19 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   padding: 6px 10px 6px 6px;
   border-radius: var(--mantine-radius-md);
   transition: background-color 150ms ease;
+}
+
+/* Email dài làm tên account tràn ra và đẩy các nút khác trong header. */
+.name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .trigger:hover,
