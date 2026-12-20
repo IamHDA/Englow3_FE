@@ -30,7 +30,9 @@ export function SiteHeaderOnboardingButton({
       // Navy, not orange: the header sits on every page, and the page's own
       // main action is the one orange button in view.
       color="navy"
-      size="md"
+      // Compact in the bar so the right-hand cluster stays on one row at the
+      // narrowest desktop width; the drawer keeps the full-size button.
+      size={fullWidth ? "md" : "sm"}
       radius="md"
       fw={700}
       leftSection={<Sparkles aria-hidden="true" size={16} />}

@@ -11,10 +11,18 @@
 
 /* Email dài làm tên account tràn ra và đẩy các nút khác trong header. */
 .name {
+  min-width: 0;
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Giữa lg và xl header chỉ rộng 1136px: tên ngắn lại để cụm bên phải không xuống dòng. */
+@media (max-width: 80em) {
+  .name {
+    max-width: 120px;
+  }
 }
 
 .trigger:hover,

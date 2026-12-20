@@ -208,7 +208,7 @@ export function SiteHeaderNav({ children }: SiteHeaderNavProps) {
         </Group>
 
         <Group gap={8} wrap="nowrap">
-          <Group visibleFrom="lg" gap={12}>
+          <Group visibleFrom="lg" gap={12} wrap="nowrap">
             <LanguageSwitcher />
             {session ? (
               <>
