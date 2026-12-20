@@ -52,9 +52,7 @@ import { TutorRenameModal } from "../../blocks/TutorRenameModal";
 import { TutorReportModal } from "../../blocks/TutorReportModal";
 import { TutorStarters } from "../../blocks/TutorStarters";
 import { TutorMode } from "../../../constants/tutorModes";
-import {
-  tutorAvailability,
-} from "../../../hooks/tutorAvailability";
+import { tutorAvailability } from "../../../hooks/tutorAvailability";
 import { useStickToBottom } from "../../../hooks/useStickToBottom";
 import { useTutorActions } from "../../../hooks/useTutorActions";
 import { useTutorChat } from "../../../hooks/useTutorChat";
