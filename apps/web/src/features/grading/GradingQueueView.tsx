@@ -28,9 +28,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { Page, PageHeader } from "@/shared/components/Page";
 import {
+  DEFAULT_GRADING_SKILL,
   DEFAULT_GRADING_STATUS,
   GRADING_QUEUE_COPY,
+  GRADING_SKILLS,
   GRADING_STATUS_LABELS,
+  type GradingSkill,
   type GradingStatus,
 } from "./constants/queue";
 import { useGradingQueue } from "./hooks/useGradingQueue";
@@ -48,14 +51,18 @@ export function GradingQueueView() {
   const copy = GRADING_QUEUE_COPY[isVi ? "vi" : "en"];
   const language = isVi ? "vi" : "en";
   const [status, setStatus] = useState<GradingStatus>(DEFAULT_GRADING_STATUS);
+  const [skill, setSkill] = useState<GradingSkill>(DEFAULT_GRADING_SKILL);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Grading | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState(false);
   const { data, loading, error, failure, refresh } = useGradingQueue(
     status,
+    skill,
     page,
   );
+  const skillLabel = (value: GradingSkill) =>
+    value === "WRITING" ? copy.writing : copy.speaking;
   // Máy chủ đã trả lời thì nói theo mã; không thì dùng câu "kiểm tra kết nối" của màn.
   const failureWords = reachedServer(failure)
     ? requestErrorWords(failure)
@@ -91,6 +98,35 @@ export function GradingQueueView() {
           justify="space-between"
           gap="md"
         >
+          <Stack gap={4}>
+            <Text size="sm" fw={500} id="grading-skill-label">
+              {copy.skill}
+            </Text>
+            <Group gap="xs" role="group" aria-labelledby="grading-skill-label">
+              {GRADING_SKILLS.map((value) => (
+                <Button
+                  key={value}
+                  variant={skill === value ? "filled" : "default"}
+                  aria-pressed={skill === value}
+                  leftSection={
+                    value === "WRITING" ? (
+                      <PenLine size={16} aria-hidden="true" />
+                    ) : (
+                      <Mic size={16} aria-hidden="true" />
+                    )
+                  }
+                  onClick={() => {
+                    if (skill === value) return;
+                    setSkill(value);
+                    setPage(0);
+                    setOpenError(false);
+                  }}
+                >
+                  {skillLabel(value)}
+                </Button>
+              ))}
+            </Group>
+          </Stack>
           <Select
             label={copy.status}
             value={status}
@@ -158,10 +194,15 @@ export function GradingQueueView() {
                   {copy.emptyTitle}
                 </Title>
                 <Text size="sm" c="dimmed" ta="center">
-                  {copy.emptyDescription.replace(
-                    "{status}",
-                    GRADING_STATUS_LABELS[status][language],
-                  )}
+                  {copy.emptyDescription
+                    .replace(
+                      "{skill}",
+                      skillLabel(skill).toLocaleLowerCase(language),
+                    )
+                    .replace(
+                      "{status}",
+                      GRADING_STATUS_LABELS[status][language],
+                    )}
                 </Text>
               </Stack>
             </Center>

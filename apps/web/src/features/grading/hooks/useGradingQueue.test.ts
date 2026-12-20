@@ -41,9 +41,12 @@ describe("grading queue loading", () => {
     request
       .mockResolvedValueOnce(answer(503, { code: "UNAVAILABLE" }))
       .mockResolvedValueOnce(answer(200, emptyQueue));
-    const { result } = renderHook(() => useGradingQueue("NEEDS_REVIEW", 0), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useGradingQueue("NEEDS_REVIEW", "WRITING", 0),
+      {
+        wrapper,
+      },
+    );
     await waitFor(() => expect(result.current.error).toBe(true));
     expect(result.current.failure).toBeInstanceOf(ApiError);
     expect(result.current.loading).toBe(false);
@@ -54,14 +57,21 @@ describe("grading queue loading", () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it("reads the page and status it was asked for", async () => {
+  it("reads the page, status and skill it was asked for", async () => {
     request.mockResolvedValue(answer(200, emptyQueue));
-    renderHook(() => useGradingQueue("COMPLETED", 2), { wrapper });
+    renderHook(() => useGradingQueue("COMPLETED", "WRITING", 2), { wrapper });
     await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
     expect(request).toHaveBeenCalledWith(
       "/api/admin/gradings",
       expect.objectContaining({
-        params: { query: { status: "COMPLETED", page: 2, size: 20 } },
+        params: {
+          query: {
+            status: "COMPLETED",
+            skill: "WRITING",
+            page: 2,
+            size: 20,
+          },
+        },
       }),
     );
   });
@@ -75,7 +85,8 @@ describe("grading queue loading", () => {
       .mockReturnValueOnce(oldRequest.promise)
       .mockReturnValueOnce(newRequest.promise);
     const { result, rerender } = renderHook(
-      ({ status }: { status: GradingStatus }) => useGradingQueue(status, 0),
+      ({ status }: { status: GradingStatus }) =>
+        useGradingQueue(status, "WRITING", 0),
       { initialProps: { status: "NEEDS_REVIEW" as GradingStatus }, wrapper },
     );
     const oldSignal: AbortSignal = request.mock.calls[0]![1].signal;
@@ -94,7 +105,7 @@ describe("grading queue loading", () => {
       .mockResolvedValueOnce(answer(200, emptyQueue))
       .mockReturnValueOnce(nextPage.promise);
     const { result, rerender, unmount } = renderHook(
-      ({ page }) => useGradingQueue("NEEDS_REVIEW", page),
+      ({ page }) => useGradingQueue("NEEDS_REVIEW", "WRITING", page),
       { initialProps: { page: 0 }, wrapper },
     );
     await waitFor(() => expect(result.current.data).toEqual(emptyQueue));
@@ -109,17 +120,23 @@ describe("grading queue loading", () => {
 
   it("reads the queue from the server each time it is shown, never from an earlier read", async () => {
     request.mockResolvedValue(answer(200, emptyQueue));
-    const first = renderHook(() => useGradingQueue("NEEDS_REVIEW", 0), {
-      wrapper,
-    });
+    const first = renderHook(
+      () => useGradingQueue("NEEDS_REVIEW", "WRITING", 0),
+      {
+        wrapper,
+      },
+    );
     await waitFor(() => expect(first.result.current.data).toEqual(emptyQueue));
     first.unmount();
     // `gcTime: 0` frees the read on the next task, as leaving the screen does.
     await act(async () => new Promise((done) => setTimeout(done, 0)));
 
-    const second = renderHook(() => useGradingQueue("NEEDS_REVIEW", 0), {
-      wrapper,
-    });
+    const second = renderHook(
+      () => useGradingQueue("NEEDS_REVIEW", "WRITING", 0),
+      {
+        wrapper,
+      },
+    );
     expect(second.result.current.loading).toBe(true);
     expect(second.result.current.data).toBeUndefined();
     await waitFor(() => expect(second.result.current.data).toEqual(emptyQueue));

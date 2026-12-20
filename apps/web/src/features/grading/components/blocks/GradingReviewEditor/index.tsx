@@ -142,17 +142,19 @@ export function GradingReviewEditor({
                     : copy.unassigned}
               </Text>
             </Group>
-            {grading.status === REVIEWABLE_STATUS && (
-              <Button
-                type="button"
-                variant="default"
-                size="sm"
-                disabled={model.busy}
-                onClick={model.openAssignment}
-              >
-                {admin ? copy.assign : copy.claim}
-              </Button>
-            )}
+            {/* Staff may take a grading nobody holds; one held by someone else is not theirs to take. */}
+            {grading.status === REVIEWABLE_STATUS &&
+              (admin || !grading.assignedTo) && (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  disabled={model.busy}
+                  onClick={model.openAssignment}
+                >
+                  {admin ? copy.assign : copy.claim}
+                </Button>
+              )}
           </Group>
         </Flex>
         <Flex

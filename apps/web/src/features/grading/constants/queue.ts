@@ -1,7 +1,11 @@
 import type { Grading } from "@englow3/api";
 
 export type GradingStatus = Grading["status"];
+export type GradingSkill = Grading["skill"];
 export const DEFAULT_GRADING_STATUS: GradingStatus = "NEEDS_REVIEW";
+/** The queue is read one skill at a time: Writing and Speaking are marked differently. */
+export const DEFAULT_GRADING_SKILL: GradingSkill = "WRITING";
+export const GRADING_SKILLS: GradingSkill[] = ["WRITING", "SPEAKING"];
 export const GRADING_QUEUE_PAGE_SIZE = 20;
 export const GRADING_STATUS_LABELS: Record<
   GradingStatus,
@@ -22,8 +26,9 @@ export const GRADING_QUEUE_COPY = {
     queue: "Danh sách bài làm",
     total: "{count} bài",
     emptyTitle: "Không có bài làm trong trạng thái này",
+    skill: "Kỹ năng",
     emptyDescription:
-      "Hiện chưa có bài ở trạng thái “{status}”. Bạn có thể chọn trạng thái khác hoặc tải lại danh sách.",
+      "Hiện chưa có {skill} ở trạng thái “{status}”. Bạn có thể chọn trạng thái hoặc kỹ năng khác, hoặc tải lại danh sách.",
     queueErrorTitle: "Không tải được danh sách bài làm",
     queueError:
       "Kiểm tra kết nối rồi thử tải lại. Danh sách chưa được xác nhận là trống.",
@@ -48,8 +53,9 @@ export const GRADING_QUEUE_COPY = {
     queue: "Submissions",
     total: "Submissions: {count}",
     emptyTitle: "No submissions in this status",
+    skill: "Skill",
     emptyDescription:
-      "There are currently no submissions with status “{status}”. Choose another status or refresh the list.",
+      "There are currently no {skill} submissions with status “{status}”. Choose another status or skill, or refresh the list.",
     queueErrorTitle: "Could not load submissions",
     queueError:
       "Check your connection and try again. The queue has not been confirmed empty.",

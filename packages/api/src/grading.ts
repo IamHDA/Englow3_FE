@@ -62,6 +62,8 @@ export type Reviewer =
 
 export type GradingQueueParams = {
   status?: GradingStatus | null;
+  /** Writing or Speaking; left out, the queue lists both. */
+  skill?: GradingSkill | null;
   page?: number | null;
   size?: number | null;
 };
@@ -89,9 +91,11 @@ const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
 
 /** The queue's query as it is sent, with the defaults filled in. Requests and cache keys are built from it. */
-function queueQuery({ status, page, size }: GradingQueueParams) {
+function queueQuery({ status, skill, page, size }: GradingQueueParams) {
   return {
     status: status ?? DEFAULT_STATUS,
+    // `undefined` is left out of the query string, so no skill means both.
+    skill: skill ?? undefined,
     page: page ?? 0,
     size: Math.min(size ?? DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE),
   };

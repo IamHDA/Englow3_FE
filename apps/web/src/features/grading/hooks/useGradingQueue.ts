@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import {
   GRADING_QUEUE_PAGE_SIZE,
+  type GradingSkill,
   type GradingStatus,
 } from "../constants/queue";
 
@@ -15,10 +16,15 @@ import {
  * there is no data, only `loading`. A read that fails is `error`, which is not
  * the same as an empty queue.
  */
-export function useGradingQueue(status: GradingStatus, page: number) {
+export function useGradingQueue(
+  status: GradingStatus,
+  skill: GradingSkill,
+  page: number,
+) {
   const query = useQuery({
     ...gradingQueries.queue(api, {
       status,
+      skill,
       page,
       size: GRADING_QUEUE_PAGE_SIZE,
     }),

@@ -79,6 +79,25 @@ describe("the marking queue", () => {
     });
   });
 
+  it("sends the skill when one is chosen and leaves it out when none is", async () => {
+    const context = setup(() => Response.json(PAGE));
+
+    await context.client.fetchQuery(
+      gradingQueries.queue(context.api, { skill: "SPEAKING" }),
+    );
+    expect(context.params()).toMatchObject({ skill: "SPEAKING" });
+
+    context.client.clear();
+    await context.client.fetchQuery(gradingQueries.queue(context.api));
+    expect(context.params(1)).not.toHaveProperty("skill");
+  });
+
+  it("keeps Writing and Speaking pages apart in the cache", () => {
+    expect(gradingKeys.queue({ skill: "WRITING" })).not.toEqual(
+      gradingKeys.queue({ skill: "SPEAKING" }),
+    );
+  });
+
   it("keys a page by what is sent, under the prefix every page shares", () => {
     expect(gradingKeys.queue()).toEqual(
       gradingKeys.queue({ status: "NEEDS_REVIEW", page: 0, size: 20 }),

@@ -20444,6 +20444,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: string;
+                skill?: string;
                 page?: number;
                 size?: number;
             };
