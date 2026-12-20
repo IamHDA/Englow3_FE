@@ -43,7 +43,15 @@ export function SiteHeaderUserMenu({
           <Avatar src={avatarUrl} name={displayName} radius="xl" size={32} />
           {/* The name needs room the bar only has from xl; below that the
               avatar stands for it, and the button keeps it as its label. */}
-          <Text span fw={700} size="sm" c="ink.9" visibleFrom="xl">
+          <Text
+            span
+            fw={700}
+            size="sm"
+            c="ink.9"
+            visibleFrom="xl"
+            className={classes.name}
+            title={displayName}
+          >
             {displayName}
           </Text>
           <ChevronDown
