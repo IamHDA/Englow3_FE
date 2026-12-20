@@ -3,7 +3,7 @@
 import { useLanguage } from "@/shared/hooks/useLanguage";
 
 import { ActionIcon, Group, Stack, Text, Textarea } from "@mantine/core";
-import { IconArrowUp } from "@tabler/icons-react";
+import { IconArrowUp, IconMicrophone } from "@tabler/icons-react";
 import React, { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MAX_MESSAGE_LENGTH } from "../../../constants/tutorChat";
@@ -15,6 +15,8 @@ interface TutorComposerProps {
   draftKey?: string;
   /** Controls that shape the next question (mode, personalisation), on the box's bottom row. */
   toolbar?: ReactNode;
+  /** Set when the learner may ask by voice: a mic button beside the send button opens and closes the voice panel. */
+  voice?: { open: boolean; onToggle: () => void };
 }
 
 /** Ô soạn câu hỏi. Enter gửi, Shift+Enter xuống dòng - như mọi ô chat khác. */
@@ -23,6 +25,7 @@ export function TutorComposer({
   disabled,
   draftKey,
   toolbar,
+  voice,
 }: TutorComposerProps) {
   const { isVi } = useLanguage();
   const [value, setValue] = useState("");
@@ -131,17 +134,31 @@ export function TutorComposer({
           <Group gap="xs" className={classes.tools}>
             {toolbar}
           </Group>
-          <ActionIcon
-            size={40}
-            radius="xl"
-            disabled={!canSend}
-            loading={submitting}
-            onClick={submit}
-            aria-label={isVi ? "Gửi câu hỏi" : "Send question"}
-            className={classes.send}
-          >
-            <IconArrowUp size={20} stroke={2.2} />
-          </ActionIcon>
+          <Group gap={6} wrap="nowrap" className={classes.send}>
+            {voice && (
+              <ActionIcon
+                size={40}
+                radius="xl"
+                variant={voice.open ? "light" : "subtle"}
+                color={voice.open ? "brand" : "gray"}
+                onClick={voice.onToggle}
+                aria-label={isVi ? "Hỏi bằng giọng nói" : "Ask by voice"}
+                aria-expanded={voice.open}
+              >
+                <IconMicrophone size={20} stroke={1.8} />
+              </ActionIcon>
+            )}
+            <ActionIcon
+              size={40}
+              radius="xl"
+              disabled={!canSend}
+              loading={submitting}
+              onClick={submit}
+              aria-label={isVi ? "Gửi câu hỏi" : "Send question"}
+            >
+              <IconArrowUp size={20} stroke={2.2} />
+            </ActionIcon>
+          </Group>
         </Group>
       </div>
       <Group

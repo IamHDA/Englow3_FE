@@ -24,4 +24,34 @@ describe("TutorComposer", () => {
     await waitFor(() => expect(input).toHaveValue(""));
     expect(send).toHaveBeenCalledTimes(2);
   });
+
+  it("shows a mic button beside the send button only when voice is offered", async () => {
+    const onToggle = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <MantineProvider>
+        <TutorComposer onSend={vi.fn()} disabled={false} />
+      </MantineProvider>,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Hỏi bằng giọng nói" }),
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <MantineProvider>
+        <TutorComposer
+          onSend={vi.fn()}
+          disabled={false}
+          voice={{ open: false, onToggle }}
+        />
+      </MantineProvider>,
+    );
+    const mic = screen.getByRole("button", { name: "Hỏi bằng giọng nói" });
+    expect(mic).toHaveAttribute("aria-expanded", "false");
+    await user.click(mic);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("button", { name: "Gửi câu hỏi" }),
+    ).toBeInTheDocument();
+  });
 });

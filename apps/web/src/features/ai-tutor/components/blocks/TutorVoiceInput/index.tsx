@@ -37,9 +37,12 @@ export function TutorVoiceInput({
   disabled,
   onConfirm,
   acceptedDelivery,
+  open = false,
 }: {
   account: string;
   disabled: boolean;
+  /** The mic button beside the send button opens the panel; a recording in progress or kept keeps it open. */
+  open?: boolean;
   onConfirm: (text: string) => Promise<boolean>;
   acceptedDelivery?: { key: string; message: string } | null;
 }) {
@@ -64,7 +67,6 @@ export function TutorVoiceInput({
       }),
     [client],
   );
-  const [expanded, setExpanded] = useState(false);
   const [locale, setLocale] = useState("en-US");
   const [receipt, setReceipt] = useState<TutorRecording | null>(null);
   const [text, setText] = useState("");
@@ -325,19 +327,7 @@ export function TutorVoiceInput({
     receipt?.status === "QUEUED" || receipt?.status === "UPLOADING";
   return (
     <Stack gap="xs">
-      {/* A small button under the box, not a full-width bar: the panel it opens says the rest. */}
-      <Button
-        variant="subtle"
-        size="compact-sm"
-        color="gray"
-        leftSection={<IconMicrophone size={16} />}
-        onClick={() => setExpanded(!expanded)}
-        aria-expanded={expanded}
-        style={{ alignSelf: "flex-start" }}
-      >
-        {tr("Hỏi bằng giọng nói", "Ask by voice")}
-      </Button>
-      {(expanded || audio.blob || audio.recording) && (
+      {(open || audio.blob || audio.recording) && (
         <Card withBorder radius="md" p="md">
           <Stack gap="sm">
             <Text size="sm">

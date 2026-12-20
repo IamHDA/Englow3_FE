@@ -96,6 +96,7 @@ export function AiTutorView() {
   const newMode = TutorMode.GENERAL;
   const personalized = conversation?.useLearningContext ?? true;
   const [search, setSearch] = useState("");
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [query] = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const [archived, setArchived] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
@@ -726,11 +727,20 @@ export function AiTutorView() {
                   }
                   onSend={askTutor}
                   disabled={askBlocked}
+                  voice={
+                    quota?.voice && session?.userId
+                      ? {
+                          open: voiceOpen,
+                          onToggle: () => setVoiceOpen((open) => !open),
+                        }
+                      : undefined
+                  }
                 />
                 {quota?.voice && session?.userId && (
                   <TutorVoiceInput
                     key={`${session.userId}:${privacyEpoch}`}
                     account={session.userId}
+                    open={voiceOpen}
                     acceptedDelivery={chat.acceptedDelivery}
                     disabled={askBlocked}
                     onConfirm={askTutor}
