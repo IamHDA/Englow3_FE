@@ -88,4 +88,22 @@ describe("GradingQueueView skill buttons", () => {
     );
     expect(await screen.findByText(/bài nói/)).toBeInTheDocument();
   });
+
+  it("shows a skill's earlier list at once when going back to it, and reads it again", async () => {
+    const user = userEvent.setup();
+    renderQueue();
+    await screen.findByText(/Không có bài làm/);
+    await user.click(screen.getByRole("button", { name: /Bài nói/ }));
+    await screen.findByText(/bài nói/);
+    const reads = mocks.get.mock.calls.length;
+    // The renewing read stays pending: only the cache can fill the screen.
+    mocks.get.mockReturnValue(new Promise(() => {}));
+
+    await user.click(screen.getByRole("button", { name: /Bài viết/ }));
+
+    expect(screen.getByText(/Không có bài làm/)).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+    await waitFor(() => expect(mocks.get.mock.calls.length).toBe(reads + 1));
+    expect(lastQuery()).toMatchObject({ skill: "WRITING" });
+  });
 });

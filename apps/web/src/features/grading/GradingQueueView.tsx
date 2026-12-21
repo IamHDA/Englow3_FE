@@ -57,11 +57,8 @@ export function GradingQueueView() {
   const [selected, setSelected] = useState<Grading | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState(false);
-  const { data, loading, error, failure, refresh } = useGradingQueue(
-    status,
-    skill,
-    page,
-  );
+  const { data, loading, refreshing, error, failure, refresh } =
+    useGradingQueue(status, skill, page);
   const skillLabel = (value: GradingSkill) =>
     value === "WRITING" ? copy.writing : copy.speaking;
   // Máy chủ đã trả lời thì nói theo mã; không thì dùng câu "kiểm tra kết nối" của màn.
@@ -145,7 +142,7 @@ export function GradingQueueView() {
           />
           <Button
             onClick={refresh}
-            loading={loading}
+            loading={refreshing}
             variant="light"
             leftSection={<RefreshCw size={16} aria-hidden="true" />}
           >
