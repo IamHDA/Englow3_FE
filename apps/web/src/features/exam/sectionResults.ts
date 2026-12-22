@@ -11,6 +11,10 @@ import {
   writingTaskOf,
   type AwaitingAnswer,
 } from "@englow3/contracts";
+import {
+  MARKING_POLL_INTERVAL_MS,
+  SITTING_POLL_INTERVAL_MS,
+} from "./constants/sectionSitting";
 
 const WRITING = "WRITING";
 
@@ -120,4 +124,19 @@ export function productiveState(
       maxRawScore,
     }),
   };
+}
+
+/**
+ * How long to wait before reading the sitting again. A practice's answers are
+ * marked by the AI within moments, so it is read often while one is waiting.
+ */
+export function sittingPollInterval(
+  sitting: Pick<SectionSitting, "mode" | "answers"> | undefined,
+): number {
+  return sitting?.mode === "PRACTICE" &&
+    sitting.answers.some(
+      (answer) => answer.gradingStatus === AWAITING_GRADE_STATUS,
+    )
+    ? MARKING_POLL_INTERVAL_MS
+    : SITTING_POLL_INTERVAL_MS;
 }

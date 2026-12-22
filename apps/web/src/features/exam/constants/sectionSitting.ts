@@ -31,6 +31,9 @@ export const SITTING_STATUS_LABELS: Record<SectionSitting["status"], Labelled> =
 /** How often the sitting is read again while it is open or waiting for marks. */
 export const SITTING_POLL_INTERVAL_MS = 10_000;
 
+/** How often a practice is read while an answer waits for the AI's mark, which the learner is waiting to see. */
+export const MARKING_POLL_INTERVAL_MS = 3_000;
+
 /** How long the sitting waits after the last keystroke before saving the draft. */
 export const DRAFT_SAVE_DELAY_MS = 600;
 

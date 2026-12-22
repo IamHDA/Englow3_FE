@@ -25,13 +25,13 @@ import { useAuth } from "@/features/auth";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { Page } from "@/shared/components/Page";
 import { attemptResultPath } from "@/shared/constants/examNavigation";
-import {
-  DRAFT_SAVE_DELAY_MS,
-  SITTING_POLL_INTERVAL_MS,
-} from "../../../constants/sectionSitting";
+import { DRAFT_SAVE_DELAY_MS } from "../../../constants/sectionSitting";
 import { useExamTimer } from "../../../hooks/useExamTimer";
 import { sectionErrorMessage } from "../../../sectionErrors";
-import { sittingStillChanging } from "../../../sectionResults";
+import {
+  sittingPollInterval,
+  sittingStillChanging,
+} from "../../../sectionResults";
 import { SectionHub } from "../../blocks/SectionHub";
 import { ExamAttemptResultSkeleton } from "../ExamAttemptResultView/ExamAttemptResultSkeleton";
 import { SectionSittingSkeleton } from "./SectionSittingSkeleton";
@@ -186,7 +186,7 @@ function Loaded({ initial }: { initial: SectionSitting }) {
       if (!pending.current) setData(await readSections());
     },
     !closed && sittingStillChanging(data),
-    SITTING_POLL_INTERVAL_MS,
+    sittingPollInterval(data),
   );
   useEffect(
     () => () => {
@@ -329,6 +329,10 @@ function Loaded({ initial }: { initial: SectionSitting }) {
     try {
       await flush();
       setSelected(null);
+      // A mark may have come in while the sheet was open: show the sections as they stand now.
+      void readSections()
+        .then(setData)
+        .catch(() => undefined);
     } catch (failure) {
       setError(explain(failure));
     }

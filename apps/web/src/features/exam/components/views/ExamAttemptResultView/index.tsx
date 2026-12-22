@@ -15,10 +15,13 @@ import {
 } from "@/shared/constants/examNavigation";
 import { useLanguage } from "@/shared/hooks/useLanguage";
 import { useVisiblePolling } from "@/shared/hooks/useVisiblePolling";
-import { SITTING_POLL_INTERVAL_MS } from "../../../constants/sectionSitting";
 import { attemptPath } from "../../../examHistory";
 import { flattenPaper } from "../../../examParts";
-import { markedCount, sittingStillChanging } from "../../../sectionResults";
+import {
+  markedCount,
+  sittingPollInterval,
+  sittingStillChanging,
+} from "../../../sectionResults";
 import { AwaitingMarksReview } from "../../blocks/AwaitingMarksReview";
 import { ExamResultView } from "../../blocks/ExamResultView";
 import { ExamAttemptResultSkeleton } from "./ExamAttemptResultSkeleton";
@@ -97,7 +100,7 @@ export function ExamAttemptResultView({ attemptId }: { attemptId: string }) {
     sitting !== undefined &&
       (sittingStillChanging(sitting) ||
         (sitting.status === ExamAttemptStatus.SCORED && !result.data)),
-    SITTING_POLL_INTERVAL_MS,
+    sittingPollInterval(sitting),
   );
 
   // Not kept after the visit: the links to the paper's audio and images are signed and expire.
