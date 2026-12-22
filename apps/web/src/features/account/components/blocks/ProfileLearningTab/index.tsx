@@ -36,6 +36,8 @@ export function ProfileLearningTab({ profile }: ProfileLearningTabProps) {
   const { open } = useOnboarding();
   const { t } = useLanguage();
   const state = profile.onboardingState;
+  // Onboarding belongs to learners: for staff and administrators `open` does nothing.
+  const canEditGoals = profile.role === "LEARNER";
 
   const certificate = state?.targetCertificateType ?? t.account.notConfigured;
   const targetScore =
@@ -62,15 +64,17 @@ export function ProfileLearningTab({ profile }: ProfileLearningTabProps) {
               </Title>
             </Stack>
 
-            <Button
-              variant="light"
-              color="navy"
-              radius="md"
-              leftSection={<Sparkles size={16} />}
-              onClick={open}
-            >
-              {t.account.updateLearningGoalsButton}
-            </Button>
+            {canEditGoals && (
+              <Button
+                variant="light"
+                color="navy"
+                radius="md"
+                leftSection={<Sparkles size={16} />}
+                onClick={open}
+              >
+                {t.account.updateLearningGoalsButton}
+              </Button>
+            )}
           </Group>
 
           <Divider />

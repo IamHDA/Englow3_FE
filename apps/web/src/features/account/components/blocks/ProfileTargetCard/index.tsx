@@ -104,18 +104,20 @@ export function ProfileTargetCard({ profile }: ProfileTargetCardProps) {
           </Stack>
         )}
 
-        <Button
-          variant="light"
-          color="navy"
-          size="xs"
-          radius="md"
-          fullWidth
-          rightSection={<ChevronRight size={14} />}
-          onClick={open}
-          className={classes.tuneButton}
-        >
-          {t.account.updateLearningGoalsButton}
-        </Button>
+        {profile.role === "LEARNER" && (
+          <Button
+            variant="light"
+            color="navy"
+            size="xs"
+            radius="md"
+            fullWidth
+            rightSection={<ChevronRight size={14} />}
+            onClick={open}
+            className={classes.tuneButton}
+          >
+            {t.account.updateLearningGoalsButton}
+          </Button>
+        )}
       </Stack>
     </Paper>
   );
